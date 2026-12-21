@@ -5,6 +5,7 @@ import { keyringStore } from "../../core/secrets.ts";
 import { systemToolEnv } from "../../tools/binaries.ts";
 import { type DoctorDeps, type DoctorReport, runDoctor } from "../../tools/doctor.ts";
 import { detectDistro, readOsRelease } from "../../tools/install-hints.ts";
+import { systemTmuxRunner } from "../../tui/images/tmux.ts";
 import {
   installTool,
   type ManagedName,
@@ -82,6 +83,12 @@ export default (ctx: CliContext) =>
         keyring: keyringStore(),
         selfPath: process.execPath,
         uid: process.getuid?.() ?? 0,
+        terminal: {
+          env: process.env,
+          stdin: process.stdin,
+          stdout: process.stdout,
+          run: systemTmuxRunner(process.env),
+        },
       };
       let report = await runDoctor(deps);
       const glyphs = STATUS_GLYPHS[(await ctx.config()).ui.icons];

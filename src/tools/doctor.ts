@@ -5,6 +5,14 @@ import type { Config } from "../core/config/schema.ts";
 import { expandHome, type Paths } from "../core/paths.ts";
 import type { SecretStore } from "../core/secrets.ts";
 import { SCHEMA_VERSION } from "../db/index.ts";
+import { detectImages, hasPlaceholders } from "../tui/images/detect.ts";
+import {
+  type TmuxRunner,
+  tmuxHints,
+  tmuxPassthrough,
+  tmuxUpdateEnvironment,
+} from "../tui/images/tmux.ts";
+import type { QueryInput, QueryOutput } from "../tui/theme/detect.ts";
 import { compareVersions, detectTool, type ToolEnv, type ToolInfo } from "./binaries.ts";
 import { type Distro, installHint, type SystemPackage } from "./install-hints.ts";
 import { MIN_NODE, resolveJsRuntime } from "./jsruntime.ts";
@@ -38,6 +46,13 @@ export interface DoctorDeps {
   /** Path of the running wv executable (for the opt-in self JS runtime). */
   selfPath: string;
   uid: number;
+  /** The terminal doctor runs in, for the image-support probe. */
+  terminal: {
+    env: Record<string, string | undefined>;
+    stdin: QueryInput;
+    stdout: QueryOutput;
+    run: TmuxRunner;
+  };
 }
 
 /** First yt-dlp release that ships yt-dlp-ejs (external JS runtimes for YouTube challenges). */
@@ -327,6 +342,90 @@ function libraryCheck(config: Config, paths: Paths): Check {
   }
 }
 
+/** Variables tmux must copy from the outer terminal so detection inside tmux can tell which terminal it is in. */
+const TMUX_ENV_HINTS = ["KITTY_WINDOW_ID", "TERM_PROGRAM"];
+
+/**
+ * Album art support in this terminal. Doctor never changes tmux settings, while the TUI on
+ * `tmux_passthrough = "auto"` turns passthrough on for its own pane: then there is nothing to probe here, only to say
+ * so. In tmux only kitty placeholders survive, so the tmux settings matter for
+ * kitty and Ghostty (and unrecognised terminals, which may be either); a terminal known to lack placeholders gets
+ * text art in tmux whatever they are. Never an error: art falls back to text.
+ */
+async function imagesCheck(config: Config, t: DoctorDeps["terminal"]): Promise<Check> {
+  const problems: string[] = [];
+  const fixes: string[] = [];
+  const mode = config.ui.images.tmux_passthrough;
+  let passthrough = true;
+  /** The TUI will turn passthrough on for its pane. */
+  let selfEnabled = false;
+  let placeholders = hasPlaceholders(t.env, null);
+  if (t.env.TMUX) {
+    const [pt, updateEnv, hints] = await Promise.all([
+      tmuxPassthrough(t.run),
+      tmuxUpdateEnvironment(t.run),
+      tmuxHints(t.run),
+    ]);
+    passthrough = mode !== "off" && (pt === "on" || pt === "all");
+    selfEnabled = mode === "auto" && pt === "off";
+    placeholders = hasPlaceholders(t.env, hints);
+    if (placeholders !== false) {
+      if (pt === null) problems.push("tmux has no allow-passthrough (3.3+ needed)");
+      else if (pt === "off") {
+        problems.push(
+          `tmux allow-passthrough is off${selfEnabled ? "; wv turns it on for its own pane" : ""}`,
+        );
+        fixes.push("set -g allow-passthrough on");
+      }
+      const missing = updateEnv ? TMUX_ENV_HINTS.filter((n) => !updateEnv.includes(n)) : [];
+      if (missing.length > 0) {
+        problems.push(`tmux update-environment lacks ${missing.join(", ")}`);
+        fixes.push(`set -ga update-environment '${TMUX_ENV_HINTS.join(" ")}'`);
+      }
+    }
+  }
+  const notes: string[] = [];
+  if (config.ui.images.protocol !== "auto")
+    notes.push(`ui.images.protocol = ${config.ui.images.protocol}`);
+  if (!config.ui.show_art) notes.push("ui.show_art is off");
+
+  // With passthrough still off, a probe would wrongly predict text art for a terminal that will get kitty images.
+  const probe = t.stdin.isTTY && t.stdout.isTTY && !(selfEnabled && placeholders !== false);
+  const caps = probe
+    ? await detectImages({
+        images: {
+          protocol: "auto",
+          // Not "auto", which would change the pane's setting.
+          tmux_passthrough: mode === "off" ? "off" : "force",
+        },
+        showArt: true,
+        env: t.env,
+        stdin: t.stdin,
+        stdout: t.stdout,
+        run: t.run,
+      })
+    : null;
+  const graphics = caps !== null && caps.protocol !== "halfblock" && caps.protocol !== "none";
+  // A kitty or Ghostty user without kitty art has something to fix; everyone else gets the best their terminal allows.
+  const warn =
+    placeholders === true &&
+    mode !== "off" &&
+    !selfEnabled &&
+    (caps ? caps.protocol !== "kitty" : !passthrough);
+  const probed =
+    caps?.detail ??
+    (selfEnabled && placeholders !== false
+      ? `kitty graphics once wv starts${placeholders === null ? ", if this terminal has them" : ""}`
+      : "not probed (not a terminal)");
+  return {
+    id: "images",
+    title: "images",
+    status: warn ? "warn" : graphics ? "ok" : "info",
+    summary: [probed, ...notes, ...problems].join("; "),
+    ...(fixes.length > 0 ? { fix: `add to ~/.tmux.conf: ${fixes.join(" and ")}` } : {}),
+  };
+}
+
 export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
   const env = deps.toolEnv;
   const [{ check: cfgCheck, config }, mpv, ffmpeg, ffprobe, ytdlp, node, qjs, librespot, deno] =
@@ -384,6 +483,7 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
     databaseCheck(deps.paths),
     runtimeDirCheck(deps.paths, deps.uid),
     libraryCheck(config, deps.paths),
+    await imagesCheck(config, deps.terminal),
   );
   return { checks, ok: checks.every((c) => c.status !== "error") };
 }
