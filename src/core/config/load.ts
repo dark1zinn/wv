@@ -49,7 +49,9 @@ export function parseConfig(text: string, file: string): Omit<LoadedConfig, "exi
 
 export async function loadConfig(file: string): Promise<LoadedConfig> {
   const f = Bun.file(file);
-  if (!(await f.exists())) return { config: defaultConfig, file, exists: false, warnings: [] };
+  // A fresh object: the daemon applies `config.set` changes to its config in place (src/daemon/config.ts).
+  if (!(await f.exists()))
+    return { config: v.parse(ConfigSchema, {}), file, exists: false, warnings: [] };
   return { ...parseConfig(await f.text(), file), exists: true };
 }
 
