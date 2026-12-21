@@ -1,0 +1,135 @@
+import type { HitKind, Method, Topic } from "./schema.ts";
+
+/** JSON-RPC 2.0 envelopes and the typed results/notifications of every method (PLAN §11). */
+
+export type EngineKind = "mpv" | "spotify-connect" | "librespot";
+
+export interface RpcRequest {
+  jsonrpc: "2.0";
+  id?: number | string;
+  method: string;
+  params?: unknown;
+}
+
+export type RepeatMode = "off" | "one" | "all";
+export type PlayerStatus = "playing" | "paused" | "stopped";
+
+export interface TrackInfo {
+  id: number;
+  title: string;
+  artists: string[];
+  album: string | null;
+  year: number | null;
+  durationMs: number;
+  /** Where the audio comes from. */
+  source: "local";
+  path: string | null;
+}
+
+export interface PlayerSnapshot {
+  status: PlayerStatus;
+  track: TrackInfo | null;
+  positionMs: number;
+  durationMs: number | null;
+  /** User volume 0–100 (before the perceptual curve). */
+  volume: number;
+  muted: boolean;
+  shuffle: boolean;
+  repeat: RepeatMode;
+  /** Index of the current item in the queue, -1 when none. */
+  index: number;
+  queueLength: number;
+  engine: EngineKind;
+  /** Epoch ms when positionMs was sampled; clients interpolate while playing. */
+  sampledAt: number;
+}
+
+export interface QueueItemView {
+  index: number;
+  track: TrackInfo;
+}
+
+export interface QueueView {
+  index: number;
+  items: QueueItemView[];
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+export interface SearchHitView {
+  kind: HitKind;
+  id: number;
+  label: string;
+  score: number;
+  track?: TrackInfo;
+}
+
+export interface LibraryStatsView {
+  tracks: number;
+  albums: number;
+  artists: number;
+  files: number;
+  totalDurationMs: number;
+  totalBytes: number;
+  root: string;
+  scanning: boolean;
+}
+
+export interface ScanResultView {
+  added: number;
+  updated: number;
+  removed: number;
+  unchanged: number;
+  errors: { path: string; message: string }[];
+  durationMs: number;
+}
+
+export interface HelloResult {
+  daemonVersion: string;
+  protocol: number;
+  pid: number;
+  capabilities: string[];
+  /** Set when the client speaks a newer protocol: the daemon is exiting so the client can start the new one. */
+  restarting?: boolean;
+}
+
+export interface Results {
+  "system.hello": HelloResult;
+  "system.shutdown": { ok: true };
+  "events.subscribe": { topics: Topic[] };
+  "player.state": PlayerSnapshot;
+  "player.play": PlayerSnapshot;
+  "player.pause": PlayerSnapshot;
+  "player.toggle": PlayerSnapshot;
+  "player.stop": PlayerSnapshot;
+  "player.next": PlayerSnapshot;
+  "player.prev": PlayerSnapshot;
+  "player.seek": PlayerSnapshot;
+  "player.volume": PlayerSnapshot;
+  "player.mute": PlayerSnapshot;
+  "player.shuffle": PlayerSnapshot;
+  "player.repeat": PlayerSnapshot;
+  "queue.list": QueueView;
+  "queue.add": QueueView;
+  "queue.remove": QueueView;
+  "queue.move": QueueView;
+  "queue.clear": QueueView;
+  "queue.undo": QueueView;
+  "queue.redo": QueueView;
+  "library.search": { hits: SearchHitView[] };
+  "library.scan": ScanResultView;
+  "library.stats": LibraryStatsView;
+}
+
+export type Result<M extends Method> = Results[M];
+
+export interface Notifications {
+  "player.state": PlayerSnapshot;
+  "player.position": { positionMs: number; durationMs: number | null; sampledAt: number };
+  "track.changed": { track: TrackInfo | null; index: number };
+  "queue.changed": { length: number; index: number };
+  "library.changed": { kind: "scan"; added: number; updated: number; removed: number };
+  toast: { level: "info" | "warn" | "error"; text: string };
+}
+
+export const CAPABILITIES = ["player", "queue", "library.local", "events"] as const;

@@ -1,0 +1,205 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { nullLogger } from "../../../src/core/log.ts";
+import { PROTOCOL } from "../../../src/core/version.ts";
+import { type Handlers, RpcServer } from "../../../src/daemon/server.ts";
+import { connectOrStart, DaemonUnavailableError } from "../../../src/ipc/autostart.ts";
+import { connect, ProtocolMismatchError } from "../../../src/ipc/client.ts";
+import { RpcError } from "../../../src/ipc/errors.ts";
+import { FrameTooLargeError, LineDecoder } from "../../../src/ipc/framing.ts";
+import type { PlayerSnapshot } from "../../../src/ipc/protocol.ts";
+
+const enc = new TextEncoder();
+
+describe("LineDecoder", () => {
+  test("splits lines across chunk boundaries, including split UTF-8", () => {
+    const d = new LineDecoder();
+    const bytes = enc.encode('{"a":"é"}\n{"b":1}\n\n{"c"');
+    expect(d.push(bytes.slice(0, 8))).toEqual([]);
+    expect(d.push(bytes.slice(8))).toEqual(['{"a":"é"}', '{"b":1}']);
+    expect(d.push(enc.encode(":2}\n"))).toEqual(['{"c":2}']);
+  });
+
+  test("rejects oversized messages, even before the newline arrives", () => {
+    const d = new LineDecoder(16);
+    expect(() => d.push(enc.encode(`${"x".repeat(17)}\n`))).toThrow(FrameTooLargeError);
+    expect(() => new LineDecoder(16).push(enc.encode("y".repeat(40)))).toThrow(FrameTooLargeError);
+  });
+});
+
+const snapshot: PlayerSnapshot = {
+  status: "stopped",
+  track: null,
+  positionMs: 0,
+  durationMs: null,
+  volume: 70,
+  muted: false,
+  shuffle: false,
+  repeat: "off",
+  index: -1,
+  queueLength: 0,
+  engine: "mpv",
+  sampledAt: 0,
+};
+
+function handlers(over: Partial<Handlers> = {}): Handlers {
+  const unused = () => {
+    throw new Error("unused in this test");
+  };
+  const base = {
+    "system.hello": () => ({ daemonVersion: "t", protocol: PROTOCOL, pid: 1, capabilities: [] }),
+    "events.subscribe": (p: { topics: string[] }, conn: { topics: Set<string> }) => {
+      for (const t of p.topics) conn.topics.add(t);
+      return { topics: [...conn.topics] };
+    },
+    "player.state": () => snapshot,
+  };
+  return new Proxy({ ...base, ...over } as Handlers, {
+    get: (t, k) => (t as Record<string, unknown>)[k as string] ?? unused,
+  });
+}
+
+let servers: RpcServer[] = [];
+afterEach(() => {
+  for (const s of servers) s.close();
+  servers = [];
+});
+
+function serve(h: Handlers) {
+  const dir = mkdtempSync(join(tmpdir(), "wv-ipc-"));
+  const server = new RpcServer(join(dir, "wvd.sock"), h, nullLogger);
+  server.listen();
+  servers.push(server);
+  return { server, dir, socket: server.socketPath };
+}
+
+describe("RpcServer + client", () => {
+  test("handshake, calls, notifications and a private socket", async () => {
+    const { server, socket } = serve(handlers());
+    expect(statSync(socket).mode & 0o777).toBe(0o600);
+    const c = await connect({ socket, client: "cli" });
+    expect(c.hello.protocol).toBe(PROTOCOL);
+    expect(await c.call("player.state", {})).toEqual(snapshot);
+
+    const got: [string, unknown][] = [];
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await c.subscribe(["toast"], (topic, params) => {
+      got.push([topic, params]);
+      resolve();
+    });
+    server.broadcast("player.state", snapshot); // not subscribed: must not arrive
+    server.broadcast("toast", { level: "info", text: "hi" });
+    await promise;
+    expect(got).toEqual([["toast", { level: "info", text: "hi" }]]);
+    c.close();
+    await c.closed;
+  });
+
+  test("invalid params and unknown methods become RPC errors", async () => {
+    const { socket } = serve(handlers());
+    const c = await connect({ socket, client: "cli" });
+    await expect(c.call("player.seek", { ms: -5 })).rejects.toMatchObject({ code: -32602 });
+    // @ts-expect-error unknown method
+    await expect(c.call("nope.nope", {})).rejects.toMatchObject({ code: -32601 });
+    c.close();
+  });
+
+  test("handler RpcErrors keep their code and data", async () => {
+    const { socket } = serve(
+      handlers({
+        "player.state": () => {
+          throw new RpcError(-32005, "mpv not found", { name: "mpv" });
+        },
+      }),
+    );
+    const c = await connect({ socket, client: "cli" });
+    await expect(c.call("player.state", {})).rejects.toMatchObject({
+      code: -32005,
+      data: { name: "mpv" },
+    });
+    c.close();
+  });
+
+  test("a newer daemon protocol is reported to the client", async () => {
+    const { socket } = serve(
+      handlers({
+        "system.hello": () => ({
+          daemonVersion: "9",
+          protocol: PROTOCOL + 1,
+          pid: 1,
+          capabilities: [],
+        }),
+      }),
+    );
+    await expect(connect({ socket, client: "cli" })).rejects.toBeInstanceOf(ProtocolMismatchError);
+  });
+
+  test("methods before system.hello are refused", async () => {
+    const { socket } = serve(handlers());
+    const { promise, resolve } = Promise.withResolvers<string>();
+    const s = await Bun.connect({
+      unix: socket,
+      socket: { data: (_s, d) => resolve(d.toString()) },
+    });
+    s.write('{"jsonrpc":"2.0","id":1,"method":"player.state"}\n');
+    expect(JSON.parse(await promise)).toMatchObject({ id: 1, error: { code: -32600 } });
+    s.end();
+  });
+});
+
+describe("connectOrStart", () => {
+  const base = (dir: string) => ({
+    socket: join(dir, "wvd.sock"),
+    client: "cli" as const,
+    lockFile: join(dir, "wvd.lock"),
+    logFile: join(dir, "log", "wvd.log"),
+  });
+
+  test("--no-daemon fails fast when nothing listens", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wv-auto-"));
+    await expect(
+      connectOrStart({ ...base(dir), autostart: false, daemonArgv: ["false"] }),
+    ).rejects.toBeInstanceOf(DaemonUnavailableError);
+  });
+
+  test("starts the daemon command and connects once it listens", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wv-auto-"));
+    const o = base(dir);
+    // A stand-in daemon: a Bun script serving system.hello on the socket.
+    const script = join(dir, "fake-daemon.ts");
+    writeFileSync(
+      script,
+      `Bun.listen({ unix: ${JSON.stringify(o.socket)}, socket: { data(s, d) {
+        const req = JSON.parse(d.toString().trim());
+        s.write(JSON.stringify({ jsonrpc: "2.0", id: req.id, result: { daemonVersion: "fake", protocol: ${PROTOCOL}, pid: process.pid, capabilities: [] } }) + "\\n");
+      } } });
+      setTimeout(() => process.exit(0), 5000);`,
+    );
+    const c = await connectOrStart({
+      ...o,
+      autostart: true,
+      daemonArgv: [process.execPath, script],
+    });
+    expect(c.hello.daemonVersion).toBe("fake");
+    expect(await Bun.file(o.lockFile).exists()).toBe(false);
+    process.kill(c.hello.pid);
+    c.close();
+  });
+
+  test("a stale lock from a dead process doesn't block startup", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wv-auto-"));
+    const o = base(dir);
+    writeFileSync(o.lockFile, "2147483646");
+    await expect(
+      connectOrStart({
+        ...o,
+        autostart: true,
+        daemonArgv: [process.execPath, "-e", "process.exit(0)"],
+        startTimeoutMs: 300,
+      }),
+    ).rejects.toBeInstanceOf(DaemonUnavailableError);
+    expect(await Bun.file(o.lockFile).exists()).toBe(false);
+  });
+});
