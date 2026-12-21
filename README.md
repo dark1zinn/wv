@@ -13,6 +13,25 @@ through mpv, keeps a local library in `~/Music`, and keeps playing in the backgr
 
 With Nix, `nix develop` (or direnv) provides all of them.
 
+## Usage
+
+The CLI talks to a background daemon, which starts on first use and keeps playing after the terminal closes.
+
+```sh
+wv library scan            # index ~/Music (library.root in ~/.config/wv/config.toml)
+wv play "artist song"      # fuzzy match; ambiguous matches open a picker (exit 4 when not a TTY)
+wv play --album "name" --shuffle
+wv pause | resume | toggle | next | prev | stop
+wv seek +10 | -10 | 1:23 | 50%
+wv volume up | down | 70 | +10 | -10
+wv queue [add Q|rm N|mv A B|clear|undo|redo]
+wv status [--json] [--format '{artist} — {title} [{position}/{duration}]']
+wv daemon start | stop | restart | status | logs -f
+```
+
+Every command accepts `--json` for scripting. Exit codes: 0 ok, 1 error, 2 usage, 3 not found,
+4 ambiguous, 5 auth required, 6 daemon unavailable, 7 dependency missing, 8 provider/network error.
+
 ## Development
 
 ```sh

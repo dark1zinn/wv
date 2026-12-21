@@ -1,0 +1,158 @@
+import { defineCommand } from "citty";
+import { open, stat } from "node:fs/promises";
+import type { CliContext } from "../context.ts";
+import { connectIfRunning, withDaemon } from "../daemon-client.ts";
+import { CliError, Exit } from "../exit.ts";
+import type { Out, Style } from "../output.ts";
+
+/** `wv daemon start|stop|restart|status|logs [-f]`. Plain `wv daemon` runs the daemon (see cli/index.ts). */
+
+const LEVEL_STYLE: Record<string, Style> = {
+  debug: "dim",
+  info: "blue",
+  warn: "yellow",
+  error: "red",
+};
+
+export function formatLogLine(line: string, out: Out): string {
+  let rec: unknown;
+  try {
+    rec = JSON.parse(line);
+  } catch {
+    return line;
+  }
+  if (typeof rec !== "object" || rec === null || !("msg" in rec)) return line;
+  const { t, level, msg, ...fields } = rec as Record<string, unknown>;
+  const time = typeof t === "string" ? t.slice(11, 19) : "";
+  const lvl = typeof level === "string" ? level : "info";
+  const extra = Object.entries(fields)
+    .map(([k, v]) => `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`)
+    .join(" ");
+  return `${out.style("dim", time)} ${out.style(LEVEL_STYLE[lvl] ?? "white", lvl.padEnd(5))} ${String(msg)}${extra ? ` ${out.style("dim", extra)}` : ""}`;
+}
+
+async function waitGone(path: string, timeoutMs: number): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (!(await Bun.file(path).exists())) return true;
+    await Bun.sleep(25);
+  }
+  return false;
+}
+
+async function stopDaemon(ctx: CliContext): Promise<boolean> {
+  const client = await connectIfRunning(ctx);
+  if (!client) return false;
+  try {
+    await client.call("system.shutdown", {});
+  } finally {
+    client.close();
+  }
+  if (!(await waitGone(ctx.globals.socket ?? ctx.paths.socket, 5000))) {
+    throw new CliError(`the daemon (pid ${client.hello.pid}) didn't exit within 5 s`);
+  }
+  return true;
+}
+
+async function startDaemon(ctx: CliContext) {
+  await withDaemon(ctx, async (c) => {
+    if (ctx.out.json)
+      ctx.out.data({ running: true, pid: c.hello.pid, version: c.hello.daemonVersion });
+    else ctx.out.info(`daemon running (pid ${c.hello.pid}, v${c.hello.daemonVersion})`);
+  });
+}
+
+async function printLogs(ctx: CliContext, follow: boolean) {
+  const file = ctx.paths.logFile;
+  let offset = 0;
+  let rest = "";
+  const emit = (text: string) => {
+    const lines = (rest + text).split("\n");
+    rest = lines.pop() ?? "";
+    for (const l of lines) if (l) ctx.out.print(ctx.out.json ? l : formatLogLine(l, ctx.out));
+  };
+  const readNew = async () => {
+    let size: number;
+    try {
+      size = (await stat(file)).size;
+    } catch {
+      return;
+    }
+    if (size < offset) offset = 0; // Rotated.
+    if (size === offset) return;
+    const fh = await open(file, "r");
+    try {
+      const buf = Buffer.alloc(size - offset);
+      await fh.read(buf, 0, buf.length, offset);
+      offset = size;
+      emit(buf.toString("utf8"));
+    } finally {
+      await fh.close();
+    }
+  };
+  if (!follow && !(await Bun.file(file).exists()))
+    throw new CliError(`no log yet (${file})`, Exit.notFound);
+  await readNew();
+  if (!follow) return;
+  for (;;) {
+    await Bun.sleep(250);
+    await readNew();
+  }
+}
+
+export default (ctx: CliContext) =>
+  defineCommand({
+    meta: {
+      name: "daemon",
+      description: "Run or control the background daemon (no subcommand: run it)",
+    },
+    subCommands: {
+      start: defineCommand({
+        meta: { name: "start", description: "Start the daemon if it isn't running" },
+        run: () => startDaemon(ctx),
+      }),
+      stop: defineCommand({
+        meta: { name: "stop", description: "Stop the daemon (saves the queue and position)" },
+        async run() {
+          const stopped = await stopDaemon(ctx);
+          if (ctx.out.json) ctx.out.data({ stopped });
+          else ctx.out.info(stopped ? "daemon stopped" : "daemon isn't running");
+        },
+      }),
+      restart: defineCommand({
+        meta: { name: "restart", description: "Stop and start the daemon" },
+        async run() {
+          await stopDaemon(ctx);
+          await startDaemon(ctx);
+        },
+      }),
+      status: defineCommand({
+        meta: { name: "status", description: "Is the daemon running? (exit 6 when not)" },
+        async run() {
+          const client = await connectIfRunning(ctx);
+          if (!client) {
+            if (ctx.out.json) ctx.out.data({ running: false });
+            else ctx.out.print("not running");
+            process.exitCode = Exit.daemonUnavailable;
+            return;
+          }
+          client.close();
+          const h = client.hello;
+          if (ctx.out.json)
+            ctx.out.data({
+              running: true,
+              pid: h.pid,
+              version: h.daemonVersion,
+              protocol: h.protocol,
+              socket: ctx.globals.socket ?? ctx.paths.socket,
+            });
+          else ctx.out.print(`running (pid ${h.pid}, v${h.daemonVersion}, protocol ${h.protocol})`);
+        },
+      }),
+      logs: defineCommand({
+        meta: { name: "logs", description: "Print the daemon log" },
+        args: { follow: { type: "boolean", alias: "f", description: "keep printing new lines" } },
+        run: ({ args }) => printLogs(ctx, !!args.follow),
+      }),
+    },
+  });

@@ -1,4 +1,6 @@
 import { type ArgsDef, type CommandDef, defineCommand, renderUsage, runCommand } from "citty";
+import { defaultConfig, loadConfig } from "../core/config/load.ts";
+import type { Config } from "../core/config/schema.ts";
 import { resolvePaths } from "../core/paths.ts";
 import { VERSION } from "../core/version.ts";
 import type { CliContext } from "./context.ts";
@@ -12,6 +14,23 @@ function rootCommand(ctx: CliContext): AnyCommand {
   return defineCommand({
     meta: { name: "wv", version: VERSION, description: "wv (wave): terminal music player" },
     subCommands: {
+      play: () => import("./commands/playback.ts").then((m) => m.play(ctx)),
+      pause: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "pause")),
+      resume: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "resume")),
+      toggle: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "toggle")),
+      stop: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "stop")),
+      next: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "next")),
+      prev: () => import("./commands/playback.ts").then((m) => m.simple(ctx, "prev")),
+      seek: () => import("./commands/playback.ts").then((m) => m.seek(ctx)),
+      volume: () => import("./commands/playback.ts").then((m) => m.volume(ctx)),
+      mute: () => import("./commands/playback.ts").then((m) => m.mute(ctx)),
+      shuffle: () => import("./commands/playback.ts").then((m) => m.shuffle(ctx)),
+      repeat: () => import("./commands/playback.ts").then((m) => m.repeat(ctx)),
+      status: () => import("./commands/playback.ts").then((m) => m.status(ctx)),
+      queue: () => import("./commands/queue.ts").then((m) => m.default(ctx)),
+      search: () => import("./commands/library.ts").then((m) => m.search(ctx)),
+      library: () => import("./commands/library.ts").then((m) => m.library(ctx)),
+      daemon: () => import("./commands/daemon.ts").then((m) => m.default(ctx)),
       doctor: () => import("./commands/doctor.ts").then((m) => m.default(ctx)),
       config: () => import("./commands/config.ts").then((m) => m.default(ctx)),
     },
@@ -64,8 +83,26 @@ export async function main(
     return Exit.usage;
   }
   const out = createOut(globals);
-  const ctx: CliContext = { globals, out, paths: resolvePaths({ env }), env };
+  const paths = resolvePaths({ env });
+  let config: Promise<Config> | undefined;
+  const ctx: CliContext = {
+    globals,
+    out,
+    paths,
+    env,
+    config: () =>
+      (config ??= loadConfig(paths.configFile).then(
+        (l) => l.config,
+        () => defaultConfig,
+      )),
+  };
   const root = rootCommand(ctx);
+
+  // `wv daemon [--foreground]` runs the daemon itself; `wv daemon <sub>` goes through the CLI below.
+  if (rest[0] === "daemon" && rest.slice(1).every((a) => a === "--foreground")) {
+    const { runDaemon } = await import("../daemon/main.ts");
+    return runDaemon({ paths, foreground: rest.includes("--foreground") });
+  }
 
   if (rest[0] === "--version" || rest[0] === "-V") {
     if (out.json) out.data({ version: VERSION });
@@ -83,7 +120,9 @@ export async function main(
     return typeof process.exitCode === "number" ? process.exitCode : Exit.ok;
   } catch (e) {
     if (e instanceof CliError) {
-      if (out.json) out.data({ error: { message: e.message, code: e.exit, ...e.data } });
+      // Errors never go to stdout, so `--json` consumers only ever parse successful documents there.
+      if (out.json)
+        out.error(JSON.stringify({ v: 1, error: { message: e.message, code: e.exit, ...e.data } }));
       else out.error(`wv: ${e.message}`);
       return e.exit;
     }
