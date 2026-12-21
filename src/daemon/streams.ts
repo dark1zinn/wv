@@ -43,6 +43,8 @@ export interface StreamServiceOptions {
   toolEnv: ToolEnv;
   managed: ManagedDeps;
   selfPath: string;
+  /** Persistent yt-dlp cache (player JS and challenge solutions). */
+  cacheDir?: string;
   now?: () => number;
   /** Injected for tests. */
   run?: typeof resolveStream;
@@ -122,7 +124,13 @@ export class StreamService implements StreamSource {
     const run = this.#o.run ?? resolveStream;
     let stream: ResolvedStream;
     try {
-      stream = await run({ ...binary, videoId, format: this.format, now: this.#o.now });
+      stream = await run({
+        ...binary,
+        videoId,
+        format: this.format,
+        now: this.#o.now,
+        ...(this.#o.cacheDir ? { cacheDir: this.#o.cacheDir } : {}),
+      });
     } catch (e) {
       if (e instanceof YtdlpError && e.kind === "spawn") this.#binary = null;
       throw e;

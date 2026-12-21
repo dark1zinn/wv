@@ -1,5 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { chmodSync, mkdirSync, statSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
 import { type LoadedConfig, loadConfig } from "../core/config/load.ts";
 import { createLogger, type Logger, type LogSink, rotatingFileSink } from "../core/log.ts";
 import { expandHome, type Paths } from "../core/paths.ts";
@@ -127,6 +128,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         toolEnv: systemToolEnv(paths.binDir),
         managed: systemManagedDeps(paths.binDir),
         selfPath: process.execPath,
+        cacheDir: join(paths.cacheDir, "yt-dlp"),
       })
     : null;
   const resolver = new Resolver({

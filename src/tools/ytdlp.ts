@@ -53,6 +53,8 @@ export function streamArgs(o: {
   format: string;
   videoId: string;
   cookiesFile?: string;
+  /** yt-dlp keeps solved player challenges here; a persistent one saves seconds per first resolve. */
+  cacheDir?: string;
 }): string[] {
   return [
     ...ytdlpRuntimeArgs(o.runtime),
@@ -63,6 +65,7 @@ export function streamArgs(o: {
     "--no-warnings",
     "--no-progress",
     ...(o.cookiesFile ? ["--cookies", o.cookiesFile] : []),
+    ...(o.cacheDir ? ["--cache-dir", o.cacheDir] : []),
     "--",
     watchUrl(o.videoId),
   ];
@@ -125,6 +128,7 @@ export interface ResolveOptions extends YtdlpBinary {
   videoId: string;
   format?: string;
   cookiesFile?: string;
+  cacheDir?: string;
   timeoutMs?: number;
   now?: () => number;
 }
@@ -139,6 +143,7 @@ export async function resolveStream(o: ResolveOptions): Promise<ResolvedStream> 
       format: o.format ?? STREAM_FORMAT,
       videoId: o.videoId,
       ...(o.cookiesFile ? { cookiesFile: o.cookiesFile } : {}),
+      ...(o.cacheDir ? { cacheDir: o.cacheDir } : {}),
     }),
   ];
   let proc: Bun.Subprocess<"ignore", "pipe", "pipe">;
