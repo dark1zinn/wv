@@ -65,7 +65,8 @@ beforeAll(async () => {
   mkdirSync(join(home, "config", "wv"), { recursive: true });
   writeFileSync(
     join(home, "config", "wv", "config.toml"),
-    `[library]\nroot = "${join(home, "Music")}"\n`,
+    // Local playback only: this test must not depend on the network.
+    `[library]\nroot = "${join(home, "Music")}"\n\n[providers.ytmusic]\nenabled = false\n`,
   );
   await Promise.all(
     ["One", "Two", "Three"].map((name, i) => {
