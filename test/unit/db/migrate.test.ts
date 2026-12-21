@@ -64,7 +64,9 @@ test("a busy database is never mistaken for a corrupt one", () => {
   holder.run("BEGIN EXCLUSIVE");
   holder.run("INSERT INTO kv(key, value) VALUES ('k', 'v')");
   try {
-    expect(() => openDb(file, { log: nullLogger, check: true, busyTimeoutMs: 20 })).toThrow(/locked|busy/i);
+    expect(() => openDb(file, { log: nullLogger, check: true, busyTimeoutMs: 20 })).toThrow(
+      /locked|busy/i,
+    );
     expect(readdirSync(dir).some((f) => f.includes("corrupt"))).toBe(false);
   } finally {
     holder.run("COMMIT");
