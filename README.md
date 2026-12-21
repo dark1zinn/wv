@@ -38,7 +38,7 @@ wv update-tools            # update managed yt-dlp/quickjs-ng (also checked week
 ### Accounts
 
 ```sh
-wv login spotify                     # web player session: log in in the window wv opens (sp_dc cookie)
+wv login spotify                     # web player session: import sp_dc from your browser (log in to open.spotify.com there first)
 wv login spotify --api               # official Web API: OAuth with your own Client ID (Premium)
 wv login ytmusic                     # import YouTube Music cookies from your browser (--browser helium|chrome|firefox|…)
 wv login ytmusic --method paste      # or browser | import; pasted values are read hidden, never from argv

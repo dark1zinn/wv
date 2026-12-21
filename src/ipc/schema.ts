@@ -130,7 +130,7 @@ export const ParamSchemas = {
   "providers.list": v.optional(v.object({}), {}),
   "providers.login.begin": v.object({
     provider: AccountProviderSchema,
-    /** Default: browser for spotify-web, import for ytmusic, oauth for spotify-api. */
+    /** Default: import for spotify-web and ytmusic, oauth for spotify-api. */
     method: v.optional(LoginMethodSchema),
     browser: v.optional(BrowserNameSchema),
     /** Browser profile name or path (import). */

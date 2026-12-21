@@ -13,7 +13,7 @@ List exactly what the commit will contain: `git diff --cached --name-only` plus 
 
 ## 2. Build the term list
 
-Collect the concrete values that identify the user or grant access, from the session and the machine (never print the secret ones; keep them in a temp file outside the repo):
+Collect the concrete values that identify the user or grant access, from the session and the machine. Keep them, one per line, in `.git/info/redact-denylist`: it is local to this clone and never committed. Add new values as they show up (new accounts, playlist ids, names seen in recordings). Never put these values in a committed file, including this skill or the scanner. Never put credential values in it either; the scanner's generic shapes cover those.
 
 - Credentials: cookie values (`sp_dc`, `SAPISID`, `SID`, `__Secure-*`…), OAuth access/refresh tokens, API keys, client secrets, private keys, `Authorization` headers, session ids, signed URLs.
 - Identifiers: account usernames/handles, display names, emails, user/channel/account ids, ids of the user's private objects (playlists, documents, repos, devices), phone numbers, real names of other people seen in their data.
@@ -26,7 +26,7 @@ Allowed without asking: values already public in the project itself (the repo UR
 Scan every file in scope, case-insensitively, for the term list **and** for generic secret shapes:
 
 ```sh
-bun .omp/skills/redact-before-commit/scan.ts --terms /tmp/redact-terms.txt -- $(git diff --cached --name-only)
+bun .omp/skills/redact-before-commit/scan.ts --terms .git/info/redact-denylist -- $(git diff --cached --name-only)
 ```
 
 `scan.ts` decompresses `.gz`, scans the text, decodes every base64/base64url run of 16+ chars and every percent-encoded string and scans those bytes too, and flags credential shapes (JWTs, bearer tokens, private-key headers, cookie assignments, emails, home paths). It prints `file  kind  term(masked)` and exits 1 on any hit. If the tool can't read a format, inspect it by hand (unzip, `strings`, exiftool).

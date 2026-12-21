@@ -22,7 +22,12 @@ for (let i = 0; i < args.length; i++) {
   if (a === "--term") terms.push(args[++i] ?? "");
   else if (a === "--terms") {
     const text = await Bun.file(args[++i] ?? "").text();
-    terms.push(...text.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")));
+    terms.push(
+      ...text
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("#")),
+    );
   } else files.push(a);
 }
 if (files.length === 0) {
@@ -35,7 +40,10 @@ const SHAPES: [string, RegExp][] = [
   ["jwt", /eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}/g],
   ["bearer", /\bBearer\s+[\w.~+/-]{20,}/gi],
   ["private-key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
-  ["cookie", /\b(sp_dc|sp_key|SAPISID|__Secure-[13]PSID\w*|SSID|HSID|SID|LOGIN_INFO)\s*[=:]\s*["']?[\w%./+-]{8,}/g],
+  [
+    "cookie",
+    /\b(sp_dc|sp_key|SAPISID|__Secure-[13]PSID\w*|SSID|HSID|SID|LOGIN_INFO)\s*[=:]\s*["']?[\w%./+-]{8,}/g,
+  ],
   ["aws-key", /\bAKIA[0-9A-Z]{16}\b/g],
   ["gh-token", /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g],
   ["slack-token", /\bxox[abpr]-[\w-]{10,}/g],
@@ -43,7 +51,8 @@ const SHAPES: [string, RegExp][] = [
   ["home-path", /\/(home|Users)\/(?!user\b|runner\b|USER\b|\$)[\w.-]+/g],
 ];
 
-const mask = (s: string) => (s.length <= 6 ? "***" : `${s.slice(0, 3)}…${s.slice(-2)} (${s.length})`);
+const mask = (s: string) =>
+  s.length <= 6 ? "***" : `${s.slice(0, 3)}…${s.slice(-2)} (${s.length})`;
 
 function decodeB64(run: string): string | null {
   try {
