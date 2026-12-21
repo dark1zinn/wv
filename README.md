@@ -36,6 +36,33 @@ wv doctor [--fix]          # check dependencies; --fix installs managed yt-dlp/q
 wv update-tools            # update managed yt-dlp/quickjs-ng (also checked weekly by the daemon)
 ```
 
+### Terminal UI
+
+`wv` without arguments opens the TUI; quitting it leaves the music playing. `?` lists the keys. Pick a vim or helix
+keymap with `ui.keymap`.
+
+Album art is drawn with the best method the terminal supports, detected at start:
+
+| Terminal             | Outside tmux         | In tmux                    |
+| -------------------- | -------------------- | -------------------------- |
+| kitty, Ghostty       | kitty graphics       | kitty graphics (tmux 3.3+) |
+| WezTerm, iTerm2      | iTerm2 images        | half blocks                |
+| foot and other sixel | sixel                | half blocks                |
+| other truecolor      | half blocks (`▀`)    | half blocks                |
+| no truecolor         | the album's initials | the album's initials       |
+
+In tmux, wv turns on `allow-passthrough` for its own pane. Set it for good, and let wv recognise the terminal after
+re-attaching from another one, with this in `~/.tmux.conf`:
+
+```tmux
+set -g allow-passthrough on
+set -ga update-environment 'KITTY_WINDOW_ID TERM_PROGRAM'
+```
+
+`ui.images.protocol` (`auto`, `kitty`, `sixel`, `iterm`, `halfblock`, `none`) overrides the detection,
+`ui.images.tmux_passthrough = "off"` keeps wv from touching tmux, and `ui.show_art = false` hides art. `wv doctor`
+shows what was detected. Results per terminal: [docs/terminal-matrix.md](docs/terminal-matrix.md).
+
 ### Accounts
 
 ```sh
