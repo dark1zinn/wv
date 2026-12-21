@@ -54,10 +54,19 @@ export class LinkResolver {
   readonly #now: () => number;
   readonly #searches = new Map<string, { at: number; found: ProviderTrack[] }>();
 
-  constructor(opts: { db: Database; log: Logger; now?: () => number }) {
+  readonly #onMerge: (keep: number, drop: number) => void;
+
+  constructor(opts: {
+    db: Database;
+    log: Logger;
+    now?: () => number;
+    /** Two catalog tracks were merged into `keep` (the player follows `drop` there). */
+    onMerge?: (keep: number, drop: number) => void;
+  }) {
     this.#db = opts.db;
     this.#log = opts.log;
     this.#now = opts.now ?? Date.now;
+    this.#onMerge = opts.onMerge ?? (() => {});
   }
 
   /** The confident link of a track on a service, if one is stored. */
@@ -132,6 +141,7 @@ export class LinkResolver {
         } else {
           if (opts.record) {
             mergeTracks(db, owner.trackId, t.id, { manual: false });
+            this.#onMerge(owner.trackId, t.id);
             this.#log.info("two catalog entries are one song; merged", {
               keep: owner.trackId,
               drop: t.id,

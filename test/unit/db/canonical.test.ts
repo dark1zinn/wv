@@ -4,7 +4,7 @@ import { Catalog } from "../../../src/daemon/catalog.ts";
 import { LinkResolver } from "../../../src/daemon/sync/links.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { mergeTracks, pinLink, splitTrack } from "../../../src/db/repo/canonical.ts";
-import { openIssues } from "../../../src/db/repo/groups.ts";
+import { createGroup, getGroup, openIssues, setGroupBase } from "../../../src/db/repo/groups.ts";
 import { getTracks } from "../../../src/db/repo/library.ts";
 import { linkByExternalId, linksForTrack } from "../../../src/db/repo/links.ts";
 import { likedTrackIds, replaceLikes } from "../../../src/db/repo/playlists.ts";
@@ -44,6 +44,17 @@ describe("manual corrections", () => {
       expect.objectContaining({ trackId: keep, method: "manual" }),
     );
     expect(likedTrackIds(db, "ytmusic")).toEqual([keep]);
+  });
+
+  test("merge rewrites group bases, so the kept track counts as already agreed", () => {
+    const { db, catalog } = setup();
+    const keep = catalog.importTrack(t("spotify", "sp1", "Song One"));
+    const drop = catalog.importTrack(t("ytmusic", "yt1", "A Different Title Entirely"));
+    const other = catalog.importTrack(t("spotify", "sp2", "Song Two"));
+    const g = createGroup(db, { name: "g", mode: "mirror", primary: null, members: [] });
+    setGroupBase(db, g.id, [drop, other, keep], 7);
+    mergeTracks(db, keep, drop);
+    expect(getGroup(db, g.id)).toEqual(expect.objectContaining({ base: [keep, other], baseAt: 7 }));
   });
 
   test("split gives a service's links their own track", () => {

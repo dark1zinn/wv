@@ -43,6 +43,8 @@ class FakeAccount implements AccountProvider {
   likes: string[] = [];
   writes: string[] = [];
   failWrites = false;
+  /** Rows come without an added date (YouTube Music). */
+  noDates = false;
   #uid = 0;
   #now: () => number;
 
@@ -108,7 +110,7 @@ class FakeAccount implements AccountProvider {
       items: l.rows.map((r) => ({
         track: this.track(r.id.slice(3)),
         itemId: r.uid,
-        addedAt: r.at,
+        ...(this.noDates ? {} : { addedAt: r.at }),
       })),
       next: null,
       total: l.rows.length,
@@ -326,6 +328,8 @@ describe("linked playlist groups", () => {
     // The dry run already sees that both sides hold the song.
     expect(plan?.empty).toBe(true);
     const r = await w.sync.run({ groupId: id, confirm: true });
+    expect(r.groups[0]?.skipped).toBeUndefined();
+    expect(getGroup(w.db, id)?.base).not.toBeNull();
     expect(r.groups[0]?.plan?.empty).toBe(true);
     expect(w.sp.songs("SP1")).toEqual(["a", "b"]);
     expect(w.yt.songs("YT1")).toEqual(["a", "b"]);
@@ -378,15 +382,42 @@ describe("linked playlist groups", () => {
 
     const u = await w.sync.undo();
     expect(u.failed).toEqual([]);
+    expect(u.paused).toEqual(["Mix"]);
     expect(w.sp.songs("SP1")).toEqual(["b", "c", "a"]);
     expect(w.yt.songs("YT1")).toEqual(["b"]);
     // The base goes back too, so the next merge compares against what both sides held before the undone run.
     const after = getGroup(w.db, id);
     expect([after?.base, after?.baseAt]).toEqual([before?.base, before?.baseAt]);
-    const dry = await w.sync.run({ dryRun: true });
-    expect(titlesOf(dry.groups[0]?.plan, "ytmusic", "add")).toContain("Clocks");
+    // The group waits for the user: a scheduled sync doesn't write the undone state away.
+    w.sp.writes = [];
+    w.yt.writes = [];
+    w.tick();
+    const next = await w.sync.run();
+    expect(next.groups[0]).toEqual(
+      expect.objectContaining({ applied: false, skipped: "unconfirmed" }),
+    );
+    expect([...w.sp.writes, ...w.yt.writes]).toEqual([]);
     // A second undo goes to the run before (the first mirror run).
     expect((await w.sync.undo()).runId).not.toBe(u.runId);
+  });
+
+  test("a re-add on a service without row dates (YouTube Music) wins over a removal on the other side", async () => {
+    w.yt.noDates = true;
+    w.sp.seed("SP1", "Mix", ["a", "b"]);
+    w.yt.seed("YT1", "Mix", ["a", "b"]);
+    const { id } = await linkMix(w);
+    await w.sync.run({ groupId: id, confirm: true });
+    w.tick();
+    // YouTube Music drops "a" and a pull sees it gone; then the user adds it back, and removes it on Spotify.
+    w.yt.userRemove("YT1", "a");
+    await w.sync.run({ groupId: id, dryRun: true });
+    w.tick();
+    w.yt.userAdd("YT1", "a");
+    w.sp.userRemove("SP1", "a");
+    w.tick();
+    await w.sync.run();
+    expect(w.yt.songs("YT1")).toEqual(["b", "a"]);
+    expect(w.sp.songs("SP1")).toEqual(["b", "a"]);
   });
 
   test("the group union plays the primary's order, then the other side's extras", async () => {

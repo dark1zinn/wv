@@ -498,6 +498,16 @@ export class Player {
     return this.#loadCurrent({ paused: auto ? false : this.status() === "paused" });
   }
 
+  /** The catalog merged track `from` into `to`: follow it in the queue (PLAN §7.1 manual corrections). */
+  retargetTrack(from: number, to: number) {
+    const playing = this.#queue.current?.trackId === from;
+    if (this.#queue.retarget(from, to) === 0) return;
+    // The database rows moved with the merge already; save now so the stale in-memory ids never land there again.
+    this.save();
+    this.#o.emit("queue.changed", { length: this.#queue.items.length, index: this.#queue.index });
+    if (playing) this.#emitTrack();
+  }
+
   /** A queue edit may change what follows the current item: forget the preload so it's recomputed. */
   async #queueEdited() {
     this.#dirty = true;

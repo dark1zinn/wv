@@ -128,7 +128,7 @@ export class GroupSync {
   async #plan(g: GroupRow, sides: Side[], record: boolean): Promise<Planned> {
     const [primary, secondary] = sides as [Side, Side];
     const toSide = (s: Side): SideItem[] =>
-      s.items.map((i) => ({ trackId: i.trackId, addedAt: i.addedAt }));
+      s.items.map((i) => ({ trackId: i.trackId, addedAt: i.addedAt ?? i.seenAt }));
     const merged = mergePlaylists({
       mode: g.mode === "push" ? "push" : "mirror",
       base: g.base,

@@ -425,6 +425,10 @@ const undo = (ctx: CliContext) =>
           `reverted ${r.reverted} change${r.reverted === 1 ? "" : "s"} of run ${r.runId}`,
         );
         for (const f of r.failed) ctx.out.error(`${f.op}: ${ctx.out.style("red", f.error)}`);
+        for (const name of r.paused)
+          ctx.out.print(
+            `${ctx.out.style("bold", name)} won't sync on its own until you confirm its next plan: ${confirmHint(name)}`,
+          );
       }),
   });
 

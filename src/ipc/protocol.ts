@@ -251,6 +251,8 @@ export interface UndoView {
   runId: string | null;
   reverted: number;
   failed: { op: string; error: string }[];
+  /** Groups whose run was reverted: they don't sync on their own until the user confirms their next plan. */
+  paused: string[];
 }
 
 export interface SyncServiceResult {

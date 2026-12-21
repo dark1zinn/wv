@@ -9,6 +9,22 @@ const seq = (...xs: number[]) => {
 const ids = (q: Queue) => q.items.map((x) => x.trackId);
 
 describe("Queue", () => {
+  test("retarget follows a merged track everywhere, keeping the playing item", () => {
+    const q = new Queue(seq(0.5));
+    q.replace([1, 2, 3, 2], 1);
+    const playing = q.current!.uid;
+    q.setShuffle(true);
+    q.remove([q.items.findIndex((x) => x.trackId === 3)]);
+    expect(q.retarget(2, 9)).toBe(2);
+    expect(q.current).toEqual({ uid: playing, trackId: 9 });
+    expect(ids(q)).not.toContain(2);
+    // Undo brings back the state before the remove, with the new id too; so does unshuffling.
+    expect(q.undo()).toBe(true);
+    expect(ids(q).sort()).toEqual([1, 3, 9, 9]);
+    q.setShuffle(false);
+    expect(q.serialize().trackIds).toEqual([1, 9, 3, 9]);
+  });
+
   test("replace, navigation and repeat modes", () => {
     const q = new Queue();
     q.replace([1, 2, 3], 1);

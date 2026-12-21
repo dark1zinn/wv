@@ -53,7 +53,14 @@ export function mergeTracks(
       );
     db.query("UPDATE OR IGNORE likes SET track_id = ?1 WHERE track_id = ?2").run(keep, drop);
     db.query("DELETE FROM likes WHERE track_id = ?").run(drop);
-    for (const table of ["playlist_items", "local_files", "queue", "plays", "sync_issues"]) {
+    for (const table of [
+      "playlist_items",
+      "local_files",
+      "queue",
+      "plays",
+      "downloads",
+      "sync_issues",
+    ]) {
       db.query(`UPDATE ${table} SET track_id = ?1 WHERE track_id = ?2`).run(keep, drop);
     }
     db.query("UPDATE OR IGNORE lyrics SET track_id = ?1 WHERE track_id = ?2").run(keep, drop);

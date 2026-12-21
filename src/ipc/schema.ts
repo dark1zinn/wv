@@ -43,6 +43,10 @@ const target = v.union([
   v.object({ group: id }),
   v.object({ liked: v.literal(true), service: v.optional(AccountServiceSchema) }),
 ]);
+const trackTarget = v.union([
+  v.object({ kind: v.literal("track"), id }),
+  v.object({ ref: v.pipe(v.string(), v.regex(/^ytmusic:track:.+$/)) }),
+]);
 export const GroupModeSchema = v.picklist(["view", "mirror", "push"]);
 export const IssueActionSchema = v.picklist(["skip", "retry", "link"]);
 /**
@@ -194,12 +198,19 @@ export const ParamSchemas = {
    * Like/unlike on every service in likes.write_to (PLAN §7.2). Exactly one of: `trackIds`, a `target` (a search hit
    * or ref; provider items are imported), or `current` (the playing track).
    */
-  "library.like": v.object({
-    trackIds: v.optional(v.pipe(v.array(id), v.minLength(1))),
-    target: v.optional(target),
-    current: v.optional(v.boolean()),
-    on: v.boolean(),
-  }),
+  "library.like": v.pipe(
+    v.object({
+      trackIds: v.optional(v.pipe(v.array(id), v.minLength(1))),
+      /** One track only: a target that expands to many (a playlist, all likes) would like or unlike them all. */
+      target: v.optional(trackTarget),
+      current: v.optional(v.literal(true)),
+      on: v.boolean(),
+    }),
+    v.check(
+      (p) => [p.trackIds, p.target, p.current].filter((x) => x !== undefined).length === 1,
+      "give exactly one of trackIds, target or current",
+    ),
+  ),
   "sync.issues": v.optional(v.object({}), {}),
   "sync.resolve": v.object({
     issueId: id,
@@ -216,7 +227,10 @@ export const ParamSchemas = {
     externalId: v.pipe(v.string(), v.minLength(1)),
   }),
   /** Merge two canonical tracks that are the same song (`wv link A B`): `drop`'s links, likes and rows move to `keep`. */
-  "match.merge": v.object({ keep: id, drop: id }),
+  "match.merge": v.pipe(
+    v.object({ keep: id, drop: id }),
+    v.check((p) => p.keep !== p.drop, "keep and drop are the same track"),
+  ),
   /** Detach a service's links from a canonical track into a new one (`wv unlink`). */
   "match.split": v.object({ trackId: id, service: AccountServiceSchema }),
 } as const;

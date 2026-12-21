@@ -54,6 +54,23 @@ export class Queue {
     return this.#redo.length > 0;
   }
 
+  /**
+   * Point every item of track `from` at track `to` (the catalog merged them), history included. Items keep their
+   * uids, so the playing item stays the playing item. Returns how many items changed.
+   */
+  retarget(from: number, to: number): number {
+    const all = new Set<QueueItem>([...this.#items, ...(this.#original ?? [])]);
+    for (const s of [...this.#undo, ...this.#redo])
+      for (const it of [...s.items, ...(s.original ?? [])]) all.add(it);
+    let n = 0;
+    for (const it of all)
+      if (it.trackId === from) {
+        it.trackId = to;
+        n++;
+      }
+    return n;
+  }
+
   #make(trackIds: number[]): QueueItem[] {
     return trackIds.map((trackId) => ({ uid: this.#nextUid++, trackId }));
   }

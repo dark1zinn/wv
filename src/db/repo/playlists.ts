@@ -36,6 +36,11 @@ export interface PlaylistItemInput {
 
 export interface PlaylistItemRow extends PlaylistItemInput {
   position: number;
+  /**
+   * When wv first saw this row (epoch ms): carried over from the previous fetch for an item already there, else the
+   * fetch time. Stands in for `addedAt` where the provider has none (YouTube Music), so a re-add after a sync shows.
+   */
+  seenAt: number | null;
 }
 
 export interface LikeInput {
@@ -136,11 +141,12 @@ function prepareAll(db: Database) {
           externalId: string;
           itemId: string | null;
           addedAt: number | null;
+          seenAt: number;
         },
       ]
     >(
-      `INSERT INTO playlist_items (playlist_id, position, track_id, external_id, provider_item_id, added_at)
-       VALUES ($id, $pos, $trackId, $externalId, $itemId, $addedAt)`,
+      `INSERT INTO playlist_items (playlist_id, position, track_id, external_id, provider_item_id, added_at, seen_at)
+       VALUES ($id, $pos, $trackId, $externalId, $itemId, $addedAt, $seenAt)`,
     ),
     itemRows: db.prepare<
       {
@@ -149,10 +155,11 @@ function prepareAll(db: Database) {
         external_id: string | null;
         provider_item_id: string | null;
         added_at: number | null;
+        seen_at: number | null;
       },
       [{ id: number }]
     >(
-      `SELECT position, track_id, external_id, provider_item_id, added_at FROM playlist_items
+      `SELECT position, track_id, external_id, provider_item_id, added_at, seen_at FROM playlist_items
        WHERE playlist_id = $id ORDER BY position`,
     ),
     markSynced: db.prepare<unknown, [{ id: number; snapshot: string | null; at: number }]>(
@@ -253,6 +260,14 @@ export function replacePlaylistItems(
 ): void {
   const s = stmts(db);
   db.transaction(() => {
+    // Rows already there keep when they were first seen, occurrence by occurrence.
+    const seen = new Map<string, number[]>();
+    for (const r of s.itemRows.all({ id: playlistId })) {
+      if (r.external_id === null || r.seen_at === null) continue;
+      const list = seen.get(r.external_id);
+      if (list) list.push(r.seen_at);
+      else seen.set(r.external_id, [r.seen_at]);
+    }
     s.deleteItems.run({ id: playlistId });
     items.forEach((it, pos) =>
       s.insertItem.run({
@@ -262,6 +277,7 @@ export function replacePlaylistItems(
         externalId: it.externalId,
         itemId: it.itemId,
         addedAt: it.addedAt,
+        seenAt: seen.get(it.externalId)?.shift() ?? now,
       }),
     );
     s.markSynced.run({ id: playlistId, snapshot, at: now });
@@ -305,6 +321,7 @@ export function playlistItemRows(db: Database, id: number): PlaylistItemRow[] {
       externalId: r.external_id ?? "",
       itemId: r.provider_item_id,
       addedAt: r.added_at,
+      seenAt: r.seen_at,
     }));
 }
 

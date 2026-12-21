@@ -6,6 +6,7 @@ import {
   journal,
   listGroups,
   markUndone,
+  unconfirmGroup,
   pruneGroups,
   restoreGroupBase,
   runEntries,
@@ -257,16 +258,21 @@ export class SyncService {
     return this.#lock(async () => {
       const { db, log, puller } = this.#d;
       const runId = lastRun(db);
-      if (!runId) return { runId: null, reverted: 0, failed: [] };
+      if (!runId) return { runId: null, reverted: 0, failed: [], paused: [] };
       const undoId = `undo:${runId}`;
       const entries = runEntries(db, runId).reverse();
-      const view: UndoView = { runId, reverted: 0, failed: [] };
+      const view: UndoView = { runId, reverted: 0, failed: [], paused: [] };
       const touched = new Map<number, AccountProvider>();
       for (const e of entries) {
         try {
           if (e.op === "base") {
             const b = e.payload as BasePayload;
             restoreGroupBase(db, b.groupId, b.base, b.baseAt);
+            // A mirror converges whatever base it gets: syncing again on its own would write the reverted changes
+            // back (or new ones nobody chose). The group waits for the user to review its next plan instead.
+            unconfirmGroup(db, b.groupId);
+            const name = getGroup(db, b.groupId)?.name;
+            if (name !== undefined) view.paused.push(name);
             view.reverted++;
             continue;
           }
@@ -280,6 +286,11 @@ export class SyncService {
                 (r) => r.externalId === p.externalId,
               );
               const last = rows.at(-1);
+              // Without row ids the provider removes every row of the item, the user's own copy included.
+              if (rows.length > 1 && !last?.itemId)
+                throw new Error(
+                  "the track is in the playlist more than once; remove the added copy by hand",
+                );
               await provider.playlistRemove(e.target, [
                 rows.length > 1 && last?.itemId
                   ? { id: p.externalId, itemId: last.itemId }
@@ -323,7 +334,7 @@ export class SyncService {
         const row = getPlaylist(db, playlistId);
         if (row) await puller.refreshPlaylist(provider, row).catch(() => false);
       }
-      markUndone(db, runId);
+      markUndone(db, runId, this.#now());
       return view;
     });
   }

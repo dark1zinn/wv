@@ -1,5 +1,6 @@
 import { defineCommand } from "citty";
 import type { RpcClient } from "../../ipc/client.ts";
+import type { Params } from "../../ipc/schema.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -19,9 +20,17 @@ export const like = (ctx: CliContext, on: boolean) =>
       const query = args._.join(" ").trim();
       return withDaemon(ctx, async (client) => {
         const hit = query ? await resolveQuery(ctx, client, query, ["track"]) : undefined;
+        let target: Params<"library.like">["target"];
+        if (hit) {
+          const t = hitTarget(hit);
+          // resolveQuery was limited to tracks.
+          if ("kind" in t && t.kind === "track") target = { kind: "track", id: t.id };
+          else if ("ref" in t) target = { ref: t.ref };
+          else throw new CliError(`"${query}" isn't a track`, Exit.usage);
+        }
         const r = await client.call(
           "library.like",
-          hit ? { on, target: hitTarget(hit) } : { on, current: true },
+          target ? { on, target } : { on, current: true },
         );
         const verb = on ? "liked" : "unliked";
         const done = r.services

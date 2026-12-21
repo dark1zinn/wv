@@ -1,5 +1,4 @@
 import type { Database } from "bun:sqlite";
-import { kvGet, kvSet } from "./kv.ts";
 import type { AccountService } from "./playlists.ts";
 
 /**
@@ -155,6 +154,11 @@ export function restoreGroupBase(
     at,
     id,
   );
+}
+
+/** The group's next write needs the user's approval again (after `wv sync undo` reverted a run of it). */
+export function unconfirmGroup(db: Database, id: number): void {
+  db.query("UPDATE playlist_groups SET confirmed_at = NULL WHERE id = ?").run(id);
 }
 
 export function confirmGroup(db: Database, id: number, at: number): void {
@@ -332,28 +336,15 @@ interface JournalDbRow {
   at: number;
 }
 
-const UNDONE_KV = "sync.undone";
-
-/** Runs already undone, newest last (bounded). */
-function undoneRuns(db: Database): string[] {
-  try {
-    const v: unknown = JSON.parse(kvGet(db, UNDONE_KV) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
 /** The newest run that hasn't been undone. Undo runs (`undo:` ids) are journaled too but never undone themselves. */
 export function lastRun(db: Database): string | null {
   return (
     db
-      .query<{ run_id: string }, [string]>(
-        `SELECT run_id FROM sync_log WHERE run_id NOT LIKE 'undo:%'
-           AND run_id NOT IN (SELECT value FROM json_each(?))
+      .query<{ run_id: string }, []>(
+        `SELECT run_id FROM sync_log WHERE run_id NOT LIKE 'undo:%' AND undone_at IS NULL
          ORDER BY id DESC LIMIT 1`,
       )
-      .get(JSON.stringify(undoneRuns(db)))?.run_id ?? null
+      .get()?.run_id ?? null
   );
 }
 
@@ -375,8 +366,6 @@ export function runEntries(db: Database, runId: string): JournalEntry[] {
 }
 
 /** Remember a run as undone, so the next undo reverts the run before it. */
-export function markUndone(db: Database, runId: string): void {
-  const list = undoneRuns(db);
-  if (!list.includes(runId)) list.push(runId);
-  kvSet(db, UNDONE_KV, JSON.stringify(list.slice(-100)));
+export function markUndone(db: Database, runId: string, at: number): void {
+  db.query("UPDATE sync_log SET undone_at = ? WHERE run_id = ?").run(at, runId);
 }

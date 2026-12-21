@@ -182,7 +182,12 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     emit: (topic, params) => server.broadcast(topic, params),
     onAuthError: (p, e) => auth.authFailed(p.id, e),
   });
-  const links = new LinkResolver({ db, log: log.child({ mod: "links" }) });
+  const links = new LinkResolver({
+    db,
+    log: log.child({ mod: "links" }),
+    // Merges only happen while syncing, after the player below exists.
+    onMerge: (keep, drop) => player.retargetTrack(drop, keep),
+  });
   const groupSync = new GroupSync({
     db,
     log: log.child({ mod: "groups" }),
@@ -441,6 +446,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       if (getTracks(db, [p.keep, p.drop]).length !== 2)
         throw new RpcError(RpcCode.NOT_FOUND, "both tracks must exist");
       mergeTracks(db, p.keep, p.drop);
+      player.retargetTrack(p.drop, p.keep);
       return { trackId: p.keep };
     },
     "match.split": (p) => {
