@@ -100,8 +100,11 @@ export async function main(
 
   // `wv daemon [--foreground]` runs the daemon itself; `wv daemon <sub>` goes through the CLI below.
   if (rest[0] === "daemon" && rest.slice(1).every((a) => a === "--foreground")) {
+    // Lazy: CLI commands never load the daemon's modules.
     const { runDaemon } = await import("../daemon/main.ts");
-    return runDaemon({ paths, foreground: rest.includes("--foreground") });
+    const code = await runDaemon({ paths, foreground: rest.includes("--foreground") });
+    // Watchers, workers or a wedged engine could keep the event loop alive; the daemon is done either way.
+    process.exit(code);
   }
 
   if (rest[0] === "--version" || rest[0] === "-V") {

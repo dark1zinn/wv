@@ -130,13 +130,23 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const { promise: exited, resolve: exit } = Promise.withResolvers<number>();
   let shuttingDown: Promise<void> | null = null;
   const shutdown = (reason: string) => {
+    // Every step runs and the exit code always settles, so a failing step can't leave a half-closed daemon.
     shuttingDown ??= (async () => {
       log.info("shutting down", { reason });
-      await player.shutdown().catch((e) => log.error("player shutdown failed", { error: e }));
-      await library?.close().catch((e) => log.error("library close failed", { error: e }));
-      server.close();
-      db.close();
-      exit(0);
+      let code = 0;
+      const step = async (name: string, fn: () => unknown) => {
+        try {
+          await fn();
+        } catch (e) {
+          code = 1;
+          log.error(`${name} failed during shutdown`, { error: e });
+        }
+      };
+      await step("player", () => player.shutdown());
+      await step("library", () => library?.close());
+      await step("server", () => server.close());
+      await step("database", () => db.close());
+      exit(code);
     })();
     return shuttingDown;
   };
