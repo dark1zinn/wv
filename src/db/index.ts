@@ -1,4 +1,4 @@
-import { Database } from "bun:sqlite";
+import { Database, SQLiteError } from "bun:sqlite";
 import { mkdirSync, renameSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Logger } from "../core/log.ts";
@@ -12,7 +12,6 @@ const PRAGMAS = [
   "PRAGMA journal_mode = WAL",
   "PRAGMA synchronous = NORMAL",
   "PRAGMA foreign_keys = ON",
-  "PRAGMA busy_timeout = 5000",
   "PRAGMA temp_store = MEMORY",
   "PRAGMA mmap_size = 268435456",
 ];
@@ -43,36 +42,49 @@ export function migrate(db: Database): { from: number; to: number } {
 
 export interface OpenDbOptions {
   log: Logger;
-  /** Run `PRAGMA quick_check` and move a corrupt file aside (PLAN §23). Default true. */
+  /**
+   * Run `PRAGMA quick_check` and move a corrupt file aside (PLAN §23). Only the daemon's startup connection may
+   * set this: renaming the files under another open connection would split writers across two databases.
+   */
   check?: boolean;
   readonly?: boolean;
+  /** How long to wait for another connection's lock. Default 5000 ms. */
+  busyTimeoutMs?: number;
+}
+
+/** Error codes that mean the file itself is damaged, as opposed to busy/locked/IO trouble. */
+const CORRUPT_CODES: Record<string, true> = { SQLITE_CORRUPT: true, SQLITE_NOTADB: true };
+
+/** Returns why the database is corrupt, or null when it's fine. Other errors (busy, IO) propagate. */
+function corruption(db: Database): string | null {
+  try {
+    const rows = db.query<{ quick_check: string }, []>("PRAGMA quick_check").all();
+    const result = rows.map((r) => r.quick_check).join("; ");
+    return result === "ok" ? null : result;
+  } catch (e) {
+    if (e instanceof SQLiteError && CORRUPT_CODES[e.code ?? ""]) return e.message;
+    throw e;
+  }
 }
 
 function configure(db: Database) {
   for (const p of PRAGMAS) db.run(p);
 }
 
-function quickCheck(db: Database): string {
-  const rows = db.query<{ quick_check: string }, []>("PRAGMA quick_check").all();
-  return rows.map((r) => r.quick_check).join("; ");
-}
-
 export function openDb(file: string, opts: OpenDbOptions): Database {
   if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  const busy = `PRAGMA busy_timeout = ${Math.trunc(opts.busyTimeoutMs ?? 5000)}`;
   if (opts.readonly) {
     const db = new Database(file, { readonly: true });
-    db.run("PRAGMA busy_timeout = 5000");
+    db.run(busy);
     return db;
   }
   let db = new Database(file, { create: true, strict: true });
-  if (opts.check !== false && file !== ":memory:") {
-    let result: string;
-    try {
-      result = quickCheck(db);
-    } catch (e) {
-      result = (e as Error).message;
-    }
-    if (result !== "ok") {
+  // Before anything else touches the file, so a checkpoint in another connection waits instead of failing.
+  db.run(busy);
+  if (opts.check && file !== ":memory:") {
+    const result = corruption(db);
+    if (result !== null) {
       db.close();
       const backup = `${file}.corrupt-${Date.now()}`;
       for (const suffix of ["", "-wal", "-shm"]) {
@@ -87,6 +99,7 @@ export function openDb(file: string, opts: OpenDbOptions): Database {
         result,
       });
       db = new Database(file, { create: true, strict: true });
+      db.run(busy);
     }
   }
   configure(db);

@@ -54,6 +54,25 @@ test("cascades provider links when a canonical track is deleted", () => {
   expect(db.query("SELECT * FROM track_links").all()).toEqual([]);
 });
 
+test("a busy database is never mistaken for a corrupt one", () => {
+  const dir = tmp();
+  const file = join(dir, "wv.db");
+  openDb(file, { log: nullLogger }).close();
+  // An exclusive-mode WAL writer locks every other connection out until it closes.
+  const holder = new Database(file);
+  holder.run("PRAGMA locking_mode = EXCLUSIVE");
+  holder.run("BEGIN EXCLUSIVE");
+  holder.run("INSERT INTO kv(key, value) VALUES ('k', 'v')");
+  try {
+    expect(() => openDb(file, { log: nullLogger, check: true, busyTimeoutMs: 20 })).toThrow(/locked|busy/i);
+    expect(readdirSync(dir).some((f) => f.includes("corrupt"))).toBe(false);
+  } finally {
+    holder.run("COMMIT");
+    holder.close();
+  }
+  expect(userVersion(openDb(file, { log: nullLogger, check: true }))).toBe(SCHEMA_VERSION);
+});
+
 test("refuses a database from a newer wv", () => {
   const db = new Database(":memory:");
   db.run(`PRAGMA user_version = ${SCHEMA_VERSION + 1}`);
@@ -64,7 +83,7 @@ test("moves a corrupt database aside and starts fresh", () => {
   const dir = tmp();
   const file = join(dir, "wv.db");
   writeFileSync(file, "this is not a sqlite database".repeat(200));
-  const db = openDb(file, { log: nullLogger });
+  const db = openDb(file, { log: nullLogger, check: true });
   expect(userVersion(db)).toBe(SCHEMA_VERSION);
   expect(readdirSync(dir).some((f) => f.startsWith("wv.db.corrupt-"))).toBe(true);
   expect(existsSync(file)).toBe(true);
