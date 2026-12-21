@@ -376,3 +376,40 @@ describe("Resolver", () => {
     expect(streams.calls).toEqual(["v1"]);
   });
 });
+
+describe("Resolver.videoCandidates (downloads)", () => {
+  test("only confident videos no other track owns; nothing is linked until one downloads", async () => {
+    const c = catalog();
+    const mine = c.importTrack({
+      ...song("sp1", "Voyager", "Daft Punk", 227_000),
+      provider: "spotify",
+    });
+    const other = c.importTrack(song("taken", "Voyager (Live)", "Daft Punk", 227_000));
+    yt.results = [
+      scored(song("taken", "Voyager", "Daft Punk", 227_000), 0.95),
+      scored(song("good", "Voyager", "Daft Punk", 227_000), 0.9),
+      scored(song("flagged", "Voyager", "Daft Punk", 227_000), 0.6),
+    ];
+    const r = resolver();
+    const list = await r.videoCandidates(mine);
+    expect(list.map((x) => x.videoId)).toEqual(["good"]);
+    expect(linksForTrack(db, mine, "ytmusic")).toEqual([]);
+    expect(linksForTrack(db, other, "ytmusic").map((l) => l.externalId)).toEqual(["taken"]);
+    r.confirmVideo(mine, list[0]!);
+    expect(linksForTrack(db, mine, "ytmusic")).toEqual([
+      expect.objectContaining({ externalId: "good", method: "matcher", confidence: 0.9 }),
+    ]);
+  });
+
+  test("an album import fills the track number an earlier import didn't know", () => {
+    const c = catalog();
+    const id = c.importTrack(song("v1", "One More Time", "Daft Punk", 320_000));
+    expect(getTracks(db, [id])[0]?.trackNo).toBeNull();
+    c.importTrack(
+      song("v1", "One More Time", "Daft Punk", 320_000, {
+        album: { name: "Discovery", trackNo: 1, discNo: 1 },
+      }),
+    );
+    expect(getTracks(db, [id])[0]).toMatchObject({ trackNo: 1, discNo: 1 });
+  });
+});

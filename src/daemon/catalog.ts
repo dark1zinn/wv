@@ -4,6 +4,7 @@ import { type MatchTarget, scoreCandidate, THRESHOLDS } from "../core/match/scor
 import {
   albumTrackIds,
   artistTrackIds,
+  fillTrackNumbers,
   getTracks,
   insertProviderTrack,
   similarTracks,
@@ -72,9 +73,13 @@ export class Catalog {
     const db = this.#db;
     return db.transaction(() => {
       const existing = linkByExternalId(db, t.provider, t.id);
-      if (existing) return existing.trackId;
+      if (existing) {
+        fillTrackNumbers(db, existing.trackId, t);
+        return existing.trackId;
+      }
       const now = this.#now();
       const link = (trackId: number, method: "exact" | "isrc" | "matcher", confidence: number) => {
+        fillTrackNumbers(db, trackId, t);
         upsertLink(
           db,
           {

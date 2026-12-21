@@ -28,6 +28,7 @@ import {
 import { getTracks, type TrackView } from "../db/repo/library.ts";
 import { getLyrics, lyricsStale, putLyrics } from "../db/repo/lyrics.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
+import type { Resolver } from "./resolve.ts";
 import type {
   DownloadEnqueueView,
   DownloadFormat,
@@ -103,10 +104,7 @@ export interface DownloadServiceOptions {
   partialDir: string;
   artDir: string;
   ytdlpCacheDir?: string;
-  resolver: {
-    videoCandidates(trackId: number): Promise<{ videoId: string; automatic: boolean }[]>;
-    dropVideo(videoId: string): void;
-  };
+  resolver: Pick<Resolver, "videoCandidates" | "confirmVideo" | "dropVideo">;
   /** yt-dlp and ffmpeg; throws `DEPENDENCY_MISSING` when one is absent. */
   tools: () => Promise<DownloadTools>;
   runner: DownloadRunner;
@@ -153,7 +151,8 @@ export class DownloadService {
     const { db, log } = this.#o;
     const orphans = orphanedDownloads(db);
     for (const o of orphans) {
-      if (o.pid !== null) await (this.#o.killOrphan ?? killOrphanYtdlp)(o.pid);
+      if (o.pid !== null)
+        await (this.#o.killOrphan ?? ((pid) => killOrphanYtdlp(pid, this.#o.partialDir)))(o.pid);
       requeueDownload(db, o.id, { nextAt: null, refund: true }, this.#now());
     }
     if (orphans.length > 0)
@@ -297,6 +296,7 @@ export class DownloadService {
           progress: (p) => this.#progress(live, p),
           spawned: (pid) => setDownloadPid(db, row.id, pid),
         });
+        this.#o.resolver.confirmVideo(track.id, c);
         this.#finished(live, track, done);
         return;
       } catch (e) {
@@ -306,7 +306,8 @@ export class DownloadService {
           track: track.id,
           video: c.videoId,
         });
-        if (c.automatic) this.#o.resolver.dropVideo(c.videoId);
+        // A fresh candidate was never linked; a dead automatic link goes.
+        if (c.automatic && !c.match) this.#o.resolver.dropVideo(c.videoId);
       }
     }
     throw lastUnavailable ?? new RpcError(RpcCode.NOT_FOUND, "no YouTube Music video to download");
@@ -555,14 +556,16 @@ function permanent(e: unknown, kind: string | undefined): boolean {
 }
 
 /**
- * Kill the process group of a yt-dlp a crashed daemon started. The pid may have been reused since: only kill it when
- * it still is yt-dlp (Linux `/proc`; elsewhere the requeued job's yt-dlp just resumes next to it).
+ * Kill the process group of a yt-dlp a crashed daemon started. The pid may have been reused since (a reboot, a long
+ * downtime): only kill it when it still is a yt-dlp writing into our partial dir (Linux `/proc`; elsewhere the
+ * requeued job's yt-dlp just resumes next to it).
  */
-async function killOrphanYtdlp(pid: number): Promise<void> {
+async function killOrphanYtdlp(pid: number, partialDir: string): Promise<void> {
   const cmdline = `/proc/${pid}/cmdline`;
   if (!existsSync(cmdline)) return;
   try {
-    if (!readFileSync(cmdline, "utf8").includes("yt-dlp")) return;
+    const argv = readFileSync(cmdline, "utf8");
+    if (!argv.includes("yt-dlp") || !argv.includes(partialDir)) return;
     process.kill(-pid, "SIGKILL");
   } catch {
     try {

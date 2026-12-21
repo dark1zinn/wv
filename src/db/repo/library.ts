@@ -631,6 +631,29 @@ export function removeLocalFile(db: Database, path: string): boolean {
   return true;
 }
 
+/** Delete a track nothing references any more (no file, link, like or playlist row). Returns whether it went. */
+export function dropTrackIfUnused(db: Database, id: number): boolean {
+  const s = stmts(db);
+  if (s.trackReferenced.get({ id })?.used) return false;
+  s.ftsDelete.run({ id });
+  s.deleteTrack.run({ id });
+  return true;
+}
+
+/**
+ * A provider seen again for an existing canonical track may know what the first import didn't: fill a missing
+ * track/disc number (album imports after a like or a search hit). Known values are never overwritten.
+ */
+export function fillTrackNumbers(db: Database, id: number, t: ProviderTrack): void {
+  const trackNo = t.album?.trackNo ?? null;
+  const discNo = t.album?.discNo ?? null;
+  if (trackNo === null && discNo === null) return;
+  db.query(
+    `UPDATE tracks SET track_no = COALESCE(track_no, ?1), disc_no = COALESCE(disc_no, ?2)
+     WHERE id = ?3 AND (track_no IS NULL OR disc_no IS NULL)`,
+  ).run(trackNo, discNo, id);
+}
+
 /** Drop albums without tracks, then artists nobody references. */
 export function pruneOrphans(db: Database): void {
   const s = stmts(db);

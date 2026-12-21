@@ -1,5 +1,6 @@
 import type { Database } from "bun:sqlite";
 import type { DownloadFormat, DownloadStatus } from "../../ipc/protocol.ts";
+import { dropTrackIfUnused, pruneOrphans } from "./library.ts";
 
 /** Durable download jobs (PLAN §9.4, §12): the daemon's queue survives restarts and crashes. */
 
@@ -285,8 +286,14 @@ export interface OwnedFile {
   rgTrackGain: number | null;
 }
 
-/** Record a file wv downloaded (owned: wv may replace or delete it; the scan keeps its track). */
+/**
+ * Record a file wv downloaded (owned: wv may replace or delete it; the scan keeps its track). A scan that reached the
+ * file first (between the move and this call) created a track from its tags: the canonical one replaces it.
+ */
 export function addOwnedFile(db: Database, f: OwnedFile): void {
+  const scanned = db
+    .query<{ track_id: number | null }, [string]>("SELECT track_id FROM local_files WHERE path = ?")
+    .get(f.path)?.track_id;
   db.query(
     `INSERT INTO local_files (track_id, path, format, bitrate, size, mtime, quick_hash, owned, rg_track_gain)
      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
@@ -303,4 +310,5 @@ export function addOwnedFile(db: Database, f: OwnedFile): void {
     f.quickHash,
     f.rgTrackGain,
   );
+  if (scanned != null && scanned !== f.trackId && dropTrackIfUnused(db, scanned)) pruneOrphans(db);
 }

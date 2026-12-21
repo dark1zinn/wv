@@ -6,7 +6,13 @@ import { nullLogger } from "../../../src/core/log.ts";
 import { Catalog } from "../../../src/daemon/catalog.ts";
 import { type DownloadRunner, DownloadService } from "../../../src/daemon/downloads.ts";
 import { openDb } from "../../../src/db/index.ts";
-import { downloadCounts, getDownload, listDownloads } from "../../../src/db/repo/downloads.ts";
+import {
+  addOwnedFile,
+  downloadCounts,
+  getDownload,
+  listDownloads,
+} from "../../../src/db/repo/downloads.ts";
+import { getTracks, type ScannedFile, upsertScannedFile } from "../../../src/db/repo/library.ts";
 import { RpcCode, RpcError } from "../../../src/ipc/errors.ts";
 import type { Notifications } from "../../../src/ipc/protocol.ts";
 import type { ProviderTrack } from "../../../src/providers/types.ts";
@@ -100,6 +106,7 @@ function service(
         { videoId: `v${id}b`, automatic: true },
       ],
       dropVideo: (v) => s.dropped.push(v),
+      confirmVideo: () => {},
     },
     tools: async () => ({
       ytdlp: { bin: "yt-dlp", runtime: { kind: "none" } },
@@ -227,6 +234,7 @@ describe("DownloadService", () => {
           throw new RpcError(RpcCode.NOT_FOUND, "no confident YouTube Music match");
         },
         dropVideo: () => {},
+        confirmVideo: () => {},
       },
     });
     await svc.start();
@@ -317,6 +325,56 @@ describe("DownloadService", () => {
     expect(perTrack.every((r) => r.n === 1)).toBe(true);
     // The interrupted jobs weren't charged an attempt for the crash.
     expect(listDownloads(s.db, { status: ["done"] }).every((r) => r.attempts === 1)).toBe(true);
+  });
+
+  test("a scan never rewrites a downloaded track, and a scan that got there first loses its track", () => {
+    const s = setup({ tracks: 1 });
+    const canonical = s.ids[0]!;
+    const scanned = (title: string): ScannedFile => ({
+      path: "/music/Artist/Album/01 - Song 1.opus",
+      size: 1000,
+      mtimeMs: 5,
+      quickHash: "h",
+      format: "opus",
+      bitrate: 128_000,
+      durationMs: 200_000,
+      title,
+      artists: ["Someone Else"],
+      album: "Other Album",
+      albumArtist: null,
+      year: null,
+      trackNo: null,
+      discNo: null,
+      isrc: null,
+      rgTrackGain: null,
+    });
+    // The scan's watcher reached the new file before the download was recorded: it made its own track.
+    const stray = upsertScannedFile(s.db, scanned("Song 1"), 1);
+    expect(stray).not.toBe(canonical);
+    addOwnedFile(s.db, {
+      trackId: canonical,
+      path: "/music/Artist/Album/01 - Song 1.opus",
+      format: "opus",
+      bitrate: 128_000,
+      size: 1000,
+      mtimeMs: 5,
+      quickHash: "h",
+      rgTrackGain: -6,
+    });
+    expect(getTracks(s.db, [stray])).toEqual([]);
+    // A full rescan with different tags refreshes the file, not the canonical track or its album art.
+    expect(upsertScannedFile(s.db, scanned("Edited Title"), 2)).toBe(canonical);
+    expect(getTracks(s.db, [canonical])[0]).toMatchObject({
+      title: "Song 1",
+      artists: ["Artist"],
+      album: "Album",
+    });
+    const art = s.db
+      .query<{ art_url: string }, [number]>(
+        "SELECT a.art_url FROM tracks t JOIN albums a ON a.id = t.album_id WHERE t.id = ?",
+      )
+      .get(canonical);
+    expect(art?.art_url).toBe("https://img.example/al1.jpg");
   });
 
   test("auto_download_liked queues liked tracks without a file or an earlier job", async () => {

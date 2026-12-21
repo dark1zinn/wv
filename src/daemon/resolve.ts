@@ -6,6 +6,7 @@ import { getTracks, type TrackView } from "../db/repo/library.ts";
 import {
   deleteLink,
   dropCachedStream,
+  linkByExternalId,
   getCachedStream,
   linksForTrack,
   putCachedStream,
@@ -48,6 +49,14 @@ export function isProviderWide(e: RpcError): boolean {
     return true;
   const data = e.data as { scope?: unknown } | undefined;
   return e.code === RpcCode.PROVIDER_ERROR && data?.scope === "provider";
+}
+
+/** A video to download for a track; `match` is set for a fresh matcher candidate that isn't linked yet. */
+export interface VideoCandidate {
+  videoId: string;
+  /** Linked by wv itself (not manual/pinned): a dead one may be dropped. */
+  automatic: boolean;
+  match?: { confidence: number; kind: string | null };
 }
 
 export interface Resolution {
@@ -105,11 +114,12 @@ export class Resolver {
   }
 
   /**
-   * YouTube Music videos to download for a track, best first: its links, else fresh matcher candidates (which get
-   * linked). Downloads keep a file for good, so only confident ones count: no flagged (0.55–0.72) matches.
+   * YouTube Music videos to download for a track, best first: its links, else fresh matcher candidates. Downloads
+   * keep a file for good, so only confident ones count (no flagged 0.55–0.72 matches), and a video another track is
+   * linked to is that track's, never this one's. A candidate is linked only once it downloads (`confirmVideo`).
    */
-  async videoCandidates(trackId: number): Promise<{ videoId: string; automatic: boolean }[]> {
-    const { db, log } = this.#o;
+  async videoCandidates(trackId: number): Promise<VideoCandidate[]> {
+    const { db } = this.#o;
     const track = getTracks(db, [trackId])[0];
     if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
     const linked = linksForTrack(db, trackId, "ytmusic").filter(
@@ -133,7 +143,11 @@ export class Resolver {
       scored.map((c) => ({ externalId: c.candidate.id, score: c.score, features: c.features })),
       now,
     );
-    const good = scored.filter((c) => c.score >= THRESHOLDS.play);
+    const good = scored.filter((c) => {
+      if (c.score < THRESHOLDS.play) return false;
+      const owner = linkByExternalId(db, "ytmusic", c.candidate.id);
+      return !owner || owner.trackId === trackId;
+    });
     if (good.length === 0) {
       const best = scored[0];
       throw new RpcError(
@@ -143,26 +157,33 @@ export class Resolver {
           : `YouTube Music has nothing like "${track.title}"`,
       );
     }
-    for (const c of good) {
-      upsertLink(
-        db,
-        {
-          trackId,
-          provider: "ytmusic",
-          externalId: c.candidate.id,
-          kind: c.candidate.kind ?? null,
-          method: "matcher",
-          confidence: c.score,
-        },
-        now,
-      );
-    }
-    log.info("matched track on YouTube Music for download", {
+    return good.map((c) => ({
+      videoId: c.candidate.id,
+      automatic: true,
+      match: { confidence: c.score, kind: c.candidate.kind ?? null },
+    }));
+  }
+
+  /** A matched candidate downloaded fine: it's the track's video from now on (playback uses it too). */
+  confirmVideo(trackId: number, c: VideoCandidate): void {
+    if (!c.match) return;
+    upsertLink(
+      this.#o.db,
+      {
+        trackId,
+        provider: "ytmusic",
+        externalId: c.videoId,
+        kind: c.match.kind,
+        method: "matcher",
+        confidence: c.match.confidence,
+      },
+      this.#now(),
+    );
+    this.#o.log.info("matched track on YouTube Music for download", {
       track: trackId,
-      video: good[0]!.candidate.id,
-      score: Math.round(good[0]!.score * 1000) / 1000,
+      video: c.videoId,
+      score: Math.round(c.match.confidence * 1000) / 1000,
     });
-    return good.map((c) => ({ videoId: c.candidate.id, automatic: true }));
   }
 
   /** A video turned out unavailable: an automatic link to it is dead. */
