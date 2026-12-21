@@ -346,6 +346,25 @@ describe("Player with streams", () => {
     expect(engine.calls.filter((c) => c.startsWith("load"))).toHaveLength(2);
   });
 
+  test("while the next item resolves, status shows it from 0 with its own duration", async () => {
+    const r = new FakeResolver();
+    const p = makePlayer(defaultConfig.playback, r);
+    await p.play({ trackIds: ids });
+    engine.setState({ durationMs: 321_000 });
+    engine.emit({ type: "position", positionMs: 40_000 });
+    db.run("UPDATE tracks SET duration_ms = 212000 WHERE id = ?", [ids[1]!]);
+    const gate = Promise.withResolvers<void>();
+    r.gates[ids[1]!] = gate.promise;
+    const next = p.next();
+    await settle();
+    // The old item still reports positions; they don't belong to the new one.
+    engine.emit({ type: "position", positionMs: 41_000 });
+    expect(p.snapshot()).toMatchObject({ index: 1, positionMs: 0, durationMs: 212_000 });
+    expect(p.snapshot().track?.title).toBe("Song 2");
+    gate.resolve();
+    await next;
+  });
+
   test("a newer load wins over one still resolving", async () => {
     const r = new FakeResolver();
     const p = makePlayer(defaultConfig.playback, r);

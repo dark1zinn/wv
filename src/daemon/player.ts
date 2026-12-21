@@ -235,11 +235,15 @@ export class Player {
     switch (e.type) {
       case "state":
         this.#engineState = e.state;
-        this.#positionMs = e.state.positionMs;
-        this.#sampledAt = this.#now();
+        // While the cursor sits on an item still resolving, the engine still reports the previous one.
+        if (this.#cursorOnLoaded()) {
+          this.#positionMs = e.state.positionMs;
+          this.#sampledAt = this.#now();
+        }
         this.#emitState();
         break;
       case "position":
+        if (!this.#cursorOnLoaded()) break;
         this.#positionMs = e.positionMs;
         this.#sampledAt = this.#now();
         this.#o.emit("player.position", {
@@ -366,6 +370,9 @@ export class Player {
     fresh?: boolean;
   }): Promise<RpcError[]> {
     const seq = ++this.#loadSeq;
+    // The cursor already moved: report the new item from its start position while its source resolves.
+    this.#positionMs = opts.startMs ?? 0;
+    this.#sampledAt = this.#now();
     const engine = await this.#ensureEngine();
     await this.#dropPreload();
     const errors: RpcError[] = [];
@@ -523,11 +530,13 @@ export class Player {
     return cur ? (getTracks(this.#o.db, [cur.trackId])[0] ?? null) : null;
   }
 
+  #cursorOnLoaded(): boolean {
+    return this.#loadedUid !== null && this.#queue.current?.uid === this.#loadedUid;
+  }
+
   /** How the current item plays, when it is the one loaded. */
   #currentResolution(): Resolution | null {
-    return this.#loadedUid !== null && this.#queue.current?.uid === this.#loadedUid
-      ? this.#loaded
-      : null;
+    return this.#cursorOnLoaded() ? this.#loaded : null;
   }
 
   snapshot(): PlayerSnapshot {
@@ -536,10 +545,9 @@ export class Player {
       status: this.status(),
       track: track && trackInfo(track, this.#currentResolution()),
       positionMs: Math.round(this.#positionMs),
-      durationMs:
-        this.#loadedUid !== null
-          ? (this.#engineState?.durationMs ?? track?.durationMs ?? null)
-          : (track?.durationMs ?? null),
+      durationMs: this.#cursorOnLoaded()
+        ? (this.#engineState?.durationMs ?? track?.durationMs ?? null)
+        : (track?.durationMs ?? null),
       volume: this.#volume,
       muted: this.#muted,
       shuffle: this.#queue.shuffle,
