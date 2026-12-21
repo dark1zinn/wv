@@ -17,6 +17,8 @@ import { createWorkerClient, type WorkerClient, WorkerError } from "../workers/r
  */
 
 const RESTART_WINDOW_MS = 5 * 60_000;
+/** A worker call may make a few rate-limited InnerTube requests; anything slower is a stalled connection. */
+const CALL_TIMEOUT_MS = 20_000;
 const MAX_RESTARTS = 5;
 /** Recently seen tracks, so playing a search hit doesn't need another lookup. */
 const TRACK_CACHE = 500;
@@ -78,10 +80,25 @@ export class YtMusicService implements YtMusicApi {
     method: M,
     params: MatchApi[M]["params"],
   ): Promise<MatchApi[M]["result"]> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(
+            new RpcError(RpcCode.PROVIDER_ERROR, "YouTube Music didn't answer in time", {
+              provider: "ytmusic",
+              scope: "provider",
+            }),
+          ),
+        CALL_TIMEOUT_MS,
+      );
+    });
     try {
-      return await this.#spawn().call(method, params);
+      return await Promise.race([this.#spawn().call(method, params), timeout]);
     } catch (e) {
       throw toRpcError(e);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
