@@ -258,6 +258,26 @@ describe("AuthManager logins", () => {
     expect(h.ytCookies).toHaveLength(2);
   });
 
+  test("cookies rotated by yt-dlp replace the stored login; other domains are dropped", async () => {
+    const yt: Cookie[] = ["SAPISID", "__Secure-3PAPISID", "SID", "HSID", "SSID"].map((name) => ({
+      ...SP_DC,
+      name,
+      domain: ".youtube.com",
+    }));
+    const h = harness({ browserCookies: yt });
+    const v = await h.auth.begin({ provider: "ytmusic", env: {} });
+    await h.auth.poll(v.loginId, 1000);
+    const rotated = [
+      ...yt.map((c) => (c.name === "SID" ? { ...c, value: "rotated" } : c)),
+      { ...SP_DC, name: "NID", domain: ".google.com" },
+    ];
+    await h.auth.cookiesRotated("ytmusic", rotated);
+    const stored = JSON.parse(h.secrets.data["ytmusic:cookies"]!) as Cookie[];
+    expect(stored.find((c) => c.name === "SID")?.value).toBe("rotated");
+    expect(stored.some((c) => c.domain === ".google.com")).toBe(false);
+    expect(h.ytCookies.at(-1)).toEqual(stored);
+  });
+
   test("paste and browser logins aren't re-imported", async () => {
     const h = harness();
     const v = await h.auth.begin({
@@ -379,6 +399,15 @@ describe("AuthManager state", () => {
     await h.auth.logout("spotify-api");
     expect(listPlaylists(h.db, "spotify")).toHaveLength(0);
     expect(h.secrets.data).toEqual({});
+  });
+
+  test("YouTube Music without a login is anonymous, not broken", async () => {
+    const h = harness();
+    await h.auth.init();
+    const v = h.auth.view("ytmusic");
+    expect(v.state).toBe("anonymous");
+    expect(v.roles).toEqual(["metadata", "source"]);
+    expect(h.auth.view("spotify-web").state).toBe("needs-login");
   });
 
   test("ytmusic logout drops the cookies from the session and the stream resolver", async () => {

@@ -110,8 +110,11 @@ export interface ScanResultView {
   durationMs: number;
 }
 
-/** Auth state of one account provider (PLAN §6.6 `wv accounts`). */
-export type AuthState = "ok" | "expiring" | "needs-login" | "error" | "disabled";
+/**
+ * Auth state of one account provider (PLAN §6.6 `wv accounts`). `anonymous`: no login, and the provider still works
+ * without one (YouTube Music search and streaming).
+ */
+export type AuthState = "ok" | "expiring" | "anonymous" | "needs-login" | "error" | "disabled";
 
 export interface ProviderView {
   id: AccountProviderName;

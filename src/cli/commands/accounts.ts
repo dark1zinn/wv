@@ -39,6 +39,7 @@ const PASTE_PROMPT: Record<AccountProviderName, string> = {
 const STATE_GLYPH: Record<ProviderView["state"], StatusKind> = {
   ok: "ok",
   expiring: "warn",
+  anonymous: "info",
   "needs-login": "info",
   error: "error",
   disabled: "info",

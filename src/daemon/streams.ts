@@ -50,6 +50,8 @@ export interface StreamServiceOptions {
   cacheDir?: string;
   /** tmpfs dir (`$XDG_RUNTIME_DIR/wv`) for the cookie jar that exists only while a yt-dlp resolve runs (PLAN §6.6). */
   runtimeDir: string;
+  /** YouTube rotated session cookies during a resolve; the owner stores the new set (the old one stops working). */
+  onCookiesRotated?: (cookies: Cookie[]) => void;
   now?: () => number;
   /** Injected for tests. */
   run?: typeof resolveStream;
@@ -151,7 +153,12 @@ export class StreamService implements StreamSource {
     let stream: ResolvedStream;
     try {
       stream = cookies
-        ? await withCookieFile(this.#o.runtimeDir, cookies, resolveWith)
+        ? await withCookieFile(this.#o.runtimeDir, cookies, resolveWith, (rotated) => {
+            // Only adopt them if the login didn't change meanwhile.
+            if (this.#cookies !== cookies) return;
+            this.#cookies = rotated;
+            this.#o.onCookiesRotated?.(rotated);
+          })
         : await resolveWith();
     } catch (e) {
       if (e instanceof YtdlpError && e.kind === "spawn") this.#binary = null;

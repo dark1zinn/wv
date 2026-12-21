@@ -193,7 +193,7 @@ export class AuthManager {
       service: SERVICE_OF[id] as AccountService,
       enabled: enabled(opts.config, id),
       provider: null,
-      state: enabled(opts.config, id) ? "needs-login" : "disabled",
+      state: loggedOutState(id, enabled(opts.config, id)),
       account: null,
     });
     this.#slots = {
@@ -310,11 +310,11 @@ export class AuthManager {
       this.#reimportedAt[id] = now;
       this.#set(s, "error", `the login expired; importing it again from ${source.browser}`);
       void this.#reimport(s, source).then((ok) => {
-        if (!ok) this.#set(s, "needs-login", `${e.message}; run ${loginCommand(id)}`);
+        if (!ok) this.#set(s, "needs-login", expiredMessage(id, e));
       });
       return;
     }
-    this.#set(s, "needs-login", `${e.message}; run ${loginCommand(id)}`);
+    this.#set(s, "needs-login", expiredMessage(id, e));
   }
 
   #importSource(id: AccountProviderId): ImportSource | null {
@@ -374,8 +374,10 @@ export class AuthManager {
         msg = `the login expires in ${days} day${days === 1 ? "" : "s"}; run ${loginCommand(id)}`;
       }
     }
-    if (s.id === "ytmusic" && s.enabled && !s.provider && !config.providers.ytmusic.logged_in) {
-      msg = "anonymous (providers.ytmusic.logged_in = false)";
+    if (state === "anonymous" && msg === undefined) {
+      msg = config.providers.ytmusic.logged_in
+        ? "search and streaming work without an account; wv login ytmusic adds your library"
+        : "logged-in use is off (providers.ytmusic.logged_in = false)";
     }
     v.state = state;
     if (msg !== undefined) v.message = msg;
@@ -663,6 +665,24 @@ export class AuthManager {
     return { ...l.view };
   }
 
+  /**
+   * yt-dlp came back with rotated YouTube session cookies (the copy wv holds dies once Google rotates it): keep the new
+   * set in the keyring and the InnerTube session. The stream resolver already switched itself.
+   */
+  async cookiesRotated(id: "ytmusic", cookies: Cookie[]): Promise<void> {
+    const s = this.#slots[id];
+    if (!s.provider) return;
+    const kept = selectCookies(cookies, COOKIE_TARGETS[id]);
+    if (missingCookies(kept, COOKIE_TARGETS[id]).length > 0) return;
+    try {
+      await this.#o.secrets.set(SECRET_NAME[id], JSON.stringify(kept));
+      await this.#o.ytmusic?.setCookies(kept);
+      this.#o.log.debug("stored rotated cookies", { provider: id, count: kept.length });
+    } catch (e) {
+      this.#o.log.warn("can't store rotated cookies", { provider: id, error: message(e) });
+    }
+  }
+
   async logout(id: AccountProviderId): Promise<ProviderView> {
     const s = this.#slots[id];
     const { secrets, ytmusic, streams, db, log } = this.#o;
@@ -681,13 +701,25 @@ export class AuthManager {
       kvDeletePrefix(db, `sync.${s.service}.`);
     }
     log.info("logged out", { provider: id });
-    this.#set(s, s.enabled ? "needs-login" : "disabled");
+    this.#set(s, loggedOutState(id, s.enabled));
     return this.view(id);
   }
 
   close(): void {
     for (const l of this.#logins.values()) this.#cancel(l);
   }
+}
+
+/** The provider's own message plus how to log in again, unless the message already says it. */
+function expiredMessage(id: AccountProviderId, e: Error): string {
+  const cmd = loginCommand(id);
+  return e.message.includes(cmd) ? e.message : `${e.message}; run ${cmd}`;
+}
+
+/** State without a login: YouTube Music still searches and streams anonymously (PLAN §6.5); the others need one. */
+function loggedOutState(id: AccountProviderId, isEnabled: boolean): AuthState {
+  if (!isEnabled) return "disabled";
+  return id === "ytmusic" ? "anonymous" : "needs-login";
 }
 
 export function loginCommand(id: AccountProviderId): string {

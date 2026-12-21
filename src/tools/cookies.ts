@@ -180,20 +180,51 @@ export function formatNetscapeJar(cookies: Cookie[]): string {
 
 let jarSeq = 0;
 
+const cookieKey = (c: Cookie) => `${c.domain}\t${c.path}\t${c.name}`;
+
+/**
+ * The cookie set after a tool rewrote the jar: the originals with any values the jar changed, plus cookies it added.
+ * Null when nothing changed. Cookies the tool dropped are kept: a tool saving only what it saw mustn't log wv out.
+ */
+export function mergeRotatedCookies(original: Cookie[], jar: Cookie[]): Cookie[] | null {
+  const byKey = new Map(original.map((c) => [cookieKey(c), c]));
+  let changed = false;
+  for (const c of jar) {
+    const key = cookieKey(c);
+    const old = byKey.get(key);
+    if (old && old.value === c.value && old.expires === c.expires) continue;
+    byKey.set(key, c);
+    changed = true;
+  }
+  return changed ? [...byKey.values()] : null;
+}
+
 /**
  * Run `fn` with the cookies written to a 0600 Netscape jar in `dir` (the tmpfs runtime dir, PLAN §6.6), deleting the
- * file afterwards whatever happens.
+ * file afterwards whatever happens. yt-dlp saves the cookies a site rotated back into the jar; `onRotated` gets the
+ * updated set (see `mergeRotatedCookies`) so the caller can keep its copy valid.
  */
 export async function withCookieFile<T>(
   dir: string,
   cookies: Cookie[],
   fn: (path: string) => Promise<T>,
+  onRotated?: (cookies: Cookie[]) => void,
 ): Promise<T> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const path = join(dir, `cookies-${process.pid}-${++jarSeq}.txt`);
   await writeFile(path, formatNetscapeJar(cookies), { mode: 0o600, flag: "wx" });
   try {
-    return await fn(path);
+    const result = await fn(path);
+    if (onRotated) {
+      const jar = parseNetscapeJar(
+        await Bun.file(path)
+          .text()
+          .catch(() => ""),
+      );
+      const merged = mergeRotatedCookies(cookies, jar);
+      if (merged) onRotated(merged);
+    }
+    return result;
   } finally {
     await rm(path, { force: true });
   }

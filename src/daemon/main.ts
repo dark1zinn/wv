@@ -148,6 +148,8 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         selfPath: process.execPath,
         cacheDir: join(paths.cacheDir, "yt-dlp"),
         runtimeDir: paths.runtimeDir,
+        // Declared below; rotations only happen once a logged-in resolve runs.
+        onCookiesRotated: (cookies) => void auth.cookiesRotated("ytmusic", cookies),
       })
     : null;
   const resolver = new Resolver({

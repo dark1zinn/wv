@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defaultConfig } from "../../../src/core/config/load.ts";
@@ -7,7 +7,7 @@ import { nullLogger } from "../../../src/core/log.ts";
 import { StreamService } from "../../../src/daemon/streams.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { RpcCode } from "../../../src/ipc/errors.ts";
-import type { Cookie } from "../../../src/tools/cookies.ts";
+import { type Cookie, formatNetscapeJar, parseNetscapeJar } from "../../../src/tools/cookies.ts";
 import type { ResolveOptions, ResolvedStream } from "../../../src/tools/ytdlp.ts";
 import { fakeToolEnv } from "../../fakes/tools.ts";
 
@@ -25,7 +25,14 @@ interface JarSeen {
 function service(
   bins: Record<string, string>,
   runs: ResolveOptions[],
-  o: { availableIn?: number; jars?: JarSeen[]; fail?: boolean } = {},
+  o: {
+    availableIn?: number;
+    jars?: JarSeen[];
+    fail?: boolean;
+    /** yt-dlp "saves" the jar with this cookie value changed, as when YouTube rotates a session cookie. */
+    rotate?: { name: string; value: string };
+    rotated?: Cookie[][];
+  } = {},
 ) {
   const sleeps: number[] = [];
   const s = new StreamService({
@@ -44,6 +51,7 @@ function service(
     },
     selfPath: "/usr/bin/wv",
     runtimeDir,
+    onCookiesRotated: (c) => void o.rotated?.push(c),
     now: () => NOW,
     sleep: async (ms) => void sleeps.push(ms),
     run: async (r): Promise<ResolvedStream> => {
@@ -54,6 +62,13 @@ function service(
           mode: statSync(r.cookiesFile).mode & 0o777,
           text: readFileSync(r.cookiesFile, "utf8"),
         });
+        const rot = o.rotate;
+        if (rot) {
+          const jar = parseNetscapeJar(readFileSync(r.cookiesFile, "utf8")).map((c) =>
+            c.name === rot.name ? { ...c, value: rot.value } : c,
+          );
+          writeFileSync(r.cookiesFile, formatNetscapeJar(jar));
+        }
       }
       if (o.fail) throw new Error("yt-dlp failed");
       return {
@@ -124,6 +139,28 @@ describe("StreamService", () => {
     await s.resolve("abc");
     expect(runs[1]?.cookiesFile).toBeUndefined();
     expect(jars).toHaveLength(1);
+  });
+
+  test("cookies YouTube rotated during a resolve are kept and reported", async () => {
+    const runs: ResolveOptions[] = [];
+    const jars: JarSeen[] = [];
+    const rotated: Cookie[][] = [];
+    const { s } = service({ ...YTDLP, "/usr/bin/node": "v24.1.0" }, runs, {
+      jars,
+      rotated,
+      rotate: { name: "__Secure-3PSIDTS", value: "new-ts" },
+    });
+    const base = { domain: ".youtube.com", path: "/", expires: 0, secure: true, httpOnly: true };
+    s.setCookies([
+      { ...base, name: "SAPISID", value: "fake-sapisid" },
+      { ...base, name: "__Secure-3PSIDTS", value: "old-ts" },
+    ]);
+    await s.resolve("abc");
+    expect(rotated).toHaveLength(1);
+    expect(rotated[0]?.find((c) => c.name === "__Secure-3PSIDTS")?.value).toBe("new-ts");
+    expect(rotated[0]?.find((c) => c.name === "SAPISID")?.value).toBe("fake-sapisid");
+    await s.resolve("abc");
+    expect(jars[1]?.text).toContain("\t__Secure-3PSIDTS\tnew-ts");
   });
 
   test("the jar is deleted when the resolve fails", async () => {
