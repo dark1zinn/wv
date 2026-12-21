@@ -20,6 +20,7 @@ import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
 import { groupPage, playlistPage, playlists, playlistView } from "./accounts.ts";
+import { ArtService } from "./art.ts";
 import { realAuthDeps } from "./auth/deps.ts";
 import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
@@ -85,7 +86,10 @@ async function socketAlive(path: string): Promise<boolean> {
 
 async function dependencyError(name: "mpv" | "ffmpeg", why: string): Promise<RpcError> {
   const hint = installHint(name, detectDistro(await readOsRelease()));
-  return new RpcError(RpcCode.DEPENDENCY_MISSING, `${name} not found; ${why}`, { name, hint });
+  return new RpcError(RpcCode.DEPENDENCY_MISSING, `${name} not found; ${why}`, {
+    name,
+    hint,
+  });
 }
 
 export async function runDaemon(opts: DaemonOptions): Promise<number> {
@@ -132,7 +136,10 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   }
   let secrets: SecretStore;
   try {
-    secrets = await openSecrets({ file: paths.secretsFile, log: log.child({ mod: "secrets" }) });
+    secrets = await openSecrets({
+      file: paths.secretsFile,
+      log: log.child({ mod: "secrets" }),
+    });
   } catch (e) {
     log.error("can't open the secret store", { error: e });
     db.close();
@@ -178,7 +185,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     ytmusic,
     streams,
   });
-  const catalog = new Catalog({ db, log: log.child({ mod: "catalog" }), ytmusic });
+  const catalog = new Catalog({
+    db,
+    log: log.child({ mod: "catalog" }),
+    ytmusic,
+  });
   const toolEnv = systemToolEnv(paths.binDir);
   const downloads = new DownloadService({
     db,
@@ -205,6 +216,16 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     },
     runner: new WorkerDownloadRunner({ log: log.child({ mod: "downloads" }) }),
     emit: (topic, params) => server.broadcast(topic, params),
+  });
+
+  const art = new ArtService({
+    db,
+    log: log.child({ mod: "art" }),
+    artDir: paths.artDir,
+    ffmpeg: async () => {
+      const t = await detectTool("ffmpeg", toolEnv);
+      return t.path && !t.error ? t.path : null;
+    },
   });
 
   const puller = new LibraryPuller({
@@ -436,6 +457,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     "library.tracks": (p) => libraryTracks(db, p),
     "library.albums": (p) => libraryAlbums(db, p),
     "library.artists": (p) => libraryArtists(db, p),
+    "art.get": (p) => art.get(p),
     "lyrics.get": (p) => lyrics.get(p.trackId),
     "lyrics.offset": (p) => lyrics.setOffset(p.trackId, p.ms),
     "ui.get": (p) => uiGet(db, p.keys),
@@ -561,8 +583,13 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     return 1;
   }
   player.startAutosave();
+  art.start();
   void downloads.start().catch((e) => log.warn("starting downloads failed", { error: e }));
-  log.info("daemon started", { version: VERSION, pid: process.pid, socket: paths.socket });
+  log.info("daemon started", {
+    version: VERSION,
+    pid: process.pid,
+    socket: paths.socket,
+  });
 
   for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => void shutdown(sig));
   // A detached daemon must survive its terminal closing (PLAN §1); only a foreground one follows the terminal.
@@ -597,9 +624,17 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     const r = await sync.run();
     downloads.enqueueLiked();
     for (const s of r.services)
-      if (!s.ok) log.warn("scheduled library pull failed", { service: s.service, error: s.error });
+      if (!s.ok)
+        log.warn("scheduled library pull failed", {
+          service: s.service,
+          error: s.error,
+        });
     for (const g of r.groups)
-      if (g.error) log.warn("scheduled group sync failed", { group: g.groupId, error: g.error });
+      if (g.error)
+        log.warn("scheduled group sync failed", {
+          group: g.groupId,
+          error: g.error,
+        });
   };
   let syncRepeating = false;
   const repeatSync = () => {

@@ -167,6 +167,15 @@ export const ParamSchemas = {
     }),
     {},
   ),
+  /**
+   * Cover art of a track sized to `width`×`height` px (PNG, aspect kept, never upscaled past the source), from the
+   * best source: the album art URL (Spotify art first), else the local file's embedded art or folder cover.
+   */
+  "art.get": v.object({
+    trackId: id,
+    width: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2048)),
+    height: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2048)),
+  }),
   /** Lyrics of a track: cached, else looked up (LRCLIB, PLAN §21). */
   "lyrics.get": v.object({ trackId: id }),
   /** Set the track's lyrics offset (ms, kept across sessions). */

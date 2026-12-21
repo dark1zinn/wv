@@ -1,8 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { cachedArt, largeArtUrl } from "../../../src/core/art.ts";
+import { cachedArt, evictArt, largeArtUrl } from "../../../src/core/art.ts";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 9]);
@@ -69,7 +78,10 @@ describe("cachedArt", () => {
   test("rejects non-image content", async () => {
     const artDir = tmpArtDir();
     const f = fakeFetch(
-      () => new Response("<html>nope</html>", { headers: { "content-type": "image/jpeg" } }),
+      () =>
+        new Response("<html>nope</html>", {
+          headers: { "content-type": "image/jpeg" },
+        }),
     );
     await expect(cachedArt(URL_A, { artDir, fetch: f.fetch })).rejects.toThrow("not a JPEG or PNG");
   });
@@ -83,7 +95,10 @@ describe("cachedArt", () => {
   test("rejects bodies above maxBytes, declared or streamed", async () => {
     const artDir = tmpArtDir();
     const declared = fakeFetch(
-      () => new Response(JPEG, { headers: { "content-length": String(JPEG.length) } }),
+      () =>
+        new Response(JPEG, {
+          headers: { "content-length": String(JPEG.length) },
+        }),
     );
     await expect(cachedArt(URL_A, { artDir, fetch: declared.fetch, maxBytes: 4 })).rejects.toThrow(
       "too large",
@@ -101,7 +116,11 @@ describe("cachedArt", () => {
         ),
     );
     await expect(
-      cachedArt(URL_A, { artDir, fetch: undeclared.fetch, maxBytes: JPEG.length + 1 }),
+      cachedArt(URL_A, {
+        artDir,
+        fetch: undeclared.fetch,
+        maxBytes: JPEG.length + 1,
+      }),
     ).rejects.toThrow("larger than");
   });
 
@@ -120,5 +139,57 @@ describe("cachedArt", () => {
     );
     await expect(cachedArt(URL_A, { artDir, fetch: f.fetch })).rejects.toThrow("connection reset");
     expect(existsSync(artDir) ? readdirSync(artDir) : []).toEqual([]);
+  });
+});
+
+describe("evictArt", () => {
+  const NOW = 1_800_000_000_000;
+  const MIN = 60_000;
+
+  /** A `size`-byte file in `dir`, last used `ago` ms before NOW. */
+  function file(dir: string, name: string, size: number, ago: number) {
+    const path = join(dir, name);
+    writeFileSync(path, new Uint8Array(size));
+    const at = new Date(NOW - ago);
+    utimesSync(path, at, at);
+  }
+
+  test("drops least recently used files down to the limit, sparing recent and in-flight ones", async () => {
+    const artDir = tmpArtDir();
+    mkdirSync(artDir);
+    file(artDir, "old.png", 100, 60 * MIN);
+    file(artDir, "older.jpg", 100, 90 * MIN);
+    file(artDir, "used.png", 100, 5 * MIN);
+    file(artDir, "now.png", 100, 10_000);
+    file(artDir, "x.png.1-a.tmp", 100, 10_000);
+    file(artDir, "crashed.png.1-b.tmp", 100, 120 * MIN);
+
+    const r = await evictArt(artDir, { maxBytes: 50, now: NOW });
+    expect(readdirSync(artDir).sort()).toEqual(["now.png", "x.png.1-a.tmp"]);
+    expect(r).toEqual({ removed: 4, bytes: 200 });
+  });
+
+  test("a cache under the limit is left alone; a missing one is empty", async () => {
+    const artDir = tmpArtDir();
+    mkdirSync(artDir);
+    file(artDir, "a.png", 100, 600 * MIN);
+    expect(await evictArt(artDir, { maxBytes: 100, now: NOW })).toEqual({
+      removed: 0,
+      bytes: 100,
+    });
+    expect(readdirSync(artDir)).toEqual(["a.png"]);
+    expect(await evictArt(join(artDir, "nope"), { now: NOW })).toEqual({
+      removed: 0,
+      bytes: 0,
+    });
+  });
+
+  test("a cache hit counts as a use", async () => {
+    const artDir = tmpArtDir();
+    const f = fakeFetch(() => new Response(JPEG));
+    const path = await cachedArt(URL_A, { artDir, fetch: f.fetch });
+    utimesSync(path, new Date(0), new Date(0));
+    await cachedArt(URL_A, { artDir, fetch: f.fetch });
+    expect(statSync(path).mtimeMs).toBeGreaterThan(Date.now() - MIN);
   });
 });

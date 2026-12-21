@@ -107,7 +107,14 @@ function prepareAll(db: Database) {
     ),
     insertAlbum: db.prepare<
       Id,
-      [{ title: string; norm: string; year: number | null; artist: number | null }]
+      [
+        {
+          title: string;
+          norm: string;
+          year: number | null;
+          artist: number | null;
+        },
+      ]
     >(
       "INSERT INTO albums (title, norm, year, album_artist_id) VALUES ($title, $norm, $year, $artist) RETURNING id",
     ),
@@ -260,6 +267,9 @@ function prepareAll(db: Database) {
                       JOIN local_files lf ON lf.track_id = t.id WHERE al.album_artist_id = a.id))
        LIMIT $limit`,
     ),
+    albumArtUrl: db.prepare<{ art_url: string | null }, [Id]>(
+      "SELECT art_url FROM albums WHERE id = $id",
+    ),
     albumTracks: db.prepare<Id, [Id]>(
       `SELECT id FROM tracks WHERE album_id = $id
        ORDER BY coalesce(disc_no, 1), track_no IS NULL, track_no, norm, id`,
@@ -332,6 +342,11 @@ export function getTracks(db: Database, ids: number[]): TrackView[] {
     .map(toView);
 }
 
+/** The album's provider cover URL; null for unknown albums and albums without one. */
+export function albumArtUrl(db: Database, albumId: number): string | null {
+  return stmts(db).albumArtUrl.get({ id: albumId })?.art_url ?? null;
+}
+
 /** Ordered by disc, track number, title. */
 export function albumTrackIds(db: Database, albumId: number): number[] {
   return stmts(db)
@@ -396,7 +411,12 @@ export function trackBadges(db: Database, ids: number[]): Map<number, TrackBadge
     const liked: TrackBadges["liked"] = [];
     if (r.sp_like) liked.push("spotify");
     if (r.yt_like) liked.push("ytmusic");
-    out.set(r.id, { services, local: r.local === 1, liked, matchConfidence: r.conf });
+    out.set(r.id, {
+      services,
+      local: r.local === 1,
+      liked,
+      matchConfidence: r.conf,
+    });
   }
   return out;
 }
@@ -503,7 +523,16 @@ export function artistExists(db: Database, id: number): boolean {
 
 export function libraryStats(db: Database): LibraryStats {
   const s = stmts(db).stats.get();
-  return s ?? { tracks: 0, albums: 0, artists: 0, files: 0, totalDurationMs: 0, totalBytes: 0 };
+  return (
+    s ?? {
+      tracks: 0,
+      albums: 0,
+      artists: 0,
+      files: 0,
+      totalDurationMs: 0,
+      totalBytes: 0,
+    }
+  );
 }
 
 // ── search ──────────────────────────────────────────────────────────────────────────────────────
@@ -562,7 +591,12 @@ export function searchLocal(
   }
   if (kinds.includes("artist")) {
     for (const ar of s.artistCandidates.all({ tok, limit: NAME_CANDIDATES })) {
-      hits.push({ kind: "artist", id: ar.id, label: ar.name, score: artistScore(parsed, ar.name) });
+      hits.push({
+        kind: "artist",
+        id: ar.id,
+        label: ar.name,
+        score: artistScore(parsed, ar.name),
+      });
     }
   }
 
@@ -581,7 +615,12 @@ function artistId(s: Stmts, name: string): number {
 
 function albumId(
   s: Stmts,
-  a: { album: string | null; albumArtist: string | null; artists: string[]; year: number | null },
+  a: {
+    album: string | null;
+    albumArtist: string | null;
+    artists: string[];
+    year: number | null;
+  },
 ): number | null {
   if (a.album === null || a.album.trim() === "") return null;
   const artistName = a.albumArtist ?? a.artists[0] ?? null;

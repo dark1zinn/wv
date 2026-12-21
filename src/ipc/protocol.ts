@@ -125,6 +125,19 @@ export interface LyricLineView {
   text: string;
 }
 
+/**
+ * A track's cover art, resized (PLAN §18): `path` is a PNG in the daemon's art cache on this machine (the TUI reads it;
+ * the daemon may evict it later, so read it right away). `width`/`height` are its real pixel size, within the
+ * requested box. `color` is the art's dominant colour (initials fallback, themes).
+ */
+export interface ArtView {
+  trackId: number;
+  path: string;
+  width: number;
+  height: number;
+  color: `#${string}`;
+}
+
 /** Lyrics of a track (PLAN §21). Synced lines win; `instrumental` means "known: no words". */
 export interface LyricsView {
   trackId: number;
@@ -469,6 +482,8 @@ export interface Results {
   "library.tracks": { items: TrackItemView[]; total: number };
   "library.albums": { items: AlbumView[]; total: number };
   "library.artists": { items: ArtistView[]; total: number };
+  /** Null when the track has no art anywhere. */
+  "art.get": ArtView | null;
   "lyrics.get": LyricsView;
   "lyrics.offset": LyricsView;
   "match.candidates": MatchCandidatesView;

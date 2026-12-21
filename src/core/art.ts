@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
-import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-/** Cover-art cache: one file per art URL, shared by downloads (embedding) and the TUI. Eviction is M7. */
+/**
+ * Cover-art cache: one original per art URL, shared by downloads (embedding) and the daemon's art service, which adds
+ * resized PNGs next to them. Every use touches a file's mtime, so `evictArt` can drop the least recently used ones.
+ */
 
 export interface ArtOptions {
   artDir: string;
@@ -55,13 +58,7 @@ export function cachedArt(url: string, o: ArtOptions): Promise<string> {
 async function lookupOrDownload(url: string, base: string, o: ArtOptions): Promise<string> {
   for (const ext of ["jpg", "png"]) {
     const path = `${base}.${ext}`;
-    if (
-      await stat(path).then(
-        (s) => s.isFile(),
-        () => false,
-      )
-    )
-      return path;
+    if (await touchArt(path)) return path;
   }
   const body = await download(url, o);
   const ext = startsWith(body, JPEG) ? "jpg" : startsWith(body, PNG) ? "png" : null;
@@ -109,4 +106,63 @@ async function download(url: string, o: ArtOptions): Promise<Uint8Array> {
 
 function startsWith(body: Uint8Array, magic: number[]): boolean {
   return magic.every((b, i) => body[i] === b);
+}
+
+/** Mark a cache file as used now (eviction goes by mtime: atime is often off). False when it doesn't exist. */
+export function touchArt(path: string, now = new Date()): Promise<boolean> {
+  return utimes(path, now, now).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** Size the art cache is trimmed to. */
+export const ART_CACHE_MAX_BYTES = 500 * 1024 * 1024;
+/** Files used this recently are never evicted: a client may be about to read the path it was just handed. */
+const EVICT_GRACE_MS = 60_000;
+/** A temp file this old is a crash leftover, not a write in flight. */
+const STALE_TMP_MS = 60 * 60_000;
+
+export interface EvictResult {
+  removed: number;
+  /** Bytes left in the cache. */
+  bytes: number;
+}
+
+/** Delete the least recently used files of `artDir` until it holds at most `maxBytes`. A missing dir is empty. */
+export async function evictArt(
+  artDir: string,
+  o: { maxBytes?: number; now?: number } = {},
+): Promise<EvictResult> {
+  const maxBytes = o.maxBytes ?? ART_CACHE_MAX_BYTES;
+  const now = o.now ?? Date.now();
+  const names = await readdir(artDir).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  });
+  const files: { path: string; size: number; used: number }[] = [];
+  let bytes = 0;
+  let removed = 0;
+  for (const name of names) {
+    const path = join(artDir, name);
+    const st = await stat(path).catch(() => null);
+    if (!st?.isFile()) continue;
+    if (name.endsWith(".tmp") && now - st.mtimeMs > STALE_TMP_MS) {
+      await rm(path, { force: true });
+      removed++;
+      continue;
+    }
+    bytes += st.size;
+    // Temp files in flight count towards the size but are never candidates.
+    if (!name.endsWith(".tmp")) files.push({ path, size: st.size, used: st.mtimeMs });
+  }
+  if (bytes <= maxBytes) return { removed, bytes };
+  files.sort((a, b) => a.used - b.used);
+  for (const f of files) {
+    if (bytes <= maxBytes || now - f.used < EVICT_GRACE_MS) break;
+    await rm(f.path, { force: true });
+    bytes -= f.size;
+    removed++;
+  }
+  return { removed, bytes };
 }

@@ -104,6 +104,7 @@ export const READ_METHODS: Partial<Record<Method, true>> = {
   "library.tracks": true,
   "library.albums": true,
   "library.artists": true,
+  "art.get": true,
   "lyrics.get": true,
   "match.candidates": true,
   "config.get": true,
@@ -162,12 +163,16 @@ function info({ albumId: _a, no: _n, instrumental: _i, ...t }: FixtureTrack): Tr
 
 const notFound = (what: string) => new RpcError(RpcCode.NOT_FOUND, `${what} not found`);
 
+const ART_FIXTURE = join(import.meta.dir, "../fixtures/art/cover.png");
+const ART_FIXTURE_PX = 64;
+
 export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<FakeDaemon> {
   const dir = opts.socket ? null : mkdtempSync(join(tmpdir(), "wv-fake-"));
   const socket = opts.socket ?? join(dir!, "wvd.sock");
   const s = createFakeState();
   opts.seed?.(s);
   const calls: FakeCall[] = [];
+  let artDir: string | null = null;
 
   const track = (id: number): FixtureTrack => {
     const t = s.lib.tracks[id - 1];
@@ -579,6 +584,15 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
         })),
       };
     },
+    // The fixture cover for every track that has an album, so tests see both art and the initials fallback.
+    "art.get": async (p) => {
+      if (track(p.trackId).album === null) return null;
+      const size = Math.min(p.width, p.height, ART_FIXTURE_PX);
+      artDir ??= mkdtempSync(join(tmpdir(), "wv-fake-art-"));
+      const path = join(artDir, `${size}.png`);
+      await new Bun.Image(ART_FIXTURE).resize(size, size).png().write(path);
+      return { trackId: p.trackId, path, width: size, height: size, color: "#8c6a5a" };
+    },
     "lyrics.get": (p) => lyricsFor(track(p.trackId), s.lyricOffsets.get(p.trackId) ?? 0),
     "lyrics.offset": (p) => {
       s.lyricOffsets.set(p.trackId, p.ms);
@@ -843,6 +857,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     close() {
       server.close();
       if (dir) rmSync(dir, { recursive: true, force: true });
+      if (artDir) rmSync(artDir, { recursive: true, force: true });
     },
   };
 }
