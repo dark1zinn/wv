@@ -1,2 +1,11 @@
 # Nix dev shell
 .direnv/
+
+# Private planning material (must stay untracked)
+docs/plan/
+
+# Bun
+node_modules/
+dist/
+*.tsbuildinfo
+.bun-check/

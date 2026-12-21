@@ -37,6 +37,11 @@
             packages = [
               inputs.bun.packages.${system}."1.5.0"
               inputs.self.formatter.${system}
+              # External tools wv drives at runtime
+              pkgs.mpv
+              pkgs.ffmpeg
+              pkgs.nodejs_24
+              pkgs.yt-dlp
             ];
           };
         }
