@@ -92,6 +92,8 @@ const POSITION_INTERVAL_MS = 250;
 const SOCKET_TIMEOUT_MS = 3000;
 const SOCKET_POLL_MS = 20;
 const QUIT_TIMEOUT_MS = 1000;
+/** Bound for each step of asking a leftover mpv to quit. */
+const ORPHAN_TIMEOUT_MS = 1000;
 const HEALTHY_AFTER_MS = 60_000;
 const SIGKILL = 9;
 
@@ -117,14 +119,36 @@ function escapeListItem(s: string): string {
  * otherwise it keeps holding the audio device (and possibly playing) forever.
  */
 async function quitOrphan(socketPath: string): Promise<void> {
+  const handlers = { onEvent: () => {}, onClose: () => {} };
+  const within = <T>(p: Promise<T>, ms: number) =>
+    Promise.race([p, Bun.sleep(ms).then(() => undefined)]).catch(() => undefined);
   let orphan: MpvIpcClient;
   try {
-    orphan = await MpvIpcClient.connect(socketPath, { onEvent: () => {}, onClose: () => {} });
+    orphan = await MpvIpcClient.connect(socketPath, handlers);
   } catch {
     return; // No socket, or nothing listening: nothing to clean up.
   }
-  await orphan.command(["quit"]).catch(() => {});
+  // A wedged mpv may never answer; every step is bounded.
+  const pid = await within(orphan.command(["get_property", "pid"]), ORPHAN_TIMEOUT_MS);
+  await within(orphan.command(["quit"]), ORPHAN_TIMEOUT_MS);
   orphan.close();
+  // It keeps accepting connections until it has really exited; launch() must not connect to it.
+  const deadline = performance.now() + ORPHAN_TIMEOUT_MS;
+  while (performance.now() < deadline) {
+    try {
+      (await MpvIpcClient.connect(socketPath, handlers)).close();
+    } catch {
+      return;
+    }
+    await Bun.sleep(SOCKET_POLL_MS);
+  }
+  if (typeof pid === "number" && Number.isInteger(pid) && pid > 0) {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  }
 }
 
 export class MpvEngine implements PlaybackEngine {
