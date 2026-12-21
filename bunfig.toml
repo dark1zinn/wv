@@ -1,0 +1,7 @@
+[fmt]
+printWidth = 100
+
+[lint]
+
+[test]
+root = "test"

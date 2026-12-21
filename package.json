@@ -1,0 +1,25 @@
+{
+  "name": "wv",
+  "version": "0.1.0",
+  "description": "Terminal music player: Spotify + YouTube Music metadata, mpv playback, local library",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "wv": "src/bin/wv.ts"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "scripts": {
+    "dev": "bun src/bin/wv.ts",
+    "build": "bun scripts/build.ts"
+  },
+  "dependencies": {
+    "citty": "0.2.2",
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
+  }
+}
