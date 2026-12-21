@@ -1,0 +1,1799 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "dz4129074541",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "हनुमान चालीसा_",
+        "artists": ["Priya Sharma", "Ararv Sharma"],
+        "album": "हनुमान चालीसा",
+        "durationMs": 392000,
+        "isrc": "QT62U2640006"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "vVpn-jrKj_0",
+          "title": "Asa Wajwa Ki",
+          "artists": [{ "id": "UC14XfAyGPD17zR8Ak0BU3AQ", "name": "Bela Shende" }],
+          "durationMs": 309000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_SU4xt8IkfKJ",
+            "name": "Dholki (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D7qQSZ58wSo",
+          "title": "Bas Tujhse Pyaar Ho",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" }
+          ],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_KyhZTo2Zeoe", "name": "Bas Tujhse Pyaar Ho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6YW55qiLxVo",
+          "title": "Pakki Wali Dosti",
+          "artists": [
+            { "id": "UCFCUCvemCzEGjcOAyINJhgw", "name": "Saaj Bhatt" },
+            { "id": "UC8bjcqg3XhNWx2ksioosQzg", "name": "Amjad Nadeem Aamir" }
+          ],
+          "durationMs": 243000,
+          "kind": "song",
+          "album": { "id": "MPREb_CcGHHx05qDm", "name": "Pakki Wali Dosti" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6qI-va1F5ck",
+          "title": "Dreamers (Music from the FIFA World Cup Qatar 2022 Official Soundtrack) (feat. FIFA Sound)",
+          "artists": [{ "id": "UC-pOuHFcndLpyfWSPVqXt_A", "name": "Jung Kook" }],
+          "durationMs": 202000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_HdxjEfDDf8x",
+            "name": "Dreamers (Music from the FIFA World Cup Qatar 2022 Official Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BbWY-avjDto",
+          "title": "Danza Kuduro (feat. Lucenzo)",
+          "artists": [{ "id": "UCTrIOPtBeAN2E0R-sgU9JxA", "name": "Don Omar" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZP4qbWED4R2", "name": "Meet The Orphans" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "b4L7eB88P90",
+          "title": "हनुमान चालीसा_",
+          "artists": [
+            { "id": "UC5z4eqZHsdxcuhJbzFvikDw", "name": "Priya Sharma" },
+            { "name": "Ararv Sharma" }
+          ],
+          "durationMs": 392000,
+          "kind": "song",
+          "album": { "id": "MPREb_9TXpp0mgfzO", "name": "हनुमान चालीसा" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "66xMr-QkqcI",
+          "title": "Sampurna Sundarkand Part 1",
+          "artists": [{ "id": "UCPA9TfrIcX0X0QAW3XEvwrA", "name": "Sudhir Vyas" }],
+          "durationMs": 881000,
+          "kind": "song",
+          "album": { "id": "MPREb_dtHUAZDDJad", "name": "Sampurna Sundarkand" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3savdyjppZE",
+          "title": "वीर हनुमाना अति बलवाना",
+          "artists": [
+            { "id": "UC5z4eqZHsdxcuhJbzFvikDw", "name": "Priya Sharma" },
+            { "name": "Ararv Sharma" }
+          ],
+          "durationMs": 104000,
+          "kind": "song",
+          "album": { "id": "MPREb_9TXpp0mgfzO", "name": "हनुमान चालीसा" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Chrm59zxw4M",
+          "title": "Tuhi To Meri Jaan Hai Radha",
+          "artists": [{ "id": "UCQdEPsOdYSyuGIOAAjl-z9w", "name": "Alok kumar" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_kQkVx0jI7i8", "name": "Tu hi To Meri Jaan Hai Radha 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PpJ_NrQhtaE",
+          "title": "Bahu Dila Hanuman Ye Randwa Yaad Karinge",
+          "artists": [{ "id": "UCvlt_OrLy6yUCAF8lg__QPA", "name": "Ram Avtar Sharma" }],
+          "durationMs": 330000,
+          "kind": "song",
+          "album": { "id": "MPREb_DKZLUbUPetf", "name": "Randuwon Ki Raili" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2Yx6MBU-niU",
+          "title": "Hanuman Chalisa | हनुमान चालीसा | Full Song with Lyrics | Suprabha KV",
+          "artists": [{ "id": "UCNTqT6A3G7hFb0HspWiz1yg", "name": "Suprabha KV" }],
+          "durationMs": 354000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j7cl4krAu7I",
+          "title": "हनुमान चालीसा ।। Hanuman chalisa 2026 ।। Pitram Sharma ।। Priya Sharma",
+          "artists": [{ "id": "UCdSF0rbuuQVXSNUss2z15yQ", "name": "Priya vashisht" }],
+          "durationMs": 729000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eAhhY9_rqcY",
+          "title": "Pulpul Premi Raja  /priya sharma ke super hit Maithili song/2019 सुन गे छोरी  पतरकी\\ angika  song",
+          "artists": [{ "id": "UCYTseGFnFdaqOC37McyZj_A", "name": "SIS ENTERTAINMENT 2" }],
+          "durationMs": 223000,
+          "kind": "video"
+        }
+      ],
+      "expected": "b4L7eB88P90"
+    },
+    {
+      "id": "dz3233655501",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "हनुमान चालीसा",
+        "artists": ["Naveen Kumar"],
+        "album": "हनुमान चालीसा",
+        "durationMs": 240000,
+        "isrc": "INSF92501305"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "o-fGVRySAFU",
+          "title": "Ocean Sounds: 2 Hours of Relaxing Ocean Waves",
+          "artists": [{ "id": "UC8jlBcdEboprz-Lwa2xA4vQ", "name": "Calmsound" }],
+          "durationMs": 7201000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_xSO0uQe2Mom",
+            "name": "Relaxing Nature Sounds: 24 Hours of Exquisite Nature Sounds for Deep Sleep, Study, Meditation and Mindfulness"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "V2cuAM5OuZw",
+          "title": "हनुमान चालीसा",
+          "artists": [{ "id": "UCVALTg6h7AsNpyMKgNN2Tlw", "name": "Naveen Kumar" }],
+          "durationMs": 240000,
+          "kind": "song",
+          "album": { "id": "MPREb_Xq4DrYO9wmV", "name": "हनुमान चालीसा" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1nrKhy0z6JI",
+          "title": "Kal Ho Naa Ho",
+          "artists": [
+            { "id": "UCD1yqtH3tB9pstyoJFpHl_w", "name": "Shankar Ehsaan Loy" },
+            { "id": "UCsC4u-BJAd4OX1hJXtwXSOQ", "name": "Sonu Nigam" }
+          ],
+          "durationMs": 322000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_cMoxENuJa8v",
+            "name": "Kal Ho Naa Ho (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fdNdxUN11Es",
+          "title": "Kannazhaga (The Kiss of Love)",
+          "artists": [
+            { "id": "UCbRSywya_rl8YS15Lo9ttsA", "name": "Anirudh Ravichander" },
+            { "id": "UC0fUb6Re-cyG1GBk5pgwI9g", "name": "Dhanush" },
+            { "id": "UCK2NOH3wk0anovzZbtxgxgg", "name": "Shruti Haasan" }
+          ],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_91qZNYvfLiu", "name": "3 (Original Motion Picture Soundtrack)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wsz2KRqpMhI",
+          "title": "Ludwig Van Beethoven: Symphony No. 5, Op. 67",
+          "artists": [{ "id": "UCD1hTkKCRpJIeJgLJozIxKQ", "name": "Classic Flames" }],
+          "durationMs": 422000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_qmvS6WjEzSn",
+            "name": "Ludwig Van Beethoven: Symphony No. 5, Op. 67"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "efnbpEwK4UY",
+          "title": "Hanuman Stuti",
+          "artists": [{ "id": "UCtU4uNLUKO1F09-dHTyJjyw", "name": "Naveen44" }],
+          "durationMs": 411000,
+          "kind": "song",
+          "album": { "id": "MPREb_7pTsUPnoneA", "name": "Hanuman Stuti" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eA0YD1TuPK4",
+          "title": "Hanuman Chalisa",
+          "artists": [{ "id": "UCVALTg6h7AsNpyMKgNN2Tlw", "name": "Naveen Kumar" }],
+          "durationMs": 240000,
+          "kind": "song",
+          "album": { "id": "MPREb_62P8uY8z9Gf", "name": "Hanuman Chalisa" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "A45VErCakxo",
+          "title": "Baba Hanuman",
+          "artists": [{ "id": "UCBSyRJHXHze90Pf9QQdx9kw", "name": "Krishna Das" }],
+          "durationMs": 839000,
+          "kind": "song",
+          "album": { "id": "MPREb_X7tvSAFOUtw", "name": "Breath Of The Heart" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NdAHrwXQIOU",
+          "title": "Jai Jai Ram",
+          "artists": [
+            { "id": "UCtJe0RYzgPddQXKtWduxz_w", "name": "A.R. Rahman" },
+            { "id": "UCrC-7fsdTCYeaRBpwA6j-Eg", "name": "Shreya Ghoshal" },
+            { "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" },
+            { "id": "UClq8exLI0NR4-ETiKL2x9sw", "name": "Kumar Vishwas" }
+          ],
+          "durationMs": 321000,
+          "kind": "song",
+          "album": { "id": "MPREb_rV5VAlzAHFb", "name": "“Namit Malhotra’s Ramayana” - Hindi" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "S1Gusp9L4Bk",
+          "title": "hanuman chalisa   YouTube",
+          "artists": [{ "id": "UCIgUpmfAwAOSUgT4NRXWwVw", "name": "Naveen Singh" }],
+          "durationMs": 589000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oiOCjqKj6pI",
+          "title": "Hanuman Chalisha ||Naveen Mishra|| हनुमान चालीसा|| नवीन मिश्रा||",
+          "artists": [{ "id": "UC8e2le7y1RRkMgsZt5ewl8w", "name": "shiv shambhu kripa" }],
+          "durationMs": 367000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "h5duIj2BX3s",
+          "title": "Hanuman Chalisa - श्री हनुमान चालीसा | Kumar Vishu | Bhakti Song | Nupur Audio",
+          "artists": [{ "id": "UCU0NSOfSlj_sgNbBxrV8eZg", "name": "Nupur Bhakti Sansaar" }],
+          "durationMs": 535000,
+          "kind": "video"
+        }
+      ],
+      "expected": "V2cuAM5OuZw"
+    },
+    {
+      "id": "dz4073482861",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "हनुमान चालीसा",
+        "artists": ["Raju Sajan"],
+        "album": "हनुमान चालीसा",
+        "durationMs": 373000,
+        "isrc": "INA2W2301375"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FMYLPTRfOXw",
+          "title": "PR",
+          "artists": [{ "id": "UCBSV3RRhuG4mgKg1g0AhFyg", "name": "Gurnam Bhullar" }],
+          "durationMs": 187000,
+          "kind": "song",
+          "album": { "id": "MPREb_PGBJzgyYtQ8", "name": "PR" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "u869XW895o0",
+          "title": "BBBB",
+          "artists": [{ "id": "UCCdwU2J3WDRlxcJAOO3ujyg", "name": "Khan Bhaini" }],
+          "durationMs": 223000,
+          "kind": "song",
+          "album": { "id": "MPREb_qWn156EUtye", "name": "BBBB" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "se1zjAgPCD8",
+          "title": "Khanabadosh",
+          "artists": [{ "id": "UCSYa5_xCD-0iSwqeHjwx5Sw", "name": "Akhil" }],
+          "durationMs": 216000,
+          "kind": "song",
+          "album": { "id": "MPREb_9GsfUl65cJ5", "name": "Khanabadosh" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JdZhYqSFCNg",
+          "title": "Jaam: The Casino Song",
+          "artists": [{ "id": "UCGPCYz1FTl_dvFFnzQTQzjw", "name": "Yo Yo Honey Singh" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_tuODVCyoOvO", "name": "Jaam: The Casino Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TvKn7yAGbfY",
+          "title": "Fakeeran",
+          "artists": [
+            { "id": "UCk1_z0KL7xl17srCMasfeXQ", "name": "Zahrah S Khan" },
+            { "id": "UCqzQ51ZqgxPvIGGAVUdcuVA", "name": "Tanishk Bagchi" }
+          ],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_mqNj88375Kl", "name": "Fakeeran" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "i0JUEcejehQ",
+          "title": "Hanuman Chalisa Fast",
+          "artists": [{ "id": "UC7oWxsV4TgGNKOKmcmdKs4A", "name": "Raju Sajan" }],
+          "durationMs": 355000,
+          "kind": "song",
+          "album": { "id": "MPREb_mPeKiVO6VmV", "name": "Hanuman Chalisa Fast" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VqIGIKjqHKQ",
+          "title": "Hanuman Chalisa (8D Audio)",
+          "artists": [{ "id": "UC7oWxsV4TgGNKOKmcmdKs4A", "name": "Raju Sajan" }],
+          "durationMs": 392000,
+          "kind": "song",
+          "album": { "id": "MPREb_l7Ui6LsUjyg", "name": "Hanuman Chalisa (8D Audio)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KU2MW8BxOgY",
+          "title": "Shree Hanuman Chalisa",
+          "artists": [{ "id": "UCJOr5rKKuTEp7TtO98_hWrg", "name": "Ranjan Gaan" }],
+          "durationMs": 645000,
+          "kind": "song",
+          "album": { "id": "MPREb_KIW2RRSrKNM", "name": "Shree Hanuman Chalisa" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sEw46Q6AZhA",
+          "title": "Shree Hanuman Chalisa",
+          "artists": [{ "id": "UCJOr5rKKuTEp7TtO98_hWrg", "name": "Ranjan Gaan" }],
+          "durationMs": 645000,
+          "kind": "song",
+          "album": { "id": "MPREb_xt4sL5k2qML", "name": "Shree Hanuman Chalisa" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ii43OPG6DRs",
+          "title": "Shri Hanuman Chalisa",
+          "artists": [
+            { "id": "UCsF_afNp-Ct7v_qXavs65nA", "name": "Rajan Mishra" },
+            { "id": "UCQoVS8MeUhkiD5ikU7Qeb6w", "name": "Sajan Mishra" }
+          ],
+          "durationMs": 1221000,
+          "kind": "song",
+          "album": { "id": "MPREb_gBbFSAvlgia", "name": "Bhaktimala - Hanuman, Vol. 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "t_is0ZGOFQs",
+          "title": "Shri Hanuman Chalisa",
+          "artists": [
+            { "id": "UCQoVS8MeUhkiD5ikU7Qeb6w", "name": "Rajan And Sajan Mishra" },
+            { "id": "UCsF_afNp-Ct7v_qXavs65nA", "name": "Rajan Mishra" }
+          ],
+          "durationMs": 1229000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UXKsDokuUVY",
+          "title": "हनुमंत महाआरती | आरती कीजै हनुमान लला की | Hanuman Aarti | Pandit Sudhir Vyas Bhajan",
+          "artists": [{ "id": "UCPA9TfrIcX0X0QAW3XEvwrA", "name": "Sudhir Vyas" }],
+          "durationMs": 356000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xCLWMX1b-Yk",
+          "title": "Naraz Sajjan",
+          "artists": [{ "id": "UC5XTqPAEDCGAaG_8_i-H91g", "name": "Saqlain Musa Khelvi" }],
+          "durationMs": 265000,
+          "kind": "video"
+        }
+      ],
+      "expected": null,
+      "note": "no upload of this recording in the results"
+    },
+    {
+      "id": "dz4366479801",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "तुम ही हो",
+        "artists": ["Macvirus"],
+        "album": "Main Hoo Na - Vol. 2",
+        "durationMs": 322000,
+        "isrc": "GXLES2605637"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "8hQApg9flcY",
+          "title": "तुम ही हो",
+          "artists": [{ "id": "UCHRvd8id_6vsX0QnmR9E7sQ", "name": "Macvirus" }],
+          "durationMs": 323000,
+          "kind": "song",
+          "album": { "id": "MPREb_wC8P8VKk4lV", "name": "Main Hoo Na - Vol. 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "68RLvhxk_4g",
+          "title": "Bollywood Dj Non Stop Remix(Remix By Dj Jitesh,Psynth)",
+          "artists": [
+            { "id": "UCyLlLf_1tSPom7l71lub4BA", "name": "Bappi Lahiri" },
+            { "id": "UCeBxx7m7yrwSyvpVpKcMI8w", "name": "K.K." },
+            { "id": "UCZX2H6M9RngoW9ZXaiMcJIA", "name": "Anushka Manchanda" },
+            { "id": "UCBWAbin_Md4mBwyWTZF3Tsw", "name": "Kamal Khan" }
+          ],
+          "durationMs": 3023000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0xjHikD2lP", "name": "Bollywood Dj" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NT4eF9YsYnM",
+          "title": "PASSO BEM SOLTO (Slowed)",
+          "artists": [{ "id": "UC9FBjk2GblJyOuOcMpjWTvA", "name": "ATLXS" }],
+          "durationMs": 117000,
+          "kind": "song",
+          "album": { "id": "MPREb_b3rrqFMD5e3", "name": "PASSO BEM SOLTO" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wyzSmQPuCJ0",
+          "title": "WHATCHU KNO ABOUT ME",
+          "artists": [
+            { "id": "UCiXhCjTprNP0nuQJ9UsLWeg", "name": "GloRilla" },
+            { "id": "UCAPnqWjJTC35J7im6WcRG3A", "name": "Sexyy Red" }
+          ],
+          "durationMs": 150000,
+          "kind": "song",
+          "album": { "id": "MPREb_xYuEWeIgelo", "name": "GLORIOUS" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "N_MG1gpJuF0",
+          "title": "Mind of a Lunatic",
+          "artists": [{ "id": "UCgtiFlmIJ4BB-Qrrxt2QCgg", "name": "Geto Boys" }],
+          "durationMs": 311000,
+          "kind": "song",
+          "album": { "id": "MPREb_1VjVQXOXBR0", "name": "The Geto Boys" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LXG-9Pxgo5k",
+          "title": "Corazoncito Roto",
+          "artists": [{ "id": "UChgOBB-_PFoRRZJOLUitFZQ", "name": "OPTIMO" }],
+          "durationMs": 204000,
+          "kind": "song",
+          "album": { "id": "MPREb_Lfe6XUADD1m", "name": "Tentacion De Amor" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BjL7AuPsmEk",
+          "title": "Tum Hi Ho",
+          "artists": [{ "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_MBumbSet3zw", "name": "Greatest Hits 3" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "abMpk6AEZRM",
+          "title": "Tum Hi Ho",
+          "artists": [{ "id": "UCS0udpciY_Ez3IEmM9xmCFQ", "name": "Shahid Mallya" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_FFtyNEmVTK6", "name": "Aashiqui 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wZAAwJsuRkE",
+          "title": "Tum Hi Ho",
+          "artists": [{ "id": "UCHxwQajTiv8div1Fe-yvWpA", "name": "Mithoon" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_Xlq6MtiwYGg", "name": "Arijit Singh - Karaoke Sing Along" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fFAsLu3sFMM",
+          "title": "Tum Hi Ho Arz Bhi Mera Marz bhi\n#SP23rawat",
+          "artists": [{ "id": "UCqEBmdTAjXlylwtvyrse4pQ", "name": "SP23 Rawat" }],
+          "durationMs": 18000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YBBkCOt8hVk",
+          "title": "Tum Hi Ho x 2021 x Aashiqui x Veen x Remix x VishR",
+          "artists": [{ "id": "UC2uIbfvskVGwTgfaT50y7wQ", "name": "VishR Media" }],
+          "durationMs": 203000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1NSVMcZvv84",
+          "title": "Tum hi ho 💔🥺😶#ashqui2 #trending #shraddhakapoor #arijitsingh #adityaroykapoor #",
+          "artists": [{ "id": "UCEjAtJC4dwvvBN_aUXO5LqA", "name": "Gourav gupta vlog" }],
+          "durationMs": 267000,
+          "kind": "video"
+        }
+      ],
+      "expected": "8hQApg9flcY"
+    },
+    {
+      "id": "dz3371872491",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "तुम ही हो",
+        "artists": ["OneNote Music Entertainment"],
+        "album": "It’s you",
+        "durationMs": 213000,
+        "isrc": "QZPLS2516179"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "7ddnlqj9jOg",
+          "title": "तुम ही हो",
+          "artists": [{ "id": "UCjjy0ORnSg7cDgkw2I4PjQA", "name": "OneNote Music Entertainment" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_I6Lxkkhnk9s", "name": "It’s you" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bd7jEazWonY",
+          "title": "Jontex (fumaça do ice)",
+          "artists": [
+            { "id": "UCpUoO-cRldDkW5-E28aWF7Q", "name": "Mc Menor Rf" },
+            { "id": "UCWHl1BfBymNfjCn8G84gmhA", "name": "Dj Guizin da Serra" }
+          ],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_wPRL2A4zSPx", "name": "Jontex (fumaça do ice)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "akTZbJzuXdc",
+          "title": "CYPHER DA BOLHA 2 (feat. Bia Soull & Hidvn)",
+          "artists": [
+            { "id": "UCubYoMcu-Irt9rq2lmmv0Jw", "name": "th4ys" },
+            { "id": "UC9tgECc7zgCRRN7SgAGBLyw", "name": "DJ Caio Santos" },
+            { "id": "UCxgTfFa2Tn20zhHOb91ea9Q", "name": "Yuri Redicopa" },
+            { "id": "UCqklYdCqUOth5qM6VDADzOg", "name": "NandaTsunami" }
+          ],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_sDVLsctEPt9", "name": "CYPHER DA BOLHA 2" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EgDATV79Oz0",
+          "title": "Bola Uma Vela (Trava Chip)",
+          "artists": [
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCFlu9KP9RwcvquOccLnmi5w", "name": "Dj Yuri Pedrada" }
+          ],
+          "durationMs": 100000,
+          "kind": "song",
+          "album": { "id": "MPREb_RFSGc49o0gN", "name": "Bola Uma Vela (Trava Chip)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6V4Twb5kltE",
+          "title": "2025",
+          "artists": [
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "DJ Oreia" }
+          ],
+          "durationMs": 173000,
+          "kind": "song",
+          "album": { "id": "MPREb_rD7WOm4J8mL", "name": "2025" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xU-iNXZi8uU",
+          "title": "Ram Doot",
+          "artists": [{ "id": "UCp-LIWIAw7PQWZDr_TK0fcA", "name": "Rapperiya Baalam" }],
+          "durationMs": 194000,
+          "kind": "song",
+          "album": { "id": "MPREb_hSFkLoEPsyw", "name": "Ram Doot" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JSgINMV5B4U",
+          "title": "YAAD",
+          "artists": [{ "id": "UCcSyidxw7Mu09ebrMEjFKaA", "name": "HC CHANDRAAA" }],
+          "durationMs": 207000,
+          "kind": "song",
+          "album": { "id": "MPREb_PVFKXUi7AB3", "name": "YAAD" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fsiPzT50ZiM",
+          "title": "Tum Hi Ho",
+          "artists": [{ "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }],
+          "durationMs": 262000,
+          "kind": "song",
+          "album": { "id": "MPREb_E4GfUXfDfhy", "name": "Aashiqui 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3ZgMsPtynjI",
+          "title": "Tum Hi Ho (Instrumental)",
+          "artists": [{ "id": "UCj1Umeizo7zmlO2HdDnWmHQ", "name": "Mahbub Islam" }],
+          "durationMs": 78000,
+          "kind": "song",
+          "album": { "id": "MPREb_LobT1nXjU5c", "name": "Tum Hi Ho (Instrumental)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j5K1VagD9fc",
+          "title": "(39184) Hero - Cash Cash Ft. Christina Perri (Karaoke Version) 4K UHD (Piano XL SD Ver 1.1)",
+          "artists": [
+            {
+              "id": "UCCok4WKDzJgaiIQS-JSjtNQ",
+              "name": "GianttvGamingPH Karaoke & Music Channel (GGPHKMC)"
+            }
+          ],
+          "durationMs": 204000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ucKI4U-6zpg",
+          "title": "Deh Vitthal Karaoke | Avadhoot Gandhi",
+          "artists": [{ "id": "UCJtxNreIZZMzoeYiG_Rl7oA", "name": "M Karaoke" }],
+          "durationMs": 290000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PdgcVSzG4E0",
+          "title": "Karaoke Version II Mga Matang Mapanghusga",
+          "artists": [{ "id": "UC2xeWsnsyfw47j95PXamCaw", "name": "Dhiegen🪷🍀" }],
+          "durationMs": 283000,
+          "kind": "video"
+        }
+      ],
+      "expected": "7ddnlqj9jOg"
+    },
+    {
+      "id": "dz4076718181",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "तुम ही हो",
+        "artists": ["Alina Crest"],
+        "album": "तुम ही हो",
+        "durationMs": 295000,
+        "isrc": "QT8BW2694361"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "QOc6ueLTeqk",
+          "title": "Gaddi Vich (feat. Kaur B)",
+          "artists": [{ "id": "UCcC7mYyx04PZUw5ZOaRIFhg", "name": "Dilpreet Dhillon" }],
+          "durationMs": 173000,
+          "kind": "song",
+          "album": { "id": "MPREb_4BgINp4SSad", "name": "Gaddi Vich" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PZxG-QRBEio",
+          "title": "Hoje Ta Maior Lazer",
+          "artists": [
+            { "id": "UC6oOJqSQM_WNpmJiY2shOLQ", "name": "DJ T10" },
+            { "id": "UCXfEI5EnB3y90B-vCRwTq-Q", "name": "MC MN" }
+          ],
+          "durationMs": 106000,
+          "kind": "song",
+          "album": { "id": "MPREb_iHmR0MsavVz", "name": "Hoje Ta Maior Lazer" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "umw0RtaUOGc",
+          "title": "Magrão Sucessada 3",
+          "artists": [
+            { "id": "UCRD2CD9eZAmjFU6-3yUQ3wg", "name": "Mc Gw" },
+            { "id": "UCMi5bq4E1RPtx8HWBBWMVKA", "name": "DJ Geeh Único" }
+          ],
+          "durationMs": 170000,
+          "kind": "song",
+          "album": { "id": "MPREb_w3vf6EEhLqJ", "name": "Magrão Sucessada 3" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "URdlgiSI2Fw",
+          "title": "011 Formação Da Sexta-Feira x Na Onda Da Bolha",
+          "artists": [{ "id": "UCTD5i8qw3UzwaB5xi64OUzg", "name": "DJ K10 BEAT" }],
+          "durationMs": 125000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_bO1FpjpvG6j",
+            "name": "011 Formação Da Sexta-Feira x Na Onda Da Bolha"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jFWVT_Z9Lfo",
+          "title": "तुम ही हो",
+          "artists": [{ "id": "UC7cvUlOnyNsLkM35sLPEn8A", "name": "Alina Crest" }],
+          "durationMs": 296000,
+          "kind": "song",
+          "album": { "id": "MPREb_Mg5j8dnHzqP", "name": "तुम ही हो" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mml1AHacUnY",
+          "title": "Jhanjhar",
+          "artists": [{ "id": "UC-oDkWUEFD-zKvefGEWuZ-Q", "name": "Hans Raj Hans" }],
+          "durationMs": 298000,
+          "kind": "song",
+          "album": { "id": "MPREb_HCXeclMBM52", "name": "Jhanjhar" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ly_-f0dA1t0",
+          "title": "Dhodhi Me 32 GB Ram Ba",
+          "artists": [{ "id": "UCn0k3T78wjLtBUxMDJ_Znfw", "name": "Vishwajit Vishu" }],
+          "durationMs": 189000,
+          "kind": "song",
+          "album": { "id": "MPREb_DiogI9JbbiJ", "name": "Dhodhi Me 32 GB Ram Ba" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zf3jfiXTVGk",
+          "title": "Parakeet",
+          "artists": [{ "id": "UCZQMYjqm_j5mBVTfPcCy3FA", "name": "R.E.M." }],
+          "durationMs": 253000,
+          "kind": "song",
+          "album": { "id": "MPREb_mcapWcLbEBs", "name": "Up" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IUAByW_t82c",
+          "title": "Utha Le Jaoonga (Jhankar)",
+          "artists": [
+            { "id": "UCQd9dydn5gaib_uuVVkYZTQ", "name": "Kumar Sanu" },
+            { "id": "UCDXM9wN1M6h7A9QGlaPbHEw", "name": "Anuradha Paudwal" }
+          ],
+          "durationMs": 296000,
+          "kind": "song",
+          "album": { "id": "MPREb_fgWK0SnccXT", "name": "Yeh Dil Aashiqana - Jhankar" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "10iV-krF-6g",
+          "title": "Tum Hi Ho (Lyrics)|Arijit Singh|Aashiqui 2|@tseries",
+          "artists": [{ "id": "UCPcAb1rbkImG_LTtXh3acxA", "name": "Sankalp" }],
+          "durationMs": 251000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-dm5ekttgYk",
+          "title": "Dil Ki Dhadkan ❤️💓 | Heart Touching Romantic Song 2026 | New Hindi Love Song | SongSphere 🎶🌹",
+          "artists": [{ "id": "UCPqY8uFW7CcL08bRUygSIGg", "name": "SongSphere" }],
+          "durationMs": 533000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WWZxDA81JFk",
+          "title": "Meri Aashiqui",
+          "artists": [
+            { "id": "UCE2Nm1Ep8Dz4vwnOc6xXqBQ", "name": "Palak Muchhal" },
+            { "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }
+          ],
+          "durationMs": 171000,
+          "kind": "video"
+        }
+      ],
+      "expected": "jFWVT_Z9Lfo"
+    },
+    {
+      "id": "dz3927806711",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "गायत्री मंत्र",
+        "artists": ["Bhakti Bhajan NZ"],
+        "album": "गायत्री मंत्र",
+        "durationMs": 479000,
+        "isrc": "QZTB32680936"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "Wl38B-WQZG8",
+          "title": "गायत्री मंत्र",
+          "artists": [{ "id": "UCCV7hEhNH3urBViId1s7rMQ", "name": "Bhakti Bhajan NZ" }],
+          "durationMs": 480000,
+          "kind": "song",
+          "album": { "id": "MPREb_TWRJlrTtDkV", "name": "गायत्री मंत्र" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "t194__SJYL4",
+          "title": "Deep Relaxing Sleep Music (3 Hours)",
+          "artists": [{ "id": "UCoE8W2zJppAlRYfJ-Nu2rOw", "name": "Jason Stephenson" }],
+          "durationMs": 10801000,
+          "kind": "song",
+          "album": { "id": "MPREb_9IbwVo4iLzN", "name": "Deep Relaxing Sleep Music (3 Hours)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jXg6dswVdTg",
+          "title": "QsensX, Pt. 328",
+          "artists": [{ "id": "UC02D8QugufbmGMdCUqZZcuA", "name": "QsensX" }],
+          "durationMs": 310000,
+          "kind": "song",
+          "album": { "id": "MPREb_tQQEd3OQW7J", "name": "QsensX 321-330" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "x2H00tE-Kuc",
+          "title": "RELEASE",
+          "artists": [{ "id": "UCM9CXNW-UCzyPkkLEr7FiQA", "name": "XQZT" }],
+          "durationMs": 308000,
+          "kind": "song",
+          "album": { "id": "MPREb_4rYHcHw7Rhg", "name": "RELEASE" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2_KNDB9_dok",
+          "title": "गणेश गायत्री मंत्र",
+          "artists": [{ "id": "UCCV7hEhNH3urBViId1s7rMQ", "name": "Bhakti Bhajan NZ" }],
+          "durationMs": 480000,
+          "kind": "song",
+          "album": { "id": "MPREb_qsEzLjkxUOd", "name": "गणेश गायत्री मंत्र" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZxYlxK-coUc",
+          "title": "Gayatri Mantra 108 Times",
+          "artists": [
+            { "id": "UCDXM9wN1M6h7A9QGlaPbHEw", "name": "Anuradha Paudwal" },
+            { "id": "UC7BTFUW-LApEHo3jSdLIgBA", "name": "Kavita Paudwal" }
+          ],
+          "durationMs": 1517000,
+          "kind": "song",
+          "album": { "id": "MPREb_nry4e1qWy5e", "name": "Gayatri Mantra 108 Times" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jd4e032Dnkg",
+          "title": "Ik onkar",
+          "artists": [{ "id": "UCwbDrwQwDMyZXtU747KZ--w", "name": "Mahima Chaudhary" }],
+          "durationMs": 109000,
+          "kind": "song",
+          "album": { "id": "MPREb_NmqmzHodjTU", "name": "Ik onkar" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6IcmDKbSqEE",
+          "title": "Kajo nain milaye kajo chain churaya wo murli waleya",
+          "artists": [
+            { "id": "UC1KMH0a4DCYZFWp36ODa7gQ", "name": "Gunjan" },
+            { "id": "UCkIOG0YnSNbfBkkZMue8JQQ", "name": "Chetak Studio" },
+            { "id": "UCrornOv6rw8ysLL0SGjnPhw", "name": "Sanjay Railhan" }
+          ],
+          "durationMs": 342000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_CZnzqVTlztG",
+            "name": "Kajo nain milaye kajo chain churaya wo murli waleya"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PycBAwqOy70",
+          "title": "Famous Powerful Gayatri Mantra 108 Times | Om Bhur Bhuva Swaha | गायत्री मंत्र | ओम भूर भुवा स्वाहा",
+          "artists": [{ "id": "UCRFO6Lo5Tt4bx_9vStKYwvQ", "name": "Maa Devi Songs" }],
+          "durationMs": 42538000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tpujaVlKMiU",
+          "title": "GAYATRI MANTRA 108 Times| Om Bhur Bhuva Swaha|गायत्री मंत्र|ओम भूर भुवा स्वाहा #गायत्री_मंत्र #मंत्र",
+          "artists": [{ "id": "UCO-oj-Ixjcy3fRB_QE17OAQ", "name": "Bhakti Bhajan Parivar" }],
+          "durationMs": 3885000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eOfj7FlwAUY",
+          "title": "Gayatri Mantra 108 Times| Om Bhur Bhuva Swaha|गायत्री मंत्र|ओम भूर भुवा स्वाहा #गायत्री_मंत्र #मंत्र",
+          "artists": [{ "id": "UCO-oj-Ixjcy3fRB_QE17OAQ", "name": "Bhakti Bhajan Parivar" }],
+          "durationMs": 2326000,
+          "kind": "video"
+        }
+      ],
+      "expected": "Wl38B-WQZG8"
+    },
+    {
+      "id": "dz4347753732",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "गायत्री मंत्र",
+        "artists": ["Halchal Rangeela"],
+        "album": "गायत्री मंत्र",
+        "durationMs": 177000,
+        "isrc": "GXLEU2601564"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "nbTAKkjnV_Q",
+          "title": "Set Tatuapé Conceito",
+          "artists": [
+            { "id": "UCGT7CQV3ZO3YGtCtLHNkT2Q", "name": "MC Marks" },
+            { "id": "UCtdRFJUGZ7wAIC0dyQhHlXQ", "name": "Difideliz" },
+            { "id": "UCy8mM-ay_amwlPoX2Vc6dBA", "name": "MC IG" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" }
+          ],
+          "durationMs": 423000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "crW-e5GVgc4",
+          "title": "गायत्री मंत्र",
+          "artists": [{ "id": "UCc9vJkPPs4CDIov62Lkc7kA", "name": "Halchal Rangeela" }],
+          "durationMs": 178000,
+          "kind": "song",
+          "album": { "id": "MPREb_djtnIjixDqf", "name": "गायत्री मंत्र" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "cEDz3m0ylKQ",
+          "title": "Set Djay W 3",
+          "artists": [
+            { "id": "UClBTezPeBvRU2MPFo-1AErA", "name": "Mc PP da Vs" },
+            { "id": "UC4xYDLbW8M9KY_tDm9tZcHw", "name": "MC DAVI" },
+            { "id": "UC4N0gNl7pvVyIJtR6Ly3_Xw", "name": "Djay W" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC RYAN SP" }
+          ],
+          "durationMs": 333000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CLUMCnOE7e4",
+          "title": "Merry-Go-Round",
+          "artists": [{ "id": "UClt_TuCfI5r4Qh5Q_dYrszA", "name": "GLXE" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_jGCfkvMIGjx", "name": "ASYMILATION" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bX51E-dCw3U",
+          "title": "Bxlxclxvx",
+          "artists": [{ "name": "QLG" }, { "name": "SGomex" }],
+          "durationMs": 247000,
+          "kind": "song",
+          "album": { "id": "MPREb_GamzZrQGsAc", "name": "Bxlxclxvx" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UahlNiWkh2Q",
+          "title": "Loud",
+          "artists": [{ "id": "UCl3lwo0Zwg6fuwPYSwtHmqg", "name": "T. Mills" }],
+          "durationMs": 225000,
+          "kind": "song",
+          "album": { "id": "MPREb_t3is1LnVX2q", "name": "Loud" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OkYIps3h_F4",
+          "title": "Boogie Down",
+          "artists": [{ "id": "UCE7plvsHfjym7495UD4RcpA", "name": "Eddie Kendricks" }],
+          "durationMs": 420000,
+          "kind": "song",
+          "album": { "id": "MPREb_PT0uDOvD418", "name": "Boogie Down" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ly_-f0dA1t0",
+          "title": "Dhodhi Me 32 GB Ram Ba",
+          "artists": [{ "id": "UCn0k3T78wjLtBUxMDJ_Znfw", "name": "Vishwajit Vishu" }],
+          "durationMs": 189000,
+          "kind": "song",
+          "album": { "id": "MPREb_DiogI9JbbiJ", "name": "Dhodhi Me 32 GB Ram Ba" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Sbe7yQ09P-8",
+          "title": "Mangwana",
+          "artists": [{ "id": "UCjdFKqX3CBcA8EAIOB2ltbw", "name": "Voltz JT" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_PKqy1p5gEI7", "name": "Life Of Muvhimi" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gXi3yHHWWO8",
+          "title": "Gayatri Jap Lo | Gayatri Mata Bhajan || गायत्री जप लो | गायत्री माता भजन | Listen Daily | रोज सुनें",
+          "artists": [
+            { "id": "UCjzJrnsM3Ar0DMmJhpNMiaw", "name": "Shantikunjvideo Gayatri Pariwar" }
+          ],
+          "durationMs": 351000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4nGtJ4QeWTw",
+          "title": "अगर चाहते हो निज रक्षा गायत्री का जाप करो | Gayatri Ka Jaap Karo | Pragya Bhajan Sangeet",
+          "artists": [
+            { "id": "UCe_NHd6GRnJZgrLtU3BeIFA", "name": "Shantikunj Rishi Chintan- AWGP" }
+          ],
+          "durationMs": 586000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XKl1opYvOgE",
+          "title": "Gayatri Chalisa - मां गायत्री चालीसा | Maa Gayatri KI वंदना | गायत्री परिवार की गायत्री चालीसा",
+          "artists": [
+            { "id": "UCjzJrnsM3Ar0DMmJhpNMiaw", "name": "Shantikunjvideo Gayatri Pariwar" }
+          ],
+          "durationMs": 1118000,
+          "kind": "video"
+        }
+      ],
+      "expected": "crW-e5GVgc4"
+    },
+    {
+      "id": "dz3415680531",
+      "tags": ["indic", "devanagari"],
+      "target": {
+        "title": "गायत्री मंत्र",
+        "artists": ["Vinit Tripathi"],
+        "album": "गायत्री मंत्र",
+        "durationMs": 159000,
+        "isrc": "SE6XX2571148"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "OHClLUPCgr4",
+          "title": "All Access",
+          "artists": [{ "id": "UCM3NbrW-J9S1LTLHL83-keQ", "name": "Slim 400" }],
+          "durationMs": 120000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PEoYFEc88ec",
+          "title": "Clap",
+          "artists": [{ "id": "UCq0Pclucl1BJ7B-2DpTlShQ", "name": "Kochief" }],
+          "durationMs": 158000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ssxmDlr3omw",
+          "title": "Virgo Hype - Lingerie (Official Music Video)",
+          "artists": [{ "id": "UCEeWEzRxEjbU6Cn3QZbyr2g", "name": "ReefEnt" }],
+          "durationMs": 123000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rhYQEoVB88Y",
+          "title": "गायत्री मंत्र",
+          "artists": [{ "id": "UCZgLQ928qHWBvfVHTNyaKGA", "name": "Vinit tripathi" }],
+          "durationMs": 160000,
+          "kind": "song",
+          "album": { "id": "MPREb_yOe5xHmBONS", "name": "गायत्री मंत्र" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rl32dGbtTVw",
+          "title": "Angel White - \"Turn You Out\"",
+          "artists": [{ "id": "UCAQLEDkByO-ckKb_oq_Stpg", "name": "RealLyfe Productions" }],
+          "durationMs": 153000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6SECE4gZElc",
+          "title": "3. Gayatri Mantra Chanting 108 Times",
+          "artists": [{ "id": "UCbwp3ALkQzVzPkYQM-cMaCw", "name": "Manish Vyas" }],
+          "durationMs": 1569000,
+          "kind": "song",
+          "album": { "id": "MPREb_Ek1mBYf32XO", "name": "Gayatri Mantra Sadhana" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "R-2B7LNUEyI",
+          "title": "शिव मंत्र जाप",
+          "artists": [{ "id": "UCZgLQ928qHWBvfVHTNyaKGA", "name": "Vinit tripathi" }],
+          "durationMs": 440000,
+          "kind": "song",
+          "album": { "id": "MPREb_EfSfZpVPEfE", "name": "शिव मंत्र जाप" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zW1rdjoQQYU",
+          "title": "Maha Mrityunjaya Jaap (feat. Aakash Singh)",
+          "artists": [{ "id": "UCZgLQ928qHWBvfVHTNyaKGA", "name": "Vinit tripathi" }],
+          "durationMs": 608000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZYsILxxq3Cx", "name": "Maha Mrityunjaya Jaap" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WrH2UR0u6H4",
+          "title": "Vishnu Gayatri Mantra",
+          "artists": [{ "id": "UCDWv11Ps_SZKbTKylrTpUHQ", "name": "Samir Tripathi Ji" }],
+          "durationMs": 480000,
+          "kind": "song",
+          "album": { "id": "MPREb_q87Is9ifsps", "name": "Vishnu Gayatri Mantra" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LFnl1lAgDxQ",
+          "title": "भजे पार्वतीवल्लभं नीलकण्ठम् | 30 मिनट शिव मंत्र जाप | Daily Shiva Meditation Chant",
+          "artists": [{ "id": "UCpQlh-FDGgfXfTK7EJ_TGEA", "name": "दिव्य मंत्र भजन" }],
+          "durationMs": 1809000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bgnEJM0C1Cg",
+          "title": "Mudakaratha Modakam",
+          "artists": [{ "id": "UCjRStQwaqoFTB-8M3ottKSw", "name": "Rajalakshmee Sanjay" }],
+          "durationMs": 436000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GbQM33333xs",
+          "title": "Sri Rudram - Namakam with Lyrics & Meaning",
+          "artists": [{ "id": "UCJxHxs-4-O7qmlWgBn8pvsQ", "name": "Sri Sathya Sai Official" }],
+          "durationMs": 1280000,
+          "kind": "video"
+        }
+      ],
+      "expected": "rhYQEoVB88Y"
+    },
+    {
+      "id": "dz3614567772",
+      "tags": ["indic", "tamil"],
+      "target": {
+        "title": "தமிழ்",
+        "artists": ["கானல்வரி"],
+        "album": "கானல்வரி",
+        "durationMs": 172000,
+        "isrc": "QT6E52558174"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FUhpUc_x6Xw",
+          "title": "Duniya Aur Bhi Thi",
+          "artists": [{ "id": "UC3RXV3x1J7HdgHskfDyVeEw", "name": "B Praak" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_s8yjeqG7MWe", "name": "Duniya Aur Bhi Thi" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kzu8uErTAd0",
+          "title": "Bem-Vinda ao Submundo",
+          "artists": [
+            { "id": "UCK4K4a7qv0Bk_Qyl2h7C08g", "name": "GP DA ZL" },
+            { "id": "UCV3GEO5s_Mfq_i75SyucHjg", "name": "MC ZL" }
+          ],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_TlKIfyAAucd", "name": "ZL on Air Vol.1" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PZxG-QRBEio",
+          "title": "Hoje Ta Maior Lazer",
+          "artists": [
+            { "id": "UC6oOJqSQM_WNpmJiY2shOLQ", "name": "DJ T10" },
+            { "id": "UCXfEI5EnB3y90B-vCRwTq-Q", "name": "MC MN" }
+          ],
+          "durationMs": 106000,
+          "kind": "song",
+          "album": { "id": "MPREb_iHmR0MsavVz", "name": "Hoje Ta Maior Lazer" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RhNfS1PEfak",
+          "title": "Assault (Carro Bicho)",
+          "artists": [
+            { "id": "UCKr613dWPqkCDsHzqsDdxag", "name": "Orochi" },
+            { "id": "UCQJTKfbgt6clLV_DBWtplRQ", "name": "Bielzin" },
+            { "id": "UCkhGNpwpD2nscSRrtvnzWjA", "name": "Chefin" },
+            { "id": "UC51QsKhFb2P0xyYwl7Jod0Q", "name": "Shenlong" }
+          ],
+          "durationMs": 410000,
+          "kind": "song",
+          "album": { "id": "MPREb_OD9Ed0HoX6A", "name": "Assault (Carro Bicho)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "URdlgiSI2Fw",
+          "title": "011 Formação Da Sexta-Feira x Na Onda Da Bolha",
+          "artists": [{ "id": "UCTD5i8qw3UzwaB5xi64OUzg", "name": "DJ K10 BEAT" }],
+          "durationMs": 125000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_bO1FpjpvG6j",
+            "name": "011 Formação Da Sexta-Feira x Na Onda Da Bolha"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "v_lFTAItaX8",
+          "title": "தமிழ்",
+          "artists": [{ "id": "UCR3bsrJ8SoUDgTi8UvdHuDQ", "name": "கானல்வரி" }],
+          "durationMs": 173000,
+          "kind": "song",
+          "album": { "id": "MPREb_mxx4cfuyyIB", "name": "கானல்வரி" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5TJRN01bqPY",
+          "title": "அகநானூறு",
+          "artists": [{ "id": "UCR3bsrJ8SoUDgTi8UvdHuDQ", "name": "கானல்வரி" }],
+          "durationMs": 238000,
+          "kind": "song",
+          "album": { "id": "MPREb_mxx4cfuyyIB", "name": "கானல்வரி" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1cFaw88QYxI",
+          "title": "சிலப்பதிகாரம்",
+          "artists": [{ "id": "UCR3bsrJ8SoUDgTi8UvdHuDQ", "name": "கானல்வரி" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_mxx4cfuyyIB", "name": "கானல்வரி" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bQq8hLaEUkA",
+          "title": "திருவாசகம்",
+          "artists": [{ "id": "UCR3bsrJ8SoUDgTi8UvdHuDQ", "name": "கானல்வரி" }],
+          "durationMs": 223000,
+          "kind": "song",
+          "album": { "id": "MPREb_mxx4cfuyyIB", "name": "கானல்வரி" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CAAhBLZ8Zl0",
+          "title": "Kannadasan Kaviyarasara Part 1",
+          "artists": [{ "name": "So. Sathiyaseelan|A.V. Raja Gopalan,|A. Arivoli" }],
+          "durationMs": 1768000,
+          "kind": "song",
+          "album": { "id": "MPREb_fbeJ7B7TZGr", "name": "Kannadasan Kaviyarasara" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WcHP1ZT0SNQ",
+          "title": "கன்னன்குடா கண்ணகி கதை பாடும் கும்மிப்பாடல் || VEERAMAKALI TEMPLE KOKKUVIL ",
+          "artists": [{ "id": "UCTnhn8K1EusY127qM6Xcm8Q", "name": "VEERAMAKALI TEMPLE KOKKUVIL" }],
+          "durationMs": 1652000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-NgD3NG-LMc",
+          "title": "தேனினும் இனிய குரலில் பாடும் வள்ளி காந்திமதி / கடலாடி",
+          "artists": [{ "id": "UCY-26Y-x9SBpqNK2RyaW5rA", "name": "Eaganathar cable" }],
+          "durationMs": 426000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sAd2IArnU20",
+          "title": "களபக்காரி தேன்மொழியின் அசத்தலான பாடல்..",
+          "artists": [{ "id": "UCGRiXlqxQac5G5xsJSPtPkw", "name": "KALAIVENGAI  TV" }],
+          "durationMs": 280000,
+          "kind": "video"
+        }
+      ],
+      "expected": "v_lFTAItaX8"
+    },
+    {
+      "id": "dz2747632431",
+      "tags": ["indic", "tamil"],
+      "target": {
+        "title": "அல்லாஹ் அல்லாஹ் | Allah Allah",
+        "artists": ["Sirkazhi Govindarajan"],
+        "album": "தமிழ் இஸ்லாமிய பாடல்கள் | Tamil Islam Songs",
+        "durationMs": 148000,
+        "isrc": "QZK6Q2493874"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "QOc6ueLTeqk",
+          "title": "Gaddi Vich (feat. Kaur B)",
+          "artists": [{ "id": "UCcC7mYyx04PZUw5ZOaRIFhg", "name": "Dilpreet Dhillon" }],
+          "durationMs": 173000,
+          "kind": "song",
+          "album": { "id": "MPREb_4BgINp4SSad", "name": "Gaddi Vich" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jtiE5l_5VwY",
+          "title": "Verity (Minecraft Mod) Vs. Mussa - Batalha Com Games",
+          "artists": [{ "id": "UCLKEaa5SyBa6zy-dMTZiURA", "name": "MUSSA" }],
+          "durationMs": 172000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oyDLDo9Cd-M",
+          "title": "BLUE HORIZON FUNK - SLOWED",
+          "artists": [
+            { "id": "UCr8m8Hs_jnb6Pvjod1L6P9A", "name": "NXGHT!" },
+            { "id": "UCBDOVRHf9UkO8ElCaCZCHpA", "name": "DJ ZAP" }
+          ],
+          "durationMs": 86000,
+          "kind": "song",
+          "album": { "id": "MPREb_6WmZLqb0fvG", "name": "BLUE HORIZON FUNK" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qRhTvuCwPe4",
+          "title": "Cheio de Ódio (feat. Mc Negão Original)",
+          "artists": [
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCGWmpjdx-geQJATDvn-pimQ", "name": "MC Jvila" },
+            { "id": "UCSwqllyCtNUiVMi1IeOTraA", "name": "DJ Glenner" }
+          ],
+          "durationMs": 248000,
+          "kind": "song",
+          "album": { "id": "MPREb_lMxmtyrqMrA", "name": "Cheio de Ódio" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2tDL-7w3owY",
+          "title": "Gauchinha (feat. MC LUUKY)",
+          "artists": [
+            { "id": "UC_O348PVKZ9rx_O5qRWgVmQ", "name": "DJ Japa NK" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "name": "Mc Brinquedo" }
+          ],
+          "durationMs": 274000,
+          "kind": "song",
+          "album": { "id": "MPREb_r0YzolZinek", "name": "Beat Que Te Deixa Alerta" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "F2qSjDBk2pM",
+          "title": "அல்லாஹ் அல்லாஹ் | Allah Allah",
+          "artists": [{ "id": "UCVAib91CODgfY28WwWMGTew", "name": "Sirkazhi Govindarajan" }],
+          "durationMs": 149000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_DoGpteoUGot",
+            "name": "தமிழ் இஸ்லாமிய பாடல்கள் | Tamil Islam Songs"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Y9m-9aAQvi0",
+          "title": "அல்லாஹ்வின் புகழ் பாடுங்கள் | Allahvin Pugazh Paadungal",
+          "artists": [{ "id": "UCVAib91CODgfY28WwWMGTew", "name": "Sirkazhi Govindarajan" }],
+          "durationMs": 312000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_DoGpteoUGot",
+            "name": "தமிழ் இஸ்லாமிய பாடல்கள் | Tamil Islam Songs"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "l3DwUUi_6DY",
+          "title": "Echanari Solaikulle (feat. Sirkali G. Siva Chidambaram)",
+          "artists": [{ "id": "UCVAib91CODgfY28WwWMGTew", "name": "Sirkazhi Govindarajan" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_XU7wOAf8ult",
+            "name": "Divine Vinayagar Vibes By Sirkazhi Govindarajan"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-80gvYG85M4",
+          "title": "Nee Allaal Deivamillai",
+          "artists": [{ "id": "UCVAib91CODgfY28WwWMGTew", "name": "Sirkazhi Govindarajan" }],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_qGC9lt4lb6S", "name": "Vinayagar Murugan Songs" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LTLpLX9Wn8I",
+          "title": "Alai Vanthu Kuthithaadum",
+          "artists": [{ "id": "UCVAib91CODgfY28WwWMGTew", "name": "Sirkazhi Govindarajan" }],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_OcWoOZ04H47", "name": "Murugan Power House" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HUAxkM1CsuU",
+          "title": "சீர்காழி கோவிந்தராஜன் முருக பக்திப் பாடல்கள் | Seerkali Govindarajan Muruga Bakthi Songs",
+          "artists": [{ "id": "UC5G6uMvt087_nPbv6TJvdoA", "name": "Bhakthi Songs....." }],
+          "durationMs": 4821000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iHjUoKlkYGE",
+          "title": "Seergazhi Govindarajan Bhakthi Songs பக்தர்களை பக்தியோடு ஒன்றவைக்கும் சீர்காழியின் இனிய பக்தி பாடல்",
+          "artists": [{ "id": "UCt3Huo7MYmZthrSf_Kpxfjg", "name": "4K Tamil Songs" }],
+          "durationMs": 8952000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nIUwkuCh5iA",
+          "title": "TOP 30 Songs of Dr. Sirkazhi S. Govindarajan  | One Stop Jukebox | சீர்காழி S கோவிந்தராஜன் | Tamil",
+          "artists": [
+            { "id": "UCVAib91CODgfY28WwWMGTew", "name": "Dr. Seerkazhi S. Govindarajan" }
+          ],
+          "durationMs": 6210000,
+          "kind": "video"
+        }
+      ],
+      "expected": "F2qSjDBk2pM"
+    },
+    {
+      "id": "dz4065196561",
+      "tags": ["indic", "gurmukhi"],
+      "target": {
+        "title": "Sambhaal Punjabi Nu | ਸੰਭਾਲ ਪੰਜਾਬੀ ਨੂੰ - Latest Punjabi Song",
+        "artists": ["DK Darvesh"],
+        "album": "Sambhaal Punjabi Nu | ਸੰਭਾਲ ਪੰਜਾਬੀ ਨੂੰ - Latest Punjabi Song",
+        "durationMs": 226000,
+        "isrc": "QT3F82609025"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "fRyhqobl0sk",
+          "title": "All I Want for Christmas Is You",
+          "artists": [{ "id": "UCKRnq8aBOCanYlffje7HyvA", "name": "Mariah Carey" }],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_JCxqCCAndci", "name": "Merry Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bd7jEazWonY",
+          "title": "Jontex (fumaça do ice)",
+          "artists": [
+            { "id": "UCpUoO-cRldDkW5-E28aWF7Q", "name": "Mc Menor Rf" },
+            { "id": "UCWHl1BfBymNfjCn8G84gmhA", "name": "Dj Guizin da Serra" }
+          ],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_wPRL2A4zSPx", "name": "Jontex (fumaça do ice)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WTLkix-JM04",
+          "title": "Amor Na Praia (Slowed to Perfection)",
+          "artists": [{ "id": "UCuxkP4MT6d3jYDGEGlbravQ", "name": "Flame Runner" }],
+          "durationMs": 161000,
+          "kind": "song",
+          "album": { "id": "MPREb_U5gVgqkSTKa", "name": "Amor Na Praia (Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bVnCknNwAsk",
+          "title": "BAD ENDING FUNK",
+          "artists": [
+            { "id": "UCAm_3DolvVYvoXSsMi8OBwA", "name": "Shimuda" },
+            { "id": "UCG8QoVmfYu3Ne09m4aXYp0g", "name": "SlowlyDying" }
+          ],
+          "durationMs": 71000,
+          "kind": "song",
+          "album": { "id": "MPREb_NHxszQNUpx5", "name": "BAD ENDING FUNK" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oMwtWKCPNpU",
+          "title": "Sambhaal Punjabi Nu | ਸੰਭਾਲ ਪੰਜਾਬੀ ਨੂੰ - Latest Punjabi Song",
+          "artists": [{ "id": "UC4QWcI1U_VJdtfb9cP-bazQ", "name": "DK Darvesh" }],
+          "durationMs": 227000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_DGQxFov6Uzq",
+            "name": "Sambhaal Punjabi Nu | ਸੰਭਾਲ ਪੰਜਾਬੀ ਨੂੰ - Latest Punjabi Song"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1MLzswmjDdM",
+          "title": "Noor | Latest Punjabi Song",
+          "artists": [{ "id": "UC4QWcI1U_VJdtfb9cP-bazQ", "name": "DK Darvesh" }],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_2ZjNHteGWng", "name": "Noor | Latest Punjabi Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dm9xdm7PHhk",
+          "title": "Nangli Wale Nu",
+          "artists": [{ "id": "UC4QWcI1U_VJdtfb9cP-bazQ", "name": "DK Darvesh" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_nuFwJ7GXL4B", "name": "Nangli Wale Nu" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XOwAHtjm_LY",
+          "title": "Nakodar Wale Nu",
+          "artists": [{ "id": "UC4QWcI1U_VJdtfb9cP-bazQ", "name": "DK Darvesh" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_v01KCDtWSuQ", "name": "Nakodar Wale Nu" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vgVuZSQ5DJM",
+          "title": "Lafzan Ch | A Latest Punjabi Song",
+          "artists": [{ "id": "UC4QWcI1U_VJdtfb9cP-bazQ", "name": "DK Darvesh" }],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_6XSwRyCX70w", "name": "Lafzan Ch | A Latest Punjabi Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "I3q3G7yJzaQ",
+          "title": "Save Punjabi | ਸੰਭਾਲ ਪੰਜਾਬੀ ਨੂੰ | Sambhaal Punjabi Nu | DK Darvesh | Official Song",
+          "artists": [{ "id": "UCWDou2mfE8hNK5qlaIh4Ewg", "name": "DK Darvesh" }],
+          "durationMs": 227000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PJsnkE7OJ7w",
+          "title": "Main Ranjhan Di | Latest Punjabi Sufi Song 2027 | Heer Ranjha Love Story | DK Darvesh",
+          "artists": [{ "id": "UCSfezJ8OpSjvxcyshpMyW1Q", "name": "DK Darvesh" }],
+          "durationMs": 210000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Pdz-eKZ-h1Q",
+          "title": "CHAL BANDYA | Sufi Song 2027| Live Sufi Band | DK Darvesh",
+          "artists": [{ "id": "UCWDou2mfE8hNK5qlaIh4Ewg", "name": "DK Darvesh" }],
+          "durationMs": 213000,
+          "kind": "video"
+        }
+      ],
+      "expected": "oMwtWKCPNpU",
+      "acceptable": ["I3q3G7yJzaQ"]
+    },
+    {
+      "id": "dz3974479081",
+      "tags": ["indic", "gurmukhi"],
+      "target": {
+        "title": "ਰਕ਼ਸਧੁਨ - Raqsdhun",
+        "artists": ["Nyxelle"],
+        "album": "ਸੂਫੀ ਘੁੰਮਣਾ ਨਿਓਨ ਲਾਈਟਾਂ ਹੇਠਾਂ – ਆਧੁਨਿਕ ਪੰਜਾਬੀ ਡੀਪ ਹਾਊਸ - Sufi Whirling Under Neon Lights - Modern Punjabi Deep House",
+        "durationMs": 478000,
+        "isrc": "QZWFM2607727"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "GJvGf_ifiKw",
+          "title": "Last Christmas",
+          "artists": [{ "id": "UCpVKXA1YEpLtD_keJogkCwg", "name": "Wham!" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_K99Lwuu94yM", "name": "LAST CHRISTMAS" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NE69eGDA9tk",
+          "title": "形勢逆転 - Reverse Situation",
+          "artists": [{ "id": "UCbU_Moyiq8M2tM_I35gx9qw", "name": "Yasuharu Takanashi" }],
+          "durationMs": 241000,
+          "kind": "song",
+          "album": { "id": "MPREb_HPHsUTjugcj", "name": "NARUTO SHIPPUDEN ORIGINAL SOUNDTRACK" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zwV3h1vqU0A",
+          "title": "UEFA Champions League Legacy Anthem (Full Version)",
+          "artists": [
+            { "id": "UC7PekulWYHcZ8WZ1-dWRQow", "name": "UEFA" },
+            { "id": "UCl3l9dWwvPMn-9GUzczUvBw", "name": "Tony Britten" }
+          ],
+          "durationMs": 181000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_tZtOkmyQxqp",
+            "name": "UEFA Champions League Legacy Anthem (Full Version)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5wtbV8mbymY",
+          "title": "疾風伝 - Shippuden",
+          "artists": [{ "id": "UCbU_Moyiq8M2tM_I35gx9qw", "name": "Yasuharu Takanashi" }],
+          "durationMs": 126000,
+          "kind": "song",
+          "album": { "id": "MPREb_HPHsUTjugcj", "name": "NARUTO SHIPPUDEN ORIGINAL SOUNDTRACK" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Uz2CUU3AZZY",
+          "title": "百花繚乱 - Emergence of Talents",
+          "artists": [{ "id": "UCbU_Moyiq8M2tM_I35gx9qw", "name": "Yasuharu Takanashi" }],
+          "durationMs": 134000,
+          "kind": "song",
+          "album": { "id": "MPREb_HPHsUTjugcj", "name": "NARUTO SHIPPUDEN ORIGINAL SOUNDTRACK" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vsMnIcjJ5FY",
+          "title": "ਰਕ਼ਸਧੁਨ - Raqsdhun",
+          "artists": [{ "id": "UCpjjHqJsNR0f8K5xzp3gWTQ", "name": "NYXELLE" }],
+          "durationMs": 479000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_mWopoGs0O5A",
+            "name": "ਸੂਫੀ ਘੁੰਮਣਾ ਨਿਓਨ ਲਾਈਟਾਂ ਹੇਠਾਂ – ਆਧੁਨਿਕ ਪੰਜਾਬੀ ਡੀਪ ਹਾਊਸ - Sufi Whirling Under Neon Lights - Modern Punjabi Deep House"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GRs2QMB-kTg",
+          "title": "Banneex",
+          "artists": [{ "id": "UCLRtIOkx0LBh_KE5J-zyAKw", "name": "Obree Daman" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_dgGTZv5c5FV", "name": "Banneex" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rv_xXQn1vss",
+          "title": "Ribab Echoes in the Dunes",
+          "artists": [{ "id": "UCpjjHqJsNR0f8K5xzp3gWTQ", "name": "NYXELLE" }],
+          "durationMs": 288000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_jw2SUfTCy8q",
+            "name": "Sahara Sandstorm Grooves (Bedouin Melodies Desert Peak Techno)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YpsBWkcKLQE",
+          "title": "Echoes of the Registan",
+          "artists": [{ "id": "UCpjjHqJsNR0f8K5xzp3gWTQ", "name": "NYXELLE" }],
+          "durationMs": 285000,
+          "kind": "song",
+          "album": { "id": "MPREb_TA9Xv4AEtPt", "name": "SAMARKAND" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "roMwMTnVc1w",
+          "title": "ਰੂਹਬੇਸ - Ruhbase",
+          "artists": [{ "id": "UCpjjHqJsNR0f8K5xzp3gWTQ", "name": "NYXELLE" }],
+          "durationMs": 474000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_mWopoGs0O5A",
+            "name": "ਸੂਫੀ ਘੁੰਮਣਾ ਨਿਓਨ ਲਾਈਟਾਂ ਹੇਠਾਂ – ਆਧੁਨਿਕ ਪੰਜਾਬੀ ਡੀਪ ਹਾਊਸ - Sufi Whirling Under Neon Lights - Modern Punjabi Deep House"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sDRRrSYieU8",
+          "title": "Ustaad Ranbir Singh Ji ~ Dilruba ~ Raag Tilang",
+          "artists": [{ "id": "UCQCmoyCCUJnVUeQACeSPe6Q", "name": "GurmatSangeetNetwork" }],
+          "durationMs": 462000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "AzcDynii5iE",
+          "title": "💖  ਲੱਕ ਪਤਲੇ ਤੋਂ ਡਰਦੀ ਵੈਲੀ ਜੱਟਾ  💖 ਹਰਬੰਸ ਰਸੀਲਾ & ਰਣਜੀਤ ਰਾਣੋ 🟢 @honeydurka",
+          "artists": [{ "id": "UCCqBkl7G-bmCeXaLY72uU9g", "name": "Honey Durka" }],
+          "durationMs": 249000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Vv2NsDy01X8",
+          "title": "Raag des dhun played on taar shehnai #music #dilruba #gurmatsangeet #tantisaaj #viral #music",
+          "artists": [{ "id": "UC_LcqX3MXE8eDTP52JWOPdQ", "name": "Dumala Singh" }],
+          "durationMs": 100000,
+          "kind": "video"
+        }
+      ],
+      "expected": "vsMnIcjJ5FY"
+    }
+  ]
+}

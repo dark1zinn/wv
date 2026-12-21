@@ -1,0 +1,3093 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "dz14383880",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Levels (Radio Edit)",
+        "artists": ["Avicii"],
+        "album": "Levels",
+        "durationMs": 199000,
+        "isrc": "SEUM71100962"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "xAgv1mAyxr8",
+          "title": "Levels (Radio Edit)",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_2OQyDJjJmau", "name": "Levels" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IgGKoUpgA3Q",
+          "title": "Paul's Dream",
+          "artists": [{ "id": "UCfCNL5oajlQBAlyjWv1ChVw", "name": "Hans Zimmer" }],
+          "durationMs": 424000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_3Yu1D2in5OR",
+            "name": "The Dune Sketchbook (Music from the Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SiMBG6cvSQU",
+          "title": "712PM",
+          "artists": [{ "id": "UC1_liDR4fRFJgH4HoJeV8cw", "name": "Future" }],
+          "durationMs": 174000,
+          "kind": "song",
+          "album": { "id": "MPREb_5fTpp2gAcV9", "name": "I NEVER LIKED YOU" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sRntPU_s-gI",
+          "title": "Storm",
+          "artists": [
+            { "id": "UCZtjRzC4fFimZ2Y-nhn8Cig", "name": "Jorge Rivera-Herrans" },
+            { "id": "UC9xHkcoSQd3edMrAJWsnPOg", "name": "Cast of EPIC: The Musical" },
+            { "id": "UC3IxgkVPXrVIFi7bN_NEGxA", "name": "Armando Julián" }
+          ],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_FmwLUpCgZAu",
+            "name": "EPIC: The Ocean Saga (Official Concept Album)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wDuoOapZ9Z0",
+          "title": "Levels",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 339000,
+          "kind": "song",
+          "album": { "id": "MPREb_2OQyDJjJmau", "name": "Levels" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sMSzEwkhUyA",
+          "title": "You Make Me (Throttle Radio Edit)",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 221000,
+          "kind": "song",
+          "album": { "id": "MPREb_Cjpp3bZehkG", "name": "You Make Me (Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XcRWDfS9IY0",
+          "title": "Levels (Radio Edit)",
+          "artists": [{ "id": "UCDFnVd56b4ABkFm5eUHAYAA", "name": "Forever 80" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_jR8M5J8nUT7", "name": "Levels Ep" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sYbzYRom_Q0",
+          "title": "levels - radio edit hardstyle (slowed + reverb)",
+          "artists": [{ "id": "UCtojyPrPHJ0k1oeCMNgXHsg", "name": "HARDSTYLE HEARTS" }],
+          "durationMs": 227000,
+          "kind": "song",
+          "album": { "id": "MPREb_7mFZ3M4uQwE", "name": "levels - radio edit hardstyle" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8-t268I1XWg",
+          "title": "Avicii - Levels (Radio Edit)",
+          "artists": [{ "id": "UCRD1OG0v4X8qJwIKI23Py3Q", "name": "Avicii Music World" }],
+          "durationMs": 198000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Djcs0C9zK8I",
+          "title": "Avicii - Levels (Radio Edit)",
+          "artists": [{ "id": "UCYgq8nggLn3IUufNR_FDyBA", "name": "Tunes 4 Djs 3" }],
+          "durationMs": 237000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vkVicBxTaVw",
+          "title": "Avicii - Levels (Radio Edit)",
+          "artists": [{ "id": "UC1sSFdbDtjwGFdXJEjkDfPQ", "name": "Alex Reyes" }],
+          "durationMs": 203000,
+          "kind": "video"
+        }
+      ],
+      "expected": "xAgv1mAyxr8",
+      "acceptable": ["8-t268I1XWg"],
+      "note": "\"Forever 80\" is a sound-alike"
+    },
+    {
+      "id": "dz63653810",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Sandstorm (Radio Edit)",
+        "artists": ["Darude"],
+        "album": "Sandstorm",
+        "durationMs": 226000,
+        "isrc": "FISGC9900001"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FIjbS3u1Mro",
+          "title": "La Ilaaj",
+          "artists": [{ "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }],
+          "durationMs": 265000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_gGTO8pB8B85",
+            "name": "Darlings (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YsJBHZdcKKc",
+          "title": "Chaha Hai Tujhko",
+          "artists": [{ "id": "UC2mL1yM38u-N7B2xYz6IgDw", "name": "Sanjeev Rathod" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": { "id": "MPREb_Xvx4IP0MO8b", "name": "Chaha Hai Tujhko" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uAsnpDIhQX4",
+          "title": "Resham Ka Rumal",
+          "artists": [{ "id": "UCa40eltV17hsFahFPMHFNFg", "name": "Shruti Rane" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_HbiYKSs03oz", "name": "Resham Ka Rumal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PSCEXwUylLw",
+          "title": "Mega do Trepa 001",
+          "artists": [
+            { "id": "UCR4Gk7XLUmyGfpZJbK3qTMg", "name": "DJ AZIN" },
+            { "id": "UCLY0gN5iz0Z40rW2cwwr3pQ", "name": "DJ YAN DO FLAMENGO" },
+            { "id": "UCfk83BcgOorUVeS5-WdyRXw", "name": "DJ Felipe Beat" }
+          ],
+          "durationMs": 130000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lhZaQO7zyuI",
+          "title": "Sandstorm by Mike-T 2026 (feat. Mike T - Music)",
+          "artists": [{ "id": "UCaYGU-bSosxy6jErKS1IdrQ", "name": "Darude" }],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_z5l2BIDwLNK", "name": "Sandstorm by Mike-T 2026" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XjvkxXblpz8",
+          "title": "Sandstorm (Radio Edit)",
+          "artists": [{ "id": "UCaYGU-bSosxy6jErKS1IdrQ", "name": "Darude" }],
+          "durationMs": 227000,
+          "kind": "song",
+          "album": { "id": "MPREb_NrnZbxKk4tj", "name": "Sandstorm" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5Rk8u2FTaG0",
+          "title": "Sandstorm",
+          "artists": [{ "id": "UCaYGU-bSosxy6jErKS1IdrQ", "name": "Darude" }],
+          "durationMs": 447000,
+          "kind": "song",
+          "album": { "id": "MPREb_NrnZbxKk4tj", "name": "Sandstorm" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "A6OhRpVlFKo",
+          "title": "Sandstorm (Radio Edit)",
+          "artists": [{ "id": "UCqava-NMk1r27TXRB8BhzEA", "name": "Daroot" }],
+          "durationMs": 227000,
+          "kind": "song",
+          "album": { "id": "MPREb_MKngeBTwZgZ", "name": "Sandstorm" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5W6x-Bm9p2w",
+          "title": "Sandstorm Ringtone",
+          "artists": [{ "id": "UCmgTujYxTONP0ZFjX55S-JA", "name": "The Ringtone Masters" }],
+          "durationMs": 30000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_FQWZb7ONtpH",
+            "name": "The Greatest Ringtone Album Ever 2015! - 40 Fully Pre-Edited Ringtones - Perfect for All Smartphones"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ggqLttG7bVg",
+          "title": "Feel The Beat",
+          "artists": [{ "id": "UCaYGU-bSosxy6jErKS1IdrQ", "name": "Darude" }],
+          "durationMs": 519000,
+          "kind": "song",
+          "album": { "id": "MPREb_AEfUriay3Of", "name": "Feel the Beat" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jWMTJ0oepCU",
+          "title": "Darude- Sandstorm (Radio Edit)",
+          "artists": [{ "id": "UCBWuEnn5nVgIJq9HyjVD32A", "name": "Str8WaLDo" }],
+          "durationMs": 232000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GfFOrvQe5N0",
+          "title": "Darude - Sandstorm (Skrillex Edit) [S6789 Remake]",
+          "artists": [{ "id": "UCHngBBD1TWYVoXUYPSMy9AQ", "name": "S6789" }],
+          "durationMs": 249000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "o0E2izIwIL8",
+          "title": "SANDSTORM - DARUDE (slowed + reverb)",
+          "artists": [{ "id": "UCj-So_t5zy5zEARPt7fRcLg", "name": "RadicallySlowed" }],
+          "durationMs": 267000,
+          "kind": "video"
+        }
+      ],
+      "expected": "XjvkxXblpz8",
+      "note": "\"Daroot\" is a sound-alike"
+    },
+    {
+      "id": "dz7035328",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Insomnia (Radio Edit)",
+        "artists": ["Faithless"],
+        "album": "Essential - The 90s",
+        "durationMs": 215000,
+        "isrc": "GBBXH9600001"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "WxnxkVu_OKs",
+          "title": "Rush E (Hard)｜Cover by Dreaming Piano",
+          "artists": [{ "id": "UCwj-IGZKD33CwE0HZqN1hew", "name": "Dreaming Piano" }],
+          "durationMs": 87000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lFgsYjvha-o",
+          "title": "Insomnia (Radio Edit)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 214000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_3fPj5LrGMuB",
+            "name": "Rise of the Footsoldier: Retribution (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mIQvQMidELc",
+          "title": "MONTAGEM URANIUM (Ultra Slowed)",
+          "artists": [{ "id": "UC5i2F6obnv3k7LPXb-I-WtA", "name": "ZAYLO" }],
+          "durationMs": 126000,
+          "kind": "song",
+          "album": { "id": "MPREb_huQS0JlqW4L", "name": "MONTAGEM URANIUM" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6snDsbwxRUI",
+          "title": "MONTAGEM ALQUIMIA (SLOWED)",
+          "artists": [
+            { "id": "UCJI5_5Ae0XkY2A58MaAKGjg", "name": "h6itam" },
+            { "id": "UCHBGhWh3dlkgZZxUtc8SqbA", "name": "n7san7os" },
+            { "id": "UCr9ZR72zEXBPkoyZTp6jpYw", "name": "Mc Menor Do Alvorada" }
+          ],
+          "durationMs": 114000,
+          "kind": "song",
+          "album": { "id": "MPREb_hFZBMSZCnF4", "name": "MONTAGEM ALQUIMIA" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "S15kKRNFg0Y",
+          "title": "B0un9 by Gr4c3",
+          "artists": [{ "id": "UCVpAKXnh2UHcZncHfcxkB6A", "name": "HBBHXI" }],
+          "durationMs": 87000,
+          "kind": "song",
+          "album": { "id": "MPREb_8VOxj8bKGaY", "name": "B0un9 by Gr4c3" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sUUErsKirPI",
+          "title": "Insomnia (Radio Edit)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 214000,
+          "kind": "song",
+          "album": { "id": "MPREb_tzEWVh3ITsy", "name": "Essential - The 90s" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eR8DNZEH8bk",
+          "title": "Insomnia (Monster Mix) (Radio Edit)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_d1iID7q9Pc2", "name": "Insomnia (30th Anniversary)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8Wft2olm_VU",
+          "title": "Mass Destruction (Single Version)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_WEZ6EYAib2t", "name": "Forever Faithless - The Greatest Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8KBsByeyQsQ",
+          "title": "Reverence (Radio Edit)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 226000,
+          "kind": "song",
+          "album": { "id": "MPREb_WEZ6EYAib2t", "name": "Forever Faithless - The Greatest Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RGnNyfMCCDc",
+          "title": "Insomnia (Extended Mix)",
+          "artists": [{ "id": "UCjBchA90kbH0kGiUMaHe9ow", "name": "Josh Le Tissier" }],
+          "durationMs": 233000,
+          "kind": "song",
+          "album": { "id": "MPREb_svMDlFtnU6I", "name": "Insomnia" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f2sv98d0gS4",
+          "title": "Insomnia (Radio Edit - Official Audio)",
+          "artists": [{ "id": "UCHIi254Otz38TYgnEsUgfNg", "name": "Faithless" }],
+          "durationMs": 215000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FCPXWBSr98E",
+          "title": "Faithless - Insomnia (Radio Edit)",
+          "artists": [{ "id": "UCoZjZ63m073d39pHJjKmdKw", "name": "Jib" }],
+          "durationMs": 213000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "y_a5x6X8xw4",
+          "title": "Faithless - Insomnia (Monster Mix) (Radio Edit)",
+          "artists": [{ "id": "UCtMJB9Sb9KMCZlJr62P6rOw", "name": "Hermetic Archives" }],
+          "durationMs": 218000,
+          "kind": "video"
+        }
+      ],
+      "expected": "sUUErsKirPI",
+      "acceptable": ["lFgsYjvha-o", "f2sv98d0gS4", "FCPXWBSr98E"]
+    },
+    {
+      "id": "dz422530712",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Children (Degos & Re-Done Remix) (Radio Edit)",
+        "artists": ["Robert Miles", "Degos & Re-Done"],
+        "album": "Children (Degos & Re-Done Remix) (Radio Edit)",
+        "durationMs": 148000,
+        "isrc": "NLQS91700201"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IO3Qj6B_47s",
+          "title": "160293 (Interlúdio)",
+          "artists": [{ "id": "UCv3chQyk8J2g82bwg_m_n-w", "name": "Nill" }],
+          "durationMs": 86000,
+          "kind": "song",
+          "album": { "id": "MPREb_ELtR76Z50Ho", "name": "Regina" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hsAZudIbq90",
+          "title": "Norte Peças",
+          "artists": [{ "name": "Refrigeração" }],
+          "durationMs": 118000,
+          "kind": "song",
+          "album": { "id": "MPREb_Y3vDZlX6vaQ", "name": "Norte Peças" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uGksadhyP00",
+          "title": "Gostosa da Bunda Gg",
+          "artists": [
+            { "id": "UClmxLmevFqTzS7nJiY-mUXw", "name": "NL" },
+            { "id": "UCtwJTRl2JkXNb29FPc0Xe4Q", "name": "NL Beats" },
+            { "id": "UC8r3UvtCZhbXbeYCYpwaRuw", "name": "Humble star" }
+          ],
+          "durationMs": 117000,
+          "kind": "song",
+          "album": { "id": "MPREb_WZrQJdTFig5", "name": "Reset" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n4IqjjFz70Q",
+          "title": "NATASHA",
+          "artists": [
+            { "name": "NGD.real179" },
+            { "id": "UCkpQ1PcL6V-Dr5YGT8JzSOQ", "name": "Snowboy" },
+            { "name": "JP Dos 8" }
+          ],
+          "durationMs": 185000,
+          "kind": "song",
+          "album": { "id": "MPREb_EoRhH98b2uv", "name": "ONE SEVEEN NINE Vol 1" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DMJgiky90pE",
+          "title": "Children (Dream Version)",
+          "artists": [{ "id": "UCjajR5zYvScnPxwa0myZtrQ", "name": "Robert Miles" }],
+          "durationMs": 427000,
+          "kind": "song",
+          "album": { "id": "MPREb_GjTjQrnxTtl", "name": "Dreamland" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "85517-ascx8",
+          "title": "Therafied (Degos & Re-Done Remix Radio Edit)",
+          "artists": [{ "id": "UC5Q-RytWYt-uxa2OQ0foDOA", "name": "DJ Thera" }],
+          "durationMs": 204000,
+          "kind": "song",
+          "album": { "id": "MPREb_p3vcFRUDfdB", "name": "Theracords 7 (2014 - 2015)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n0stEZaE-hc",
+          "title": "Children (Club Radio Edit)",
+          "artists": [{ "id": "UCk8n6vMnCLQQIdi4Y-VH7zg", "name": "4 Clubbers" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_H05T5fLfk3c", "name": "Children" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "K8GrDJg6xT4",
+          "title": "Children (Dream Version) [Special Radio Edit] (Dream Version; Special Radio Edit)",
+          "artists": [{ "id": "UCjajR5zYvScnPxwa0myZtrQ", "name": "Robert Miles" }],
+          "durationMs": 217000,
+          "kind": "song",
+          "album": { "id": "MPREb_FLpEfn3PfFW", "name": "The Best Dance Hits from 90's to 2000" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VyCsbvpI0Yo",
+          "title": "Children (Edit Mix)",
+          "artists": [{ "name": "Children (Edit Mix)" }],
+          "durationMs": 246000,
+          "kind": "song",
+          "album": { "id": "MPREb_mQDfN65XkaE", "name": "Children" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UQqU-aHFhtU",
+          "title": "Messy X Children (Lola Young X Robert Miles) (Mashup) 4K",
+          "artists": [{ "id": "UC_XoaQNOktG7bP-fP_R2JUg", "name": "Liam Conner" }],
+          "durationMs": 152000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QvspQrTIFpU",
+          "title": "TINLICKER X ROBERT MILES X SIGALA, PALOMA FAITH - CHILDREN X LULLABY (SWITCH DISCO EDIT)",
+          "artists": [{ "id": "UC3FVtPbXmYcN_fdhUUsRzvw", "name": "Switch Disco" }],
+          "durationMs": 271000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CNJDMICMnfs",
+          "title": "Children Of The Sandstorm - \"Darude Vs Robert Miles\"",
+          "artists": [{ "id": "UC2DJkxZ4nNFa2Hlg3phknaw", "name": "LiAmiZwKd" }],
+          "durationMs": 409000,
+          "kind": "video"
+        }
+      ],
+      "expected": null,
+      "note": "the Degos & Re-Done remix isn't in the results"
+    },
+    {
+      "id": "dz144203048",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Call on Me (Radio Mix)",
+        "artists": ["Eric Prydz"],
+        "album": "Call on Me (Radio Mix)",
+        "durationMs": 171000,
+        "isrc": "GBCEN0400130"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "2tDL-7w3owY",
+          "title": "Gauchinha (feat. MC LUUKY)",
+          "artists": [
+            { "id": "UC_O348PVKZ9rx_O5qRWgVmQ", "name": "DJ Japa NK" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "name": "Mc Brinquedo" }
+          ],
+          "durationMs": 274000,
+          "kind": "song",
+          "album": { "id": "MPREb_r0YzolZinek", "name": "Beat Que Te Deixa Alerta" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Pc6Jte_32Nc",
+          "title": "Killer Croc",
+          "artists": [{ "id": "UCz0PMrXMALcXAgmYnCWdU4Q", "name": "Christopher Drake" }],
+          "durationMs": 124000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_SJU2xbkqQab",
+            "name": "Batman: Arkham Origins (Original Video Game Score)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nNHVTuST8eA",
+          "title": "Cuida do Pet (feat. Mc Negão Original, DU'L & Dj Aladin GDB)",
+          "artists": [
+            { "id": "UCuq0YXAw6uyBTzZ304xC7jg", "name": "Oldilla" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 460000,
+          "kind": "song",
+          "album": { "id": "MPREb_2z3Ci0accGq", "name": "Cuida do Pet" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bzXLhj9TUK4",
+          "title": "Naquele Local (feat. MATHINVOKER & MC Ryan SP)",
+          "artists": [
+            { "id": "UCkTjtrL8umgzSwlafw6kRRg", "name": "MC GP" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UClB78Di-BJgq8UeeNZpJZhQ", "name": "DU'L" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 361000,
+          "kind": "song",
+          "album": { "id": "MPREb_VCGn58VEoKl", "name": "Naquele Local" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lRfP50UpfJ0",
+          "title": "Diário de um Cafajeste (feat. MC Tuto & MC Negão Original)",
+          "artists": [
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "DJ OREIA" },
+            { "id": "UC8KRgfQSHjW40E0Y3DUKvYA", "name": "MC Lele JP" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" }
+          ],
+          "durationMs": 358000,
+          "kind": "song",
+          "album": { "id": "MPREb_pU7Mut7H0Iw", "name": "Diário de um Cafajeste" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lw3iCVeTe30",
+          "title": "Call on Me (Radio Mix)",
+          "artists": [{ "id": "UCGCvz1jjE9fx6XOPtPEOBxQ", "name": "Eric Prydz" }],
+          "durationMs": 172000,
+          "kind": "song",
+          "album": { "id": "MPREb_98T8VICWI0o", "name": "Call on Me (Radio Mix)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MnyFWY0tFYc",
+          "title": "Call On Me (Eric Prydz Vs Retarded Funk Mix)",
+          "artists": [{ "id": "UCGCvz1jjE9fx6XOPtPEOBxQ", "name": "Eric Prydz" }],
+          "durationMs": 455000,
+          "kind": "song",
+          "album": { "id": "MPREb_4Zxooa6OpV9", "name": "Call On Me (Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aG_ezsRVdgo",
+          "title": "Call on Me (Clone Mix)",
+          "artists": [{ "id": "UC7NERhNYiuhT5rYM3nPdJRw", "name": "Charlie" }],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_I9C3WOCU2so", "name": "Call on Me" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YDMwIyUPx4E",
+          "title": "Call on Me (Remix)",
+          "artists": [{ "id": "UCGgNE7L3eLmJt2SLPH2qUPQ", "name": "DJ Bizzy" }],
+          "durationMs": 218000,
+          "kind": "song",
+          "album": { "id": "MPREb_UJrX0AvuWgx", "name": "Call on Me (Remix)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GElIBZYnFdM",
+          "title": "Generate (Radio Edit)",
+          "artists": [{ "id": "UCGCvz1jjE9fx6XOPtPEOBxQ", "name": "Eric Prydz" }],
+          "durationMs": 166000,
+          "kind": "song",
+          "album": { "id": "MPREb_gknp5OV0hbr", "name": "Generate (Radio Edit)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qetW6R9Jxs4",
+          "title": "Call On Me",
+          "artists": [{ "id": "UCGCvz1jjE9fx6XOPtPEOBxQ", "name": "Eric Prydz" }],
+          "durationMs": 174000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Fynz2E_o_ls",
+          "title": "Eric Prydz - Call on Me - Radio Mix (Lyrics)",
+          "artists": [{ "id": "UCT7j7gJBe3MsViWa5wndrkQ", "name": "Summer Melody" }],
+          "durationMs": 172000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NSka4S0o1S4",
+          "title": "Eric Prydz - Call on Me (Radio Mix)",
+          "artists": [{ "id": "UCJq9PGrFKIg_6fxPwcvyy8g", "name": "NRG House Club" }],
+          "durationMs": 171000,
+          "kind": "video"
+        }
+      ],
+      "expected": "lw3iCVeTe30",
+      "acceptable": ["qetW6R9Jxs4", "Fynz2E_o_ls", "NSka4S0o1S4"]
+    },
+    {
+      "id": "dz61142285",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Feel So Close (Radio Edit)",
+        "artists": ["Calvin Harris"],
+        "album": "18 Months",
+        "durationMs": 206000,
+        "isrc": "GBARL1100748"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "T6tdHGM55hs",
+          "title": "Lua Superior 6 (feat. Mistery)",
+          "artists": [{ "id": "UCyIcwepmQ1Xoq4paaYIi7OA", "name": "Enygma" }],
+          "durationMs": 342000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "83C3TZ4Zm_o",
+          "title": "LEMONADE",
+          "artists": [{ "id": "UCEdZAdnnKqbaHOlv8nM6OtA", "name": "aespa" }],
+          "durationMs": 192000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fu9dCuPRFHY",
+          "title": "SATORU GOJO (feat. Henrique Mendonça)",
+          "artists": [{ "id": "UC7tLuFSDy-yNoNFUOxef8QA", "name": "7 Minutoz" }],
+          "durationMs": 264000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1VqxWNwgf5Q",
+          "title": "Lemon Tang",
+          "artists": [{ "id": "UCC3Hg75KxQk4VTrBSphEbGw", "name": "Hearts2Hearts" }],
+          "durationMs": 201000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "H7HFxS2-RPI",
+          "title": "Feel So Close (Radio Edit)",
+          "artists": [{ "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" }],
+          "durationMs": 207000,
+          "kind": "song",
+          "album": { "id": "MPREb_Wpu4v83ZNm9", "name": "18 Months" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Nh_bdvA8cVM",
+          "title": "Feel So Close (Radio Edit)",
+          "artists": [{ "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" }],
+          "durationMs": 208000,
+          "kind": "song",
+          "album": { "id": "MPREb_y1yhN8pC2Ua", "name": "Feel So Close" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rvqaJUxy_dE",
+          "title": "Feel So Close",
+          "artists": [{ "id": "UC9CTVW0mtQtyYVwRUqV9LPw", "name": "Audiogroove" }],
+          "durationMs": 204000,
+          "kind": "song",
+          "album": { "id": "MPREb_mkU5g0gO21d", "name": "100% Top 40 Hits 2012, Vol. 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UGT6v4No9U8",
+          "title": "Under Control (feat. Hurts)",
+          "artists": [
+            { "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" },
+            { "id": "UCyFLp2WBpLae_p0j73_lGLA", "name": "Alesso" }
+          ],
+          "durationMs": 185000,
+          "kind": "song",
+          "album": { "id": "MPREb_Uq0NeFXIm0n", "name": "Under Control" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NgfcjkQjYrw",
+          "title": "Feel So Close (Radio Edit)[Originally Performed by Calvin Harris] {Karaoke Version}",
+          "artists": [{ "id": "UCgJps3AY3bJtzlq9G4VOIqQ", "name": "Cover Guru" }],
+          "durationMs": 225000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_Uz6C8EQC4xz",
+            "name": "Feel So Close (Radio Edit) [Originally Performed by Calvin Harris] [Karaoke Version]"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7-i86EuMc_M",
+          "title": "Feel So Close (Radio Edit)",
+          "artists": [{ "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" }],
+          "durationMs": 207000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UMDih2iAVtg",
+          "title": "Calvin Harris: “Feel so close” [slowed]",
+          "artists": [{ "id": "UCQP6Du0A9uQkeQlz2c91cGg", "name": "sl9wed" }],
+          "durationMs": 222000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XOgIOlrz8gI",
+          "title": "Calvin Harris - Feel So Close (Instrumental)",
+          "artists": [{ "id": "UCGvBmqKmNG2Y3Fu1sRAVWSw", "name": "InstumentalVersion" }],
+          "durationMs": 205000,
+          "kind": "video"
+        }
+      ],
+      "expected": "H7HFxS2-RPI",
+      "acceptable": ["Nh_bdvA8cVM", "7-i86EuMc_M"]
+    },
+    {
+      "id": "dz695110932",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Music Sounds Better With You",
+        "artists": ["Stardust", "Benjamin Diamond", "Alan Braxe", "Thomas Bangalter"],
+        "album": "Music Sounds Better With You",
+        "durationMs": 403000,
+        "isrc": "FR11Q9800000"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FIjbS3u1Mro",
+          "title": "La Ilaaj",
+          "artists": [{ "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }],
+          "durationMs": 265000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_gGTO8pB8B85",
+            "name": "Darlings (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eiz4oktsxbA",
+          "title": "Chanel No 5",
+          "artists": [{ "id": "UCJ2m-WpROlZCiZZID9r7NSQ", "name": "Diljit Dosanjh" }],
+          "durationMs": 174000,
+          "kind": "song",
+          "album": { "id": "MPREb_m0sKEJtFTnZ", "name": "Honsla Rakh" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TvKn7yAGbfY",
+          "title": "Fakeeran",
+          "artists": [
+            { "id": "UCk1_z0KL7xl17srCMasfeXQ", "name": "Zahrah S Khan" },
+            { "id": "UCqzQ51ZqgxPvIGGAVUdcuVA", "name": "Tanishk Bagchi" }
+          ],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_mqNj88375Kl", "name": "Fakeeran" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "W0BT3_7CWfo",
+          "title": "Lahali",
+          "artists": [{ "id": "UC0myZZwbMJZ00rjWYwY1DNA", "name": "akhras" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_mOSOmdtXLrQ", "name": "Lahali" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ckkgqpU-qo0",
+          "title": "Scared of Love",
+          "artists": [{ "id": "UCF5FLb0R-oJ5W_5bPlUd6mw", "name": "Ali Gatie" }],
+          "durationMs": 170000,
+          "kind": "song",
+          "album": { "id": "MPREb_b8zk2OVUBI0", "name": "Scared of Love" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hRvrj_diWYQ",
+          "title": "Music Sounds Better With You (Radio Edit)",
+          "artists": [{ "id": "UCjuD2g8i12Kwl-7NUOthFgw", "name": "Stardust" }],
+          "durationMs": 261000,
+          "kind": "song",
+          "album": { "id": "MPREb_hAQrUlKI7Vx", "name": "Music Sounds Better With You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Hf244LCkkLc",
+          "title": "Music Sounds Better With You",
+          "artists": [{ "id": "UCjuD2g8i12Kwl-7NUOthFgw", "name": "Stardust" }],
+          "durationMs": 404000,
+          "kind": "song",
+          "album": { "id": "MPREb_hAQrUlKI7Vx", "name": "Music Sounds Better With You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EJrEWlhGw5o",
+          "title": "Music Sounds Better With You",
+          "artists": [{ "id": "UCqLMGuOMxOG0UqxS3EhG9hA", "name": "Wet Fingers" }],
+          "durationMs": 398000,
+          "kind": "song",
+          "album": { "id": "MPREb_KxfmCtCtDGL", "name": "Mix & Rmx" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-TurLBwqQdQ",
+          "title": "Music Sounds Better with You",
+          "artists": [{ "name": "Idetto" }, { "name": "Jordan Jay" }],
+          "durationMs": 143000,
+          "kind": "song",
+          "album": { "id": "MPREb_SpqmEhBlbrg", "name": "Music Sounds Better with You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pi_5NOuqS7A",
+          "title": "Music Sounds Better with You (In the Style of Stardust) [Karaoke Version]",
+          "artists": [{ "id": "UCBiIw0n8Z4j1P-Luc9YyKeQ", "name": "Ameritz Digital Karaoke" }],
+          "durationMs": 248000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_d23F6pCcJaU",
+            "name": "Music Sounds Better with You (In the Style of Stardust) [Karaoke Version]"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FQlAEiCb8m0",
+          "title": "Music Sounds Better With You (Radio Edit)",
+          "artists": [{ "id": "UCjuD2g8i12Kwl-7NUOthFgw", "name": "Stardust" }],
+          "durationMs": 263000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0mC574m2Co4",
+          "title": "Stardust - Music Sounds Better With You (Komatic Remix)",
+          "artists": [{ "id": "UC3DgLmk3JhCN2yeqPAACNaQ", "name": "vitaldnb" }],
+          "durationMs": 345000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iY961H2V45s",
+          "title": "Music Sounds Better With You x Fake ID",
+          "artists": [{ "id": "UCOsk6p3ion4KPJf0v63IvSw", "name": "J-Key" }],
+          "durationMs": 189000,
+          "kind": "video"
+        }
+      ],
+      "expected": "Hf244LCkkLc"
+    },
+    {
+      "id": "dz70232970",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Lady (Hear Me Tonight) (Roy Davis Junior's Universal Radio Mix)",
+        "artists": ["Modjo", "Roy Davis Junior"],
+        "album": "Modjo Remixes",
+        "durationMs": 219000,
+        "isrc": "FR9W10000464"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "dGw3w_njQ4g",
+          "title": "I've Been Thinking About You (Video)",
+          "artists": [{ "id": "UChOKwXM-Ko9UXiI1Y0f-WSg", "name": "Londonbeat" }],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KOCONznpaHE",
+          "title": "Lady (Hear Me Tonight) ((Roy Davis Junior's Universal Radio Mix))",
+          "artists": [{ "id": "UCAbayp4OwUPyogIg330TM-Q", "name": "Modjo" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_7W9oTEHScbh", "name": "Modjo Remixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SdWkAiBRhCQ",
+          "title": "Lady (Hear Me Tonight) (Roy Davis Junior's Universal Radio Mix)",
+          "artists": [{ "id": "UCAbayp4OwUPyogIg330TM-Q", "name": "Modjo" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_CkkzZ7isfBV", "name": "Modjo Remixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IkeO_UmFWvo",
+          "title": "Firim Fimfim",
+          "artists": [{ "id": "UCmK5_DKtfdl6ZSUkpfWfIBQ", "name": "Forrozão Rdez" }],
+          "durationMs": 157000,
+          "kind": "song",
+          "album": { "id": "MPREb_OMMiCp9VG1W", "name": "Atualizou Rdez 1.0" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8XTaxCL_icQ",
+          "title": "Lady (Hear Me Tonight) ((Roy Davis Junior's Universal Soldiers Mix))",
+          "artists": [{ "id": "UCAbayp4OwUPyogIg330TM-Q", "name": "Modjo" }],
+          "durationMs": 311000,
+          "kind": "song",
+          "album": { "id": "MPREb_7W9oTEHScbh", "name": "Modjo Remixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MR3uP7IYz44",
+          "title": "Lady (Hear Me Tonight)",
+          "artists": [{ "id": "UCAbayp4OwUPyogIg330TM-Q", "name": "Modjo" }],
+          "durationMs": 308000,
+          "kind": "song",
+          "album": { "id": "MPREb_9fDdKXDcKep", "name": "Modjo" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lhx24dOlaF4",
+          "title": "Lady (Hear Me Tonight) (Roy Davis Junior's Universal Soldiers Mix)",
+          "artists": [{ "id": "UCAbayp4OwUPyogIg330TM-Q", "name": "Modjo" }],
+          "durationMs": 311000,
+          "kind": "song",
+          "album": { "id": "MPREb_CkkzZ7isfBV", "name": "Modjo Remixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1iDt0j6U1-w",
+          "title": "Modjo - Lady (Hear Me Tonight) (Roy's Universal Soldiers Mix) (2000)",
+          "artists": [{ "id": "UCKlBuUoUvWsdBiZXKCrU1xw", "name": "Rok Torkar" }],
+          "durationMs": 311000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_Dsu2FeSOQI",
+          "title": "Funky House \" Nights Over 2023 \"  by Philgood 5336 Mix",
+          "artists": [{ "id": "UC123LN8fBvD9KhNqjOPQcRA", "name": "Philgood 5336 Mix" }],
+          "durationMs": 3715000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IgWGlD3uaw8",
+          "title": "Wildchild - Legend Of The Dark Black (Dark Black Anthem Mix)",
+          "artists": [{ "id": "UCrKuj3-j7PeN_70ZWKcMnOQ", "name": "kim Clark" }],
+          "durationMs": 445000,
+          "kind": "video"
+        }
+      ],
+      "expected": "SdWkAiBRhCQ",
+      "acceptable": ["KOCONznpaHE"]
+    },
+    {
+      "id": "dz2102633437",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Animals (Radio Edit)",
+        "artists": ["Martin Garrix"],
+        "album": "Animals",
+        "durationMs": 176000,
+        "isrc": "NLZ541300555"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Cag7s5si_zQ",
+          "title": "Como? (Ao Vivo)",
+          "artists": [{ "id": "UCJqd5Ejxi_fPcttEQ-E7hFw", "name": "Natanzinho Lima" }],
+          "durationMs": 166000,
+          "kind": "song",
+          "album": { "id": "MPREb_dr0OdMuo9Ef", "name": "Na Liga em Sampa (Ao Vivo)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wsz2KRqpMhI",
+          "title": "Ludwig Van Beethoven: Symphony No. 5, Op. 67",
+          "artists": [{ "id": "UCD1hTkKCRpJIeJgLJozIxKQ", "name": "Classic Flames" }],
+          "durationMs": 422000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_qmvS6WjEzSn",
+            "name": "Ludwig Van Beethoven: Symphony No. 5, Op. 67"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bd7jEazWonY",
+          "title": "Jontex (fumaça do ice)",
+          "artists": [
+            { "id": "UCpUoO-cRldDkW5-E28aWF7Q", "name": "Mc Menor Rf" },
+            { "id": "UCWHl1BfBymNfjCn8G84gmhA", "name": "Dj Guizin da Serra" }
+          ],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_wPRL2A4zSPx", "name": "Jontex (fumaça do ice)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qRAQtirh-7Y",
+          "title": "Nkm-G-45-103-1093406708-1-498816-340-85-8-2777-32-0-120-101-12-206-0-0-0-0-0-0-455",
+          "artists": [{ "name": "This Is Lettuce" }],
+          "durationMs": 31000,
+          "kind": "song",
+          "album": { "id": "MPREb_78kKvQgSv4W", "name": "Lettuce Entertain You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DYf28lOb8KU",
+          "title": "Animals (Radio Edit)",
+          "artists": [{ "id": "UCqJnSdHjKtfsrHi9aI-9d3g", "name": "Martin Garrix" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_1CLfFVbJ32F", "name": "Animals" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LyHn4Gyl9pQ",
+          "title": "Animals",
+          "artists": [{ "id": "UCqJnSdHjKtfsrHi9aI-9d3g", "name": "Martin Garrix" }],
+          "durationMs": 305000,
+          "kind": "song",
+          "album": { "id": "MPREb_1CLfFVbJ32F", "name": "Animals" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zN-9xskPF_0",
+          "title": "Proxy",
+          "artists": [{ "id": "UCqJnSdHjKtfsrHi9aI-9d3g", "name": "Martin Garrix" }],
+          "durationMs": 280000,
+          "kind": "song",
+          "album": { "id": "MPREb_xzGSBFAYhzq", "name": "Proxy" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JDJGXwZlkb0",
+          "title": "Forbidden Voices",
+          "artists": [{ "id": "UCqJnSdHjKtfsrHi9aI-9d3g", "name": "Martin Garrix" }],
+          "durationMs": 228000,
+          "kind": "song",
+          "album": { "id": "MPREb_xqX49CHbtZU", "name": "Forbidden Voices" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_a8hEjyDmnM",
+          "title": "Game Over",
+          "artists": [
+            { "id": "UCqJnSdHjKtfsrHi9aI-9d3g", "name": "Martin Garrix" },
+            { "id": "UCuekwwNRTu_0lFg7p4u1tqg", "name": "Loopers" }
+          ],
+          "durationMs": 156000,
+          "kind": "song",
+          "album": { "id": "MPREb_PXt5pOehkPE", "name": "Game Over" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CkRyaG4Mjik",
+          "title": "Martin Garrix - Animals (Radio Edit)",
+          "artists": [{ "id": "UCpDJl2EmP7Oh90Vylx0dZtA", "name": "Spinnin' Records" }],
+          "durationMs": 177000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XrvyiSGQvB0",
+          "title": "Martin Garrix - Animals (Radio Edit)",
+          "artists": [{ "id": "UCu_pLwj3b0c2dm91I8l5pGw", "name": "Dj Clean Edit" }],
+          "durationMs": 225000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ig_qG6TAgAo",
+          "title": "Martin Garrix - Animals (epic fix)",
+          "artists": [{ "id": "UCS-jW4RqCG4jQ87qYlw2bXg", "name": "Panos Savvidis" }],
+          "durationMs": 304000,
+          "kind": "video"
+        }
+      ],
+      "expected": "DYf28lOb8KU",
+      "acceptable": ["CkRyaG4Mjik"]
+    },
+    {
+      "id": "dz3212563611",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Adagio For Strings (Radio Edit)",
+        "artists": ["Tiësto"],
+        "album": "Magikal Journey -The Hits Collection 1998 - 2008",
+        "durationMs": 205000,
+        "isrc": "NLE710582353"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "vMuEIgRSCNg",
+          "title": "Adagio For Strings",
+          "artists": [{ "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" }],
+          "durationMs": 207000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_yA9PNLd7GPw",
+            "name": "The World Of Trance (40 Biggest Trance Hits Ever) - Armada Music"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_qo2W3BcsiA",
+          "title": "Cuida do Pet",
+          "artists": [
+            { "id": "UCPjmYdGF09vjSusqClNuF-A", "name": "MC Negão Original" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" }
+          ],
+          "durationMs": 460000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fyuoyQwbTp0",
+          "title": "Menor do Corre",
+          "artists": [{ "id": "UC9tE0DCnWW7N-yiqVmnoyfA", "name": "MC Kevin" }],
+          "durationMs": 238000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "M2nFYn2cEg4",
+          "title": "Continental (feat. Nez)",
+          "artists": [{ "id": "UCN2cY5gHW3Xl2fh0ANKMoiA", "name": "NLE Ri$h" }],
+          "durationMs": 134000,
+          "kind": "song",
+          "album": { "id": "MPREb_Go4nSJco7TA", "name": "Moleque Brasileiro e Sonhador" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Q9e0e6jO-XI",
+          "title": "073",
+          "artists": [{ "id": "UCASh4AwBfZwiEotRbCaxaog", "name": "ymniel" }],
+          "durationMs": 194000,
+          "kind": "song",
+          "album": { "id": "MPREb_QgiNBxceLNN", "name": "073" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EiS9isTa82Y",
+          "title": "Adagio For Strings (Radio Edit)",
+          "artists": [{ "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" }],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_uJWVYSkWPpY",
+            "name": "Magikal Journey -The Hits Collection 1998 - 2008"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "w-eoQyOtbdM",
+          "title": "Adagio For Strings (Original LP Version)",
+          "artists": [{ "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" }],
+          "durationMs": 574000,
+          "kind": "song",
+          "album": { "id": "MPREb_tQ93khET4so", "name": "Adagio For Strings" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nVfoVOy6s1w",
+          "title": "Adagio for Strings (Mixed)",
+          "artists": [{ "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" }],
+          "durationMs": 77000,
+          "kind": "song",
+          "album": { "id": "MPREb_3qz3OZxBM7J", "name": "A State of Trance 1000: Celebration Mix" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "63fcdSxkahs",
+          "title": "Adagio For Strings (Mixed)",
+          "artists": [{ "id": "UCkh50qj3CbjOK8xDYY4So1Q", "name": "Mark Sixma" }],
+          "durationMs": 151000,
+          "kind": "song",
+          "album": { "id": "MPREb_YVx6o8gBTxj", "name": "Live at Ultra Europe 2019 (Highlights)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Lm0ZFtJWpDQ",
+          "title": "Traffic (Radio Edit)",
+          "artists": [{ "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" }],
+          "durationMs": 178000,
+          "kind": "song",
+          "album": { "id": "MPREb_j9d3tyeGk8Q", "name": "Just Be" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uY7Lzc-VhZQ",
+          "title": "Tiësto   Adagio For Strings Radio Edit 320 KBps BPM 80",
+          "artists": [{ "id": "UCO6UwQHnwz_6BMDMhHeb_vQ", "name": "M M T" }],
+          "durationMs": 180000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bQccnVLefMg",
+          "title": "Tiesto – Adagio For Strings (Radio Edit)",
+          "artists": [{ "id": "UCtGibW9VuQL1e8JWZGANulA", "name": "Trance Video Music" }],
+          "durationMs": 208000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OD5LawM8ONk",
+          "title": "Tiësto - Dreamstate 2025 (Full Set)",
+          "artists": [
+            { "id": "UC8VSaPhuiHkjobAgNpRqLIA", "name": "Tiësto" },
+            { "id": "UC3u1ka_nujtF3n31Lco8IGw", "name": "Brieanna Grace" }
+          ],
+          "durationMs": 4703000,
+          "kind": "video"
+        }
+      ],
+      "expected": "EiS9isTa82Y",
+      "acceptable": ["vMuEIgRSCNg", "bQccnVLefMg"]
+    },
+    {
+      "id": "dz61639579",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "9 PM (Till I Come) (Radio Edit)",
+        "artists": ["ATB"],
+        "album": "9 PM (Till I Come)",
+        "durationMs": 199000,
+        "isrc": "DEN069900066"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "GwccKjN3OWY",
+          "title": "Gangstar",
+          "artists": [
+            { "id": "UCPJ0y3GVshDXceFw-sqw88Q", "name": "Oruam" },
+            { "id": "UC3ViMFZxh48yAftZUfp7bfQ", "name": "Salvador Da Rima" },
+            { "id": "UCVvVS1XARmG1tO6xpq8sVNg", "name": "Real Fuba" },
+            { "id": "UCkhGNpwpD2nscSRrtvnzWjA", "name": "Chefin" }
+          ],
+          "durationMs": 290000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aUUSz54G6jc",
+          "title": "Wings of a Butterfly",
+          "artists": [{ "id": "UCihm_iUlNxA9Si_1z08KZyQ", "name": "HIM" }],
+          "durationMs": 209000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "x2rQzv8OWEY",
+          "title": "Engel (Single Version)",
+          "artists": [{ "id": "UCs6GGpd9zvsYghuYe0VDFUQ", "name": "Rammstein" }],
+          "durationMs": 267000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bePCRKGUwAY",
+          "title": "Fear of the Dark",
+          "artists": [{ "id": "UC0zbzp6x7zR8u0LhanNWFyw", "name": "Iron Maiden" }],
+          "durationMs": 439000,
+          "kind": "song",
+          "album": { "id": "MPREb_2ER16Pnctup", "name": "Fear of the Dark" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Zcp8b3KSbcA",
+          "title": "Ganância",
+          "artists": [
+            { "id": "UCKsZ-oTjErojzCeznPykGig", "name": "Raflow" },
+            { "id": "UC3v8fiPaJNnmV1J-ePrvrRg", "name": "Tz da Coronel" },
+            { "id": "UCyUQJIxzRpyGqrUmYfCOw_A", "name": "Mc Rodson" }
+          ],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_qAZBr3qLpY5", "name": "23" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QFGMQZyvnmY",
+          "title": "9Pm (Till I Come)",
+          "artists": [{ "id": "UCVkV7KFvVLDhGCpoj8OJ2lA", "name": "ATB" }],
+          "durationMs": 194000,
+          "kind": "song",
+          "album": { "id": "MPREb_YRRt0Y2Bd6I", "name": "Movin' Melodies" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j6E_DRQBpeY",
+          "title": "9 PM - Till I come >The U.K. Mixes< (Radio Mix UK)",
+          "artists": [{ "id": "UCVkV7KFvVLDhGCpoj8OJ2lA", "name": "ATB" }],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_PAIloV83hpf", "name": "9 PM (Till I Come) - The U.K. Mixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gHQqk1re58Y",
+          "title": "9 PM (Till I Come) [Radio Edit]",
+          "artists": [{ "id": "UCVkV7KFvVLDhGCpoj8OJ2lA", "name": "ATB" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_egXFoTLB893", "name": "All The Best" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nN0NboynXgE",
+          "title": "9 Pm (Till I Come)",
+          "artists": [{ "id": "UCk1r17JIh6_e5059rleVsYA", "name": "Nale" }],
+          "durationMs": 237000,
+          "kind": "song",
+          "album": { "id": "MPREb_zPMNfNMFiTE", "name": "Chillout Trancelations, Vol. 7" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bu54KbYtALA",
+          "title": "9PM (Till I Come) (Extended)",
+          "artists": [{ "id": "UCRRig4hUZVUYMT6GVx7P2tQ", "name": "Stream" }],
+          "durationMs": 216000,
+          "kind": "song",
+          "album": { "id": "MPREb_Y6aPEQsxBrB", "name": "9PM (Till I Come) (Extended)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pA723UO3dWM",
+          "title": "ATB - Till I Come (UK Radio Edit)",
+          "artists": [{ "id": "UC8ChpnfBVZrUCBSaepVZqFQ", "name": "Mehmet Holman" }],
+          "durationMs": 166000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GLHkI-Ah5J8",
+          "title": "ATB - 9 PM (Till I come) (Radio Edit()",
+          "artists": [{ "id": "UCsSCcvjBsMS1GL8G2dPERTA", "name": "Trance Mayhem" }],
+          "durationMs": 197000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vynszZgWuhs",
+          "title": "ATB - 9PM (Till I Come) (Radio Edit) (1998)",
+          "artists": [{ "id": "UCua9D8oRv8Kr4wmO7GsedNQ", "name": "RetroDanceThube" }],
+          "durationMs": 200000,
+          "kind": "video"
+        }
+      ],
+      "expected": "gHQqk1re58Y",
+      "acceptable": ["GLHkI-Ah5J8", "vynszZgWuhs"]
+    },
+    {
+      "id": "dz3801561902",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Praise You (Radio Edit)",
+        "artists": ["Fatboy Slim"],
+        "album": "Why Try Harder - The Greatest Hits",
+        "durationMs": 227000,
+        "isrc": "GBBMQ0600005"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "qScvVYfbLWE",
+          "title": "MONTAGEM RUGADA (SUPER SLOWED x REVERB) x DEMON SLAYER | AGGRESSIVE ANIME PHONK [4K MMV]",
+          "artists": [{ "id": "UCwZ4IT26gnXqtXUPG8hbn8g", "name": "Unlimited Phonkz" }],
+          "durationMs": 116000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iPo7y_8AocI",
+          "title": "Praise You (Radio Edit)",
+          "artists": [{ "id": "UCNekatqy_ys1SX8NfjpwixA", "name": "Fatboy Slim" }],
+          "durationMs": 228000,
+          "kind": "song",
+          "album": { "id": "MPREb_zZFlOO5gz2F", "name": "Why Try Harder - The Greatest Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "q-cf9U9bZDA",
+          "title": "N1111",
+          "artists": [
+            { "id": "UCuNvORC96qeUE57TJEljF0Q", "name": "MC BM OFICIAL" },
+            { "id": "UCkg18ztpDAJ8WZMPdmHlDqQ", "name": "DJ NGK 098" },
+            { "id": "UCHYbCa1ETZQnkGF-fZiiVNQ", "name": "G7 MUSIC BR" }
+          ],
+          "durationMs": 118000,
+          "kind": "song",
+          "album": { "id": "MPREb_uOiCOHLCDJz", "name": "N1111" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "68RLvhxk_4g",
+          "title": "Bollywood Dj Non Stop Remix(Remix By Dj Jitesh,Psynth)",
+          "artists": [
+            { "id": "UCyLlLf_1tSPom7l71lub4BA", "name": "Bappi Lahiri" },
+            { "id": "UCeBxx7m7yrwSyvpVpKcMI8w", "name": "K.K." },
+            { "id": "UCZX2H6M9RngoW9ZXaiMcJIA", "name": "Anushka Manchanda" },
+            { "id": "UCBWAbin_Md4mBwyWTZF3Tsw", "name": "Kamal Khan" }
+          ],
+          "durationMs": 3023000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0xjHikD2lP", "name": "Bollywood Dj" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LwTakkn8dfU",
+          "title": "Praise You",
+          "artists": [{ "id": "UCNekatqy_ys1SX8NfjpwixA", "name": "Fatboy Slim" }],
+          "durationMs": 325000,
+          "kind": "song",
+          "album": { "id": "MPREb_AgB11zOkQqj", "name": "You've Come a Long Way Baby" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xG2hmet6nk4",
+          "title": "Praise You (Purple Disco Machine Remix) (Radio Edit)",
+          "artists": [{ "id": "UCNekatqy_ys1SX8NfjpwixA", "name": "Fatboy Slim" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_GCNO5iXTUAT", "name": "Praise You (Purple Disco Machine Remix)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aI1mmx-0o5k",
+          "title": "Love Island (3rd Place)",
+          "artists": [{ "id": "UCNekatqy_ys1SX8NfjpwixA", "name": "Fatboy Slim" }],
+          "durationMs": 325000,
+          "kind": "song",
+          "album": { "id": "MPREb_qe2EEjjH89v", "name": "Love Island (Remix Competition Winners)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WVDURaXG6wk",
+          "title": "Take Yo' Praise",
+          "artists": [{ "id": "UC85t9e5-sLeyj5x5UvF7O5Q", "name": "Camille Yarbrough" }],
+          "durationMs": 254000,
+          "kind": "song",
+          "album": { "id": "MPREb_WV88k8CRed1", "name": "The Iron Pot Cooker" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bM2X0-N9jMU",
+          "title": "Fatboy Slim - 'Praise You' (Radio Edit)",
+          "artists": [{ "id": "UCaVjIT-H0menVHEMeqZBRLQ", "name": "POP2PANG" }],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hOn_SSxofGc",
+          "title": "Fatboy Slim - Praise You [MONO Radio Edit]",
+          "artists": [{ "id": "UCWlD5XjDj15LRhbgSnrH0XQ", "name": "You Can't Download Vinyl" }],
+          "durationMs": 202000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-S7UM6CIpN4",
+          "title": "Fatboy Slim - Praise You (Radio Edit) 1999",
+          "artists": [{ "id": "UCP8oI1lhAkLeiudqdnUCk9g", "name": "Skull F*ck Records" }],
+          "durationMs": 229000,
+          "kind": "video"
+        }
+      ],
+      "expected": "iPo7y_8AocI",
+      "acceptable": ["bM2X0-N9jMU", "-S7UM6CIpN4"]
+    },
+    {
+      "id": "dz61751399",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "L'Amour Toujours",
+        "artists": ["Gigi D'Agostino"],
+        "album": "Tecno Fes",
+        "durationMs": 418000,
+        "isrc": "DEA310005197"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "4VeJG2LpWJ4",
+          "title": "L'Amour Toujours(Tanzen Vision Rmx)",
+          "artists": [{ "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" }],
+          "durationMs": 424000,
+          "kind": "song",
+          "album": { "id": "MPREb_3zYArkZfQ5D", "name": "Tecno Fes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PGNiXGX2nLU",
+          "title": "You Spin Me Round (Like a Record) (Official Video)",
+          "artists": [{ "id": "UCNSBZ4vYV5go9h-iXcjOEBw", "name": "Dead Or Alive" }],
+          "durationMs": 197000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "G4lUwWv4MzI",
+          "title": "Queen - I Want To Break Free ♥",
+          "artists": [{ "id": "UCKBNdp1tPxNpSSgXxG2ioZQ", "name": "Melissa Ramírez R" }],
+          "durationMs": 270000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2e2sA7LgqZQ",
+          "title": "FEDERAL",
+          "artists": [{ "id": "UCVBv_00iYV2GaYMnaiWd4aQ", "name": "D010930000" }],
+          "durationMs": 70000,
+          "kind": "song",
+          "album": { "id": "MPREb_e1GV4PI5d1H", "name": "BLACK HAT" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "c3Pd7nH7Y40",
+          "title": "L'amour Toujours",
+          "artists": [{ "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" }],
+          "durationMs": 418000,
+          "kind": "song",
+          "album": { "id": "MPREb_4VWh3Y2ye1H", "name": "L'Amour Toujours" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SA0-V9FJKno",
+          "title": "L'amour Toujours(Small Mix)",
+          "artists": [{ "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" }],
+          "durationMs": 243000,
+          "kind": "song",
+          "album": { "id": "MPREb_bzXESVOmS2M", "name": "L'Amour Toujour (Maxi)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uat_W1SwsZ4",
+          "title": "Romantic ( L’amour Mix )",
+          "artists": [
+            { "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" },
+            { "id": "UC59ZlZo3HJmfzXOpONKyhbw", "name": "Luca Noise" }
+          ],
+          "durationMs": 256000,
+          "kind": "song",
+          "album": { "id": "MPREb_fIY167a3nDw", "name": "Smoderanza" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "k7mbmHZHavo",
+          "title": "L'Amour Toujours(I Wish Real Peace)",
+          "artists": [{ "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" }],
+          "durationMs": 315000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZhcWatuQZDM", "name": "L'Amour Toujours II" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "w15oWDh02K4",
+          "title": "L'amour Toujours",
+          "artists": [{ "id": "UC5L_iVFnJTeEbXkMZYKbu4A", "name": "Gigi D'Agostino" }],
+          "durationMs": 243000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ds41dnc1Fiw",
+          "title": "L' Amour Toujours (Gigi D'Agostino) - Constanze Hochwartner [Organ Solo]",
+          "artists": [{ "id": "UCXDUryfZVnFCe606daJWMTQ", "name": "Constanze Hochwartner" }],
+          "durationMs": 238000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2Oo-jdhsKyo",
+          "title": "Gigi D'Agostino - L' Amour Toujours (Shuffle Dance)",
+          "artists": [{ "id": "UCedTry3fWl92atxy6nD6kuw", "name": "Roadrunner01970" }],
+          "durationMs": 240000,
+          "kind": "video"
+        }
+      ],
+      "expected": "c3Pd7nH7Y40"
+    },
+    {
+      "id": "dz1084861832",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Waves (Robin Schulz Radio Edit)",
+        "artists": ["Mr. Probz", "Robin Schulz"],
+        "album": "Waves (Robin Schulz Radio Edit)",
+        "durationMs": 208000,
+        "isrc": "NLB8R1400002"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "QrKmPd-Ai_U",
+          "title": "Campo Minado (feat. Bren Oficial, KennedyBeatz, LB ÚNICO & Mainstreet)",
+          "artists": [
+            { "id": "UCkhGNpwpD2nscSRrtvnzWjA", "name": "Chefin" },
+            { "id": "UCKsZ-oTjErojzCeznPykGig", "name": "Raflow" },
+            { "id": "UCPmMQXylomz3uiNK7AtA7tw", "name": "Racovi Oficial" }
+          ],
+          "durationMs": 191000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kAt6H_JkVxQ",
+          "title": "Waves (Robin Schulz Radio Edit)",
+          "artists": [{ "id": "UCwSJio5esLrOQk7YGXsd80g", "name": "Mr. Probz" }],
+          "durationMs": 209000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0kEIbNX5gq", "name": "Waves (Robin Schulz Radio Edit)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j1VjBnpt6g4",
+          "title": "808",
+          "artists": [{ "id": "UCMIm0LXRZ_BKHGkxj7ndgDQ", "name": "Nebrugg" }],
+          "durationMs": 91000,
+          "kind": "song",
+          "album": { "id": "MPREb_pbzG5fN86F0", "name": "NUNK MAIS QUEBRADO" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_M1iPYsHZvU",
+          "title": "Axel F",
+          "artists": [{ "id": "UCCJqyXhkdlx3CgEGx2InPKQ", "name": "Crazy Frog" }],
+          "durationMs": 169000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZJx5MDpLAYC", "name": "Crazy Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j1h0rPYKces",
+          "title": "Sugar (feat. Francesco Yates)",
+          "artists": [{ "id": "UCIpo9tfpIGXMzNQcZVWoXVw", "name": "Robin Schulz" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_EawoD8pe9bm", "name": "Sugar" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5KpbzbefVvA",
+          "title": "Space For Two",
+          "artists": [{ "id": "UCwSJio5esLrOQk7YGXsd80g", "name": "Mr. Probz" }],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_kFZ6ZM2LULm", "name": "Space For Two" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aczouaO5L_k",
+          "title": "Prayer in C (Robin Schulz Radio Edit)",
+          "artists": [
+            { "id": "UCRNgabgHhS_5RQD4fgfpd7g", "name": "Lilly Wood & The Prick" },
+            { "id": "UCIpo9tfpIGXMzNQcZVWoXVw", "name": "Robin Schulz" }
+          ],
+          "durationMs": 190000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZQlfvE0oB6Y", "name": "Prayer" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZzYMpIoM0JU",
+          "title": "Waves (Made Popular By Mr. Probz) [Instrumental Version]",
+          "artists": [{ "id": "UC20ZbpYgVBCMv0C6dKKjzEQ", "name": "Party Tyme Karaoke" }],
+          "durationMs": 208000,
+          "kind": "song",
+          "album": { "id": "MPREb_Wi9VjybCZ9y", "name": "Party Tyme Karaoke - Instrumentals 29" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pUjE9H8QlA4",
+          "title": "Waves (Remix)",
+          "artists": [{ "id": "UCwSJio5esLrOQk7YGXsd80g", "name": "Mr. Probz" }],
+          "durationMs": 231000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1W5HnucGYNg",
+          "title": "Mr. Probz - Waves (Robin Schulz Radio Edit)",
+          "artists": [{ "id": "UCvwrYGGrCVySWhU6BpEY0ZQ", "name": "The Autistic DJ 2" }],
+          "durationMs": 207000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Nk9Iky9llWM",
+          "title": "Mr. Probz - Waves (Robin Schulz Remix Radio Edit) slowed reverb",
+          "artists": [{ "id": "UCzL6ADN-Lo0AKB-2KNcU4PA", "name": "See" }],
+          "durationMs": 249000,
+          "kind": "video"
+        }
+      ],
+      "expected": "kAt6H_JkVxQ",
+      "acceptable": ["1W5HnucGYNg"]
+    },
+    {
+      "id": "dz104847438",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Ocean Drive",
+        "artists": ["Duke Dumont"],
+        "album": "Ocean Drive",
+        "durationMs": 205000,
+        "isrc": "GBUM71504503"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "g-4N6GLJhoc",
+          "title": "Sukkalalla Ennela",
+          "artists": [
+            { "id": "UCv-OQ3iXY-kVcT0B6TCYmqQ", "name": "Boddu Dilip Kumar" },
+            { "id": "UCn-1G3qRLh20CK4IKVFnL4A", "name": "Lavanya Potharaju" }
+          ],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_pa6UxMIjxb4", "name": "Sukkalalla Ennela" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Z6cONvRUFZQ",
+          "title": "Me Atraiu (Ao Vivo)",
+          "artists": [{ "id": "UCtilVkO8eHizeFSs5s5vvCA", "name": "Gabriela Rocha" }],
+          "durationMs": 508000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dmaE78oaVLg",
+          "title": "Ocean Drive",
+          "artists": [{ "id": "UCmOc5q8hTHMhurRJE5wDb0Q", "name": "Duke Dumont" }],
+          "durationMs": 207000,
+          "kind": "song",
+          "album": { "id": "MPREb_OA3zubxgX3W", "name": "Blasé Boys Club (Pt. 1)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2cS6n7GJfNI",
+          "title": "G4R074",
+          "artists": [
+            { "id": "UCFpXRV99vSyJ9_h8Vele-dQ", "name": "R³Us" },
+            { "name": "D4rv1n" },
+            { "name": "BoomBoom" },
+            { "name": "Ur'Sin" }
+          ],
+          "durationMs": 191000,
+          "kind": "song",
+          "album": { "id": "MPREb_MeejHAoDMfz", "name": "MagIA" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "h9E61oraG3Y",
+          "title": "Ocean Drive (Extended Mix)",
+          "artists": [{ "id": "UCmOc5q8hTHMhurRJE5wDb0Q", "name": "Duke Dumont" }],
+          "durationMs": 280000,
+          "kind": "song",
+          "album": { "id": "MPREb_hu4KMAcdrtp", "name": "Ocean Drive (Extended Mix)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YtJVC4yQgJw",
+          "title": "Without You (Perdue sans toi) (feat. DJ Oriska)",
+          "artists": [{ "id": "UCTsL43TGhOug4pdEQio2XVw", "name": "Ocean Drive" }],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_eqtRnDE097f", "name": "Without You (Perdue sans toi)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VQ1uhPREETU",
+          "title": "Ocean Drive (Extended Mix)",
+          "artists": [{ "name": "DJ Nate Ro" }],
+          "durationMs": 238000,
+          "kind": "song",
+          "album": { "id": "MPREb_tZdtE2m6afp", "name": "Clubtraxxx, Vol. 16 (Edited)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XNCK9Jr0_VA",
+          "title": "All My Life",
+          "artists": [
+            { "id": "UCmOc5q8hTHMhurRJE5wDb0Q", "name": "Duke Dumont" },
+            { "id": "UCSrr0LbVS9AV5f_1OaiL8zg", "name": "Panama" }
+          ],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_7uNDarAZCas", "name": "All My Life" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KDxJlW6cxRk",
+          "title": "Ocean Drive",
+          "artists": [{ "id": "UCmOc5q8hTHMhurRJE5wDb0Q", "name": "Duke Dumont" }],
+          "durationMs": 208000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wz3Zdw0O1Ys",
+          "title": "Duke Dumont - Ocean Drive (Nightcore)",
+          "artists": [{ "id": "UC1pZnz1SQP6USPY-lcKZxIg", "name": "WitchPlay" }],
+          "durationMs": 179000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OU3DyovRds0",
+          "title": "Duke Dumont - Ocean drive (cover) #fyp #foryou #music #cover",
+          "artists": [{ "id": "UCquOuidpNJwwmQuHboPVAPA", "name": "Zvonde - Zvonimir Detelj" }],
+          "durationMs": 61000,
+          "kind": "video"
+        }
+      ],
+      "expected": "dmaE78oaVLg",
+      "acceptable": ["KDxJlW6cxRk"]
+    },
+    {
+      "id": "dz804239442",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Satisfaction (Uk Radio Edit)",
+        "artists": ["Benny Benassi", "The Biz"],
+        "album": "Satisfaction (Benny Benassi Presents The Biz)",
+        "durationMs": 143000,
+        "isrc": "IT00D0206423"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "dwRhmk3CG_k",
+          "title": "Pogola Hoisu",
+          "artists": [{ "id": "UCz51xRAThzxEsuSTTBLikAw", "name": "Dikshu" }],
+          "durationMs": 309000,
+          "kind": "song",
+          "album": { "id": "MPREb_7xz9RsDDzww", "name": "Theatre Surjya 2022-23" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "19y8YTbvri8",
+          "title": "メズマライザー - Mesmerizer",
+          "artists": [
+            { "id": "UCFQwlbXuZQLsnUcL01Ip6_w", "name": "Satsuki" },
+            { "id": "UCR29q3hGlpPRDrR1bk_8XqQ", "name": "Hatsune Miku" },
+            { "id": "UCmwz6ogzQqq4FIYv7uLQAXQ", "name": "重音テト" }
+          ],
+          "durationMs": 157000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HYVWhwkERcQ",
+          "title": "Satisfaction (Uk Radio Edit)",
+          "artists": [
+            { "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi" },
+            { "id": "UCoX8CrGxplYVIhDyvO60LpQ", "name": "The Biz" }
+          ],
+          "durationMs": 144000,
+          "kind": "song",
+          "album": { "id": "MPREb_J6ruRMdqC7G", "name": "Hypnotica (UK Edition)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "itYvJNfM36Q",
+          "title": "Reliquia do 2T (feat. MC Fr da Norte & Mc Dkziin)",
+          "artists": [
+            { "id": "UCdg-dcLUPEuAWRwOYSSZ2fw", "name": "MC Vine7" },
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" },
+            { "id": "UCQ4og32kY0i2CCOIXMontDg", "name": "DJ Gu" }
+          ],
+          "durationMs": 306000,
+          "kind": "song",
+          "album": { "id": "MPREb_JLGbbsNWYp2", "name": "Reliquia do 2T" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "S3_Pm1Yn0tA",
+          "title": "Cult of Personality",
+          "artists": [{ "id": "UCAqFudoTPzFWthg6BYzMa1g", "name": "Living Colour" }],
+          "durationMs": 295000,
+          "kind": "song",
+          "album": { "id": "MPREb_Pe6mNLq6NgD", "name": "Cult of Personality EP" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JnuZjK4jcwc",
+          "title": "Satisfaction (Setrise Remix) (feat. Setrise)",
+          "artists": [
+            { "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi presents The Bizz" },
+            { "id": "UC2CAepu7VAEa2wkp3Xw1BLQ", "name": "The Bizz" }
+          ],
+          "durationMs": 380000,
+          "kind": "song",
+          "album": { "id": "MPREb_sIAJfc6iS5Z", "name": "Satisfaction 2010 (Dutch Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ottz9-swOWU",
+          "title": "Love is Gonna Save Us (Radio Edit) (Benny Benassi Presents The Biz)",
+          "artists": [
+            { "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi" },
+            { "id": "UCoX8CrGxplYVIhDyvO60LpQ", "name": "The Biz" }
+          ],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_UexVnlJ2baN",
+            "name": "Love is Gonna Save Us (Benny Benassi Presents The Biz)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OlJeX85cbyA",
+          "title": "Satisfaction (La Fuente Remix) (feat. La Fuente)",
+          "artists": [
+            { "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi presents The Bizz" },
+            { "id": "UC2CAepu7VAEa2wkp3Xw1BLQ", "name": "The Bizz" }
+          ],
+          "durationMs": 389000,
+          "kind": "song",
+          "album": { "id": "MPREb_sIAJfc6iS5Z", "name": "Satisfaction 2010 (Dutch Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8DDl0E_kRd8",
+          "title": "Let it Be",
+          "artists": [
+            { "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi" },
+            { "id": "UCoX8CrGxplYVIhDyvO60LpQ", "name": "The Biz" }
+          ],
+          "durationMs": 274000,
+          "kind": "song",
+          "album": { "id": "MPREb_J6ruRMdqC7G", "name": "Hypnotica (UK Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "O7ExJ3_yKtQ",
+          "title": "Benny Benassi Presents The Biz - Satisfaction UK Radio Edit",
+          "artists": [{ "id": "UCzQDXyujxSh5__IQpiyRoRw", "name": "Oscar Canto" }],
+          "durationMs": 144000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IhBxYT7KZ-8",
+          "title": "Satisfaction (Uk Radio Edit)",
+          "artists": [{ "id": "UCopoEAphDF4dsp2GEH9LVOA", "name": "Александр Музыка" }],
+          "durationMs": 286000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hKO3sCZy3DM",
+          "title": "Satisfaction",
+          "artists": [{ "id": "UC0rp__Z5Xi4nZ4DEmCyCZTg", "name": "Benny Benassi" }],
+          "durationMs": 146000,
+          "kind": "video"
+        }
+      ],
+      "expected": "HYVWhwkERcQ",
+      "acceptable": ["O7ExJ3_yKtQ", "hKO3sCZy3DM"]
+    },
+    {
+      "id": "dz2633773772",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "World Hold On (Children of the Sky) (Radio Edit)",
+        "artists": ["Bob Sinclar", "Steve Edwards"],
+        "album": "World Hold On (Children of the Sky) (Radio Edit)",
+        "durationMs": 199000,
+        "isrc": "FR4E41811690"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "vVpn-jrKj_0",
+          "title": "Asa Wajwa Ki",
+          "artists": [{ "id": "UC14XfAyGPD17zR8Ak0BU3AQ", "name": "Bela Shende" }],
+          "durationMs": 309000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_SU4xt8IkfKJ",
+            "name": "Dholki (Original Motion Picture Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QOc6ueLTeqk",
+          "title": "Gaddi Vich (feat. Kaur B)",
+          "artists": [{ "id": "UCcC7mYyx04PZUw5ZOaRIFhg", "name": "Dilpreet Dhillon" }],
+          "durationMs": 173000,
+          "kind": "song",
+          "album": { "id": "MPREb_4BgINp4SSad", "name": "Gaddi Vich" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WxnxkVu_OKs",
+          "title": "Rush E (Hard)｜Cover by Dreaming Piano",
+          "artists": [{ "id": "UCwj-IGZKD33CwE0HZqN1hew", "name": "Dreaming Piano" }],
+          "durationMs": 87000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uqfF_qv477k",
+          "title": "BTS (방탄소년단) 'Body to Body' (Color Coded Lyrics)",
+          "artists": [{ "id": "UCmth4hMyizG-_W9jidBqs_A", "name": "Jaeguchi" }],
+          "durationMs": 188000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8L_ZzjqyCUE",
+          "title": "World, Hold On (Children of the Sky) (Edit) (feat. Steve Edwards)",
+          "artists": [{ "id": "UCTX702H0Fi2v-ukpTSYdhRA", "name": "Bob Sinclar" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_hBjuDVp9EA9", "name": "World, Hold On (Children Of The Sky)- EP" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iN9rqTJbCrk",
+          "title": "World Hold On (Children Of The Sky) (FISHER Rework) (feat. Steve Edwards)",
+          "artists": [
+            { "id": "UCTX702H0Fi2v-ukpTSYdhRA", "name": "Bob Sinclar" },
+            { "id": "UCGk4JI4WxzHAubPFBiF16qQ", "name": "FISHER" }
+          ],
+          "durationMs": 179000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_WfQ3H11O5Fp",
+            "name": "World Hold On (Children Of The Sky) (FISHER Rework)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Hw2z_MdSf-k",
+          "title": "World, Hold On (Children of the Sky) (feat. Steve Edwards)",
+          "artists": [{ "id": "UCTX702H0Fi2v-ukpTSYdhRA", "name": "Bob Sinclar" }],
+          "durationMs": 402000,
+          "kind": "song",
+          "album": { "id": "MPREb_mZrW6ZNxu6d", "name": "Western Dream" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T_Jqp0mAMzY",
+          "title": "World, Hold On (Children Of The Sky) (Video Edit) (feat. Steve Edwards)",
+          "artists": [{ "id": "UCTX702H0Fi2v-ukpTSYdhRA", "name": "Bob Sinclar" }],
+          "durationMs": 218000,
+          "kind": "song",
+          "album": { "id": "MPREb_hBjuDVp9EA9", "name": "World, Hold On (Children Of The Sky)- EP" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "a0VcZvb_zuM",
+          "title": "Hold On (Radio Edit)",
+          "artists": [{ "id": "UCJdSgU747xxjWYT8_Y9z3eA", "name": "Loft" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_feb3hVhHgUO", "name": "Best of Loft" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "k-yB3yofRgI",
+          "title": "Bob Sinclar World, Hold On (Children of the Sky) [Radio Edit] (Audio)",
+          "artists": [{ "id": "UC3ieK9-0r5dzs8WGbjCXD8w", "name": "Luis Fernando Flores" }],
+          "durationMs": 206000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3sxm_sLIHa0",
+          "title": "World, Hold On - Bob Sinclar (Radio Edit)",
+          "artists": [{ "id": "UCBxx4oOwGmLUnMeTEG_YiSQ", "name": "Radio Effects" }],
+          "durationMs": 200000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "whNMttsy68c",
+          "title": "Bob Sinclar || WORLD, HOLD ON (Sub. Español + Lyrics)",
+          "artists": [{ "id": "UCuUjee7qvQSU6l2S7IM5_SA", "name": "EdSub" }],
+          "durationMs": 201000,
+          "kind": "video"
+        }
+      ],
+      "expected": "8L_ZzjqyCUE",
+      "acceptable": ["3sxm_sLIHa0", "whNMttsy68c"]
+    },
+    {
+      "id": "dz14383881",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Levels (Original Version)",
+        "artists": ["Avicii"],
+        "album": "Levels",
+        "durationMs": 339000,
+        "isrc": "SEUM71100961"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "Koz5ofCptJw",
+          "title": "It's Beginning To Look A Lot Like Christmas",
+          "artists": [
+            { "id": "UC3BuiU3nA2hT9Fq0ekBIcuQ", "name": "Bing Crosby" },
+            { "id": "UCIOVBy9xHtGgdw485ZrK04Q", "name": "London Symphony Orchestra" }
+          ],
+          "durationMs": 187000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_tJbklK1VyRC",
+            "name": "It's Beginning To Look A Lot Like Christmas"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fsiPzT50ZiM",
+          "title": "Tum Hi Ho",
+          "artists": [{ "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" }],
+          "durationMs": 262000,
+          "kind": "song",
+          "album": { "id": "MPREb_E4GfUXfDfhy", "name": "Aashiqui 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wDuoOapZ9Z0",
+          "title": "Levels",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 339000,
+          "kind": "song",
+          "album": { "id": "MPREb_2OQyDJjJmau", "name": "Levels" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Lvs59OfVHj8",
+          "title": "FILHO DA FÉ",
+          "artists": [{ "id": "UC55oss_rsSyR_TOsYOSy_Bw", "name": "Big Brain lével" }],
+          "durationMs": 188000,
+          "kind": "song",
+          "album": { "id": "MPREb_EMDpDd4b1Ov", "name": "FILHO DA FÉ" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SL355t8gKFM",
+          "title": "10 Minutos de Freestyle",
+          "artists": [
+            { "id": "UCPJ0y3GVshDXceFw-sqw88Q", "name": "Oruam" },
+            { "id": "UC2CQ-5yLEpOYudLiQGF8HWw", "name": "LeoDoKick" },
+            { "id": "UCuMtNRL6PEXz58I50eyrmdw", "name": "Gigant" }
+          ],
+          "durationMs": 625000,
+          "kind": "song",
+          "album": { "id": "MPREb_QDbneXiIJGg", "name": "10 Minutos de Freestyle" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xAgv1mAyxr8",
+          "title": "Levels (Radio Edit)",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_2OQyDJjJmau", "name": "Levels" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QnUODKCU2Kc",
+          "title": "Levels (sped up to perfection)",
+          "artists": [{ "id": "UCpIk7RKcoOMzsH4E2pxSqpg", "name": "Luke Muzzic" }],
+          "durationMs": 174000,
+          "kind": "song",
+          "album": { "id": "MPREb_rpH9dBAaL40", "name": "Levels" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2_smKJSqiA4",
+          "title": "Rapture (Avicii New Generation Extended Mix)",
+          "artists": [{ "id": "UCySx1VcjPfKz0KB25xj8YFQ", "name": "Nadia Ali" }],
+          "durationMs": 429000,
+          "kind": "song",
+          "album": { "id": "MPREb_9LwW9LlSkey", "name": "Rapture" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dX8UtSEpLYQ",
+          "title": "X You",
+          "artists": [{ "id": "UCuACQmW04T3v9Mz_1_suFYw", "name": "Avicii" }],
+          "durationMs": 412000,
+          "kind": "song",
+          "album": { "id": "MPREb_or0x0s3FBkx", "name": "X You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "guMogE0OYpc",
+          "title": "Avicii - Levels",
+          "artists": [{ "id": "UCbgm3sw9rINLLENaDMjEUdg", "name": "paradahjs" }],
+          "durationMs": 355000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zQW1BGYXV5A",
+          "title": "Avicii-Levels",
+          "artists": [{ "id": "UCRs1hLN3Jrf3wG45CUiLYRw", "name": "TheBigNitram" }],
+          "durationMs": 340000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "374sYMQugSI",
+          "title": "Avicii - levels (Original mix HD)",
+          "artists": [{ "id": "UCsOwcjdQmcB0XMD_ZoVCDoA", "name": "Timmermans Robin" }],
+          "durationMs": 334000,
+          "kind": "video"
+        }
+      ],
+      "expected": "wDuoOapZ9Z0",
+      "acceptable": ["zQW1BGYXV5A"]
+    },
+    {
+      "id": "dz89629717",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Blue (Da Ba Dee) (DJ Ponte Ice Pop Radio)",
+        "artists": ["Eiffel 65"],
+        "album": "Europop",
+        "durationMs": 283000,
+        "isrc": "ITT019810102"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "NrVqLGQlieA",
+          "title": "Blue (Da Ba Dee) (DJ Ponte Ice Pop Radio)",
+          "artists": [{ "id": "UCTXE5_WDdh06Q8dBiNEvdPQ", "name": "Eiffel 65" }],
+          "durationMs": 284000,
+          "kind": "song",
+          "album": { "id": "MPREb_DlbZ3cK6W1E", "name": "Europop" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T24rF_x0TmQ",
+          "title": "ヤラララ - YARARARA (feat. 重音テト)",
+          "artists": [{ "id": "UCkLafyntvVCOi17IM00Ii-A", "name": "AnythingBecomeMoe" }],
+          "durationMs": 157000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BbWY-avjDto",
+          "title": "Danza Kuduro (feat. Lucenzo)",
+          "artists": [{ "id": "UCTrIOPtBeAN2E0R-sgU9JxA", "name": "Don Omar" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZP4qbWED4R2", "name": "Meet The Orphans" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "77Ln0INkyo8",
+          "title": "TI-AT002-I",
+          "artists": [{ "id": "UCwxRC9cr1FEA6acJ1P8PqWg", "name": "Technical Itch" }],
+          "durationMs": 432000,
+          "kind": "song",
+          "album": { "id": "MPREb_BvcTW1x0NSy", "name": "Ambient 002" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PpLNAVevqu4",
+          "title": "ic802",
+          "artists": [{ "id": "UCZlxRH_fJ4uwE75R588lJLQ", "name": "1OO1O" }],
+          "durationMs": 304000,
+          "kind": "song",
+          "album": { "id": "MPREb_mvMHvPDUZzw", "name": "esquirlas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_Nx8Wzi3h5s",
+          "title": "Blue (Da Ba Dee) (DJ Ponte Ice Pop Mix)",
+          "artists": [{ "id": "UCTXE5_WDdh06Q8dBiNEvdPQ", "name": "Eiffel 65" }],
+          "durationMs": 387000,
+          "kind": "song",
+          "album": { "id": "MPREb_WtSNGRSvRxd", "name": "Blue (Da Ba Dee)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kyzIQKuSqBs",
+          "title": "Blue (Da Ba Dee) (Video Edit)",
+          "artists": [{ "id": "UCTXE5_WDdh06Q8dBiNEvdPQ", "name": "Eiffel 65" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_WtSNGRSvRxd", "name": "Blue (Da Ba Dee)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n72HR8C25W4",
+          "title": "Panico (Radio Cut)",
+          "artists": [{ "id": "UCTXE5_WDdh06Q8dBiNEvdPQ", "name": "Eiffel 65" }],
+          "durationMs": 244000,
+          "kind": "song",
+          "album": { "id": "MPREb_H9oNOXiQ0z8", "name": "Panico" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VMhho2SNNTw",
+          "title": "Blau (Da Ba Dee)",
+          "artists": [{ "id": "UC7EI2p2nBURfk6QzlZYk6jA", "name": "Buddy" }],
+          "durationMs": 218000,
+          "kind": "song",
+          "album": { "id": "MPREb_ER9ubXC9UUS", "name": "Blau (Da Ba Dee)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PxPl7S1w0Eo",
+          "title": "Blue (Da Ba Dee) (Gabry Ponte Rmx)",
+          "artists": [{ "id": "UCTXE5_WDdh06Q8dBiNEvdPQ", "name": "Eiffel 65" }],
+          "durationMs": 420000,
+          "kind": "song",
+          "album": { "id": "MPREb_H3mgmyTGdmh", "name": "A Decade In Blue (da ba dee) Remix 2009" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pRdN21-wZCw",
+          "title": "Eiffel 65   Blue Da Ba Dee Gabry Ponte Ice Pop Mix Original Video with subtitles",
+          "artists": [{ "id": "UC_ocURcvpll-jmR_9XC_3sQ", "name": "KlangKunstwerk" }],
+          "durationMs": 220000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uazNbnXQhNs",
+          "title": "Eiffel 65 - Blue (Da Ba Dee) (DJ Ponte Ice Pop Radio)",
+          "artists": [{ "id": "UCo1Qq1HKQmedfMkswkGPVMA", "name": "Mercier Sandrine" }],
+          "durationMs": 285000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UDG_xkA8chg",
+          "title": "Eiffel 65 -- Blue (Da Ba Dee) [Live Loop Cover] #minilab3 #ableton #livelooping #arturia #cover",
+          "artists": [{ "id": "UCUj6OmMGYAC_XeW0jEUFvWA", "name": "Markens Grøde" }],
+          "durationMs": 61000,
+          "kind": "video"
+        }
+      ],
+      "expected": "NrVqLGQlieA",
+      "acceptable": ["uazNbnXQhNs"]
+    },
+    {
+      "id": "dz3157685",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "One More Time (Short Radio Edit)",
+        "artists": ["Daft Punk"],
+        "album": "One More Time",
+        "durationMs": 235000,
+        "isrc": "GBDUW0000054"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "qScvVYfbLWE",
+          "title": "MONTAGEM RUGADA (SUPER SLOWED x REVERB) x DEMON SLAYER | AGGRESSIVE ANIME PHONK [4K MMV]",
+          "artists": [{ "id": "UCwZ4IT26gnXqtXUPG8hbn8g", "name": "Unlimited Phonkz" }],
+          "durationMs": 116000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WYhv-hR6Q2U",
+          "title": "One More Time (Radio Edit)",
+          "artists": [{ "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" }],
+          "durationMs": 236000,
+          "kind": "song",
+          "album": { "id": "MPREb_uWQeJO6Z53u", "name": "One More Time" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ukrIeGkBXpg",
+          "title": "JOIAS E JOIAS (feat. ODABLIU)",
+          "artists": [{ "name": "Sxntos" }],
+          "durationMs": 133000,
+          "kind": "song",
+          "album": { "id": "MPREb_xPd4Sav6wUZ", "name": "THE BAILE" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pBIiS8unjGw",
+          "title": "SSPB (INTRO)",
+          "artists": [
+            { "id": "UCiIQvYnh1W3wUXWqP2EREuw", "name": "Anezzi" },
+            { "id": "UC-B7mP9v_QyScfmH6h737nQ", "name": "NADAMAL" },
+            { "id": "UCosNShamag3YD2gi30vcKRA", "name": "saboya" }
+          ],
+          "durationMs": 69000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZF3hDk1iqax", "name": "SONHOS SÃO À PROVA DE BALAS" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rlUFymRzuq0",
+          "title": "Banco Da Saverin",
+          "artists": [
+            { "id": "UCShVJQBHPyzuf9VXl8JlQfA", "name": "DJ TS" },
+            { "id": "UCwGGzGM5-1OyXZTKB365SOA", "name": "MC Luuh" },
+            { "id": "UCnKNWT_HykaSxFhlOJ5myrw", "name": "MC C4" },
+            { "id": "UCHSINzn2rFT0C8jwEoBrnAQ", "name": "Prime Funk" }
+          ],
+          "durationMs": 114000,
+          "kind": "song",
+          "album": { "id": "MPREb_qoxH7YrC5Vx", "name": "Banco Da Saverin" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "AISkUx8iaBo",
+          "title": "The Game Has Changed (From \"TRON: Legacy\"/Score)",
+          "artists": [{ "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" }],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_BQHrCwSBM37", "name": "TRON: Legacy" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wU26xVT_vBU",
+          "title": "One More Time (Radio Edit)",
+          "artists": [{ "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" }],
+          "durationMs": 321000,
+          "kind": "song",
+          "album": { "id": "MPREb_uWQeJO6Z53u", "name": "One More Time" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CWJN9lxTq5g",
+          "title": "Take Your Time (Radio Edit)",
+          "artists": [{ "id": "UC34-JH_lP5tYexMqQFiU8iA", "name": "The Love Bite" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_TXtP3uafxr3", "name": "Take Your Time" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xrGi4F517Is",
+          "title": "Saturday Night (DJ F.R.A.N.K's UK Radio Edit)",
+          "artists": [{ "id": "UC-ZwXfZeeSFj9VelImxOMyw", "name": "The Underdog Project" }],
+          "durationMs": 217000,
+          "kind": "song",
+          "album": { "id": "MPREb_FpAmcCEf4gZ", "name": "Saturday Night - The UK Mixes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5x91GGZ_oA4",
+          "title": "daft punk - One more Time (short version)",
+          "artists": [{ "id": "UCxkZWFQzI-REj_MyPg23xhQ", "name": "MG YT 2" }],
+          "durationMs": 126000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ccKEP3W12tw",
+          "title": "Daft Punk musique vol.1 - 07 One More Time [Short Radio Edit] (HQ CD 44100Hz 16Bits)",
+          "artists": [{ "id": "UCoKiYUi8r4A9v4FrOIkpe5Q", "name": "Ty Ju AUDIO HQ" }],
+          "durationMs": 237000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YF8OeO9nuW0",
+          "title": "Daft Punk - One More Time (Short Radio Edit)",
+          "artists": [{ "id": "UCwP-fgo0k9vmR8ZOkPEq6bA", "name": "2000X-50X" }],
+          "durationMs": 236000,
+          "kind": "video"
+        }
+      ],
+      "expected": "WYhv-hR6Q2U",
+      "acceptable": ["ccKEP3W12tw", "YF8OeO9nuW0"]
+    },
+    {
+      "id": "dz135243028",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Ecuador",
+        "artists": ["Sash!", "Rodriguez"],
+        "album": "It's My Life",
+        "durationMs": 355000,
+        "isrc": "DEF069703970"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "D7qQSZ58wSo",
+          "title": "Bas Tujhse Pyaar Ho",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" }
+          ],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_KyhZTo2Zeoe", "name": "Bas Tujhse Pyaar Ho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "texcw5OJHZw",
+          "title": "Gor Bani Raja Kariya Ho Jaib",
+          "artists": [
+            { "id": "UC-bMwNpHvAm1HOzOrjVtp3w", "name": "Sarvesh Singh" },
+            { "id": "UCYMthbEErlf2Jq10A9tcEbA", "name": "Shilpi Raj" }
+          ],
+          "durationMs": 286000,
+          "kind": "song",
+          "album": { "id": "MPREb_T4l5lJBSm8v", "name": "Gor Bani Raja Kariya Ho Jaib" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TvKn7yAGbfY",
+          "title": "Fakeeran",
+          "artists": [
+            { "id": "UCk1_z0KL7xl17srCMasfeXQ", "name": "Zahrah S Khan" },
+            { "id": "UCqzQ51ZqgxPvIGGAVUdcuVA", "name": "Tanishk Bagchi" }
+          ],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_mqNj88375Kl", "name": "Fakeeran" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "USfFY2ACnm4",
+          "title": "♪ SHINJUKU | Sukuna Vs Feiticeiros | AniRap",
+          "artists": [{ "id": "UCXBPFEVfOPPBop4-ICdA0iA", "name": "AniRap" }],
+          "durationMs": 790000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qScvVYfbLWE",
+          "title": "MONTAGEM RUGADA (SUPER SLOWED x REVERB) x DEMON SLAYER | AGGRESSIVE ANIME PHONK [4K MMV]",
+          "artists": [{ "id": "UCwZ4IT26gnXqtXUPG8hbn8g", "name": "Unlimited Phonkz" }],
+          "durationMs": 116000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xXahlXQhMF4",
+          "title": "Ecuador (Original Radio Edit)",
+          "artists": [{ "id": "UCnLNsS9NK8H-K9myWbnrSbA", "name": "Sash!" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_EGpLkTsgNmC", "name": "Ecuador" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D_VUwcEI90c",
+          "title": "Mysterious Times (Original Maxi) (feat. Tina Cousins)",
+          "artists": [{ "id": "UCnLNsS9NK8H-K9myWbnrSbA", "name": "Sash!" }],
+          "durationMs": 325000,
+          "kind": "song",
+          "album": { "id": "MPREb_uU35n3dVeIF", "name": "Mysterious Times" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GDWCSPxuFFA",
+          "title": "Ecuador (Deluxe Edition)",
+          "artists": [{ "id": "UC3-UK8_sAJuxO3WwOMvVqkw", "name": "Piotr Zylbert" }],
+          "durationMs": 299000,
+          "kind": "song",
+          "album": { "id": "MPREb_96VLFfiJRlF", "name": "Ecuador (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TTjr9-PgQ7g",
+          "title": "Adelante (Original 7\")",
+          "artists": [{ "id": "UCnLNsS9NK8H-K9myWbnrSbA", "name": "Sash!" }],
+          "durationMs": 226000,
+          "kind": "song",
+          "album": { "id": "MPREb_68JAuaAmdGc", "name": "Adelante" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "H-hRXLd62AI",
+          "title": "Encore Une Fois (Future Breeze Mix)",
+          "artists": [{ "id": "UCnLNsS9NK8H-K9myWbnrSbA", "name": "Sash!" }],
+          "durationMs": 390000,
+          "kind": "song",
+          "album": { "id": "MPREb_iZ46U6NfI8k", "name": "Encore Une Fois" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9cQlVww0zKo",
+          "title": "Ecuador",
+          "artists": [{ "id": "UCnLNsS9NK8H-K9myWbnrSbA", "name": "Sash!" }],
+          "durationMs": 213000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uaBRqTAmwMs",
+          "title": "Ecuador (Auckland Festival 2024 Live) (feat. Sarah-Grace Williams & Auckland Philharmonia)",
+          "artists": [{ "id": "UCVMfBOye8Et1j225nbzmDAQ", "name": "Synthony" }],
+          "durationMs": 210000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ajyv-ty4RCE",
+          "title": "Sash equador (toxic remix rip) speed up",
+          "artists": [{ "id": "UCAbt2IjBHA-y9gd0EyFGUEg", "name": "kuzan" }],
+          "durationMs": 190000,
+          "kind": "video"
+        }
+      ],
+      "expected": null,
+      "note": "only the full-length \"Ecuador\" variants are on YouTube Music in the results"
+    },
+    {
+      "id": "dz1095162682",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Firestarter (Edit)",
+        "artists": ["The Prodigy"],
+        "album": "Firestarter",
+        "durationMs": 227000,
+        "isrc": "GBBKS9700093"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "pEte7EmZqgg",
+          "title": "Firestarter (Edit)",
+          "artists": [{ "id": "UCOEO40PfRXSKhslXNgS0H8Q", "name": "The Prodigy" }],
+          "durationMs": 228000,
+          "kind": "song",
+          "album": { "id": "MPREb_58VCf5nu0xm", "name": "Firestarter" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hNdQhTpBoxw",
+          "title": "Shiv Vivah",
+          "artists": [{ "id": "UCtX3TEtiH0lPU5W7rFLSX7g", "name": "Surinder Kohli" }],
+          "durationMs": 4199000,
+          "kind": "song",
+          "album": { "id": "MPREb_4RwBiLk0ALQ", "name": "Shiv Vivah" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ukAhXKkxBwU",
+          "title": "Sad To Know (You're Leaving)",
+          "artists": [{ "id": "UCrWrf0Dyue7UNulBwPhbI2A", "name": "Gregory Isaacs" }],
+          "durationMs": 253000,
+          "kind": "song",
+          "album": { "id": "MPREb_8hk4yfXNZKq", "name": "Night Nurse (Expanded Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yYr1mCQZVDg",
+          "title": "Presente De Um Beija-Flor",
+          "artists": [{ "id": "UCvJ-efoi9Xv8szbFRrZQxbg", "name": "Natiruts" }],
+          "durationMs": 333000,
+          "kind": "song",
+          "album": { "id": "MPREb_g8BlGzdY1cx", "name": "Natiruts" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QZl1KnuMgRg",
+          "title": "Vale a Pena Ouvir de Novo",
+          "artists": [
+            { "id": "UCNd5tUycP4Hf5VL-x7mKguw", "name": "THIAGÃO ANTIGAS" },
+            { "id": "UCAVAsxsjq1rqSyOMV0x4twQ", "name": "Kamikaze do Gueto" }
+          ],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_abiA84aROhv", "name": "Jardim de Pedras" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "M_CkeWQKbXs",
+          "title": "Omen (Edit)",
+          "artists": [{ "id": "UCOEO40PfRXSKhslXNgS0H8Q", "name": "The Prodigy" }],
+          "durationMs": 195000,
+          "kind": "song",
+          "album": { "id": "MPREb_E53GPGBRZtR", "name": "Omen" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Aya0Bz3vN4Y",
+          "title": "Omen (Instrumental)",
+          "artists": [{ "id": "UCOEO40PfRXSKhslXNgS0H8Q", "name": "The Prodigy" }],
+          "durationMs": 221000,
+          "kind": "song",
+          "album": { "id": "MPREb_n6WXrToDTpN", "name": "Omen" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FJ1RH3hITYM",
+          "title": "Omen (Extended)",
+          "artists": [{ "id": "UCOEO40PfRXSKhslXNgS0H8Q", "name": "The Prodigy" }],
+          "durationMs": 226000,
+          "kind": "song",
+          "album": { "id": "MPREb_n6WXrToDTpN", "name": "Omen" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YZl7bv7mDiM",
+          "title": "FIRESTARTER",
+          "artists": [{ "name": "SOMETHING STRANGE MUSIC" }],
+          "durationMs": 181000,
+          "kind": "song",
+          "album": { "id": "MPREb_OBYrJSaBY5M", "name": "FIRESTARTER" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RdlHDUfkiQs",
+          "title": "The Prodigy - Firestarter (Clean Edit)",
+          "artists": [{ "id": "UCxLrh1Fq4fIKCiyTuTNGDdg", "name": "JLirl" }],
+          "durationMs": 280000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VgHpnytgbUk",
+          "title": "BEST THE PRODIGY SONGS ⭐ #theprodigy",
+          "artists": [{ "id": "UCX9vRnUvS7zQE3HCjbLOIlA", "name": "vaults.mp3" }],
+          "durationMs": 62000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2TnbySVGpU8",
+          "title": "The Prodigy's \"Firestarter\" edited to Ennio Morricone's \"Once Upon a Time in the West\"",
+          "artists": [{ "id": "UCSUBBWtbJ14J79vpm3YDxzg", "name": "seunhel" }],
+          "durationMs": 128000,
+          "kind": "video"
+        }
+      ],
+      "expected": "pEte7EmZqgg"
+    },
+    {
+      "id": "dz140857827",
+      "tags": ["radio-edit"],
+      "target": {
+        "title": "Born Slippy (Nuxx) (Radio Edit)",
+        "artists": ["Underworld"],
+        "album": "Born Slippy (Nuxx) (Radio Edit)",
+        "durationMs": 264000,
+        "isrc": "GBCGL9800026"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "PfA5fx-jhtc",
+          "title": "MILSINHO TOQUE DEZ 2027 - CD COMPLETO AO VIVO | AS MELHORES MÚSICAS 2027 | SUCESSO TOTAL",
+          "artists": [{ "id": "UCICsXfPJb06gHsgG9qFf26g", "name": "Jaca Cds" }],
+          "durationMs": 5038000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "997ancBGwlU",
+          "title": "Só Menina Linda",
+          "artists": [
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCK6s3bLB_-GWg2Y9MSziHDA", "name": "Boladin 211" },
+            { "id": "UC_EjDS1cPLjunTYIcs7xVsg", "name": "MC BRUNO MS" },
+            { "id": "UCNBdRAxgiWKMPH2_wiDjecw", "name": "MC DANIEL" }
+          ],
+          "durationMs": 491000,
+          "kind": "song",
+          "album": { "id": "MPREb_y3UKswedanv", "name": "Só Menina Linda" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jfwmSNLIqZk",
+          "title": "ME POSTOU NO DAILY - FESTA DO BIG G",
+          "artists": [
+            { "id": "UCkTjtrL8umgzSwlafw6kRRg", "name": "MC GP" },
+            { "id": "UC8KRgfQSHjW40E0Y3DUKvYA", "name": "Mc Lele JP" },
+            { "id": "UCz6XCeCW4ylz9ZXiMtyiTDA", "name": "DJ DAVI DOGDOG" },
+            { "id": "UC-u_hX-8-spLJfiVv9EKWvw", "name": "DJ Andrabeat" }
+          ],
+          "durationMs": 178000,
+          "kind": "song",
+          "album": { "id": "MPREb_mIzij8bRuwg", "name": "ME POSTOU NO DAILY - FESTA DO BIG G" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xTvyyoF_LZY",
+          "title": "Shape of You",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_Y8THSupSgRO", "name": "Shape of You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GjXpOolPUBc",
+          "title": "Born Slippy (Nuxx) (Radio Edit)",
+          "artists": [{ "id": "UCahiOREGlmLx7vi-35NbdBg", "name": "Underworld" }],
+          "durationMs": 265000,
+          "kind": "song",
+          "album": { "id": "MPREb_Ssx6O0vprgR", "name": "Born Slippy (Nuxx) (Radio Edit)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "R723w9CWkX0",
+          "title": "Born Slippy (Nuxx / Remastered)",
+          "artists": [{ "id": "UCahiOREGlmLx7vi-35NbdBg", "name": "Underworld" }],
+          "durationMs": 706000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_VQVnN0myCdD",
+            "name": "Second Toughest In The Infants (Deluxe / Remastered)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CkHdBf-8PZE",
+          "title": "Born Slippy (Nuxx)",
+          "artists": [{ "id": "UCahiOREGlmLx7vi-35NbdBg", "name": "Underworld" }],
+          "durationMs": 457000,
+          "kind": "song",
+          "album": { "id": "MPREb_RBZUcY62L7S", "name": "1992 - 2012" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ui62vE8xQmM",
+          "title": "Kreiensen Massacre (Born Slippy Dub)",
+          "artists": [{ "name": "Morbias" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_tFWrgxVWc2p",
+            "name": "Today's Top 50 Dance Tunes & EDM Party Hits"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Zk-zKB7R1SE",
+          "title": "Sole Survivor",
+          "artists": [{ "id": "UCahiOREGlmLx7vi-35NbdBg", "name": "Underworld" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": { "id": "MPREb_5Iq83ndRM60", "name": "Change The Weather" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "baOBeKWKCs4",
+          "title": "Fred again x Underworld x Mike Skinner perform born slippy in Ally Pally 🥹 #fredagain #underworld",
+          "artists": [{ "id": "UCzNd_O2bWHp7Yy0g2FWjlRw", "name": "Fred Again Clips" }],
+          "durationMs": 70000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fSZ-PSERceY",
+          "title": "Underworld vs Fred Again.. REEMIX  - Born Slippy (Mike Skinner Vocals) [JAMIESON.] FREE DL",
+          "artists": [{ "id": "UC16iNtjPEAQVwg9Bk1CutWw", "name": "JAMIESON." }],
+          "durationMs": 439000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "F7uSrYORlA8",
+          "title": "Underworld - Born Slippy (1996) [Legendado Pt-Br]",
+          "artists": [{ "id": "UCT1oGz43nWf18EIlxnINiRQ", "name": "Faraó Mestiço 🇧🇷" }],
+          "durationMs": 225000,
+          "kind": "video"
+        }
+      ],
+      "expected": "GjXpOolPUBc"
+    }
+  ]
+}

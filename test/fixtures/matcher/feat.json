@@ -1,0 +1,4274 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "dz66609426",
+      "tags": ["feat"],
+      "target": {
+        "title": "Get Lucky (Radio Edit - feat. Pharrell Williams and Nile Rodgers)",
+        "artists": ["Daft Punk", "Pharrell Williams", "Nile Rodgers"],
+        "album": "Get Lucky (Radio Edit - feat. Pharrell Williams and Nile Rodgers)",
+        "durationMs": 248000,
+        "isrc": "USQX91300809"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "o-fGVRySAFU",
+          "title": "Ocean Sounds: 2 Hours of Relaxing Ocean Waves",
+          "artists": [{ "id": "UC8jlBcdEboprz-Lwa2xA4vQ", "name": "Calmsound" }],
+          "durationMs": 7201000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_xSO0uQe2Mom",
+            "name": "Relaxing Nature Sounds: 24 Hours of Exquisite Nature Sounds for Deep Sleep, Study, Meditation and Mindfulness"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mrTQ0Buu2Us",
+          "title": "Get Lucky (Radio Edit - feat. Pharrell Williams and Nile Rodgers)",
+          "artists": [
+            { "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" },
+            { "id": "UCJw8VyO6e3v6S0327AsgwcQ", "name": "Pharrell Williams" },
+            { "id": "UCThde8ccpEr6sP8dIHZ-ceQ", "name": "Nile Rodgers" }
+          ],
+          "durationMs": 249000,
+          "kind": "song",
+          "album": { "id": "MPREb_VslI8eJVjWU", "name": "Wedding Reception Party-Pleasers" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Vx3q2jlQQSo",
+          "title": "Smooth Jazz Christmas Overture",
+          "artists": [{ "id": "UCC0DnPBCQl-0GfXD95FQUsw", "name": "Dave Koz" }],
+          "durationMs": 513000,
+          "kind": "song",
+          "album": { "id": "MPREb_7c5D5mjRZnz", "name": "A Smooth Jazz Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Rgrt_8mXrK8",
+          "title": "Get Lucky (Radio Edit - feat. Pharrell Williams and Nile Rodgers)",
+          "artists": [
+            { "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" },
+            { "id": "UCJw8VyO6e3v6S0327AsgwcQ", "name": "Pharrell Williams" },
+            { "id": "UCThde8ccpEr6sP8dIHZ-ceQ", "name": "Nile Rodgers" }
+          ],
+          "durationMs": 249000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_yw4jv9byKCr",
+            "name": "Get Lucky (Radio Edit - feat. Pharrell Williams and Nile Rodgers)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4D7u5KF7SP8",
+          "title": "Get Lucky (feat. Pharrell Williams and Nile Rodgers)",
+          "artists": [
+            { "id": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk" },
+            { "id": "UCJw8VyO6e3v6S0327AsgwcQ", "name": "Pharrell Williams" },
+            { "id": "UCThde8ccpEr6sP8dIHZ-ceQ", "name": "Nile Rodgers" }
+          ],
+          "durationMs": 370000,
+          "kind": "song",
+          "album": { "id": "MPREb_K8qWMWVqXGi", "name": "Random Access Memories" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yHOrmMcjQkA",
+          "title": "Get Lucky",
+          "artists": [{ "name": "Ibiza House Mafia" }],
+          "durationMs": 203000,
+          "kind": "song",
+          "album": { "id": "MPREb_8vp0zfjXhEA", "name": "Oktoberfest Knaller 2013" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sjslD-cmWc4",
+          "title": "Get Lucky",
+          "artists": [{ "id": "UCsBsvVLPziTu1KzM9k8-h6w", "name": "Run Team" }],
+          "durationMs": 50000,
+          "kind": "song",
+          "album": { "id": "MPREb_vUHuWbCXcfz", "name": "PortAventura: Dance Revolution 2018" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "h-AfyOPRSCU",
+          "title": "Get Lucky",
+          "artists": [{ "name": "Afro Panther" }],
+          "durationMs": 223000,
+          "kind": "song",
+          "album": { "id": "MPREb_smmkv2mOcon", "name": "Trans Trenderz" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "M7VTByl6WqA",
+          "title": "Daft Punk - Get Lucky (Radio Edit) [Official]",
+          "artists": [{ "id": "UCDsTFCQJt7tBC-jpId4ge1g", "name": "Daft Punk" }],
+          "durationMs": 251000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uParMH8WhqQ",
+          "title": "Daft Punk ft. Pharrell Williams - Get Lucky (Karaoke Version)",
+          "artists": [{ "id": "UCWLqO9ztz16a_Ko4YB9PnFQ", "name": "PARTY TYME KARAOKE CHANNEL" }],
+          "durationMs": 280000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T5Cp55MvX54",
+          "title": "Daughter - \"Get Lucky\" (Daft Punk cover)",
+          "artists": [{ "id": "UCBlrV-yC9iu2tQvrCAd4opA", "name": "Daughter" }],
+          "durationMs": 295000,
+          "kind": "video"
+        }
+      ],
+      "expected": "Rgrt_8mXrK8",
+      "acceptable": ["mrTQ0Buu2Us", "M7VTByl6WqA"]
+    },
+    {
+      "id": "dz92734438",
+      "tags": ["feat"],
+      "target": {
+        "title": "Uptown Funk (feat. Bruno Mars)",
+        "artists": ["Mark Ronson", "Bruno Mars"],
+        "album": "Uptown Special",
+        "durationMs": 270000,
+        "isrc": "GBARL1401524"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "tYvFa2ARD24",
+          "title": "Uptown Funk (feat. Bruno Mars)",
+          "artists": [{ "id": "UCm9XijVCOsRrxdx0giD_1fQ", "name": "Mark Ronson" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_YSiih6Gj0hG", "name": "Uptown Special" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rvUegSKcJI0",
+          "title": "OQIGAP? (feat. Mc Ryan SP, Mc Cebezinho, Mc Hariel & Mc Rick)",
+          "artists": [
+            { "id": "UCy8mM-ay_amwlPoX2Vc6dBA", "name": "Mc IG" },
+            { "id": "UC4xYDLbW8M9KY_tDm9tZcHw", "name": "Mc Davi" },
+            { "id": "UC1sqM1FQ7CGhh99fDiGvRwg", "name": "Mc Neguinho do Kaxeta" },
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "Dj Oreia" }
+          ],
+          "durationMs": 648000,
+          "kind": "song",
+          "album": { "id": "MPREb_0liNheIfpiR", "name": "O Que O Igor Guilherme Anda Pensando ?" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LBhcqYqeu0U",
+          "title": "LEMONADE",
+          "artists": [{ "id": "UCEdZAdnnKqbaHOlv8nM6OtA", "name": "aespa" }],
+          "durationMs": 187000,
+          "kind": "song",
+          "album": { "id": "MPREb_jY2rPSP5VMz", "name": "LEMONADE - The 2nd Album" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "997ancBGwlU",
+          "title": "Só Menina Linda",
+          "artists": [
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCK6s3bLB_-GWg2Y9MSziHDA", "name": "Boladin 211" },
+            { "id": "UC_EjDS1cPLjunTYIcs7xVsg", "name": "MC BRUNO MS" },
+            { "id": "UCNBdRAxgiWKMPH2_wiDjecw", "name": "MC DANIEL" }
+          ],
+          "durationMs": 491000,
+          "kind": "song",
+          "album": { "id": "MPREb_y3UKswedanv", "name": "Só Menina Linda" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vmpRokMq46g",
+          "title": "Rua Sem Saida",
+          "artists": [
+            { "id": "UC8KRgfQSHjW40E0Y3DUKvYA", "name": "Mc Lele JP" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCK6s3bLB_-GWg2Y9MSziHDA", "name": "Boladin 211" },
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "DJ Oreia" }
+          ],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_W23FakjyGZA", "name": "O PODEROSO CHATÃO" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1ozLLn0S7AE",
+          "title": "Uptown Funk",
+          "artists": [{ "id": "UCGE5jwLIAvr8W-U4dntEuVw", "name": "Pomplamoose" }],
+          "durationMs": 188000,
+          "kind": "song",
+          "album": { "id": "MPREb_oqHfUVVdWnM", "name": "Uptown Funk" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ob7pOB7t5z8",
+          "title": "Uptown Funk (Live)",
+          "artists": [
+            { "name": "Cristina Sîrbu" },
+            { "name": "Victor Sîrbu" },
+            { "id": "UCsLz6JXyG7V0wDmy7DQHEHw", "name": "Vocea României" }
+          ],
+          "durationMs": 98000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_LzIevtHdRNQ",
+            "name": "Vocea României: Audiții pe nevăzute #2 (Sezonul 10) (Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lXO-yUjGROg",
+          "title": "Uptown Funk (8-Bit Version)",
+          "artists": [{ "id": "UCs1WWZL24ThL-GkAorsmZPg", "name": "8-Bit Universe" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_thpLo4QBDUD", "name": "8-Bit Universe, Vol. 19" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "czFD9oTUwbY",
+          "title": "Uptown Funk (Special Extended Instrumental Mix)",
+          "artists": [{ "id": "UCCJSYFGfmV7Lh_e0HtngAKA", "name": "Kar Play" }],
+          "durationMs": 303000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_BJPfe3b3vDY",
+            "name": "Uptown Funk (Special Instrumental Versions: Tribute to Mark Ronson Ft. Bruno Mars)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OPf0YbXqDm0",
+          "title": "Uptown Funk (feat. Bruno Mars)",
+          "artists": [{ "id": "UCm9XijVCOsRrxdx0giD_1fQ", "name": "Mark Ronson" }],
+          "durationMs": 271000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "M1F0lBnsnkE",
+          "title": "Old Movie Stars Dance to Uptown Funk",
+          "artists": [{ "id": "UCIOVKMjnGa-hDnDoT_2jW2Q", "name": "Nerd Fest UK" }],
+          "durationMs": 293000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OfXGkManIss",
+          "title": "Mark Ronson ft. Bruno Mars — ❝Uptown Funk❞〔Sub español〕",
+          "artists": [{ "id": "UCsOwS_9vJ9lj-thmxDhANew", "name": "Filter ;" }],
+          "durationMs": 270000,
+          "kind": "video"
+        }
+      ],
+      "expected": "tYvFa2ARD24",
+      "acceptable": ["OPf0YbXqDm0", "OfXGkManIss"]
+    },
+    {
+      "id": "dz1425844092",
+      "tags": ["feat"],
+      "target": {
+        "title": "STAY",
+        "artists": ["The Kid Laroi", "Justin Bieber"],
+        "album": "STAY",
+        "durationMs": 140000,
+        "isrc": "USSM12103949"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "MI3KnI9zP3c",
+          "title": "Mashooka",
+          "artists": [
+            { "id": "UCvfE4xZDghK_FlDVSgPTKyw", "name": "Asees Kaur" },
+            { "id": "UCWP1mWwsES6Q25O7peD3Bpg", "name": "Dev Negi" }
+          ],
+          "durationMs": 188000,
+          "kind": "song",
+          "album": { "id": "MPREb_1dNABvMaKOJ", "name": "Mashooka" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EjK8XQBVzDQ",
+          "title": "Mast Nazron Se",
+          "artists": [
+            { "id": "UCdWuR07og626xwU93eSCh9A", "name": "Jubin Nautiyal" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" },
+            { "name": "Nasir Iqbal" }
+          ],
+          "durationMs": 290000,
+          "kind": "song",
+          "album": { "id": "MPREb_zvDrvIGXqDy", "name": "Mast Nazron Se" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f5vmmUibsYI",
+          "title": "Revelation 19: 1 (feat. Naomi Raine & Mav City Gospel Choir)",
+          "artists": [{ "id": "UCcQaSpIMPptu9RLgqIbviqw", "name": "Maverick City Music" }],
+          "durationMs": 402000,
+          "kind": "song",
+          "album": { "id": "MPREb_zHE2ONzreop", "name": "A Very Maverick Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fxHjlCBHuzA",
+          "title": "Bye Bye Bye",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_riInZUKiT4t", "name": "No Strings Attached" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "91Niv2q4gvc",
+          "title": "...Baby One More Time",
+          "artists": [{ "id": "UCIOdfgVAkc_8rxhRAz9WRDw", "name": "Britney Spears" }],
+          "durationMs": 212000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_FL9Dv8RfS26",
+            "name": "...Baby One More Time (Digital Deluxe Version)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XfEMj-z3TtA",
+          "title": "STAY",
+          "artists": [
+            { "id": "UCof4hiuvv9BPhVCh90QHErw", "name": "The Kid LAROI" },
+            { "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }
+          ],
+          "durationMs": 142000,
+          "kind": "song",
+          "album": { "id": "MPREb_uuwNMcQk5Ho", "name": "STAY" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "72Gv7opTwUE",
+          "title": "MAYBE I'M WRONG",
+          "artists": [{ "id": "UCof4hiuvv9BPhVCh90QHErw", "name": "The Kid LAROI" }],
+          "durationMs": 203000,
+          "kind": "song",
+          "album": { "id": "MPREb_o0MtG0ibyls", "name": "BEFORE I FORGET" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fflHlbCWq2Q",
+          "title": "GET EVEN",
+          "artists": [
+            { "id": "UCof4hiuvv9BPhVCh90QHErw", "name": "The Kid LAROI" },
+            { "id": "UCdcOKli0OmBrQUVfCqHy7PQ", "name": "GIVĒON" }
+          ],
+          "durationMs": 169000,
+          "kind": "song",
+          "album": { "id": "MPREb_rMiOEptrAm6", "name": "GET EVEN" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rrq2wPADIWA",
+          "title": "SHE DON'T NEED TO KNOW",
+          "artists": [{ "id": "UCof4hiuvv9BPhVCh90QHErw", "name": "The Kid LAROI" }],
+          "durationMs": 151000,
+          "kind": "song",
+          "album": { "id": "MPREb_d3LMG661A8E", "name": "SHE DON'T NEED TO KNOW" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "w5eTXOSkpn8",
+          "title": "STAY",
+          "artists": [{ "name": "Aldric Calder" }],
+          "durationMs": 151000,
+          "kind": "song",
+          "album": { "id": "MPREb_CIMqT8ZTnX8", "name": "Velvet Signal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kTJczUoc26U",
+          "title": "STAY (Official Video)",
+          "artists": [
+            { "id": "UCof4hiuvv9BPhVCh90QHErw", "name": "The Kid LAROI" },
+            { "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }
+          ],
+          "durationMs": 158000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zq0PBIId6E4",
+          "title": "The Kid LAROI - Stay (Solo Version)",
+          "artists": [{ "id": "UCerVacLEUXrIWed-hWUU_-g", "name": "Extended & Solo Remixes" }],
+          "durationMs": 142000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "x7IUx9Tcmzo",
+          "title": "Stay - Justin Bieber, The Kid LAROI   | 𝘼𝙚𝙨𝙩𝙝𝙚𝙩𝙞𝙘 x 3D |  | Slowed to Perfection |",
+          "artists": [{ "id": "UCdIpRI8iLzX8UZ7aXEleeEQ", "name": "R͟e͟v͟e͟r͟b͟ S͟e͟n͟s͟e͟i͟" }],
+          "durationMs": 181000,
+          "kind": "video"
+        }
+      ],
+      "expected": "XfEMj-z3TtA"
+    },
+    {
+      "id": "dz113876568",
+      "tags": ["feat"],
+      "target": {
+        "title": "Lean On",
+        "artists": ["Major Lazer", "DJ Snake", "MØ"],
+        "album": "Peace Is The Mission : Extended",
+        "durationMs": 177000,
+        "isrc": "QMUY41500008"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "y6lfK3bH4z8",
+          "title": "November Rain",
+          "artists": [{ "id": "UCSLbbBoUqpin6BE34whSOvA", "name": "Guns N' Roses" }],
+          "durationMs": 537000,
+          "kind": "song",
+          "album": { "id": "MPREb_fj1B4Tl3r6C", "name": "Use Your Illusion I" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "G0Br_FPVVdw",
+          "title": "ML 008",
+          "artists": [{ "id": "UCEzNxTbSS8bhpbwNLlldwKA", "name": "4QM" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_Yj7xNZnbfRb", "name": "My Loop, Vol. 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_M1iPYsHZvU",
+          "title": "Axel F",
+          "artists": [{ "id": "UCCJqyXhkdlx3CgEGx2InPKQ", "name": "Crazy Frog" }],
+          "durationMs": 169000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZJx5MDpLAYC", "name": "Crazy Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4rWDum7A5-c",
+          "title": "Victory",
+          "artists": [{ "id": "UCBfokvOnlLzpexblQoE__Ng", "name": "Thomas Bergersen" }],
+          "durationMs": 323000,
+          "kind": "song",
+          "album": { "id": "MPREb_ICqQFfunNmo", "name": "Battlecry" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MethrxFMIeI",
+          "title": "Qtu",
+          "artists": [{ "name": "Rodorama" }],
+          "durationMs": 288000,
+          "kind": "song",
+          "album": { "id": "MPREb_K58HFgPdkQu", "name": "Mombacho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_mmHxzGjUZQ",
+          "title": "Lean On (feat. DJ Snake)",
+          "artists": [{ "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_6xMaAiJxllv", "name": "Peace Is The Mission" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WH-M6W2778E",
+          "title": "Particula (feat. Nasty C, Ice Prince, Patoranking & Jidenna)",
+          "artists": [{ "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" }],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_uqISaK1UV26", "name": "Know No Better" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wNcKNos1en8",
+          "title": "Boom (feat. Kranium, MOTi, TY Dolla $ign & Wizkid)",
+          "artists": [{ "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" }],
+          "durationMs": 187000,
+          "kind": "song",
+          "album": { "id": "MPREb_duG5VOxihZB", "name": "Peace Is The Mission : Extended" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OmHAcB4-5Js",
+          "title": "Lean On",
+          "artists": [{ "id": "UCpIk7RKcoOMzsH4E2pxSqpg", "name": "Luke Muzzic" }],
+          "durationMs": 176000,
+          "kind": "song",
+          "album": { "id": "MPREb_93GvGsSaM9B", "name": "Lean On" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Mpjz3mvKZe4",
+          "title": "Lean On (Ephwurd & ETC!ETC! Remix) (feat. MØ & DJ Snake)",
+          "artists": [{ "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_lwdxPkvYOuY", "name": "Lean On (Remixes)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YqeW9_5kURI",
+          "title": "Lean On (feat. DJ Snake)",
+          "artists": [
+            { "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" },
+            { "id": "UCXAX3AtRPPdesKYSS8FKayg", "name": "Diplo" },
+            { "id": "UCRcnXWrpGwuy6GTatKAa97Q", "name": "MØ" }
+          ],
+          "durationMs": 179000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ca1BEMHco2A",
+          "title": "Major Lazer & DJ Snake - Lean On (J Balvin & Farruko Remix) [Official Audio] (feat. DJ Snake)",
+          "artists": [
+            { "id": "UCKQ-xBLhj3SkN9Wz6MwjLaA", "name": "Major Lazer" },
+            { "id": "UCXAX3AtRPPdesKYSS8FKayg", "name": "Diplo" },
+            { "id": "UCRcnXWrpGwuy6GTatKAa97Q", "name": "MØ" }
+          ],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Mk3Rni5dXN4",
+          "title": "Major Lazer, DJ Snake - Lean On ft. MØ // Español + Lyrics + vídeo oficial",
+          "artists": [{ "id": "UCqKzZ8gvNCEaEXwBo8luZLw", "name": "iLemon" }],
+          "durationMs": 180000,
+          "kind": "video"
+        }
+      ],
+      "expected": "_mmHxzGjUZQ",
+      "acceptable": ["YqeW9_5kURI", "Mk3Rni5dXN4"]
+    },
+    {
+      "id": "dz95813354",
+      "tags": ["feat"],
+      "target": {
+        "title": "See You Again (feat. Charlie Puth)",
+        "artists": ["Wiz Khalifa", "Charlie Puth"],
+        "album": "See You Again (feat. Charlie Puth)",
+        "durationMs": 229000,
+        "isrc": "USAT21500313"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "xl8thVrlvjI",
+          "title": "See You Again (feat. Charlie Puth)",
+          "artists": [{ "id": "UC3QmG1Jn9cE5fTMt14DLuZw", "name": "Wiz Khalifa" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_oFZ9aBGkpJM", "name": "See You Again" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YNSxNsr4wmA",
+          "title": "Don't Cha (Official Music Video)",
+          "artists": [{ "id": "UCRjEjH_Xj7sQNJ9A_RU-RiA", "name": "The Pussycat Dolls" }],
+          "durationMs": 277000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4xq5QzNG-m8",
+          "title": "Dying To Love",
+          "artists": [{ "id": "UCSvdCVniqK4gto1-Kg04Dmg", "name": "Bad Omens" }],
+          "durationMs": 273000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jakpo7tj7Qw",
+          "title": "Popular Monster",
+          "artists": [{ "id": "UCMk4O9QsqpW55Ml21cW0Ylg", "name": "Falling in Reverse" }],
+          "durationMs": 233000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "I0FKqmoK56I",
+          "title": "Look At Me!",
+          "artists": [{ "id": "UCnAcxgRZ065f_eXK1o85c1w", "name": "XXXTENTACION" }],
+          "durationMs": 127000,
+          "kind": "song",
+          "album": { "id": "MPREb_U30mbVWWWdQ", "name": "Look At Me!" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nugmZqIP0uk",
+          "title": "See You Again (feat. Charlie Puth)",
+          "artists": [{ "id": "UC3QmG1Jn9cE5fTMt14DLuZw", "name": "Wiz Khalifa" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_MzZseuRpTgd", "name": "Nine Track Mind" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "k5yQO6aKGaE",
+          "title": "See You Again (From \"Furious 7\")",
+          "artists": [{ "id": "UCdQUX3YiA1AUj2TcNU-SFrQ", "name": "Tough Rhymes" }],
+          "durationMs": 232000,
+          "kind": "song",
+          "album": { "id": "MPREb_qk1Vo24LmXt", "name": "Fast Cars & Furious Music" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KQ5qkE584IU",
+          "title": "hope to see you again",
+          "artists": [{ "id": "UCtKvshy33ISDvNyQ2tOIt7g", "name": "Antent" }],
+          "durationMs": 148000,
+          "kind": "song",
+          "album": { "id": "MPREb_Kz6KKjTAKMR", "name": "hope to see you again" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FDyWuL6lq6w",
+          "title": "Right Now (Na Na Na)",
+          "artists": [{ "id": "UCRWV7T1N1UFFYsiiEAoUbFw", "name": "Akon" }],
+          "durationMs": 241000,
+          "kind": "song",
+          "album": { "id": "MPREb_xoFaUl77SWj", "name": "Freedom" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RgKAFK5djSk",
+          "title": "See You Again (feat. Charlie Puth)",
+          "artists": [{ "id": "UC3QmG1Jn9cE5fTMt14DLuZw", "name": "Wiz Khalifa" }],
+          "durationMs": 238000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "i1D_jcaj-Lk",
+          "title": "See you again - Wiz Khalifa ft Charlie Puth",
+          "artists": [{ "id": "UC2IPfqeG3utKmLJnmIhLg8w", "name": "Sokwe" }],
+          "durationMs": 241000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iQWBRZCw4yY",
+          "title": "Whiz Khalifa - See you again [TRADUÇÃO LEGENDADO]",
+          "artists": [{ "id": "UCGGp7q8OcKMmJEl7z0WL3ng", "name": "Rafa" }],
+          "durationMs": 238000,
+          "kind": "video"
+        }
+      ],
+      "expected": "xl8thVrlvjI",
+      "acceptable": ["nugmZqIP0uk"]
+    },
+    {
+      "id": "dz134527024",
+      "tags": ["feat"],
+      "target": {
+        "title": "Rockabye (feat. Sean Paul & Anne-Marie)",
+        "artists": ["Clean Bandit", "Sean Paul", "Anne-Marie"],
+        "album": "Rockabye (feat. Sean Paul & Anne-Marie)",
+        "durationMs": 251000,
+        "isrc": "GBAHS1600363"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "4VfaPUg2xyQ",
+          "title": "NUNCA ME SENTI ASSIM (HIGH)",
+          "artists": [{ "id": "UC2TbtQCnjBQd_i6sARx5PdQ", "name": "gxba" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_CFTEbW5uSVM", "name": "G.X.B.A." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TOi1Ipwv5Qc",
+          "title": "Rockabye (feat. Sean Paul & Anne-Marie)",
+          "artists": [{ "id": "UCdZLr2GYlZMZOQDPdH3J1Lw", "name": "Clean Bandit" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_t8G54twRFYw", "name": "Speak Your Mind (Deluxe)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "49LSlSEPrXU",
+          "title": "花びらダンス - Petal Dance",
+          "artists": [{ "id": "UCntaczLM_lWH85oZp6rRX1w", "name": "Toby Fox" }],
+          "durationMs": 93000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_vpJNmhNwIGy",
+            "name": "DELTARUNE Chapter 5 (Original Game Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "liXP_7KU8nQ",
+          "title": "Vilões Apaixonados (feat. Rei Bxd)",
+          "artists": [
+            { "id": "UC370gUdOjd9jTbls4OChlnw", "name": "BAIXADA" },
+            { "id": "UC_4EeVTVGArzLhd4zgcobWw", "name": "GB Trem" },
+            { "id": "UCu6Ft2iMbRRbfE8HONhIhJQ", "name": "Js da Torre" },
+            { "id": "UCyaOjkNAgT7aNBUmTWbjsaA", "name": "Lyhen" }
+          ],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_5Amq1E8cYPZ", "name": "Gangster Original" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SF9ysAwgpvA",
+          "title": "SENTIMENTOS.",
+          "artists": [{ "id": "UCeeu3Tcpu7jr7wmB2vT7c6g", "name": "gxba." }],
+          "durationMs": 160000,
+          "kind": "song",
+          "album": { "id": "MPREb_ktnVrwJjLJz", "name": "VAI SER BOM, MAS DIFERENTE." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mVw5KiGwqaQ",
+          "title": "Rockabye (feat. Sean Paul & Anne-Marie)",
+          "artists": [{ "id": "UCdZLr2GYlZMZOQDPdH3J1Lw", "name": "Clean Bandit" }],
+          "durationMs": 252000,
+          "kind": "song",
+          "album": { "id": "MPREb_GCctkhvCj14", "name": "Rockabye" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bt41-df9VP0",
+          "title": "Rockabye",
+          "artists": [{ "name": "Cean Bander feat. Stole Plate" }],
+          "durationMs": 252000,
+          "kind": "song",
+          "album": { "id": "MPREb_ylRc3cosZ82", "name": "Charts for Hearts" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KX5W0pBMpDs",
+          "title": "Rockabye (Karaoke Version)",
+          "artists": [{ "name": "Tracks City" }],
+          "durationMs": 255000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_x4DyiAHCwof",
+            "name": "Fake Love & Other Essential Karaoke Versions"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6YJWF3afP_M",
+          "title": "Rockabye - Tribute to Clean Bandit and Sean Paul and Anne-Marie",
+          "artists": [{ "id": "UCrk4vJkgzyBiqQMy9Us73dw", "name": "2016 Billboard Masters" }],
+          "durationMs": 255000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_eFf2f5m2JJv",
+            "name": "Rockabye - Tribute to Clean Bandit and Sean Paul and Anne-Marie"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Xr1EN7GDPO4",
+          "title": "Come Over (feat. Stylo G)",
+          "artists": [{ "id": "UCdZLr2GYlZMZOQDPdH3J1Lw", "name": "Clean Bandit" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_RTEWzwCLDcY", "name": "New Eyes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "papuvlVeZg8",
+          "title": "Rockabye",
+          "artists": [{ "id": "UCdZLr2GYlZMZOQDPdH3J1Lw", "name": "Clean Bandit" }],
+          "durationMs": 254000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2qr54J3mLvs",
+          "title": "Rockabye (feat. Sean Paul & Anne-Marie)",
+          "artists": [{ "id": "UCdZLr2GYlZMZOQDPdH3J1Lw", "name": "Clean Bandit" }],
+          "durationMs": 252000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j0ZByYwfoa8",
+          "title": "Clean Bandit - Rockabye ft. Sean Paul & Anne-Marie (Traducida al Español)",
+          "artists": [{ "id": "UCAyUvFMX_fvoxHydmkXAN5g", "name": "Aureal" }],
+          "durationMs": 257000,
+          "kind": "video"
+        }
+      ],
+      "expected": "mVw5KiGwqaQ",
+      "acceptable": ["TOi1Ipwv5Qc", "papuvlVeZg8", "2qr54J3mLvs"],
+      "note": "\"Cean Bander feat. Stole Plate\" is a sound-alike"
+    },
+    {
+      "id": "dz482990352",
+      "tags": ["feat"],
+      "target": {
+        "title": "One Kiss",
+        "artists": ["Calvin Harris", "Dua Lipa"],
+        "album": "One Kiss",
+        "durationMs": 214000,
+        "isrc": "GBARL1800368"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "T6tdHGM55hs",
+          "title": "Lua Superior 6 (feat. Mistery)",
+          "artists": [{ "id": "UCyIcwepmQ1Xoq4paaYIi7OA", "name": "Enygma" }],
+          "durationMs": 342000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4x9C31ECfRM",
+          "title": "BANG BANG BANG",
+          "artists": [{ "id": "UCI5OIwx9z32Zurb8t4Umzwg", "name": "BIGBANG" }],
+          "durationMs": 240000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1VqxWNwgf5Q",
+          "title": "Lemon Tang",
+          "artists": [{ "id": "UCC3Hg75KxQk4VTrBSphEbGw", "name": "Hearts2Hearts" }],
+          "durationMs": 201000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ibQzm2SVpUA",
+          "title": "[안효섭] 'Reality' Live Clip - I WANT TO SAY (    )",
+          "artists": [{ "id": "UCUgMHmwF-BP0bkV4O6Bsa4Q", "name": "The Present Company" }],
+          "durationMs": 249000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XWCPbRsMb0Q",
+          "title": "One Kiss",
+          "artists": [
+            { "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" },
+            { "id": "UCzVb0SIXp9q9PeKCcFjsBtA", "name": "Dua Lipa" }
+          ],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_NW4ERIu3xpn", "name": "One Kiss" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E55WQGiVKko",
+          "title": "Giant",
+          "artists": [
+            { "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" },
+            { "id": "UCgqSlB91jGqWkuym-oNeG9g", "name": "Rag'n'Bone Man" }
+          ],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_pXpjdIOAHI7", "name": "Giant" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "We0SMj9ET8w",
+          "title": "My Way",
+          "artists": [{ "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_NbgmnJUobem", "name": "96 Months" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "m5dKfePWw_I",
+          "title": "One Kiss",
+          "artists": [{ "id": "UCFXNBdYVyxktCa1ULOkRpvw", "name": "Felraq & Enof" }],
+          "durationMs": 210000,
+          "kind": "song",
+          "album": { "id": "MPREb_Isvoyesir8O", "name": "One Kiss" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9jfdNe7wE1A",
+          "title": "One Kiss from You",
+          "artists": [{ "id": "UCIOdfgVAkc_8rxhRAz9WRDw", "name": "Britney Spears" }],
+          "durationMs": 204000,
+          "kind": "song",
+          "album": { "id": "MPREb_idBNblhubsf", "name": "Oops!... I Did It Again" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DkeiKbqa02g",
+          "title": "One Kiss (Official Video)",
+          "artists": [
+            { "id": "UCZ0Aezmtk-S2l8A9Ln-2lKw", "name": "Calvin Harris" },
+            { "id": "UCzVb0SIXp9q9PeKCcFjsBtA", "name": "Dua Lipa" }
+          ],
+          "durationMs": 224000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ihzLRUvLsW8",
+          "title": "Just Dance 2019: One Kiss by Calvin Harris, Dua Lipa (Original Video of LucasB1029)",
+          "artists": [{ "id": "UCAssbULnwqdoyrNONFdO3bA", "name": "Mr. Gamer" }],
+          "durationMs": 235000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fqDCJsf9UEs",
+          "title": "Dua Lipa - One Kiss (Live at Amazon's 2019 Prime Day Concert 10/07/2019) 4K 60 fps",
+          "artists": [{ "id": "UCaAD5vAKI5zLeGdY7woJFRQ", "name": "Light" }],
+          "durationMs": 229000,
+          "kind": "video"
+        }
+      ],
+      "expected": "XWCPbRsMb0Q"
+    },
+    {
+      "id": "dz623698142",
+      "tags": ["feat"],
+      "target": {
+        "title": "Despacito",
+        "artists": ["Luis Fonsi", "Daddy Yankee"],
+        "album": "VIDA",
+        "durationMs": 228000,
+        "isrc": "USUM71607007"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FXovf5dsRTw",
+          "title": "Despacito",
+          "artists": [
+            { "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" },
+            { "id": "UCXRloA7YFgCfd6sU2_Y12cA", "name": "Daddy Yankee" }
+          ],
+          "durationMs": 229000,
+          "kind": "song",
+          "album": { "id": "MPREb_78js9pEDBUZ", "name": "Despacito" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vBGYtuA1t18",
+          "title": "Battle! Ultra Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_m6lxJqoLmSD", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8pgL8bOGNS8",
+          "title": "Battle! Dawn Wings/Dusk Mane Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_zhToRUytSbI", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jbS96yILM10",
+          "title": "Ultra Necrozma (From \"Pokémon UltraSun and Pokémon UltraMoon\")",
+          "artists": [{ "id": "UC9HloEiB2OWIwPRacmOtRQw", "name": "GaMetal" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_2BWbYEJuF9a", "name": "VIII" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7b2wIh8qh04",
+          "title": "Battle! Dawn Wings/Dusk Mane Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_4xXm0xxFsEa",
+            "name": "Battle! Dawn Wings/Dusk Mane Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FdMG84qN_98",
+          "title": "Despacito (Remix) (feat. Justin Bieber)",
+          "artists": [
+            { "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" },
+            { "id": "UCXRloA7YFgCfd6sU2_Y12cA", "name": "Daddy Yankee" }
+          ],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_QqR6FQPQ76x", "name": "VIDA" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "t3IyUATcAbE",
+          "title": "Despacito",
+          "artists": [{ "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" }],
+          "durationMs": 229000,
+          "kind": "song",
+          "album": { "id": "MPREb_GDehGnLZFbT", "name": "Despacito (Versión Pop)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3dXTNMOrd9k",
+          "title": "¿Quién Te Dijo Eso?",
+          "artists": [{ "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" }],
+          "durationMs": 272000,
+          "kind": "song",
+          "album": { "id": "MPREb_AT9QAGaDA5f", "name": "Abrazar La Vida" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2djj_KnGwjk",
+          "title": "Gasolina",
+          "artists": [{ "id": "UCXRloA7YFgCfd6sU2_Y12cA", "name": "Daddy Yankee" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_axSPlAvhGje", "name": "Barrio Fino (Bonus Track Version)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kJQP7kiw5Fk",
+          "title": "Despacito",
+          "artists": [
+            { "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" },
+            { "id": "UCXRloA7YFgCfd6sU2_Y12cA", "name": "Daddy Yankee" }
+          ],
+          "durationMs": 282000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1Tx_pPB2mU8",
+          "title": "Luis Fonsi - Despacito (Letra/Lyrics) ft. Daddy Yankee",
+          "artists": [{ "id": "UCT2JPnLdgkPnptb3PQdB5Hg", "name": "odilon" }],
+          "durationMs": 253000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dKHLVyPc4_o",
+          "title": "Despacito & Échame La Culpa",
+          "artists": [
+            { "id": "UCE7_p3lcXA-YXRZp2PjrgYw", "name": "Helene Fischer" },
+            { "id": "UCk91oFc2hY2CdHirU93baLg", "name": "Luis Fonsi" }
+          ],
+          "durationMs": 270000,
+          "kind": "video"
+        }
+      ],
+      "expected": "FXovf5dsRTw",
+      "note": "\"Versión Pop\" is the solo version without Daddy Yankee"
+    },
+    {
+      "id": "dz602456552",
+      "tags": ["feat"],
+      "target": {
+        "title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+        "artists": ["Post Malone", "Swae Lee"],
+        "album": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)",
+        "durationMs": 158000,
+        "isrc": "USUM71814888"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "z9VMaLxg9Ok",
+          "title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+          "artists": [
+            { "id": "UCyD3XWRK9ko-izf2nBSFitw", "name": "Post Malone" },
+            { "id": "UCOrhSH-BVuBUAKk_rWRJFqQ", "name": "Swae Lee" }
+          ],
+          "durationMs": 158000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZgksUYitwiD", "name": "Hollywood's Bleeding" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vBGYtuA1t18",
+          "title": "Battle! Ultra Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_m6lxJqoLmSD", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8pgL8bOGNS8",
+          "title": "Battle! Dawn Wings/Dusk Mane Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_zhToRUytSbI", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jbS96yILM10",
+          "title": "Ultra Necrozma (From \"Pokémon UltraSun and Pokémon UltraMoon\")",
+          "artists": [{ "id": "UC9HloEiB2OWIwPRacmOtRQw", "name": "GaMetal" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_2BWbYEJuF9a", "name": "VIII" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "O-DLEiRu0i8",
+          "title": "Battle! Ultra Necrozma (Epic Version)",
+          "artists": [{ "id": "UCBB8ScHy-8feoeIB92xlpTA", "name": "Pokemon Music Evolved" }],
+          "durationMs": 268000,
+          "kind": "song",
+          "album": { "id": "MPREb_7Z23sZ0S7La", "name": "Battle! Ultra Necrozma (Epic Version)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "r7Rn4ryE_w8",
+          "title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+          "artists": [
+            { "id": "UCyD3XWRK9ko-izf2nBSFitw", "name": "Post Malone" },
+            { "id": "UCOrhSH-BVuBUAKk_rWRJFqQ", "name": "Swae Lee" }
+          ],
+          "durationMs": 159000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_XLbJEEU4CpR",
+            "name": "Spider-Man: Into the Spider-Verse (Soundtrack From & Inspired by the Motion Picture)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XiwBqP4vw9g",
+          "title": "Sunflower",
+          "artists": [{ "id": "UCDG5Gd2xB3sQwVcciOQlnwg", "name": "Colde" }],
+          "durationMs": 255000,
+          "kind": "song",
+          "album": { "id": "MPREb_jJ7x4iKNbTC", "name": "Wave" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_EMwzSDhjKI",
+          "title": "Sunflower (feat. MASKETEER & 2K)",
+          "artists": [{ "id": "UCkM28lswh2XyqZbi0ucxKPg", "name": "ISLANDBOII" }],
+          "durationMs": 314000,
+          "kind": "song",
+          "album": { "id": "MPREb_jLLqYRqEk7d", "name": "Sunflower" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5WRvHTPbTIM",
+          "title": "Into the Spider-Verse",
+          "artists": [{ "id": "UCc8L7uqV-nqoCpiNNEhV6Lw", "name": "Daniel Pemberton" }],
+          "durationMs": 60000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_FJxgelnHqPy",
+            "name": "Spider-Man: Into the Spider-Verse (Original Score)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ApXoWvfEYVU",
+          "title": "Sunflower",
+          "artists": [
+            { "id": "UCyD3XWRK9ko-izf2nBSFitw", "name": "Post Malone" },
+            { "id": "UCOrhSH-BVuBUAKk_rWRJFqQ", "name": "Swae Lee" }
+          ],
+          "durationMs": 162000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4Vf980jhxHU",
+          "title": "𝐒𝐔𝐍𝐅𝐋𝐎𝐖𝐄𝐑.",
+          "artists": [{ "id": "UCQkd1elx77lCoSd1_VlFUoQ", "name": "WALKER" }],
+          "durationMs": 169000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UclIrs9msSU",
+          "title": "Sunflower - Post Malone (Spider-Man Remastered)",
+          "artists": [{ "id": "UC2gv3vPi1IHI3FhwJbZu-ow", "name": "ℐ𝓉𝓈_ℳ𝒾𝓀𝓈𝓊𝓃ℯ𝓃" }],
+          "durationMs": 166000,
+          "kind": "video"
+        }
+      ],
+      "expected": "r7Rn4ryE_w8",
+      "acceptable": ["z9VMaLxg9Ok"]
+    },
+    {
+      "id": "dz6461440",
+      "tags": ["feat"],
+      "target": {
+        "title": "Love The Way You Lie",
+        "artists": ["Eminem", "Rihanna"],
+        "album": "Recovery",
+        "durationMs": 263000,
+        "isrc": "USUM71015397"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "27C4pfRsf9g",
+          "title": "ICONIC BY MISTAKE",
+          "artists": [
+            { "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" },
+            { "id": "UCNVIo0UJXTdEnsRkCB9Q03w", "name": "ILLIT" },
+            { "id": "UCX9kfYB9t0tnd6DYUC2iuKg", "name": "KATSEYE" }
+          ],
+          "durationMs": 200000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4xq5QzNG-m8",
+          "title": "Dying To Love",
+          "artists": [{ "id": "UCSvdCVniqK4gto1-Kg04Dmg", "name": "Bad Omens" }],
+          "durationMs": 273000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n6B5gQXlB-0",
+          "title": "CRAZY",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 170000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tH1WVlGhnHQ",
+          "title": "SPAGHETTI (Clean ver.) (feat. j-hope)",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 170000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pyf8cbqyfPs",
+          "title": "ANTIFRAGILE",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 232000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RnkShwdXfyc",
+          "title": "Love The Way You Lie (feat. Rihanna)",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 264000,
+          "kind": "song",
+          "album": { "id": "MPREb_UUFKiZYr3uO", "name": "Recovery" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tqxRidAWER8",
+          "title": "Without Me",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_6hyn9PhqicQ", "name": "The Eminem Show" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HIqQ0PfuPo8",
+          "title": "Stan (feat. Dido)",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 405000,
+          "kind": "song",
+          "album": { "id": "MPREb_1Xjf214SdV1", "name": "The Marshall Mathers LP" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Zxnnuj4Vp_g",
+          "title": "Cleanin' Out My Closet",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 298000,
+          "kind": "song",
+          "album": { "id": "MPREb_6hyn9PhqicQ", "name": "The Eminem Show" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qORhB5GXc3M",
+          "title": "Love the Way You Lie",
+          "artists": [{ "id": "UCr_NjdI2AnxtefeOBC2RAqg", "name": "Walk Off the Earth" }],
+          "durationMs": 266000,
+          "kind": "song",
+          "album": { "id": "MPREb_OgOuAi5m24G", "name": "Vol. 2" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uelHwf8o7_U",
+          "title": "Love The Way You Lie (feat. Rihanna)",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 267000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "r4l-ZKNyl28",
+          "title": "Eminem feat. Rihanna - \"Love the Way You Lie\" Lyrics (Clean)",
+          "artists": [{ "id": "UCMRa7hJQGJnveRPMIAUc7KQ", "name": "ToaHarrison" }],
+          "durationMs": 277000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bXLmUrwVta8",
+          "title": "Love The Way You Lie - Eminem ft. Rihanna (Español+Lyrics) //Video official",
+          "artists": [{ "id": "UCbKzC2kpcp39P83vJ-b907Q", "name": "Songs_4500" }],
+          "durationMs": 268000,
+          "kind": "video"
+        }
+      ],
+      "expected": "RnkShwdXfyc"
+    },
+    {
+      "id": "dz925106",
+      "tags": ["feat"],
+      "target": {
+        "title": "Umbrella",
+        "artists": ["Rihanna", "JAY Z"],
+        "album": "Good Girl Gone Bad: Reloaded",
+        "durationMs": 275000,
+        "isrc": "USUM70736771"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "ETbmb2DwkVc",
+          "title": "Sinna Fi Real",
+          "artists": [
+            { "id": "UCQvs1qWCfHTYQuiYe6w7sfA", "name": "RajahWild" },
+            { "id": "UCSABFuxOQ7D3__hndJKP0IQ", "name": "Sulfa Ge" }
+          ],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_aUyjx3U9DLi", "name": "Sinna Fi Real" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JdZhYqSFCNg",
+          "title": "Jaam: The Casino Song",
+          "artists": [{ "id": "UCGPCYz1FTl_dvFFnzQTQzjw", "name": "Yo Yo Honey Singh" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_tuODVCyoOvO", "name": "Jaam: The Casino Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D7qQSZ58wSo",
+          "title": "Bas Tujhse Pyaar Ho",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" }
+          ],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_KyhZTo2Zeoe", "name": "Bas Tujhse Pyaar Ho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eSDUkEqwKAk",
+          "title": "Umbrella (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 279000,
+          "kind": "song",
+          "album": { "id": "MPREb_5waXC8yE85S", "name": "As Cinco Melhores" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xXD5tltX9Pg",
+          "title": "Umbrella (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 276000,
+          "kind": "song",
+          "album": { "id": "MPREb_Z5m1HoQcIAg", "name": "Good Girl Gone Bad: Reloaded" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "amKauwyeLno",
+          "title": "Say It",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_Z5m1HoQcIAg", "name": "Good Girl Gone Bad: Reloaded" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QKPxNQfrtzU",
+          "title": "Work (feat. Drake)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_6jFmDmGUjMz", "name": "ANTI" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "N7IxlspnaQw",
+          "title": "What's My Name? (feat. Drake)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 264000,
+          "kind": "song",
+          "album": { "id": "MPREb_uaAr9A9ESHP", "name": "Loud (Japan Version)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jrByDsnxkjQ",
+          "title": "Nobody's Business (feat. Chris Brown)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 217000,
+          "kind": "song",
+          "album": { "id": "MPREb_xCFAeEY2unD", "name": "Unapologetic (Deluxe)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CvBfHwUxHIk",
+          "title": "Umbrella (Orange Version) (Official Music Video)",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 255000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yp1JOw5_NRM",
+          "title": "Rihanna - Umbrella (slowed + reverb)",
+          "artists": [{ "id": "UCNVWyAd6S9g1Te3kzwDEwKw", "name": "𝒍𝒆𝒕𝒚𝒐𝒖𝒌𝒏𝒐𝒘" }],
+          "durationMs": 297000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EQLGJs9CfW4",
+          "title": "Rihanna - Umbrella | Super Bowl Legendado 🇧🇷",
+          "artists": [{ "id": "UCdamqWwp1UD2mn9m9yOCBpw", "name": "Gabriel da Mota" }],
+          "durationMs": 59000,
+          "kind": "video"
+        }
+      ],
+      "expected": "xXD5tltX9Pg",
+      "acceptable": ["eSDUkEqwKAk"]
+    },
+    {
+      "id": "dz14993990",
+      "tags": ["feat"],
+      "target": {
+        "title": "Somebody That I Used To Know",
+        "artists": ["Gotye", "Kimbra"],
+        "album": "Making Mirrors",
+        "durationMs": 241000,
+        "isrc": "AUZS21100040"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "uBPRDJYdipM",
+          "title": "xx",
+          "artists": [{ "id": "UC-jUmeRX5gUBtK_YP9GmZNQ", "name": "Hayley Kiyoko" }],
+          "durationMs": 52000,
+          "kind": "song",
+          "album": { "id": "MPREb_HpMItBPXYmP", "name": "Expectations" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2yoIPB8sowA",
+          "title": "changes",
+          "artists": [{ "id": "UCnAcxgRZ065f_eXK1o85c1w", "name": "XXXTENTACION" }],
+          "durationMs": 122000,
+          "kind": "song",
+          "album": { "id": "MPREb_tmsKxsTDlyL", "name": "?" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "g6YFoTx-N7o",
+          "title": "Aaj Hamen Maloom Hua",
+          "artists": [{ "id": "UCQd9dydn5gaib_uuVVkYZTQ", "name": "Kumar Sanu" }],
+          "durationMs": 343000,
+          "kind": "song",
+          "album": { "id": "MPREb_oYd0IeHSz1G", "name": "Aa Gale Lag Jaa" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "I0FKqmoK56I",
+          "title": "Look At Me!",
+          "artists": [{ "id": "UCnAcxgRZ065f_eXK1o85c1w", "name": "XXXTENTACION" }],
+          "durationMs": 127000,
+          "kind": "song",
+          "album": { "id": "MPREb_U30mbVWWWdQ", "name": "Look At Me!" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_M1iPYsHZvU",
+          "title": "Axel F",
+          "artists": [{ "id": "UCCJqyXhkdlx3CgEGx2InPKQ", "name": "Crazy Frog" }],
+          "durationMs": 169000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZJx5MDpLAYC", "name": "Crazy Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xOazTYPrt64",
+          "title": "Somebody That I Used To Know (feat. Kimbra)",
+          "artists": [{ "id": "UCcrR-Or3AH2RKJqOntiD_Tw", "name": "Gotye" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": { "id": "MPREb_vDiDlMWN1v0", "name": "Making Mirrors" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oBaVd0TXuEI",
+          "title": "After Dark x Somebody that I used to know (Lofi)",
+          "artists": [{ "id": "UC0jd7yjyDCZ8JWeyutTxQiA", "name": "wtfsagar" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_BsLWqEIukvN",
+            "name": "After Dark x Somebody that I used to know (Lofi)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "M5F4fOKKQlY",
+          "title": "Used to Know (feat. Money J & Black Frost)",
+          "artists": [{ "id": "UCRWV7T1N1UFFYsiiEAoUbFw", "name": "Akon" }],
+          "durationMs": 216000,
+          "kind": "song",
+          "album": { "id": "MPREb_FrqgtiO36md", "name": "KonKrete Jungle" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QLBHs1trNXs",
+          "title": "Making Mirrors",
+          "artists": [{ "id": "UCcrR-Or3AH2RKJqOntiD_Tw", "name": "Gotye" }],
+          "durationMs": 62000,
+          "kind": "song",
+          "album": { "id": "MPREb_vDiDlMWN1v0", "name": "Making Mirrors" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ak2yvpnvZ70",
+          "title": "Somebody That I Used To Know",
+          "artists": [{ "id": "UCwa9C4P7VaPqruWYF3soI1Q", "name": "Hildegard von Blingin'" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_B7FCIOGZK4p", "name": "Somebody That I Used To Know" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8UVNT4wvIGY",
+          "title": "Somebody That I Used To Know (feat. Kimbra)",
+          "artists": [{ "id": "UCcrR-Or3AH2RKJqOntiD_Tw", "name": "Gotye" }],
+          "durationMs": 244000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LqYqlF3PmPI",
+          "title": "Gotye ft. Kimbra - Somebody That I Used To Know // Español + Lyrics + video oficial",
+          "artists": [{ "id": "UCCB6WeG6zlZCZfHakzbSFfA", "name": "Ferchis Mejía" }],
+          "durationMs": 244000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BARU8mOvNXk",
+          "title": "Gotye - Somebody That I Used To Know [Legenda PT-BR] HD",
+          "artists": [{ "id": "UCuSl5VcEpNP4ehq0u2QnrMA", "name": "Falcão Alado" }],
+          "durationMs": 244000,
+          "kind": "video"
+        }
+      ],
+      "expected": "xOazTYPrt64",
+      "acceptable": ["8UVNT4wvIGY", "LqYqlF3PmPI", "BARU8mOvNXk"]
+    },
+    {
+      "id": "dz61424044",
+      "tags": ["feat"],
+      "target": {
+        "title": "Can't Hold Us (feat. Ray Dalton)",
+        "artists": ["Macklemore", "Ryan Lewis", "Macklemore & Ryan Lewis", "Ray Dalton"],
+        "album": "The Heist",
+        "durationMs": 258000,
+        "isrc": "GMM881200002"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "tjgFHeI9JGs",
+          "title": "Lindo És + Só Quero Ver Você (Live)",
+          "artists": [{ "id": "UCSxkdvFSaxvaRn4CJprs1Qg", "name": "Juliano Son" }],
+          "durationMs": 447000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Uux6tw45HBk",
+          "title": "\"Ghetto (remix)\" Akon feat. Biggie & 2Pac",
+          "artists": [{ "id": "UCdN4Tov3pqNYDb07adIUQhQ", "name": "render3006" }],
+          "durationMs": 351000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ejvpVhvKesM",
+          "title": "3 Daqat (feat. Yousra)",
+          "artists": [
+            { "id": "UCr8wxdH_3tImwfNDZjFUzaQ", "name": "Abu" },
+            { "id": "UCavNRDlJrTS4yKneG5ci-qw", "name": "Haifa Wehbe" }
+          ],
+          "durationMs": 311000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NMfpDJKRwJw",
+          "title": "👉 El Dueño De Tu Amor ❤️ | Sonido Los JRS | Carnaval GAM",
+          "artists": [{ "id": "UCvroG8QVdig8Rl2qe1BP1mA", "name": "Proyecto Sonidero" }],
+          "durationMs": 348000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zLxXqEZ5OoA",
+          "title": "Can't Hold Us (feat. Ray Dalton)",
+          "artists": [{ "id": "UC93q7WvkXEJBlk_QcO8aAuA", "name": "Macklemore & Ryan Lewis" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_1l7smQmNPTT", "name": "The Heist" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "96L5sV7rqX0",
+          "title": "Can't Hold Us (feat. Ray Dalton)",
+          "artists": [{ "id": "UC93q7WvkXEJBlk_QcO8aAuA", "name": "Macklemore & Ryan Lewis" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_38VROXREc7o", "name": "The Heist" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Vik1dtQ0eHc",
+          "title": "Can't Hold Us (feat. Ray Dalton)",
+          "artists": [{ "id": "UC93q7WvkXEJBlk_QcO8aAuA", "name": "Macklemore & Ryan Lewis" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_mUroDH16Kgb", "name": "The Heist (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8JYd5lsFf-k",
+          "title": "Wing$",
+          "artists": [{ "id": "UC93q7WvkXEJBlk_QcO8aAuA", "name": "Macklemore & Ryan Lewis" }],
+          "durationMs": 300000,
+          "kind": "song",
+          "album": { "id": "MPREb_1l7smQmNPTT", "name": "The Heist" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "h-5qRPE_1Z8",
+          "title": "Can't Hold Us (Cover)",
+          "artists": [{ "id": "UCM8Tmp1E6O2_vFB086pVOGQ", "name": "DJ LALA" }],
+          "durationMs": 155000,
+          "kind": "song",
+          "album": { "id": "MPREb_Ovq2qmH3PsB", "name": "TIK&TOK 2022 DANCE BEST 50" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QZMZb9ySQLU",
+          "title": "Can't Hold Us (Cover)",
+          "artists": [{ "id": "UCM8Tmp1E6O2_vFB086pVOGQ", "name": "DJ LALA" }],
+          "durationMs": 155000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_Bl80eH7A3WZ",
+            "name": "Tik & Tok Tik Toker's Best Singing & Dancing vol.2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2zNSgSzhBfM",
+          "title": "Can't Hold Us (feat. Ray Dalton)",
+          "artists": [
+            { "id": "UC93q7WvkXEJBlk_QcO8aAuA", "name": "Macklemore" },
+            { "id": "UCC290lNyKM2kAnlX8WDXHmg", "name": "Ryan Lewis" }
+          ],
+          "durationMs": 424000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Zp8Hs0OvQ6I",
+          "title": "Macklemore & Ryan Lewis - Can't Hold Us (USA Radio Edit)",
+          "artists": [{ "id": "UCh-HRhWWROQK26oZ5DlinMA", "name": "Marcelo Silva" }],
+          "durationMs": 215000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D8qA4ZyweGw",
+          "title": "Macklemore & Ryan Lewis - Can't Hold Us @ 2013 American Music Awards (HD)",
+          "artists": [{ "id": "UC0NYAtHx7gPDfot80GRhYLw", "name": "GIMME -POP" }],
+          "durationMs": 268000,
+          "kind": "video"
+        }
+      ],
+      "expected": "zLxXqEZ5OoA",
+      "acceptable": ["96L5sV7rqX0", "Vik1dtQ0eHc"]
+    },
+    {
+      "id": "dz71403230",
+      "tags": ["feat"],
+      "target": {
+        "title": "Timber",
+        "artists": ["Pitbull", "Kesha"],
+        "album": "Timber",
+        "durationMs": 204000,
+        "isrc": "USRC11301695"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "6Whgn_iE5uc",
+          "title": "Smooth (Official Video) (feat. Rob Thomas)",
+          "artists": [{ "id": "UCX0rR7x8-nLew2t8UH-n2aw", "name": "Santana" }],
+          "durationMs": 257000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FKXSh14svlQ",
+          "title": "Motivation (Official Video)",
+          "artists": [{ "id": "UCM086fg88OhGvyzezmfRmLA", "name": "Normani" }],
+          "durationMs": 238000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sAebYQgy4n4",
+          "title": "Makes Me Wonder (Official Music Video)",
+          "artists": [{ "id": "UCdFe4KkWwZ_twpo-UECR-Nw", "name": "Kara's Flowers" }],
+          "durationMs": 224000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fRyhqobl0sk",
+          "title": "All I Want for Christmas Is You",
+          "artists": [{ "id": "UCKRnq8aBOCanYlffje7HyvA", "name": "Mariah Carey" }],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_JCxqCCAndci", "name": "Merry Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GcYF1xnmZTI",
+          "title": "Timber",
+          "artists": [
+            { "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" },
+            { "id": "UC4dTCL_is1o-dQLksanXmRg", "name": "Kesha" }
+          ],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_pTcn3fVNsLo",
+            "name": "Global Warming: Meltdown (Deluxe Version)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vFX5SHo_6Rs",
+          "title": "Timber",
+          "artists": [
+            { "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" },
+            { "id": "UC4dTCL_is1o-dQLksanXmRg", "name": "Kesha" }
+          ],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_aJY8z522lPN", "name": "Timber" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0YYWgKTgAQw",
+          "title": "Feel This Moment (feat. Christina Aguilera)",
+          "artists": [{ "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_r7TLhA5onEm", "name": "Global Warming (Deluxe Version)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sx73ydeLlVs",
+          "title": "It's Going Down I'm Yelling Timber (Remix)",
+          "artists": [{ "id": "UCJiC1xGZQ7y6trLSalQy9ig", "name": "Paule Krag" }],
+          "durationMs": 202000,
+          "kind": "song",
+          "album": { "id": "MPREb_NBtTc97juf9", "name": "Sun Girls" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3MqrWgQhghI",
+          "title": "JUMPIN",
+          "artists": [
+            { "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" },
+            { "id": "UC-TDzpXxJndgBvyX4dZXVzA", "name": "Lil Jon" }
+          ],
+          "durationMs": 144000,
+          "kind": "song",
+          "album": { "id": "MPREb_45dL1PfSUMU", "name": "JUMPIN" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hHUbLv4ThOo",
+          "title": "Timber (featuring Ke$ha - Official Video)",
+          "artists": [
+            { "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" },
+            { "id": "UC4dTCL_is1o-dQLksanXmRg", "name": "Ke$ha" }
+          ],
+          "durationMs": 215000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tVstgHSTTgo",
+          "title": "Timber (feat. Kesha)",
+          "artists": [{ "id": "UC03jIQv4WXBSHdr1DlCLYDw", "name": "Pitbull" }],
+          "durationMs": 206000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VfdGGnpJekc",
+          "title": "Pitbull - Timber ft. Ke$ha (tradução/legendado)",
+          "artists": [{ "id": "UCwTO9bqBF-QYmxriiHUM-_g", "name": "SAD SEASON" }],
+          "durationMs": 203000,
+          "kind": "video"
+        }
+      ],
+      "expected": "vFX5SHo_6Rs",
+      "acceptable": ["GcYF1xnmZTI", "tVstgHSTTgo", "VfdGGnpJekc"]
+    },
+    {
+      "id": "dz60842360",
+      "tags": ["feat"],
+      "target": {
+        "title": "Don't You Worry Child",
+        "artists": ["Swedish House Mafia", "John Martin"],
+        "album": "Don't You Worry Child",
+        "durationMs": 403000,
+        "isrc": "GBAAA1200643"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "_LqwxOVzQnQ",
+          "title": "Don't You Worry Child (feat. John Martin)",
+          "artists": [{ "id": "UCl5p1gD46TZVsoQmM8VZ2gQ", "name": "Swedish House Mafia" }],
+          "durationMs": 404000,
+          "kind": "song",
+          "album": { "id": "MPREb_MqpPNOgsGPM", "name": "Don't You Worry Child" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SF9ysAwgpvA",
+          "title": "SENTIMENTOS.",
+          "artists": [{ "id": "UCeeu3Tcpu7jr7wmB2vT7c6g", "name": "gxba." }],
+          "durationMs": 160000,
+          "kind": "song",
+          "album": { "id": "MPREb_ktnVrwJjLJz", "name": "VAI SER BOM, MAS DIFERENTE." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "athc7SbI7fg",
+          "title": "LLGBA",
+          "artists": [{ "id": "UC_t7XcGVerKh77NJ7a-tW8g", "name": "gba" }],
+          "durationMs": 75000,
+          "kind": "song",
+          "album": { "id": "MPREb_EQtB6yjxArQ", "name": "Will I Live Long" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0FCvzsVlXpQ",
+          "title": "MEGALOVANIA",
+          "artists": [{ "id": "UCntaczLM_lWH85oZp6rRX1w", "name": "Toby Fox" }],
+          "durationMs": 156000,
+          "kind": "song",
+          "album": { "id": "MPREb_YbNmLbLu1Ap", "name": "UNDERTALE Soundtrack" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gbSUS7c7UyE",
+          "title": "VC QUE FAZ MEU ADLIB",
+          "artists": [{ "id": "UC2TbtQCnjBQd_i6sARx5PdQ", "name": "gxba" }],
+          "durationMs": 146000,
+          "kind": "song",
+          "album": { "id": "MPREb_CFTEbW5uSVM", "name": "G.X.B.A." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vRqbSgp8w38",
+          "title": "Don't You Worry Child (Radio Edit) (feat. John Martin)",
+          "artists": [{ "id": "UCl5p1gD46TZVsoQmM8VZ2gQ", "name": "Swedish House Mafia" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_MqpPNOgsGPM", "name": "Don't You Worry Child" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "P2gBid8fqOk",
+          "title": "Don't You Worry Child",
+          "artists": [{ "name": "Club Star Rhythms" }],
+          "durationMs": 208000,
+          "kind": "song",
+          "album": { "id": "MPREb_XekxbGCx79P", "name": "Dance Maniac (Poolside Party)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QmbJdfqHlCw",
+          "title": "Don't You Worry Child",
+          "artists": [{ "id": "UC0ywsLyjw-HhaGFvo7sBupA", "name": "Nick Dan" }],
+          "durationMs": 216000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_CnXhzxGN4Uc",
+            "name": "Electro Dance Music: Best EDM Songs & Top Electronic Music Hits"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6wx70W31EQs",
+          "title": "Don't You Worry Child (Made Popular By Swedish House Mafia) [Vocal Version]",
+          "artists": [{ "id": "UC20ZbpYgVBCMv0C6dKKjzEQ", "name": "Party Tyme Karaoke" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_dxX6Pny7nmi",
+            "name": "Party Tyme Karaoke - Pop Party Pack 5 (Vocal Versions)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1y6smkh6c-0",
+          "title": "Don't You Worry Child (feat. John Martin)",
+          "artists": [{ "id": "UCl5p1gD46TZVsoQmM8VZ2gQ", "name": "Swedish House Mafia" }],
+          "durationMs": 335000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sjvoWjChdEc",
+          "title": "Don't You Worry Child / Heaven Takes You Home (Mashup)",
+          "artists": [{ "id": "UCwiKgDiaCeBm-tYSCVFSPaQ", "name": "Ingberg" }],
+          "durationMs": 236000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1gCulUDvALM",
+          "title": "Don't You Worry Child (feat. Shweta Subram)",
+          "artists": [{ "id": "UCyFFKWBM64oxNtxnWPQJ0AQ", "name": "The Piano Guys" }],
+          "durationMs": 247000,
+          "kind": "video"
+        }
+      ],
+      "expected": "_LqwxOVzQnQ"
+    },
+    {
+      "id": "dz136889400",
+      "tags": ["feat"],
+      "target": {
+        "title": "Starboy",
+        "artists": ["The Weeknd", "Daft Punk"],
+        "album": "Starboy",
+        "durationMs": 230000,
+        "isrc": "USUG11600976"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "56KuYjRjj14",
+          "title": "SERÁ? - VOID CAUAN (Clipe Oficial)",
+          "artists": [{ "id": "UCZDIZ_PRpH2tX_cOBoeairw", "name": "Void Cauan" }],
+          "durationMs": 167000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3_g2un5M350",
+          "title": "Starboy (feat. Daft Punk)",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_FWIMEPTHFsY", "name": "Starboy" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kibsf-uvN-s",
+          "title": "Doutora 3",
+          "artists": [
+            { "id": "UC9tE0DCnWW7N-yiqVmnoyfA", "name": "Mc Kevin" },
+            { "id": "UCRCUs6z5xJY1bnry-lbKloQ", "name": "Perera DJ" }
+          ],
+          "durationMs": 158000,
+          "kind": "song",
+          "album": { "id": "MPREb_Evgd6pA7juL", "name": "Funk é Nóis GR6 3.1, Vol. 1" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6snDsbwxRUI",
+          "title": "MONTAGEM ALQUIMIA (SLOWED)",
+          "artists": [
+            { "id": "UCJI5_5Ae0XkY2A58MaAKGjg", "name": "h6itam" },
+            { "id": "UCHBGhWh3dlkgZZxUtc8SqbA", "name": "n7san7os" },
+            { "id": "UCr9ZR72zEXBPkoyZTp6jpYw", "name": "Mc Menor Do Alvorada" }
+          ],
+          "durationMs": 114000,
+          "kind": "song",
+          "album": { "id": "MPREb_hFZBMSZCnF4", "name": "MONTAGEM ALQUIMIA" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "plnfIj7dkJE",
+          "title": "Starboy (feat. Daft Punk)",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_3I58oQH6prJ", "name": "Starboy" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "o_GVTQ4vHOk",
+          "title": "Starboy (sped up + reverb)",
+          "artists": [
+            { "id": "UCmp2ZlGRQGJdcbjgpXJPBCw", "name": "Covers Unplugged" },
+            { "id": "UCmdG-HzZDJFtK7iY47joLvg", "name": "Wild Issues" }
+          ],
+          "durationMs": 98000,
+          "kind": "song",
+          "album": { "id": "MPREb_t2kGHJaZNcl", "name": "Sped Up Lofi Covers Vol. 6" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "e-9ZwGk9FDk",
+          "title": "Acquainted",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 349000,
+          "kind": "song",
+          "album": { "id": "MPREb_FZ4FiUz7vKM", "name": "Beauty Behind The Madness" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RPCqZssID78",
+          "title": "Attention",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 198000,
+          "kind": "song",
+          "album": { "id": "MPREb_FWIMEPTHFsY", "name": "Starboy" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "34Na4j8AVgA",
+          "title": "Starboy ft. Daft Punk (Official Video)",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 274000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hQPJfIXTp0k",
+          "title": "Starboy (Live From The 2016 American Music Awards) (feat. Daft Punk)",
+          "artists": [{ "id": "UClYV6hHlupm_S_ObS1W-DYw", "name": "The Weeknd" }],
+          "durationMs": 224000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qCRLkasvWYw",
+          "title": "The Weeknd - StarBoy (Sped up to perfection)",
+          "artists": [{ "id": "UCSnAeyHzXij01KBbLt3dkrw", "name": "Trynxin" }],
+          "durationMs": 209000,
+          "kind": "video"
+        }
+      ],
+      "expected": "3_g2un5M350",
+      "acceptable": ["plnfIj7dkJE"]
+    },
+    {
+      "id": "dz124603270",
+      "tags": ["feat"],
+      "target": {
+        "title": "One Dance",
+        "artists": ["Drake", "Wizkid", "Kyla"],
+        "album": "Views",
+        "durationMs": 174000,
+        "isrc": "USCM51600028"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "DpiGxR4dWO8",
+          "title": "Meri Tarah",
+          "artists": [
+            { "id": "UCdWuR07og626xwU93eSCh9A", "name": "Jubin Nautiyal" },
+            { "id": "UCNCeXZaux7uxrtldS7vP2TQ", "name": "Payal Dev" }
+          ],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_3qAjMMNfAq2", "name": "Meri Tarah" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7kPM3FOARyI",
+          "title": "Meethi Meethi",
+          "artists": [
+            { "id": "UCdWuR07og626xwU93eSCh9A", "name": "Jubin Nautiyal" },
+            { "id": "UCNCeXZaux7uxrtldS7vP2TQ", "name": "Payal Dev" }
+          ],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_3mRtpmxdoWn", "name": "Meethi Meethi" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JBB3X25QK0I",
+          "title": "Didaar",
+          "artists": [{ "id": "UCEVXOUHwxWXn_WsrA0TnrcQ", "name": "Kaka" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_g9JjxmlHFM5", "name": "Didaar" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ow-6FvJRqIg",
+          "title": "Vegam (From \"The Ghost\")",
+          "artists": [
+            { "id": "UCHtEgPOW87JHWOQR4YUd8rQ", "name": "Bharatt-Saurabh" },
+            { "id": "UCz3RwFsjd06ySqpQsHehIkA", "name": "Kapil Kapilan" },
+            { "id": "UCrqYQRTptwGcm9b-koSpSoA", "name": "Ramya Behara" }
+          ],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_vbmWSQb5vEH", "name": "Vegam (From \"The Ghost\")" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OmDkarEX7Ok",
+          "title": "Pehli Barsaat",
+          "artists": [{ "id": "UC6iPdKWHXisnrcXG8OdObDQ", "name": "Danish Sabri" }],
+          "durationMs": 181000,
+          "kind": "song",
+          "album": { "id": "MPREb_A6zggp1MRjk", "name": "Pehli Barsaat" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fqi4_uFtC2o",
+          "title": "One Dance (Ultra Slowed)",
+          "artists": [{ "id": "UCIOzVH6F6iE_qpzIBDkJAyA", "name": "TommyMuzzic" }],
+          "durationMs": 235000,
+          "kind": "song",
+          "album": { "id": "MPREb_fmDiHOoAsuu", "name": "One Dance" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "btfGz6GjioM",
+          "title": "One Dance",
+          "artists": [{ "id": "UCUhq4ZxbtriBz4rQ9OZAD_g", "name": "Beres Hammond" }],
+          "durationMs": 229000,
+          "kind": "song",
+          "album": { "id": "MPREb_0WcGcXwhERj", "name": "Sweetness" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0NZXaYlRyEc",
+          "title": "One Dance",
+          "artists": [{ "id": "UCIOzVH6F6iE_qpzIBDkJAyA", "name": "TommyMuzzic" }],
+          "durationMs": 172000,
+          "kind": "song",
+          "album": { "id": "MPREb_fmDiHOoAsuu", "name": "One Dance" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VWOc39wC5-8",
+          "title": "Best I Ever Had",
+          "artists": [{ "id": "UCU6cE7pdJPc6DU2jSrKEsdQ", "name": "Drake" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_mGCf3tbhIUK", "name": "Thank Me Later (Int'l Version)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gh3aLvkYuY0",
+          "title": "One Dance (Sped Up)",
+          "artists": [{ "id": "UCveAKRTIqLtd6lc4JFy93EQ", "name": "13Aurora" }],
+          "durationMs": 150000,
+          "kind": "song",
+          "album": { "id": "MPREb_0cj96ZdsDWN", "name": "One Dance" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mym4sKoAnKs",
+          "title": "One Dance - Drake (Official Audio)",
+          "artists": [{ "id": "UCW9ikuAkFC_tWuSpRUfTqSQ", "name": "Dymnd" }],
+          "durationMs": 177000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ki0Ocze98U8",
+          "title": "Drake - One Dance (Lyrics) ft. Wizkid & Kyla",
+          "artists": [{ "id": "UCY6rMwrhtSJiViE5tfUliNA", "name": "Billion Stars" }],
+          "durationMs": 175000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "akkjaVf_erU",
+          "title": "One Dance - Drake (slowed + reverb)",
+          "artists": [{ "id": "UC8TSp0k_BNG3Ag9Qo2SUUUA", "name": "Music Abi" }],
+          "durationMs": 215000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ki0Ocze98U8",
+      "acceptable": ["mym4sKoAnKs"],
+      "note": "no official upload in the results; the lyric/audio uploads carry the album recording"
+    },
+    {
+      "id": "dz1280165222",
+      "tags": ["feat"],
+      "target": {
+        "title": "Peaches",
+        "artists": ["Justin Bieber", "Daniel Caesar", "GIVĒON"],
+        "album": "Justice",
+        "durationMs": 198000,
+        "isrc": "USUM72102636"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "SNzNRTAwYHY",
+          "title": "DUAS PRINCESAS",
+          "artists": [
+            { "id": "UC8_edR1f69s2R0O3JkmY1yQ", "name": "EmillyVick" },
+            { "id": "UCSFPFX7m_oVUEz4M8TpdFag", "name": "Katlen" }
+          ],
+          "durationMs": 121000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0LmgewgYWCE",
+          "title": "❤️✅Agrupación Huellas de Cusibamba - Pampinita (carnaval 2024) Video Oficial 4K",
+          "artists": [{ "id": "UCHHV8lABuCNrLShYf3rV_qQ", "name": "Takiyninchik Studio" }],
+          "durationMs": 296000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5rnawnfK2sQ",
+          "title": "Peaches (feat. Daniel Caesar & Giveon)",
+          "artists": [{ "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_AKGv9Hbdn1z", "name": "Justice" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tRUVJ_3DUI0",
+          "title": "Kusu Kusu",
+          "artists": [
+            { "id": "UCk1_z0KL7xl17srCMasfeXQ", "name": "Zahrah S Khan" },
+            { "id": "UCWP1mWwsES6Q25O7peD3Bpg", "name": "Dev Negi" }
+          ],
+          "durationMs": 196000,
+          "kind": "song",
+          "album": { "id": "MPREb_UiilhIceu19", "name": "Satyameva Jayate 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uBPRDJYdipM",
+          "title": "xx",
+          "artists": [{ "id": "UC-jUmeRX5gUBtK_YP9GmZNQ", "name": "Hayley Kiyoko" }],
+          "durationMs": 52000,
+          "kind": "song",
+          "album": { "id": "MPREb_HpMItBPXYmP", "name": "Expectations" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2Xulk9Ahqmc",
+          "title": "That Should Be Me",
+          "artists": [{ "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }],
+          "durationMs": 233000,
+          "kind": "song",
+          "album": { "id": "MPREb_nuV59TRCwn1", "name": "My World 2.0" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lZ7G5SpZRd0",
+          "title": "No Sense (feat. Travis Scott)",
+          "artists": [{ "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }],
+          "durationMs": 276000,
+          "kind": "song",
+          "album": { "id": "MPREb_cn91sCcK6Mc", "name": "Purpose" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GSZ-gfcQQOI",
+          "title": "Peaches (A-List Remix)",
+          "artists": [{ "name": "Bootyfunk feat. Cajomare" }],
+          "durationMs": 183000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_BbmQDpucpAs",
+            "name": "#1 Club Hits 2021 - Best of Dance, House & EDM Playlist Compilation"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kYaiRDshuk8",
+          "title": "Forever (feat. Post Malone & Clever)",
+          "artists": [{ "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_a09ryLvEDrt", "name": "Changes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tQ0yjYUFKAE",
+          "title": "Peaches (feat. Daniel Caesar & Giveon)",
+          "artists": [{ "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }],
+          "durationMs": 198000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qEmo2Qg_wjM",
+          "title": "Justin Bieber - Peaches Choreography DOLLA",
+          "artists": [{ "id": "UCDy0nIBV9c2fTwf6LSX6C-Q", "name": "E DANCE STUDIO" }],
+          "durationMs": 49000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LM7lSHJ7VNg",
+          "title": "Justin Bieber - Peaches ft. Daniel Caesar, Giveon (Official Video) || Sub. Español + Lyrics",
+          "artists": [{ "id": "UC2pdZndz_G2KPmLZHr-ObZA", "name": "tivs14" }],
+          "durationMs": 223000,
+          "kind": "video"
+        }
+      ],
+      "expected": "5rnawnfK2sQ",
+      "acceptable": ["tQ0yjYUFKAE"]
+    },
+    {
+      "id": "dz118986142",
+      "tags": ["feat"],
+      "target": {
+        "title": "Cheap Thrills (feat. Sean Paul)",
+        "artists": ["Sia", "Sean Paul"],
+        "album": "Cheap Thrills (feat. Sean Paul)",
+        "durationMs": 224000,
+        "isrc": "USRC11600201"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "ijNCc7ICCck",
+          "title": "Gabriel Guedes - Santo Pra Sempre (Ao Vivo)",
+          "artists": [{ "id": "UC55nYhrqE3U7-rP-k0enYRg", "name": "Gabriel Guedes" }],
+          "durationMs": 311000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Z6cONvRUFZQ",
+          "title": "Me Atraiu (Ao Vivo)",
+          "artists": [{ "id": "UCtilVkO8eHizeFSs5s5vvCA", "name": "Gabriela Rocha" }],
+          "durationMs": 508000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "v_d5QeoszZk",
+          "title": "Santo (Ao Vivo)",
+          "artists": [{ "id": "UCT4Vsd74jgeBrti8HCa5_ew", "name": "Gabriel Guedes de Almeida" }],
+          "durationMs": 321000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "89NeyF8qTIg",
+          "title": "Me Ajude A Melhorar (Ao Vivo)",
+          "artists": [{ "id": "UCPBJHiAQhnD2jHwLweFdEYA", "name": "Eli Soares" }],
+          "durationMs": 617000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6Whgn_iE5uc",
+          "title": "Smooth (Official Video) (feat. Rob Thomas)",
+          "artists": [{ "id": "UCX0rR7x8-nLew2t8UH-n2aw", "name": "Santana" }],
+          "durationMs": 257000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "K_idN3P5_yk",
+          "title": "Cheap Thrills",
+          "artists": [{ "id": "UCaPIRYCKs51kvD4jrbwMH1w", "name": "Sia" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_GM0XeAjqj7d", "name": "Cheap Thrills" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HbzZPpWr4MI",
+          "title": "Cheap Thrills (feat. Sean Paul)",
+          "artists": [{ "id": "UCaPIRYCKs51kvD4jrbwMH1w", "name": "Sia" }],
+          "durationMs": 225000,
+          "kind": "song",
+          "album": { "id": "MPREb_E8B9ONl3aJN", "name": "Cheap Thrills" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "b5J8vTfqiPM",
+          "title": "Cheap Thrills (feat. Sean Paul)",
+          "artists": [{ "id": "UC5cqHrWmGpNnywLqsk15N2A", "name": "Vermillon League" }],
+          "durationMs": 222000,
+          "kind": "song",
+          "album": { "id": "MPREb_DXap3o9OOuV", "name": "Weekend Party Anthems Playlist" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HEdkmYUuVeo",
+          "title": "Cheap Thrills",
+          "artists": [{ "id": "UChp44Oe-TIcU7ZhjVNJNRnQ", "name": "Sina" }],
+          "durationMs": 212000,
+          "kind": "song",
+          "album": { "id": "MPREb_b73nG2fRSer", "name": "Cheap Thrills" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4bHBmbuZXak",
+          "title": "Cheap Thrills",
+          "artists": [{ "name": "Stefania Cavatorta" }],
+          "durationMs": 212000,
+          "kind": "song",
+          "album": { "id": "MPREb_ozmvy9fV9gi", "name": "Summer Hits 2016 (Don't Stop This Music)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "31crA53Dgu0",
+          "title": "Cheap Thrills",
+          "artists": [{ "id": "UCaPIRYCKs51kvD4jrbwMH1w", "name": "Sia" }],
+          "durationMs": 218000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nYh-n7EOtMA",
+          "title": "Cheap Thrills (Official Lyric Video) (feat. Sean Paul)",
+          "artists": [{ "id": "UCaPIRYCKs51kvD4jrbwMH1w", "name": "Sia" }],
+          "durationMs": 262000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hJLc-l8FSb0",
+          "title": "Sia - Cheap Thrills (Lyrics) ft. Sean Paul",
+          "artists": [{ "id": "UCdvBex6r_1-i8Sut-mCy2Jw", "name": "Taj Tracks" }],
+          "durationMs": 219000,
+          "kind": "video"
+        }
+      ],
+      "expected": "HbzZPpWr4MI",
+      "note": "Vermillon League is a cover with the same title and credit"
+    },
+    {
+      "id": "dz716383912",
+      "tags": ["feat"],
+      "target": {
+        "title": "Taki Taki",
+        "artists": ["DJ Snake", "Selena Gomez", "Ozuna", "Cardi B"],
+        "album": "Carte Blanche",
+        "durationMs": 213000,
+        "isrc": "USUG11802029"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "_qo2W3BcsiA",
+          "title": "Cuida do Pet",
+          "artists": [
+            { "id": "UCPjmYdGF09vjSusqClNuF-A", "name": "MC Negão Original" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" }
+          ],
+          "durationMs": 460000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "XbGs_qK2PQA",
+          "title": "Rap God",
+          "artists": [{ "id": "UCedvOgsKFzcK3hA5taf3KoQ", "name": "Eminem" }],
+          "durationMs": 370000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "56KuYjRjj14",
+          "title": "SERÁ? - VOID CAUAN (Clipe Oficial)",
+          "artists": [{ "id": "UCZDIZ_PRpH2tX_cOBoeairw", "name": "Void Cauan" }],
+          "durationMs": 167000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iH3uetMaaUc",
+          "title": "Taki Taki (feat. Selena Gomez, Ozuna & Cardi B)",
+          "artists": [{ "id": "UC0c4bK_92XYr0YtASqqWOJg", "name": "DJ Snake" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_IlyCN6L3h58", "name": "Carte Blanche (Deluxe)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nNHVTuST8eA",
+          "title": "Cuida do Pet (feat. Mc Negão Original, DU'L & Dj Aladin GDB)",
+          "artists": [
+            { "id": "UCuq0YXAw6uyBTzZ304xC7jg", "name": "Oldilla" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 460000,
+          "kind": "song",
+          "album": { "id": "MPREb_2z3Ci0accGq", "name": "Cuida do Pet" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ITHYU-YfsqA",
+          "title": "Taki Taki (feat. Selena Gomez, Ozuna & Cardi B)",
+          "artists": [{ "id": "UC0c4bK_92XYr0YtASqqWOJg", "name": "DJ Snake" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_rFsv3uaLOcS", "name": "Taki Taki" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MhzjE9hZhrE",
+          "title": "Taki Taki (feat. Selena Gomez, Ozuna & Cardi B)",
+          "artists": [{ "id": "UC0c4bK_92XYr0YtASqqWOJg", "name": "DJ Snake" }],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_DVTFOUUsOR1", "name": "Carte Blanche" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "__OIZkCSNyQ",
+          "title": "TAKI RUMBA (Super Slowed)",
+          "artists": [
+            { "id": "UCSc02Q-cyhs6_5aZTvzcT_g", "name": "NVRVYN" },
+            { "id": "UCgmpPiUvRMuPI686zgWHqyw", "name": "0ketaminxe" }
+          ],
+          "durationMs": 148000,
+          "kind": "song",
+          "album": { "id": "MPREb_4HOtRMVsNYD", "name": "TAKI RUMBA" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8YteNn6ZJYw",
+          "title": "TAKI RUMBA",
+          "artists": [
+            { "id": "UCSc02Q-cyhs6_5aZTvzcT_g", "name": "NVRVYN" },
+            { "id": "UCgmpPiUvRMuPI686zgWHqyw", "name": "0ketaminxe" }
+          ],
+          "durationMs": 117000,
+          "kind": "song",
+          "album": { "id": "MPREb_4HOtRMVsNYD", "name": "TAKI RUMBA" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wPUr_mgTBiQ",
+          "title": "TAKI TAKI",
+          "artists": [{ "id": "UCSXvK6DKZ57tmbwf6P_gkgg", "name": "Shadow On Beats" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_9g4QigG27ta", "name": "DROP IT LOW" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ixkoVwKQaJg",
+          "title": "Taki Taki ft. Selena Gomez, Ozuna, Cardi B (Official Music Video)",
+          "artists": [{ "id": "UC0c4bK_92XYr0YtASqqWOJg", "name": "DJ Snake" }],
+          "durationMs": 232000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "73XxtouIKmk",
+          "title": "Coachella 2019. Taki Taki Live.",
+          "artists": [{ "id": "UC_x8HoD18XJkILQBreVENUQ", "name": "DJ Snake" }],
+          "durationMs": 51000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "evy4n3gW7LU",
+          "title": "DJ Snake - Taki Taki ft. Selena Gomez, Ozuna & Cardi B (Audio)",
+          "artists": [{ "id": "UCBZ_gKjo7Fw8WXlvA9QGfEw", "name": "Music Topic BR" }],
+          "durationMs": 213000,
+          "kind": "video"
+        }
+      ],
+      "expected": "MhzjE9hZhrE",
+      "acceptable": ["iH3uetMaaUc", "ITHYU-YfsqA", "evy4n3gW7LU"]
+    },
+    {
+      "id": "dz88897841",
+      "tags": ["feat"],
+      "target": {
+        "title": "Hips Don't Lie (feat. Wyclef Jean)",
+        "artists": ["Shakira", "Wyclef Jean"],
+        "album": "Filtr presents R&B Party",
+        "durationMs": 221000,
+        "isrc": "USSM10600677"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "6Tj4DsgJC4Q",
+          "title": "Hips Don't Lie (feat. Wyclef Jean)",
+          "artists": [{ "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_TxvwYJWtily", "name": "Boxing Day Bangers" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D7qQSZ58wSo",
+          "title": "Bas Tujhse Pyaar Ho",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" }
+          ],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_KyhZTo2Zeoe", "name": "Bas Tujhse Pyaar Ho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MXx9S2nDouY",
+          "title": "Guns N' Roses - You Could Be Mine (Official Video HD)",
+          "artists": [{ "id": "UCH9fakOo40rOv7HGvbGc1rQ", "name": "convar HUN" }],
+          "durationMs": 379000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dGw3w_njQ4g",
+          "title": "I've Been Thinking About You (Video)",
+          "artists": [{ "id": "UChOKwXM-Ko9UXiI1Y0f-WSg", "name": "Londonbeat" }],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hsm4poTWjMs",
+          "title": "WAP (feat. Megan Thee Stallion)",
+          "artists": [{ "id": "UCoIp9Cj1l7k63B90hFg38Zw", "name": "Cardi B" }],
+          "durationMs": 253000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nOj6d-HOw2w",
+          "title": "Hips Don't Lie (feat. Wyclef Jean)",
+          "artists": [{ "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" }],
+          "durationMs": 221000,
+          "kind": "song",
+          "album": { "id": "MPREb_s3AxAIfmOmZ", "name": "Oral Fixation, Vol. 2 (Expanded Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E9AbE8AqplU",
+          "title": "Hips Don't Lie (Anniversary Version)",
+          "artists": [
+            { "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" },
+            { "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" },
+            { "id": "UCupC5VkgC20rKyJMyogoswQ", "name": "Beéle" }
+          ],
+          "durationMs": 209000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_fVTOb2hWQaX",
+            "name": "Anniversary | Oral Fixation (20th) and Pies Descalzos (30th) LIVE"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DplWgfvBlv4",
+          "title": "Hips Don't Lie",
+          "artists": [{ "name": "Berlin" }],
+          "durationMs": 233000,
+          "kind": "song",
+          "album": { "id": "MPREb_QJMdeDWqIPp", "name": "Hips Don't Lie" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MtA4_MDdAQ0",
+          "title": "Addicted to You",
+          "artists": [{ "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" }],
+          "durationMs": 148000,
+          "kind": "song",
+          "album": { "id": "MPREb_cwHvrLpS914", "name": "Sale el Sol" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DUT5rEU6pqM",
+          "title": "Hips Don't Lie (feat. Wyclef Jean)",
+          "artists": [{ "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" }],
+          "durationMs": 219000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2Ndra-1Pwug",
+          "title": "Hips Don't Lie (feat. Wyclef Jean)",
+          "artists": [{ "id": "UCo6JijJGA3IvIiPsawDK3Ww", "name": "Shakira" }],
+          "durationMs": 296000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BNpWYDduyw8",
+          "title": "Shakira - Hips Don't Lie (Live Glastonbury Festival 2010 )",
+          "artists": [{ "id": "UCxH_V2adyp74Iy9I3h7JV4A", "name": "ShakiraIM" }],
+          "durationMs": 413000,
+          "kind": "video"
+        }
+      ],
+      "expected": "nOj6d-HOw2w",
+      "acceptable": ["6Tj4DsgJC4Q", "DUT5rEU6pqM"]
+    },
+    {
+      "id": "dz1410738172",
+      "tags": ["feat"],
+      "target": {
+        "title": "Kiss Me More (feat. SZA)",
+        "artists": ["Doja Cat", "SZA"],
+        "album": "Planet Her",
+        "durationMs": 208000,
+        "isrc": "USRC12100543"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "W4aE8of2znM",
+          "title": "Money On Money (feat. Future)",
+          "artists": [{ "id": "UCm6WwhIkHJFRGQd7ttnr9lQ", "name": "Young Thug" }],
+          "durationMs": 274000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ui7M7j7caHA",
+          "title": "Kiss Me More (feat. SZA)",
+          "artists": [{ "id": "UCwgX_dLqGYna_7Fm8ecf4Ng", "name": "Doja Cat" }],
+          "durationMs": 209000,
+          "kind": "song",
+          "album": { "id": "MPREb_cQxqYtJzxSu", "name": "Planet Her" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Kz4gwDUtRX8",
+          "title": "R3571NG 8UMM3D F4C3",
+          "artists": [{ "id": "UC29KFwJZFggM3yXoVVPwKIA", "name": "V4UC45Y" }],
+          "durationMs": 178000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_YNu7aNy7DuI",
+            "name": "50M371M35, 7H353 7H1N65 P053 45 50M30N3 Y0U 10V3"
+          },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QMdNOhdw368",
+          "title": "Kiss Me More",
+          "artists": [{ "id": "UC1QYKrdIbhylRxl6QdcX8bg", "name": "CRW feat. VERONIKA" }],
+          "durationMs": 385000,
+          "kind": "song",
+          "album": { "id": "MPREb_qdIEmm0KLWd", "name": "Kiss me more" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UYNyLsckbJ0",
+          "title": "Kiss Me More",
+          "artists": [{ "name": "Man Thomas" }],
+          "durationMs": 198000,
+          "kind": "song",
+          "album": { "id": "MPREb_I2hhBW0l0Us", "name": "I Can't Hate You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "N_TvnMKsO_k",
+          "title": "Kiss Me More (Male Version) (feat. Shaun Riley)",
+          "artists": [{ "id": "UC_9T_EiRM5EDAuBZy5alJPw", "name": "Eiden XII" }],
+          "durationMs": 184000,
+          "kind": "song",
+          "album": { "id": "MPREb_sFprsnTfUa3", "name": "Best Male Covers, Vol.3" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ht2O3xYjJik",
+          "title": "Kiss It Better",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 254000,
+          "kind": "song",
+          "album": { "id": "MPREb_6jFmDmGUjMz", "name": "ANTI" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0EVVKs6DQLo",
+          "title": "Kiss Me More (Official Video)",
+          "artists": [{ "id": "UCwgX_dLqGYna_7Fm8ecf4Ng", "name": "Doja Cat" }],
+          "durationMs": 316000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ri70KNWWpGE",
+          "title": "Doja cat - Kiss me more ft SZA //sub español + Stewie Griffin",
+          "artists": [{ "id": "UC0UJPkHJ0m0f6T6qU02ALkw", "name": "D A R I N G" }],
+          "durationMs": 209000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gBI3ltt9Z1s",
+          "title": "Kiss Me More (feat. SZA)",
+          "artists": [{ "id": "UCwgX_dLqGYna_7Fm8ecf4Ng", "name": "Doja Cat" }],
+          "durationMs": 209000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ui7M7j7caHA",
+      "acceptable": ["ri70KNWWpGE", "gBI3ltt9Z1s"]
+    },
+    {
+      "id": "dz678017492",
+      "tags": ["feat"],
+      "target": {
+        "title": "I Don't Care",
+        "artists": ["Ed Sheeran", "Justin Bieber"],
+        "album": "I Don't Care",
+        "durationMs": 219000,
+        "isrc": "GBAHS1900673"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "hNdQhTpBoxw",
+          "title": "Shiv Vivah",
+          "artists": [{ "id": "UCtX3TEtiH0lPU5W7rFLSX7g", "name": "Surinder Kohli" }],
+          "durationMs": 4199000,
+          "kind": "song",
+          "album": { "id": "MPREb_4RwBiLk0ALQ", "name": "Shiv Vivah" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4VfaPUg2xyQ",
+          "title": "NUNCA ME SENTI ASSIM (HIGH)",
+          "artists": [{ "id": "UC2TbtQCnjBQd_i6sARx5PdQ", "name": "gxba" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_CFTEbW5uSVM", "name": "G.X.B.A." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f5vmmUibsYI",
+          "title": "Revelation 19: 1 (feat. Naomi Raine & Mav City Gospel Choir)",
+          "artists": [{ "id": "UCcQaSpIMPptu9RLgqIbviqw", "name": "Maverick City Music" }],
+          "durationMs": 402000,
+          "kind": "song",
+          "album": { "id": "MPREb_zHE2ONzreop", "name": "A Very Maverick Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xTvyyoF_LZY",
+          "title": "Shape of You",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_Y8THSupSgRO", "name": "Shape of You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7hDam9i-Aps",
+          "title": "I Don't Care",
+          "artists": [
+            { "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" },
+            { "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }
+          ],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_VIXO8xFh4IZ", "name": "No.6 Collaborations Project" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4rehpoWipws",
+          "title": "I Don't Care (Acoustic)",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 239000,
+          "kind": "song",
+          "album": { "id": "MPREb_BRb3zdRHvHB", "name": "I Don't Care (Acoustic)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dopf-_6KkOQ",
+          "title": "Eyes Closed",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 195000,
+          "kind": "song",
+          "album": { "id": "MPREb_9jsAP3C5OSC", "name": "- (Deluxe)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pCDboAuTHXE",
+          "title": "2step",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 154000,
+          "kind": "song",
+          "album": { "id": "MPREb_k3zSCIhuy8Z", "name": "=" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EFit5WJW7Kc",
+          "title": "I Don't Care (Radio Version)",
+          "artists": [{ "name": "Jet Racer" }],
+          "durationMs": 232000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_lad62rQXpKw",
+            "name": "Sweater Weather (Cause It's Too Cold for You Here) [Your Fav. Re-Mix Single's]"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "y83x7MgzWOA",
+          "title": "I Don't Care",
+          "artists": [
+            { "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" },
+            { "id": "UCGvj8kfUV5Q6lzECIrGY19g", "name": "Justin Bieber" }
+          ],
+          "durationMs": 223000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ymjNGjuBCTo",
+          "title": "I Don't Care (Live At Abbey Road, 19th June, 2019)",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 330000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iD2rhdFRehU",
+          "title": "Don't",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 292000,
+          "kind": "video"
+        }
+      ],
+      "expected": "7hDam9i-Aps"
+    },
+    {
+      "id": "dz2441318935",
+      "tags": ["feat"],
+      "target": {
+        "title": "Happier",
+        "artists": ["Marshmello", "Bastille"],
+        "album": "Happier",
+        "durationMs": 214000,
+        "isrc": "USUG11801651"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "IaRYwEECq-E",
+          "title": "Tipo Minato (VERSÃO METAL)",
+          "artists": [{ "id": "UCH0WY-zb1fEBbu3TolWV3qg", "name": "MHRAP" }],
+          "durationMs": 198000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2N2rJAsIv8o",
+          "title": "Big Momma Freestyle",
+          "artists": [{ "id": "UC0tjnKpJxTEydJjD4Lftl1g", "name": "Slipmami" }],
+          "durationMs": 114000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kfCTO9PPtVo",
+          "title": "Happier",
+          "artists": [
+            { "id": "UCrxpwXq8wCTskOQq5d_KoqQ", "name": "Marshmello" },
+            { "id": "UCw81Qqzprmu2NKgRpZHiPrg", "name": "Bastille" }
+          ],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_58DxZcKBhI2", "name": "Happier" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "68RLvhxk_4g",
+          "title": "Bollywood Dj Non Stop Remix(Remix By Dj Jitesh,Psynth)",
+          "artists": [
+            { "id": "UCyLlLf_1tSPom7l71lub4BA", "name": "Bappi Lahiri" },
+            { "id": "UCeBxx7m7yrwSyvpVpKcMI8w", "name": "K.K." },
+            { "id": "UCZX2H6M9RngoW9ZXaiMcJIA", "name": "Anushka Manchanda" },
+            { "id": "UCBWAbin_Md4mBwyWTZF3Tsw", "name": "Kamal Khan" }
+          ],
+          "durationMs": 3023000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0xjHikD2lP", "name": "Bollywood Dj" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6snDsbwxRUI",
+          "title": "MONTAGEM ALQUIMIA (SLOWED)",
+          "artists": [
+            { "id": "UCJI5_5Ae0XkY2A58MaAKGjg", "name": "h6itam" },
+            { "id": "UCHBGhWh3dlkgZZxUtc8SqbA", "name": "n7san7os" },
+            { "id": "UCr9ZR72zEXBPkoyZTp6jpYw", "name": "Mc Menor Do Alvorada" }
+          ],
+          "durationMs": 114000,
+          "kind": "song",
+          "album": { "id": "MPREb_hFZBMSZCnF4", "name": "MONTAGEM ALQUIMIA" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "u8v0s_Npum8",
+          "title": "Moving On",
+          "artists": [{ "id": "UCrxpwXq8wCTskOQq5d_KoqQ", "name": "Marshmello" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_W0ExtjijsuI", "name": "Moving On" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6bsnazC317w",
+          "title": "Show You",
+          "artists": [{ "id": "UCrxpwXq8wCTskOQq5d_KoqQ", "name": "Marshmello" }],
+          "durationMs": 178000,
+          "kind": "song",
+          "album": { "id": "MPREb_BlOqPuFdOrj", "name": "Joytime" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FAkT22IsMdY",
+          "title": "Know Me",
+          "artists": [{ "id": "UCrxpwXq8wCTskOQq5d_KoqQ", "name": "Marshmello" }],
+          "durationMs": 207000,
+          "kind": "song",
+          "album": { "id": "MPREb_BlOqPuFdOrj", "name": "Joytime" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Fc8CxqD-RB0",
+          "title": "Happier [Extended] (feat. Clementine Douglas)",
+          "artists": [{ "id": "UCFEPfeOLtHU2ZvPaYf64M1g", "name": "The Blessed Madonna" }],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_kER9R5GU5iM", "name": "Happier (Extended)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "m7Bc3pLyij0",
+          "title": "Happier (Slowed + Reverb)",
+          "artists": [
+            { "id": "UCrxpwXq8wCTskOQq5d_KoqQ", "name": "Marshmello" },
+            { "id": "UCw81Qqzprmu2NKgRpZHiPrg", "name": "Bastille" }
+          ],
+          "durationMs": 234000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "REMefvhUsUk",
+          "title": "YouTubers Sing Happier by Marshmello",
+          "artists": [{ "id": "UCtvbvzHVrc3SUqQerG1cFGA", "name": "YouTubers Sing" }],
+          "durationMs": 143000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n28cfQajEdw",
+          "title": "Happier-Marshmello(From the movie A dog's purpose)",
+          "artists": [{ "id": "UCH_cbh1WKhfg4RoqmlEdYaw", "name": "jssel Music Videos" }],
+          "durationMs": 212000,
+          "kind": "video"
+        }
+      ],
+      "expected": "kfCTO9PPtVo"
+    },
+    {
+      "id": "dz609244",
+      "tags": ["feat"],
+      "target": {
+        "title": "Crazy In Love (feat. JAŸ-Z)",
+        "artists": ["Beyoncé", "JAY Z"],
+        "album": "Dangerously In Love",
+        "durationMs": 235000,
+        "isrc": "USSM10305425"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "GQMlWwIXg3M",
+          "title": "It's Gonna Be Me (Official Video)",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 205000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Eo-KmOd3i7s",
+          "title": "Bye Bye Bye",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 239000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dyDBxOiR4dc",
+          "title": "It's Gonna Be Me",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_riInZUKiT4t", "name": "No Strings Attached" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fRyhqobl0sk",
+          "title": "All I Want for Christmas Is You",
+          "artists": [{ "id": "UCKRnq8aBOCanYlffje7HyvA", "name": "Mariah Carey" }],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_JCxqCCAndci", "name": "Merry Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T6xbOPSUe8M",
+          "title": "Crazy In Love (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 237000,
+          "kind": "song",
+          "album": { "id": "MPREb_bbx8qQv4jDw", "name": "Dangerously In Love" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3Cu5HLA_9T4",
+          "title": "Dance for You",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 378000,
+          "kind": "song",
+          "album": { "id": "MPREb_VIkf1mKxBwV", "name": "4" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "QMP-o8WXSPM",
+          "title": "Love On The Brain",
+          "artists": [{ "id": "UCvWtix2TtWGe9kffqnwdaMw", "name": "Rihanna" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_6jFmDmGUjMz", "name": "ANTI" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YkJZkotDrN4",
+          "title": "Drunk in Love (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 324000,
+          "kind": "song",
+          "album": { "id": "MPREb_HL16ApYwAyu", "name": "BEYONCÉ" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "egbFaSKg-tM",
+          "title": "That's How You Like It (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_bbx8qQv4jDw", "name": "Dangerously In Love" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ViwtNLUqkMY",
+          "title": "Crazy In Love",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 237000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JptwkEhdNfY",
+          "title": "Crazy In Love (Live)",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 245000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gR41QL4k8uE",
+          "title": "Crazy In Love (feat. JAŸ-Z)",
+          "artists": [{ "id": "UCoPQ_TWm8JZ5nJv4a5BzSWA", "name": "Beyoncé" }],
+          "durationMs": 252000,
+          "kind": "video"
+        }
+      ],
+      "expected": "T6xbOPSUe8M",
+      "acceptable": ["ViwtNLUqkMY"]
+    },
+    {
+      "id": "dz1122450992",
+      "tags": ["feat"],
+      "target": {
+        "title": "DÁKITI",
+        "artists": ["Bad Bunny", "JHAYCO"],
+        "album": "DÁKITI",
+        "durationMs": 204000,
+        "isrc": "QMFME2004132"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "bMhDJ0S0OBA",
+          "title": "It's Me",
+          "artists": [{ "id": "UCNVIo0UJXTdEnsRkCB9Q03w", "name": "ILLIT" }],
+          "durationMs": 147000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gG4LVrXaNeI",
+          "title": "Sempre na Simplicidade (feat. Boladin 211 & MC Vine7)",
+          "artists": [
+            { "id": "UCi8qb-W5V_w2vhg_QiS4Oeg", "name": "MC Luuky" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCcGh38ueR0OHHi1uEQktMfg", "name": "DJ VICTOR" }
+          ],
+          "durationMs": 334000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2x9aY0QJR04",
+          "title": "DÁKITI",
+          "artists": [
+            { "id": "UCiY3z8HAGD6BlSNKVn2kSvQ", "name": "Bad Bunny" },
+            { "id": "UChZEzxer-QvRMbADJJGOMuQ", "name": "Jhayco" }
+          ],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_kwSxT15oNHX", "name": "EL ÚLTIMO TOUR DEL MUNDO" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "itYvJNfM36Q",
+          "title": "Reliquia do 2T (feat. MC Fr da Norte & Mc Dkziin)",
+          "artists": [
+            { "id": "UCdg-dcLUPEuAWRwOYSSZ2fw", "name": "MC Vine7" },
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" },
+            { "id": "UCQ4og32kY0i2CCOIXMontDg", "name": "DJ Gu" }
+          ],
+          "durationMs": 306000,
+          "kind": "song",
+          "album": { "id": "MPREb_JLGbbsNWYp2", "name": "Reliquia do 2T" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0_InDLiixL0",
+          "title": "Dakiti",
+          "artists": [
+            { "id": "UCZgha8PeA33GyVjZT17JoWg", "name": "Smash hits" },
+            { "id": "UCBw_j5jRExH7kEhOUC3wJwQ", "name": "super solo" },
+            { "id": "UC7Nty_fRpW_Z2N4FR4WxaSQ", "name": "mistel kind" }
+          ],
+          "durationMs": 267000,
+          "kind": "song",
+          "album": { "id": "MPREb_65nAirOWwhy", "name": "Afrobeats Instrumental" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "j97HJYmDdQg",
+          "title": "Neverita",
+          "artists": [{ "id": "UCiY3z8HAGD6BlSNKVn2kSvQ", "name": "Bad Bunny" }],
+          "durationMs": 174000,
+          "kind": "song",
+          "album": { "id": "MPREb_NMmY1n1NJFS", "name": "Un Verano Sin Ti" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TRjlrJ2zqn0",
+          "title": "WELTiTA",
+          "artists": [
+            { "id": "UCiY3z8HAGD6BlSNKVn2kSvQ", "name": "Bad Bunny" },
+            { "id": "UCU3zlywrQ_VCiOIjAtIRbYA", "name": "Chuwi" }
+          ],
+          "durationMs": 188000,
+          "kind": "song",
+          "album": { "id": "MPREb_tZC7e1H5mfm", "name": "DeBÍ TiRAR MáS FOToS" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sl5tqJS_-sI",
+          "title": "dtmf x dakiti (acoustic)",
+          "artists": [{ "id": "UC7n4MCu2BmXQv6bZ7QzH3_Q", "name": "sunkissed" }],
+          "durationMs": 113000,
+          "kind": "song",
+          "album": { "id": "MPREb_DO7Cp5Y26wc", "name": "dtmf x dakiti" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TmKh7lAwnBI",
+          "title": "DÁKITI",
+          "artists": [
+            { "id": "UCiY3z8HAGD6BlSNKVn2kSvQ", "name": "Bad Bunny" },
+            { "id": "UChZEzxer-QvRMbADJJGOMuQ", "name": "Jhay Cortez" }
+          ],
+          "durationMs": 214000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qQsEHIb79-M",
+          "title": "Bad Bunny x Jhay Cortez - Dakiti (Bass Boosted)",
+          "artists": [{ "id": "UCmrJfGCEYaD2hKaarKDoikA", "name": "Xtreme Bass" }],
+          "durationMs": 214000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Erc9NBY_DVY",
+          "title": "Bad Bunny x Jhay Cortez - Dákiti (TENORIO Remix)",
+          "artists": [{ "id": "UCm7joI2bwCg01ydVJHHVKHw", "name": "TENØRIO" }],
+          "durationMs": 249000,
+          "kind": "video"
+        }
+      ],
+      "expected": "2x9aY0QJR04"
+    },
+    {
+      "id": "dz2447443",
+      "tags": ["feat"],
+      "target": {
+        "title": "Dilemma",
+        "artists": ["Nelly", "Kelly Rowland"],
+        "album": "Nellyville",
+        "durationMs": 289000,
+        "isrc": "USUR10200370"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "G7QstJqVwg4",
+          "title": "Tu Laung Main Elaachi (From \"Luka Chuppi\")",
+          "artists": [{ "id": "UCzJRkr4MuVD7sEGHR_zRSEQ", "name": "Tulsi Kumar" }],
+          "durationMs": 171000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_diDbQtJDFKa",
+            "name": "Tu Laung Main Elaachi (From \"Luka Chuppi\")"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ss9dXQywQ08",
+          "title": "Aacha Lage Se",
+          "artists": [{ "id": "UCPj2R2vtXeylysGBLAH7oyg", "name": "Raju Punjabi" }],
+          "durationMs": 288000,
+          "kind": "song",
+          "album": { "id": "MPREb_Gu9X6UrA8A2", "name": "Aacha Lage Se" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uAsnpDIhQX4",
+          "title": "Resham Ka Rumal",
+          "artists": [{ "id": "UCa40eltV17hsFahFPMHFNFg", "name": "Shruti Rane" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_HbiYKSs03oz", "name": "Resham Ka Rumal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JsjNtBYWS0A",
+          "title": "Kahe Lagawalu Dil",
+          "artists": [{ "id": "UCtdiIz_fzvrTxwBm14swYgQ", "name": "Pramod Premi Yadav" }],
+          "durationMs": 221000,
+          "kind": "song",
+          "album": { "id": "MPREb_2K7bfPyVVlk", "name": "Kahe Lagawalu Dil" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "68RLvhxk_4g",
+          "title": "Bollywood Dj Non Stop Remix(Remix By Dj Jitesh,Psynth)",
+          "artists": [
+            { "id": "UCyLlLf_1tSPom7l71lub4BA", "name": "Bappi Lahiri" },
+            { "id": "UCeBxx7m7yrwSyvpVpKcMI8w", "name": "K.K." },
+            { "id": "UCZX2H6M9RngoW9ZXaiMcJIA", "name": "Anushka Manchanda" },
+            { "id": "UCBWAbin_Md4mBwyWTZF3Tsw", "name": "Kamal Khan" }
+          ],
+          "durationMs": 3023000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0xjHikD2lP", "name": "Bollywood Dj" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UeWot3ZGNHs",
+          "title": "Dilemma (feat. Kelly Rowland)",
+          "artists": [{ "id": "UCggm1vqFLAJdYDTc1DQoVKg", "name": "Nelly" }],
+          "durationMs": 290000,
+          "kind": "song",
+          "album": { "id": "MPREb_MK7QysFBOZR", "name": "Nellyville" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WwJm5hnWv6E",
+          "title": "Dilemma (feat. Kelly Rowland)",
+          "artists": [{ "id": "UCggm1vqFLAJdYDTc1DQoVKg", "name": "Nelly" }],
+          "durationMs": 290000,
+          "kind": "song",
+          "album": { "id": "MPREb_s0x30blcgC5", "name": "Nellyville" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "b3iSFXWG798",
+          "title": "Shake Ya Tailfeather (feat. Murphy Lee & Nelly)",
+          "artists": [{ "id": "UCa7UEhon5aHfncjkOWgwRDA", "name": "P. Diddy" }],
+          "durationMs": 294000,
+          "kind": "song",
+          "album": { "id": "MPREb_50rcRTTBqdV", "name": "Bad Boys II" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3QMnPph8ddE",
+          "title": "Pimp Juice",
+          "artists": [{ "id": "UCggm1vqFLAJdYDTc1DQoVKg", "name": "Nelly" }],
+          "durationMs": 293000,
+          "kind": "song",
+          "album": { "id": "MPREb_s0x30blcgC5", "name": "Nellyville" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kcg4XqG6ta0",
+          "title": "Dilemma (Cover)",
+          "artists": [{ "id": "UCp3TQpC851wGz5-ptvdcftw", "name": "Chris Holsten" }],
+          "durationMs": 165000,
+          "kind": "song",
+          "album": { "id": "MPREb_CH5aBmgBdZQ", "name": "Dilemma (Cover)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8WYHDfJDPDc",
+          "title": "Dilemma (Official Music Video) (feat. Kelly Rowland)",
+          "artists": [{ "id": "UCggm1vqFLAJdYDTc1DQoVKg", "name": "Nelly" }],
+          "durationMs": 281000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5GbdlhMaQPk",
+          "title": "💕 릴스 그 노래, 설마 모르는 사람? Nelly - Dilemma ft. Kelly Rowland [가사해석/한글자막]",
+          "artists": [{ "id": "UCzxG0-Fr7U4YqNJcPZPjeqA", "name": "밀오님" }],
+          "durationMs": 254000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9oZ03sNTE14",
+          "title": "Gone ft. Kelly Rowland (Official Video)",
+          "artists": [{ "id": "UCggm1vqFLAJdYDTc1DQoVKg", "name": "Nelly" }],
+          "durationMs": 235000,
+          "kind": "video"
+        }
+      ],
+      "expected": "UeWot3ZGNHs",
+      "acceptable": ["WwJm5hnWv6E"]
+    },
+    {
+      "id": "dz90726629",
+      "tags": ["feat"],
+      "target": {
+        "title": "Firestone",
+        "artists": ["Kygo", "Conrad Sewell"],
+        "album": "Firestone",
+        "durationMs": 273000,
+        "isrc": "SEBGA1400887"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DpIZtC_Zv-o",
+          "title": "Set Dj Gm 6.0",
+          "artists": [
+            { "id": "UCHLurd-Z6S20nkB074hqf-A", "name": "Dj GM" },
+            { "id": "UC1F9t_RXoETqKkI4mqLb3xw", "name": "Mc Paiva ZS" },
+            { "id": "UC9mjqvJAotn7sSNtL5Y42eA", "name": "Triz" },
+            { "id": "UC6kLRi_zUvAMAt6kODlHHJg", "name": "Mc Paulin da Capital" }
+          ],
+          "durationMs": 624000,
+          "kind": "song",
+          "album": { "id": "MPREb_5DruLd8MooQ", "name": "Set Dj Gm 6.0" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T5knlLdRD64",
+          "title": "123 eu já vou te mostrar part 3 Testando 123",
+          "artists": [{ "id": "UCMENKEWGrNvFEtcwRkGa45Q", "name": "mc souza" }],
+          "durationMs": 138000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_GyukjQcEedT",
+            "name": "123 eu já vou te mostrar part 3 Testando 123"
+          },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RxF9BYunFnw",
+          "title": "Carro Novo (feat. MC Duzinho SP, MC Marks, Mc IG & Brenninho VJ)",
+          "artists": [
+            { "id": "UCQMKSDMz7fCS2NGwj3feZVA", "name": "MC Fr da Norte" },
+            { "id": "UCQ4og32kY0i2CCOIXMontDg", "name": "DJ Gu" },
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UCw0C6r4tnLwy1GNzcLxBrWQ", "name": "DJ BOY" }
+          ],
+          "durationMs": 378000,
+          "kind": "song",
+          "album": { "id": "MPREb_zsD9G9GBzDY", "name": "Terror Da Panelinha (No Pique Do F)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1bAe3uyMoyU",
+          "title": "Te Conheço de Antes",
+          "artists": [{ "id": "UCujfS-YxPDdG3A2_CIua_1g", "name": "MC Menor da VG" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_mTtVpFKRUpT", "name": "MC Menor da VG" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aDPkAK5s30I",
+          "title": "Firestone",
+          "artists": [{ "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" }],
+          "durationMs": 272000,
+          "kind": "song",
+          "album": { "id": "MPREb_TdMgQjOknkN", "name": "Cloud Nine" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "O6H1LO-KCzY",
+          "title": "Before You Know It",
+          "artists": [
+            { "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" },
+            { "id": "UCNCrZy3cD0_qZfFz2f6gSkQ", "name": "Ava Max" }
+          ],
+          "durationMs": 174000,
+          "kind": "song",
+          "album": { "id": "MPREb_vFyPDEx8NUt", "name": "Before You Know It" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LK9UiQYeDaU",
+          "title": "Firestone (feat. Rolla)",
+          "artists": [{ "id": "UCEfWfmgP7Pp8ILWPX7oiupA", "name": "Urban Love" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_8FufHy2uyd0", "name": "Vintage Reggae Café, Vol. 5" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WH-7Gemejd0",
+          "title": "Higher Love",
+          "artists": [{ "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" }],
+          "durationMs": 229000,
+          "kind": "song",
+          "album": { "id": "MPREb_zSSmlWDsXWe", "name": "Golden Hour" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EQ2ZAC5cRiM",
+          "title": "Raging (feat. Kodaline)",
+          "artists": [{ "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_TdMgQjOknkN", "name": "Cloud Nine" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9Sc-ir2UwGU",
+          "title": "Firestone ft. Conrad Sewell (Official Video)",
+          "artists": [{ "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" }],
+          "durationMs": 223000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zaIsVnmwdqg",
+          "title": "Happy Now ft. Sandro Cavazza (Official Video) (feat. Sandro Cavazza)",
+          "artists": [{ "id": "UCkhjJ1ozo9YkGtZ2Vl-QpwA", "name": "Kygo" }],
+          "durationMs": 244000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pQHII2-ag1c",
+          "title": "Kygo - Firestone - Piano Tutorial + SHEETS",
+          "artists": [{ "id": "UCIjyqJXAr_G420gKaYwN0ug", "name": "TutorialsByHugo" }],
+          "durationMs": 286000,
+          "kind": "video"
+        }
+      ],
+      "expected": "aDPkAK5s30I"
+    },
+    {
+      "id": "dz1685337397",
+      "tags": ["feat", "hangul"],
+      "target": {
+        "title": "LA FAMA",
+        "artists": ["ROSALÍA", "The Weeknd"],
+        "album": "MOTOMAMI",
+        "durationMs": 188000,
+        "isrc": "USSM12107750"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "FUhpUc_x6Xw",
+          "title": "Duniya Aur Bhi Thi",
+          "artists": [{ "id": "UC3RXV3x1J7HdgHskfDyVeEw", "name": "B Praak" }],
+          "durationMs": 230000,
+          "kind": "song",
+          "album": { "id": "MPREb_s8yjeqG7MWe", "name": "Duniya Aur Bhi Thi" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GQMlWwIXg3M",
+          "title": "It's Gonna Be Me (Official Video)",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 205000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "cPvFzwonu08",
+          "title": "02 - Just Like The Wind",
+          "artists": [{ "id": "UC8X06T3f-JDIAqLrTrmlK1Q", "name": "Furacão 2000" }],
+          "durationMs": 272000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dGw3w_njQ4g",
+          "title": "I've Been Thinking About You (Video)",
+          "artists": [{ "id": "UChOKwXM-Ko9UXiI1Y0f-WSg", "name": "Londonbeat" }],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zwT6DZCQi9k",
+          "title": "Blurred Lines (Unrated Version) (feat. T.I. & Pharrell Williams)",
+          "artists": [{ "id": "UCyYnxJIyBDCIkDIpE7lsUkw", "name": "Robin Thicke" }],
+          "durationMs": 272000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "doeUOiyv-N0",
+          "title": "LA FAMA (feat. The Weeknd)",
+          "artists": [{ "id": "UCeYz6rzUGhVwqxRM37FUo8w", "name": "ROSALÍA" }],
+          "durationMs": 189000,
+          "kind": "song",
+          "album": { "id": "MPREb_PKQ6G8iMVve", "name": "MOTOMAMI" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nlEPSY6qA28",
+          "title": "QUE NO SALGA LA LUNA (Cap.2: Boda)",
+          "artists": [{ "id": "UCeYz6rzUGhVwqxRM37FUo8w", "name": "ROSALÍA" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_zeW7Uq1tqIC", "name": "El Mal Querer" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "p_qC6WzLMLA",
+          "title": "LA FAMA (feat. Dj Gordo, Jpm Soy, The Santuplex & Raúl Soy)",
+          "artists": [
+            { "name": "San" },
+            { "id": "UCjWiejnkt762DgaCPV8DLAQ", "name": "Los de la T" },
+            { "id": "UCg1wuRxXOP4xoeXR_CFM8tw", "name": "Ejemplicy" },
+            { "name": "Ricura Ye Yee" }
+          ],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_2CPT2fJoBSO", "name": "LA FAMA" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YSBc-kOfqGI",
+          "title": "LA FAMA (Live en el Palau Sant Jordi)",
+          "artists": [{ "id": "UCeYz6rzUGhVwqxRM37FUo8w", "name": "ROSALÍA" }],
+          "durationMs": 227000,
+          "kind": "song",
+          "album": { "id": "MPREb_VdtEnJZ2vqp", "name": "MOTOMAMI +" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gobHBBHusjE",
+          "title": "Querer Tu Amor",
+          "artists": [{ "id": "UCVz3E_docdKUQLJcmpIcbkw", "name": "Fama" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_2FauuxgcQQm", "name": "Como Nunca" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "e-CEd6xrRQc",
+          "title": "LA FAMA (feat. The Weeknd)",
+          "artists": [{ "id": "UCeYz6rzUGhVwqxRM37FUo8w", "name": "ROSALÍA" }],
+          "durationMs": 252000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TAoZa8soMHc",
+          "title": "LA FAMA ( FRENCH VERSION ) ROSALÍA ft. THE WEEKND ( SARA'H COVER )",
+          "artists": [{ "id": "UCdnnetUfPFOy_5t6FjYnSvw", "name": "Sara'h" }],
+          "durationMs": 155000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0bYVjtI2lGo",
+          "title": "내 집착때문에 그에게 상처를 줬어💔 ROSALÍA(로살리아) - LA FAMA [해석/한글/가사]",
+          "artists": [{ "id": "UC9EjpjbAwjL86830vEcCqTA", "name": "라로살리아" }],
+          "durationMs": 189000,
+          "kind": "video"
+        }
+      ],
+      "expected": "doeUOiyv-N0",
+      "acceptable": ["0bYVjtI2lGo"]
+    },
+    {
+      "id": "dz486928932",
+      "tags": ["feat"],
+      "target": {
+        "title": "lovely",
+        "artists": ["Billie Eilish", "Khalid"],
+        "album": "lovely",
+        "durationMs": 199000,
+        "isrc": "USUM71804190"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "uAsnpDIhQX4",
+          "title": "Resham Ka Rumal",
+          "artists": [{ "id": "UCa40eltV17hsFahFPMHFNFg", "name": "Shruti Rane" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_HbiYKSs03oz", "name": "Resham Ka Rumal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_qo2W3BcsiA",
+          "title": "Cuida do Pet",
+          "artists": [
+            { "id": "UCPjmYdGF09vjSusqClNuF-A", "name": "MC Negão Original" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" }
+          ],
+          "durationMs": 460000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vBGYtuA1t18",
+          "title": "Battle! Ultra Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_m6lxJqoLmSD", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jbS96yILM10",
+          "title": "Ultra Necrozma (From \"Pokémon UltraSun and Pokémon UltraMoon\")",
+          "artists": [{ "id": "UC9HloEiB2OWIwPRacmOtRQw", "name": "GaMetal" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_2BWbYEJuF9a", "name": "VIII" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8pgL8bOGNS8",
+          "title": "Battle! Dawn Wings/Dusk Mane Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_zhToRUytSbI", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MMfpp0-lnw4",
+          "title": "lovely",
+          "artists": [
+            { "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" },
+            { "id": "UCnfeNQJ7TgUCPCBD0q5Zh-Q", "name": "Khalid" }
+          ],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_6HPBhVgaSYO", "name": "lovely" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VZ7GwKWQG2g",
+          "title": "lovely (slowed & reverb with rain)",
+          "artists": [{ "id": "UCrQn8b7N_Efgd841ofHTkbA", "name": "softsync" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_yXw34B37Uh0", "name": "lovely (slowed & reverb with rain)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Vg18eeEugOQ",
+          "title": "bellyache",
+          "artists": [{ "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_1Ju8u992G4O", "name": "dont smile at me" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E4yXEdk47_U",
+          "title": "Lovely",
+          "artists": [
+            { "id": "UCS2NhhYdMnGTrrOrxw4h-9w", "name": "Lollia" },
+            { "id": "UCLtja_FdC-ixgmSeXUqwZXw", "name": "Plexsy" }
+          ],
+          "durationMs": 212000,
+          "kind": "song",
+          "album": { "id": "MPREb_YXwWchcWXxW", "name": "THE COLLECTIVE (VOLUME 01)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Y63SbCXJJa8",
+          "title": "TV",
+          "artists": [{ "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" }],
+          "durationMs": 282000,
+          "kind": "song",
+          "album": { "id": "MPREb_uBaVgx0JLz5", "name": "Guitar Songs" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "V1Pl8CzNzCw",
+          "title": "lovely",
+          "artists": [
+            { "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" },
+            { "id": "UCnfeNQJ7TgUCPCBD0q5Zh-Q", "name": "Khalid" }
+          ],
+          "durationMs": 201000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "m_TE5nk6dqE",
+          "title": "Audição - Justin / Lovely - Billie Eilish / TVK",
+          "artists": [{ "id": "UCVHwOHo1euSki40A7a8vVEw", "name": "Auditions" }],
+          "durationMs": 127000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VKA3Oc2qIg8",
+          "title": "Billie Eilish & Khalid - Lovely (Sub. Español)",
+          "artists": [{ "id": "UCfJX2lb_P0SM1uAoCVcsngw", "name": "The Youth" }],
+          "durationMs": 201000,
+          "kind": "video"
+        }
+      ],
+      "expected": "MMfpp0-lnw4",
+      "acceptable": ["V1Pl8CzNzCw", "VKA3Oc2qIg8"]
+    },
+    {
+      "id": "dz2929354381",
+      "tags": ["feat"],
+      "target": {
+        "title": "Guess featuring billie eilish",
+        "artists": ["Charli xcx", "Billie Eilish"],
+        "album": "Guess featuring billie eilish",
+        "durationMs": 143000,
+        "isrc": "USAT22406808"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "JdZhYqSFCNg",
+          "title": "Jaam: The Casino Song",
+          "artists": [{ "id": "UCGPCYz1FTl_dvFFnzQTQzjw", "name": "Yo Yo Honey Singh" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_tuODVCyoOvO", "name": "Jaam: The Casino Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uAsnpDIhQX4",
+          "title": "Resham Ka Rumal",
+          "artists": [{ "id": "UCa40eltV17hsFahFPMHFNFg", "name": "Shruti Rane" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_HbiYKSs03oz", "name": "Resham Ka Rumal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rbXruLQzAa0",
+          "title": "Kinna Sona (From \"Phone Bhoot\")",
+          "artists": [
+            { "id": "UCqzQ51ZqgxPvIGGAVUdcuVA", "name": "Tanishk Bagchi" },
+            { "id": "UCk1_z0KL7xl17srCMasfeXQ", "name": "Zahrah S Khan" }
+          ],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_9AMCzqxRXlv", "name": "Kinna Sona (From \"Phone Bhoot\")" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "D7qQSZ58wSo",
+          "title": "Bas Tujhse Pyaar Ho",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCtNzg1qT4Q_TWVhZenAMw9w", "name": "Rochak Kohli" }
+          ],
+          "durationMs": 213000,
+          "kind": "song",
+          "album": { "id": "MPREb_KyhZTo2Zeoe", "name": "Bas Tujhse Pyaar Ho" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "a7_e_NY-f3g",
+          "title": "Voices In My Head",
+          "artists": [{ "id": "UCMk4O9QsqpW55Ml21cW0Ylg", "name": "Falling in Reverse" }],
+          "durationMs": 191000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "u4SSOgZNYYM",
+          "title": "Guess featuring billie eilish",
+          "artists": [
+            { "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli xcx" },
+            { "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" }
+          ],
+          "durationMs": 144000,
+          "kind": "song",
+          "album": { "id": "MPREb_lc3ul7Eoum6", "name": "Guess featuring billie eilish" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CHQo489prVw",
+          "title": "Guess",
+          "artists": [{ "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli xcx" }],
+          "durationMs": 143000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_ok5IO4fXugq",
+            "name": "Brat and it’s the same but there’s three more songs so it’s not"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YdCTcHnPCD0",
+          "title": "Oxytocin",
+          "artists": [{ "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_2vCedmpUnCX", "name": "Happier Than Ever" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gqM_xb5xWxg",
+          "title": "Von dutch a. g. cook remix featuring addison rae",
+          "artists": [
+            { "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli xcx" },
+            { "id": "UCYcpWlYcu5q3OPbpgP_0Usw", "name": "Addison Rae" },
+            { "id": "UCHov3IkCnb-VwOWChR1eqVg", "name": "A. G. Cook" }
+          ],
+          "durationMs": 158000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_XvyBeqovNwS",
+            "name": "Von dutch a. g. cook remix featuring addison rae"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5w2LSVPtODk",
+          "title": "Sympathy is a knife (feat. Ariana Grande)",
+          "artists": [{ "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli xcx" }],
+          "durationMs": 155000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_sQzrK0Kb5uE",
+            "name": "Brat and it’s completely different but also still brat"
+          },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "huGd4efgdPA",
+          "title": "Guess featuring Billie Eilish",
+          "artists": [
+            { "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli xcx" },
+            { "id": "UCERrDZ8oN0U_n9MphMKERcg", "name": "Billie Eilish" }
+          ],
+          "durationMs": 161000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3a0vbaZfyQc",
+          "title": "Charli XCX, Billie Eilish - Guess (Lyrics)",
+          "artists": [{ "id": "UCB4Z_1hZZ-J1oiioBzdd-ug", "name": "Chroma Lyrics" }],
+          "durationMs": 144000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ol9CCM240Ag",
+          "title": "365",
+          "artists": [{ "id": "UCI4YNnmHjXFaaKvfdmpWvJQ", "name": "Charli XCX" }],
+          "durationMs": 214000,
+          "kind": "video"
+        }
+      ],
+      "expected": "u4SSOgZNYYM",
+      "acceptable": ["3a0vbaZfyQc"],
+      "note": "the solo \"Guess\" (same length) lacks Billie Eilish"
+    }
+  ]
+}

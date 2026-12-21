@@ -1,0 +1,3849 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "dz4091936771",
+      "tags": ["live"],
+      "target": {
+        "title": "Bohemian Rhapsody (Live Aid)",
+        "artists": ["Queen"],
+        "album": "Bohemian Rhapsody (The Original Soundtrack)",
+        "durationMs": 148000,
+        "isrc": "GBUM71805979"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "kM0Fpbz0W8U",
+          "title": "Bohemian Rhapsody (Live Aid)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 148000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_m2xZZHGzRl1",
+            "name": "Bohemian Rhapsody (The Original Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-lJUvVreuF4",
+          "title": "Bitter (Live - Mandell Radio Session)",
+          "artists": [{ "id": "UCNgApNK40oT4VuwI-WYGXrg", "name": "GHUM" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_Xjnbk54hO8r", "name": "Shallow" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZziuZvSFpv8",
+          "title": "Hum (feat. DJ GHR)",
+          "artists": [{ "id": "UC4m2HEc7BFsF2uXoWh1ssdA", "name": "GOOSEHOUSE RECORDS" }],
+          "durationMs": 84000,
+          "kind": "song",
+          "album": { "id": "MPREb_XrRCiVB0n2H", "name": "Saki Baki Maki" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "euh50jRpvfA",
+          "title": "You're Something Else",
+          "artists": [{ "name": "Ghume" }],
+          "durationMs": 433000,
+          "kind": "song",
+          "album": { "id": "MPREb_Jgxu8x50JRP", "name": "Go All The Way" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "keVH4_WdgmI",
+          "title": "Bohemian Rhapsody / Radio Ga Ga (Live at Live Aid, Wembley Stadium, 13th July 1985)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 391000,
+          "kind": "song",
+          "album": { "id": "MPREb_2MhJVFSw6fR", "name": "Live Aid (Live, 13th July 1985)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1ZZqJXgQVtA",
+          "title": "I Want to Break Free (Live At Wembley Stadium / July 1986)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 215000,
+          "kind": "song",
+          "album": { "id": "MPREb_IDyLHkSXw6r", "name": "Live at Wembley Stadium" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tIPLKLbmOX4",
+          "title": "Bohemian Rhapsody",
+          "artists": [{ "id": "UC1zhGqfBkzQG_247LhM3Miw", "name": "Your Anxiety Buddy" }],
+          "durationMs": 197000,
+          "kind": "song",
+          "album": { "id": "MPREb_DRJEB2Ap2x2", "name": "Bohemian Rhapsody" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "R0KsY9uMPlw",
+          "title": "20th Century Fox Fanfare",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 26000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_m2xZZHGzRl1",
+            "name": "Bohemian Rhapsody (The Original Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vbvyNnw8Qjg",
+          "title": "Bohemian Rhapsody (Live)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 165000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "frdBb9Slu1A",
+          "title": "Queen - Live Aid 1985 Full Concert",
+          "artists": [{ "id": "UCmkaL-Yi-liIbDDJ2thVFqg", "name": "uploader.JP8" }],
+          "durationMs": 1266000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JRXAYp5faQY",
+          "title": "18. Bohemian Rhapsody - Queen Live in Montreal 1981 [1080p HD Blu-Ray Mux]",
+          "artists": [{ "id": "UCzNpiGEr2QEsjOm9bV6T9vw", "name": "Chief Mouse" }],
+          "durationMs": 340000,
+          "kind": "video"
+        }
+      ],
+      "expected": "kM0Fpbz0W8U"
+    },
+    {
+      "id": "dz642692332",
+      "tags": ["live"],
+      "target": {
+        "title": "Hotel California (Live On MTV, 1994)",
+        "artists": ["Eagles"],
+        "album": "Hell Freezes Over (Remaster 2018)",
+        "durationMs": 432000,
+        "isrc": "USWWW0202466"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "27C4pfRsf9g",
+          "title": "ICONIC BY MISTAKE",
+          "artists": [
+            { "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" },
+            { "id": "UCNVIo0UJXTdEnsRkCB9Q03w", "name": "ILLIT" },
+            { "id": "UCX9kfYB9t0tnd6DYUC2iuKg", "name": "KATSEYE" }
+          ],
+          "durationMs": 200000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Gnn4GRSzRXI",
+          "title": "BOOMPALA",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 178000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "z_uqieM8VGM",
+          "title": "Come Over",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 208000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pyf8cbqyfPs",
+          "title": "ANTIFRAGILE",
+          "artists": [{ "id": "UC-clMkTZa7k-FxmNgMjoCgQ", "name": "LE SSERAFIM" }],
+          "durationMs": 232000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ycV6cnK3SIs",
+          "title": "BEBE (feat. Anuel AA)",
+          "artists": [{ "id": "UCYore7kfhcJYO_gSpN_KJKQ", "name": "6ix9ine" }],
+          "durationMs": 218000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f848SajrQ3U",
+          "title": "Hotel California (Live On MTV, 1994)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 433000,
+          "kind": "song",
+          "album": { "id": "MPREb_qLpwQa45Pjr", "name": "Rock en Inglés" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qRpvJyBJE8M",
+          "title": "Hotel California (Live)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "The Eagles" }],
+          "durationMs": 447000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_5v0D0si1W6s",
+            "name": "MTV Unplugged, Second and Alternate Night, Warner Bros. Studios, Burbank, Ca. April 28, 1994 (Doxy Collection, Remastered, Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BciS5krYL80",
+          "title": "Hotel California",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 392000,
+          "kind": "song",
+          "album": { "id": "MPREb_E2rekB6aBjC", "name": "Legacy" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "twPUlVGpsP0",
+          "title": "One of These Nights (Live)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "The Eagles" }],
+          "durationMs": 288000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_5v0D0si1W6s",
+            "name": "MTV Unplugged, Second and Alternate Night, Warner Bros. Studios, Burbank, Ca. April 28, 1994 (Doxy Collection, Remastered, Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_gTZ1MwaGto",
+          "title": "New York Minute (Live)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "The Eagles" }],
+          "durationMs": 496000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_5v0D0si1W6s",
+            "name": "MTV Unplugged, Second and Alternate Night, Warner Bros. Studios, Burbank, Ca. April 28, 1994 (Doxy Collection, Remastered, Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MEpI7t22DVo",
+          "title": "Hotel California   The Eagles MTV Unplugged, 1994 on Vimeo",
+          "artists": [{ "id": "UC70ma0NQV7od4cYmNa9s-kg", "name": "Steve Cob" }],
+          "durationMs": 417000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "z0LAZGDE2Pw",
+          "title": "Hotel California (Live On MTV, 1994)",
+          "artists": [{ "id": "UCmKO9jrkhG1G30hsyGn4jFw", "name": "MetalFan_353" }],
+          "durationMs": 433000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "09839DpTctU",
+          "title": "Hotel California (Live)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 405000,
+          "kind": "video"
+        }
+      ],
+      "expected": "f848SajrQ3U",
+      "acceptable": ["z0LAZGDE2Pw"]
+    },
+    {
+      "id": "dz1940201287",
+      "tags": ["live"],
+      "target": {
+        "title": "Layla (Acoustic; Live at MTV Unplugged, Bray Film Studios, Windsor, England, UK, 1/16/1992; 1999 Remaster)",
+        "artists": ["Eric Clapton"],
+        "album": "Clapton Chronicles: The Best of Eric Clapton",
+        "durationMs": 260000,
+        "isrc": "USRE19900125"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "WxnxkVu_OKs",
+          "title": "Rush E (Hard)｜Cover by Dreaming Piano",
+          "artists": [{ "id": "UCwj-IGZKD33CwE0HZqN1hew", "name": "Dreaming Piano" }],
+          "durationMs": 87000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4jBuEGglsHM",
+          "title": "Layla (Acoustic; Live at MTV Unplugged, Bray Film Studios, Windsor, England, UK, 1/16/1992; 1999 Remaster)",
+          "artists": [{ "id": "UCXmEE051j5RhUENn7saUF3g", "name": "Eric Clapton" }],
+          "durationMs": 261000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_mcMQE1AM5yo",
+            "name": "Clapton Chronicles: The Best of Eric Clapton"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "C2nh6j1O3ho",
+          "title": "Violin Sonata No. 26 in Bb, K. 37",
+          "artists": [{ "id": "UCmeFxYk5BSbJGWN9OgTAIhw", "name": "Wolfgang Amadeus Mozart" }],
+          "durationMs": 1197000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_VWAFFpPfk7M",
+            "name": "50 Mozart Masterworks You Have to Listen Before You Die (Golden Deer Classics)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "r2bFxxB6Zws",
+          "title": "Starry Night (Piano)",
+          "artists": [{ "id": "UCxQZz-TimM3xL_9pOX7gwiw", "name": "Jordan Critz" }],
+          "durationMs": 299000,
+          "kind": "song",
+          "album": { "id": "MPREb_66pneO68aUd", "name": "Starry Night" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NmyNFaLKQJc",
+          "title": "i miss your warm hands",
+          "artists": [{ "id": "UCejfGNydTizDNrNBf1z5A3g", "name": "i don't like mirrors" }],
+          "durationMs": 132000,
+          "kind": "song",
+          "album": { "id": "MPREb_z5MDPHquXhl", "name": "Not How it's Supposed to be" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "EOs0qeiJyIg",
+          "title": "Layla (Acoustic Live)",
+          "artists": [{ "id": "UCXmEE051j5RhUENn7saUF3g", "name": "Eric Clapton" }],
+          "durationMs": 290000,
+          "kind": "song",
+          "album": { "id": "MPREb_RVp041kmqJ2", "name": "Unplugged (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "l9dXe063Zvw",
+          "title": "Layla (Live)",
+          "artists": [{ "id": "UCXmEE051j5RhUENn7saUF3g", "name": "Eric Clapton" }],
+          "durationMs": 330000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_RvJElgXyRND",
+            "name": "The Lady In The Balcony: Lockdown Sessions (Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VnuAKmEwXiA",
+          "title": "Tanha Dil",
+          "artists": [{ "id": "UCqefmgtPwFWMi1V1f-dJ9vQ", "name": "Shaan" }],
+          "durationMs": 292000,
+          "kind": "song",
+          "album": { "id": "MPREb_hcavYCmkKWL", "name": "Tanha Dil..." }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "atkVaKz9r5Y",
+          "title": "Closer to Fine",
+          "artists": [{ "id": "UCGGVoo_Eyw_flFc15L2iJUw", "name": "Indigo Girls" }],
+          "durationMs": 242000,
+          "kind": "song",
+          "album": { "id": "MPREb_bVmPLomTM2U", "name": "Indigo Girls (Expanded Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kseSoguuiCs",
+          "title": "Layla (Acoustic; Live at MTV Unplugged, Bray Film Studios, Windsor, England, UK, 1/16/1992; 1999 Remaster)",
+          "artists": [{ "id": "UCXmEE051j5RhUENn7saUF3g", "name": "Eric Clapton" }],
+          "durationMs": 266000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0_fZIhZh6LY",
+          "title": "Eric Clapton - Layla | Rehearsal for Unplugged 1992",
+          "artists": [{ "id": "UCRdNvKz_-2PkXToVDNFnf2g", "name": "Auvidicted" }],
+          "durationMs": 319000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lZNyrLeKYRo",
+          "title": "Eric Clapton - Layla (acoustic), live in Tokyo",
+          "artists": [{ "id": "UC8zyuioHXkAiliQ57vuj5HQ", "name": "Roumen Dontchev" }],
+          "durationMs": 280000,
+          "kind": "video"
+        }
+      ],
+      "expected": "4jBuEGglsHM"
+    },
+    {
+      "id": "dz75299638",
+      "tags": ["live"],
+      "target": {
+        "title": "Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA - January 1968)",
+        "artists": ["Johnny Cash"],
+        "album": "At Folsom Prison",
+        "durationMs": 162000,
+        "isrc": "USSM16801298"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "xkzzBCB27qk",
+          "title": "Veham",
+          "artists": [{ "id": "UC80mAJkTkhCBfYeF0lRov4g", "name": "Shehnaaz Kaur Gill" }],
+          "durationMs": 135000,
+          "kind": "song",
+          "album": { "id": "MPREb_37Kim4Q20GF", "name": "Veham" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jtiE5l_5VwY",
+          "title": "Verity (Minecraft Mod) Vs. Mussa - Batalha Com Games",
+          "artists": [{ "id": "UCLKEaa5SyBa6zy-dMTZiURA", "name": "MUSSA" }],
+          "durationMs": 172000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n3qQtSRmHxo",
+          "title": "Don't Stop 'Til You Get Enough",
+          "artists": [{ "id": "UCoIOOL7QKuBhQHVKL8y7BEQ", "name": "Michael Jackson" }],
+          "durationMs": 366000,
+          "kind": "song",
+          "album": { "id": "MPREb_W5qN7flBszY", "name": "Off the Wall" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "32jRn87z3ts",
+          "title": "You've Changed",
+          "artists": [{ "id": "UCyHB0BFvGwsLPBFXutnr7LQ", "name": "Keyshia Cole" }],
+          "durationMs": 257000,
+          "kind": "song",
+          "album": { "id": "MPREb_RToPocOBEXk", "name": "The Way It Is" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SQYo0wsYMnA",
+          "title": "Affection Addiction",
+          "artists": [
+            { "id": "UCvbQUaRk6XgJa694523Yw0A", "name": "VocaloKAT" },
+            { "name": "Aku P" }
+          ],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": { "id": "MPREb_kfZ6d6bmt1K", "name": "Affection Addiction" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "U9uk6NHK-AE",
+          "title": "Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA - January 1968)",
+          "artists": [{ "id": "UCiGs21G3KeE2tpbbMPzn9Qg", "name": "Johnny Cash" }],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_yQNZ6OsWYmn", "name": "At Folsom Prison" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "P9wD6DtyCZw",
+          "title": "Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA - January 1968)",
+          "artists": [{ "id": "UCiGs21G3KeE2tpbbMPzn9Qg", "name": "Johnny Cash" }],
+          "durationMs": 168000,
+          "kind": "song",
+          "album": { "id": "MPREb_mpUXTT48ffL", "name": "Train Super Hits / Hot Tracks" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "b3A4l-mmMhU",
+          "title": "Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA - January 1968)",
+          "artists": [{ "id": "UCiGs21G3KeE2tpbbMPzn9Qg", "name": "Johnny Cash" }],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_yXyLjFWHCkQ", "name": "The Essential Johnny Cash" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0_SJ2e9Dbc8",
+          "title": "Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968)",
+          "artists": [{ "id": "UCiGs21G3KeE2tpbbMPzn9Qg", "name": "Johnny Cash" }],
+          "durationMs": 157000,
+          "kind": "song",
+          "album": { "id": "MPREb_76FCCONdAb5", "name": "At Folsom Prison (Legacy Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FipYtoZfl7M",
+          "title": "The Wall (Live at Folsom State Prison, Folsom, CA - January 1968)",
+          "artists": [{ "id": "UCiGs21G3KeE2tpbbMPzn9Qg", "name": "Johnny Cash" }],
+          "durationMs": 115000,
+          "kind": "song",
+          "album": { "id": "MPREb_yQNZ6OsWYmn", "name": "At Folsom Prison" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wG0fS4DoGUc",
+          "title": "Johnny Cash - Folsom Prison Blues - Live at San Quentin (Good sound quality)",
+          "artists": [{ "id": "UC790afp8il7owKjG2y1cG3g", "name": "finlarg" }],
+          "durationMs": 190000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "B8Ws-iG0g5U",
+          "title": "Johnny Cash - Folsom Prison Blues - 1968",
+          "artists": [{ "id": "UCsyDXkeEb916u4SVdLD2SYQ", "name": "JustMyFavoriteMusic" }],
+          "durationMs": 192000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f5WAABLgBY4",
+          "title": "Johnny Cash - Folsom Prison Blues (Live at Folsom State Prison, Folsom, CA - January 1968) 432 Hz",
+          "artists": [{ "id": "UCMfr9wMrAb-PlQMcKLOBHng", "name": "SoundLab.𝟜𝕂" }],
+          "durationMs": 167000,
+          "kind": "video"
+        }
+      ],
+      "expected": "U9uk6NHK-AE",
+      "acceptable": ["b3A4l-mmMhU"]
+    },
+    {
+      "id": "dz1549153832",
+      "tags": ["live"],
+      "target": {
+        "title": "Wonderwall (Live at Knebworth, 10 August '96)",
+        "artists": ["Oasis"],
+        "album": "Oasis Knebworth 1996",
+        "durationMs": 245000,
+        "isrc": "GBQCP2100014"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "nbTAKkjnV_Q",
+          "title": "Set Tatuapé Conceito",
+          "artists": [
+            { "id": "UCGT7CQV3ZO3YGtCtLHNkT2Q", "name": "MC Marks" },
+            { "id": "UCtdRFJUGZ7wAIC0dyQhHlXQ", "name": "Difideliz" },
+            { "id": "UCy8mM-ay_amwlPoX2Vc6dBA", "name": "MC IG" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" }
+          ],
+          "durationMs": 423000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "P169hsXjYQs",
+          "title": "JUMP (Live)",
+          "artists": [{ "id": "UCkbbMCA40i18i7UdjayMPAg", "name": "BLACKPINK" }],
+          "durationMs": 188000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Euf6ZjZm6KE",
+          "title": "Kyun Rabba",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCrLyx_mZBvXD1Xt6UG7kYBg", "name": "Kumaar" }
+          ],
+          "durationMs": 293000,
+          "kind": "song",
+          "album": { "id": "MPREb_b0O7VWLMDtz", "name": "Kyun Rabba (Badla)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IaaSTr5Nx5M",
+          "title": "Wonderwall (Live at Knebworth, 10 August '96)",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_fSebzTzDix8",
+            "name": "Wonderwall (Live at Knebworth, 10 August '96)"
+          },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sYXujNlmdoQ",
+          "title": "Foragido da Fiel (Show do Meno K) (feat. DJ Japa NK, DU'L, MC Marks & Mc J9)",
+          "artists": [
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "id": "UCkTjtrL8umgzSwlafw6kRRg", "name": "MC GP" },
+            { "id": "UCz6XCeCW4ylz9ZXiMtyiTDA", "name": "DJ DAVI DOGDOG" }
+          ],
+          "durationMs": 540000,
+          "kind": "song",
+          "album": { "id": "MPREb_koWbVRifNNt", "name": "Foragido da Fiel (Show do Meno K)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CLWX8yBYfzI",
+          "title": "Columbia",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 378000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_VXk6OaxfNsY",
+            "name": "Definitely Maybe (Deluxe Edition Remastered)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uNu0I14gtP4",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCElAlW10HAkl9JbfpiGybaw", "name": "Calli Malpas" }],
+          "durationMs": 249000,
+          "kind": "song",
+          "album": { "id": "MPREb_j2BBJa7qSxV", "name": "Strictly Soft Rock" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BD4QhMeK6ek",
+          "title": "Acquiesce",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 268000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_OYY1I8cRqC8",
+            "name": "(What's The Story) Morning Glory? (Deluxe Remastered Edition)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Q8H4yTY4XtY",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCElAlW10HAkl9JbfpiGybaw", "name": "Calli Malpas" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_v0leBBSxbmY", "name": "The Devil's Radio" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ve1EbKsNCdw",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 247000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NqA70ik8Qms",
+          "title": "Oasis - Wonderwall (Sunday 11th August, 1996) 【Knebworth 1996】",
+          "artists": [{ "id": "UCQ2E2qcGXtmfmZ77yOEQz2Q", "name": "ミント【Oasis和訳】" }],
+          "durationMs": 262000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qS3ihMVi9PU",
+          "title": "OASIS - WONDERWALL (LIVE AT KNEBWORTH, FIRST NIGHT) 10/08/96",
+          "artists": [{ "id": "UCG2ju5rRT5OcAcPwIdXa4Cg", "name": "Maxi Gonzalez OASIS ♪" }],
+          "durationMs": 243000,
+          "kind": "video"
+        }
+      ],
+      "expected": "IaaSTr5Nx5M",
+      "acceptable": ["qS3ihMVi9PU"]
+    },
+    {
+      "id": "dz599314362",
+      "tags": ["live"],
+      "target": {
+        "title": "Fix You (Live in Buenos Aires)",
+        "artists": ["Coldplay"],
+        "album": "Live in Buenos Aires",
+        "durationMs": 327000,
+        "isrc": "GBAYE1800792"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "QrKmPd-Ai_U",
+          "title": "Campo Minado (feat. Bren Oficial, KennedyBeatz, LB ÚNICO & Mainstreet)",
+          "artists": [
+            { "id": "UCkhGNpwpD2nscSRrtvnzWjA", "name": "Chefin" },
+            { "id": "UCKsZ-oTjErojzCeznPykGig", "name": "Raflow" },
+            { "id": "UCPmMQXylomz3uiNK7AtA7tw", "name": "Racovi Oficial" }
+          ],
+          "durationMs": 191000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IMvQDXNi3M4",
+          "title": "Fix You (Live in Buenos Aires)",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 328000,
+          "kind": "song",
+          "album": { "id": "MPREb_oEgLoNQZxXq", "name": "Fix You (Live in Buenos Aires)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nNHVTuST8eA",
+          "title": "Cuida do Pet (feat. Mc Negão Original, DU'L & Dj Aladin GDB)",
+          "artists": [
+            { "id": "UCuq0YXAw6uyBTzZ304xC7jg", "name": "Oldilla" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 460000,
+          "kind": "song",
+          "album": { "id": "MPREb_2z3Ci0accGq", "name": "Cuida do Pet" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2tDL-7w3owY",
+          "title": "Gauchinha (feat. MC LUUKY)",
+          "artists": [
+            { "id": "UC_O348PVKZ9rx_O5qRWgVmQ", "name": "DJ Japa NK" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "name": "Mc Brinquedo" }
+          ],
+          "durationMs": 274000,
+          "kind": "song",
+          "album": { "id": "MPREb_r0YzolZinek", "name": "Beat Que Te Deixa Alerta" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "liXP_7KU8nQ",
+          "title": "Vilões Apaixonados (feat. Rei Bxd)",
+          "artists": [
+            { "id": "UC370gUdOjd9jTbls4OChlnw", "name": "BAIXADA" },
+            { "id": "UC_4EeVTVGArzLhd4zgcobWw", "name": "GB Trem" },
+            { "id": "UCu6Ft2iMbRRbfE8HONhIhJQ", "name": "Js da Torre" },
+            { "id": "UCyaOjkNAgT7aNBUmTWbjsaA", "name": "Lyhen" }
+          ],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_5Amq1E8cYPZ", "name": "Gangster Original" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0Ib6YVDzAWY",
+          "title": "Clocks (Live in Sydney)",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 333000,
+          "kind": "song",
+          "album": { "id": "MPREb_KiWyoKjjV80", "name": "Live 2003" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8op6kXTW-xI",
+          "title": "Magic (Live at the Enmore Theatre, Sydney)",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 293000,
+          "kind": "song",
+          "album": { "id": "MPREb_rHk4surmnfK", "name": "Ghost Stories Live 2014" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oMbmHru09Bw",
+          "title": "In My Place (Live in Sydney)",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 254000,
+          "kind": "song",
+          "album": { "id": "MPREb_KiWyoKjjV80", "name": "Live 2003" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wJLolhmDmq4",
+          "title": "You Only Live Twice (Live from Norway)",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 247000,
+          "kind": "song",
+          "album": { "id": "MPREb_1MM28RYBlGW", "name": "Don't Panic" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "AEp08vVYreg",
+          "title": "Fix You",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 306000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "31wNbIcIcF4",
+          "title": "Coldplay - Fix you [4K] - Live In Buenos Aires, Argentina (01/11/2022)",
+          "artists": [{ "id": "UC5LeHFk7o4vRudidZZCCt9w", "name": "Agustín Miranda" }],
+          "durationMs": 319000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "94qB5IUV1lg",
+          "title": "Coldplay - Fix You - Argentina Buenos Aires - Estadio River Plate - 7/11/2022",
+          "artists": [{ "id": "UCRauUNu9d1h3VYLtZwvcP4w", "name": "MHayes" }],
+          "durationMs": 303000,
+          "kind": "video"
+        }
+      ],
+      "expected": "IMvQDXNi3M4"
+    },
+    {
+      "id": "dz3134389161",
+      "tags": ["live"],
+      "target": {
+        "title": "Thinking out Loud (Live)",
+        "artists": ["Ed Sheeran"],
+        "album": "+-=÷× (Tour Collection: Live)",
+        "durationMs": 320000,
+        "isrc": "GBAHS2400712"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "hNdQhTpBoxw",
+          "title": "Shiv Vivah",
+          "artists": [{ "id": "UCtX3TEtiH0lPU5W7rFLSX7g", "name": "Surinder Kohli" }],
+          "durationMs": 4199000,
+          "kind": "song",
+          "album": { "id": "MPREb_4RwBiLk0ALQ", "name": "Shiv Vivah" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4VfaPUg2xyQ",
+          "title": "NUNCA ME SENTI ASSIM (HIGH)",
+          "artists": [{ "id": "UC2TbtQCnjBQd_i6sARx5PdQ", "name": "gxba" }],
+          "durationMs": 177000,
+          "kind": "song",
+          "album": { "id": "MPREb_CFTEbW5uSVM", "name": "G.X.B.A." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NBEbsIDfw-A",
+          "title": "Thinking out Loud (Live)",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 321000,
+          "kind": "song",
+          "album": { "id": "MPREb_hKYmFYG270h", "name": "+-=÷× (Tour Collection: Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f5vmmUibsYI",
+          "title": "Revelation 19: 1 (feat. Naomi Raine & Mav City Gospel Choir)",
+          "artists": [{ "id": "UCcQaSpIMPptu9RLgqIbviqw", "name": "Maverick City Music" }],
+          "durationMs": 402000,
+          "kind": "song",
+          "album": { "id": "MPREb_zHE2ONzreop", "name": "A Very Maverick Christmas" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8QiEMQzoTCM",
+          "title": "SONHOS.",
+          "artists": [{ "id": "UCeeu3Tcpu7jr7wmB2vT7c6g", "name": "gxba." }],
+          "durationMs": 136000,
+          "kind": "song",
+          "album": { "id": "MPREb_ktnVrwJjLJz", "name": "VAI SER BOM, MAS DIFERENTE." },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fdz_cabS9BU",
+          "title": "Thinking out Loud",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 282000,
+          "kind": "song",
+          "album": { "id": "MPREb_A4r9EfLZzYN", "name": "x (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sZfWPyN60H0",
+          "title": "Thinking out Loud (Acoustic)",
+          "artists": [{ "id": "UC-4Aq0q22WvpVc5PA2DkJJA", "name": "Jake Coco" }],
+          "durationMs": 277000,
+          "kind": "song",
+          "album": { "id": "MPREb_kpG4rgUD4Bn", "name": "Odds n' ends" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ajN3juFOFBI",
+          "title": "Eyes Closed (Live)",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 253000,
+          "kind": "song",
+          "album": { "id": "MPREb_hKYmFYG270h", "name": "+-=÷× (Tour Collection: Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aDwB63KPbhA",
+          "title": "Thinking Out Loud (Acoustic Version) [Ed Sheeran Cover]",
+          "artists": [
+            { "id": "UCfWaTDdMOspxlmlqWLUg-hQ", "name": "Relajacion y Guitarra Acustica" }
+          ],
+          "durationMs": 257000,
+          "kind": "song",
+          "album": { "id": "MPREb_lZ4P9EU2BOt", "name": "Acoustified Hits, Vol. 7" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f6Cswdm601A",
+          "title": "Thinking out Loud (Acoustic)",
+          "artists": [{ "id": "UClmXPfaYhXOYsNn_QUyheWQ", "name": "Ed Sheeran" }],
+          "durationMs": 266000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FEPXpYWlnpc",
+          "title": "John Mayer, Ed Sheeran - Thinking Out Loud - 2019 - Live in Tokyo (Night 1)",
+          "artists": [{ "id": "UCjXd5YXoBUTRAHzTXs20MpQ", "name": "Ichhit Joshi" }],
+          "durationMs": 311000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "scl0LNnoQR4",
+          "title": "Ed Sheeran - ‘Thinking Out Loud’ - (Live At Capital’s Jingle Bell Ball 2017)",
+          "artists": [{ "id": "UCZzwjZPc6R_PbnDgFVMwlvQ", "name": "Capital" }],
+          "durationMs": 294000,
+          "kind": "video"
+        }
+      ],
+      "expected": "NBEbsIDfw-A"
+    },
+    {
+      "id": "dz2114668",
+      "tags": ["live"],
+      "target": {
+        "title": "Nothing Else Matters (Live)",
+        "artists": ["Metallica"],
+        "album": "S&M",
+        "durationMs": 407000,
+        "isrc": "GBAMC9900015"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "dGw3w_njQ4g",
+          "title": "I've Been Thinking About You (Video)",
+          "artists": [{ "id": "UChOKwXM-Ko9UXiI1Y0f-WSg", "name": "Londonbeat" }],
+          "durationMs": 228000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hNdQhTpBoxw",
+          "title": "Shiv Vivah",
+          "artists": [{ "id": "UCtX3TEtiH0lPU5W7rFLSX7g", "name": "Surinder Kohli" }],
+          "durationMs": 4199000,
+          "kind": "song",
+          "album": { "id": "MPREb_4RwBiLk0ALQ", "name": "Shiv Vivah" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wWk-uDrGxL0",
+          "title": "Black Betty",
+          "artists": [{ "id": "UC8zDT-8z9SDZQaaZ_AWcSKw", "name": "Ram Jam" }],
+          "durationMs": 239000,
+          "kind": "song",
+          "album": { "id": "MPREb_9JVJklF0EEZ", "name": "Ram Jam" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RqYEQGikLHE",
+          "title": "Let It Be (1969 Glyn Johns Mix)",
+          "artists": [{ "id": "UC2XdaAVUannpujzv32jcouQ", "name": "The Beatles" }],
+          "durationMs": 250000,
+          "kind": "song",
+          "album": { "id": "MPREb_zBKX8qwlKte", "name": "Let It Be (Super Deluxe)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Omnpu8mzX4c",
+          "title": "Give Me the Night",
+          "artists": [{ "id": "UC16DzwxorG8xZCoaqzaUQSQ", "name": "George Benson" }],
+          "durationMs": 302000,
+          "kind": "song",
+          "album": { "id": "MPREb_ogfys6Wto3D", "name": "Give Me the Night" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wpgUKasd_44",
+          "title": "Nothing Else Matters (Live with the SFSO)",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 408000,
+          "kind": "song",
+          "album": { "id": "MPREb_b3SaGrEbDp6", "name": "S&M" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "t5uHSh8Oni4",
+          "title": "Nothing Else Matters (Live)",
+          "artists": [{ "id": "UCehIjqKQASQ50ovnEcm4XBw", "name": "Metallica" }],
+          "durationMs": 520000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_uJ7YRNL2gvy",
+            "name": "In Concert (Metallica - Woodstock '94' Collection)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "B_HSa1dEL9s",
+          "title": "For Whom The Bell Tolls",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 310000,
+          "kind": "song",
+          "album": { "id": "MPREb_vbNohrhu6ae", "name": "Ride The Lightning" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "16xVISsyRwM",
+          "title": "Nothing Else Matters (Live)",
+          "artists": [{ "id": "UCk1OEONks9yIAYsHSHEMQEw", "name": "MOZART HEROES" }],
+          "durationMs": 339000,
+          "kind": "song",
+          "album": { "id": "MPREb_ems2F8pEBwb", "name": "Unplugged Sessions No1 (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iePFktYkVGU",
+          "title": "Nothing Else Matters (Live)",
+          "artists": [
+            { "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" },
+            { "id": "UCxleVYUZPyrp_QheZRJnzCQ", "name": "San Francisco Symphony" }
+          ],
+          "durationMs": 400000,
+          "kind": "song",
+          "album": { "id": "MPREb_2wcYUPf47GB", "name": "Nothing Else Matters (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Lli99OmkPwM",
+          "title": "Metallica - Nothing Else Matters 2007 Live Video Full HD",
+          "artists": [{ "id": "UCYMEOGcvav3gCgImK2J07CQ", "name": "NEA ZIXNH" }],
+          "durationMs": 389000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WIi6Upq5p58",
+          "title": "Nothing Else Matters (Live)",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 417000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3yQ2K6yBH5U",
+          "title": "Metallica -/ Nothing Else Matters [Live Nimes 2009] 1080p HD(37,1080p)/HQ",
+          "artists": [{ "id": "UCm2VBz7HUTYSvyshjto9CPA", "name": "fabcor95" }],
+          "durationMs": 469000,
+          "kind": "video"
+        }
+      ],
+      "expected": "wpgUKasd_44"
+    },
+    {
+      "id": "dz4175528222",
+      "tags": ["live"],
+      "target": {
+        "title": "Numb - Unshatter Film Soundtrack (Live in São Paulo)",
+        "artists": ["Linkin Park"],
+        "album": "Unshatter Film Soundtrack (Live in São Paulo)",
+        "durationMs": 203000,
+        "isrc": "USWB12601067"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "nbTAKkjnV_Q",
+          "title": "Set Tatuapé Conceito",
+          "artists": [
+            { "id": "UCGT7CQV3ZO3YGtCtLHNkT2Q", "name": "MC Marks" },
+            { "id": "UCtdRFJUGZ7wAIC0dyQhHlXQ", "name": "Difideliz" },
+            { "id": "UCy8mM-ay_amwlPoX2Vc6dBA", "name": "MC IG" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" }
+          ],
+          "durationMs": 423000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rxOR7IuYZNA",
+          "title": "Errei De Novo (feat. MC GP & MC Ryan SP)",
+          "artists": [
+            { "id": "UCw0C6r4tnLwy1GNzcLxBrWQ", "name": "DJ BOY" },
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UC4pGi_gzx-ZlR1VVhFSrG8w", "name": "Mc Kako" },
+            { "id": "UCEJrzcV4RkXIpzKUhTYX-Sg", "name": "MC Don Juan" }
+          ],
+          "durationMs": 340000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lRfP50UpfJ0",
+          "title": "Diário de um Cafajeste (feat. MC Tuto & MC Negão Original)",
+          "artists": [
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "DJ OREIA" },
+            { "id": "UC8KRgfQSHjW40E0Y3DUKvYA", "name": "MC Lele JP" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" }
+          ],
+          "durationMs": 358000,
+          "kind": "song",
+          "album": { "id": "MPREb_pU7Mut7H0Iw", "name": "Diário de um Cafajeste" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6qI-va1F5ck",
+          "title": "Dreamers (Music from the FIFA World Cup Qatar 2022 Official Soundtrack) (feat. FIFA Sound)",
+          "artists": [{ "id": "UC-pOuHFcndLpyfWSPVqXt_A", "name": "Jung Kook" }],
+          "durationMs": 202000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_HdxjEfDDf8x",
+            "name": "Dreamers (Music from the FIFA World Cup Qatar 2022 Official Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "70aK4grhTMQ",
+          "title": "Arhbo [Music from the FIFA World Cup Qatar 2022 Official Soundtrack]",
+          "artists": [
+            { "id": "UCKEFjh4JL-OyMI8z3h5Coaw", "name": "Ozuna" },
+            { "id": "UC65xtqPjYFI3VS21ULLaJOg", "name": "FIFA Sound" },
+            { "id": "UCanUjmTDohFr8OMpfk5xWBQ", "name": "GIMS" },
+            { "id": "UCx67LAB_it2iESN6w1xUwIA", "name": "RedOne" }
+          ],
+          "durationMs": 220000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_QSvjSF0PQYF",
+            "name": "Arhbo [Music from the FIFA World Cup Qatar 2022 Official Soundtrack]"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nrWRQLZE-XU",
+          "title": "Numb - Unshatter Film Soundtrack (Live in São Paulo)",
+          "artists": [{ "id": "UCxgN32UVVztKAQd2HkXzBtw", "name": "Linkin Park" }],
+          "durationMs": 204000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_wEEmZQjogFh",
+            "name": "Unshatter Film Soundtrack (Live in São Paulo)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IpI9w0W7Nro",
+          "title": "Waiting For the End - Unshatter Film Soundtrack (Live in São Paulo)",
+          "artists": [{ "id": "UCxgN32UVVztKAQd2HkXzBtw", "name": "Linkin Park" }],
+          "durationMs": 250000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_wEEmZQjogFh",
+            "name": "Unshatter Film Soundtrack (Live in São Paulo)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1QJ119dIuyQ",
+          "title": "Somewhere I Belong - Unshatter Film Soundtrack (Live in São Paulo)",
+          "artists": [{ "id": "UCxgN32UVVztKAQd2HkXzBtw", "name": "Linkin Park" }],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_Omta7iLJ23u",
+            "name": "Somewhere I Belong - Unshatter Film Soundtrack (Live in São Paulo)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E8ZuH4s6LZM",
+          "title": "The Catalyst - Unshatter Film Soundtrack (Live in São Paulo)",
+          "artists": [{ "id": "UCxgN32UVVztKAQd2HkXzBtw", "name": "Linkin Park" }],
+          "durationMs": 301000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_wEEmZQjogFh",
+            "name": "Unshatter Film Soundtrack (Live in São Paulo)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9D8PcMPGT0E",
+          "title": "In the End - Unshatter Film Soundtrack (Live in São Paulo)",
+          "artists": [{ "id": "UCxgN32UVVztKAQd2HkXzBtw", "name": "Linkin Park" }],
+          "durationMs": 223000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_wEEmZQjogFh",
+            "name": "Unshatter Film Soundtrack (Live in São Paulo)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "voFPxeKzS2c",
+          "title": "Linkin Park From Zero World Tour Live in São Paulo",
+          "artists": [{ "id": "UCA4dNQioLobflTODawliI9g", "name": "Upscaling Videos" }],
+          "durationMs": 7526000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "wI4MJbdejsk",
+          "title": "Linkin Park - Numb (Live in Saõ Paulo) Unshatter Soundtrack",
+          "artists": [{ "id": "UCZNEGsRm6NINRQhkDxa8nJw", "name": "Linkin Soldier" }],
+          "durationMs": 196000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "a-ZQIFzGM6Y",
+          "title": "LINKIN PARK - Rock in Rio 2026 (Full Concert) 21/06/2026",
+          "artists": [{ "id": "UCE2QOAumU8AegspR0jbt0uA", "name": "Crazy515" }],
+          "durationMs": 5887000,
+          "kind": "video"
+        }
+      ],
+      "expected": "nrWRQLZE-XU"
+    },
+    {
+      "id": "dz530300621",
+      "tags": ["live"],
+      "target": {
+        "title": "No Woman, No Cry (Live At The Lyceum, London/1975)",
+        "artists": ["Bob Marley & The Wailers"],
+        "album": "Legend - The Best Of Bob Marley And The Wailers",
+        "durationMs": 428000,
+        "isrc": "USIR17590002"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "uAsnpDIhQX4",
+          "title": "Resham Ka Rumal",
+          "artists": [{ "id": "UCa40eltV17hsFahFPMHFNFg", "name": "Shruti Rane" }],
+          "durationMs": 180000,
+          "kind": "song",
+          "album": { "id": "MPREb_HbiYKSs03oz", "name": "Resham Ka Rumal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xkzzBCB27qk",
+          "title": "Veham",
+          "artists": [{ "id": "UC80mAJkTkhCBfYeF0lRov4g", "name": "Shehnaaz Kaur Gill" }],
+          "durationMs": 135000,
+          "kind": "song",
+          "album": { "id": "MPREb_37Kim4Q20GF", "name": "Veham" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hTWKbfoikeg",
+          "title": "Smells Like Teen Spirit",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 279000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "L-iepu3EtyE",
+          "title": "Aerials",
+          "artists": [{ "id": "UCDJftX2zx_UT_QSnBGIF96w", "name": "System Of A Down" }],
+          "durationMs": 244000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4xq5QzNG-m8",
+          "title": "Dying To Love",
+          "artists": [{ "id": "UCSvdCVniqK4gto1-Kg04Dmg", "name": "Bad Omens" }],
+          "durationMs": 273000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jJzJewlOfVs",
+          "title": "No Woman, No Cry (Live At The Lyceum, London/1975)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 428000,
+          "kind": "song",
+          "album": { "id": "MPREb_RFyrCCdduvo", "name": "Live!" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ACClpTp-8cE",
+          "title": "No Woman, No Cry (Live At The Lyceum, London/1975)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 432000,
+          "kind": "song",
+          "album": { "id": "MPREb_XpUpQApdqV7", "name": "Africa Unite EP" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OEpqsmIS0nE",
+          "title": "No Woman, No Cry (Live At The Lyceum, London/July 18,1975)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 427000,
+          "kind": "song",
+          "album": { "id": "MPREb_GlaogDMBHxE", "name": "Live! (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "z9IOohpDAV4",
+          "title": "No Woman, No Cry (Live At The Rainbow Theatre, London / 1977)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 420000,
+          "kind": "song",
+          "album": { "id": "MPREb_FLEW2nNwnaw", "name": "Live At The Rainbow, 4th June 1977" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bqAUYXwai3A",
+          "title": "Kinky Reggae (Live At The Lyceum, London/1975)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 456000,
+          "kind": "song",
+          "album": { "id": "MPREb_RFyrCCdduvo", "name": "Live!" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "d0g28ST1lms",
+          "title": "No Woman, No Cry (Live At The Lyceum, London 1975) - Bob Marley & The Wailers",
+          "artists": [{ "id": "UCAaOZYEmuRX0T8aU17Emk8A", "name": "Hugh Queen" }],
+          "durationMs": 431000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mZ6VezKMoRY",
+          "title": "No Woman, No Cry (Live At The Rainbow 4th June 1977)",
+          "artists": [{ "id": "UCBfv87kvVXyNi88URZ1zvCA", "name": "Bob Marley & The Wailers" }],
+          "durationMs": 414000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "keQYOaaZVH8",
+          "title": "Bob Marley and the Wailers - No Woman No Cry (Live at Lyceum) (1975)",
+          "artists": [{ "id": "UCJqy8JC7jYpB_dVSUqqGfVA", "name": "pawlikkwrk" }],
+          "durationMs": 355000,
+          "kind": "video"
+        }
+      ],
+      "expected": "jJzJewlOfVs",
+      "acceptable": ["ACClpTp-8cE", "OEpqsmIS0nE"]
+    },
+    {
+      "id": "dz1120498732",
+      "tags": ["live"],
+      "target": {
+        "title": "Do I Wanna Know? (Live)",
+        "artists": ["Arctic Monkeys"],
+        "album": "Live at the Royal Albert Hall",
+        "durationMs": 281000,
+        "isrc": "GBCEL2000424"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "ISZdk51ZZFs",
+          "title": "Do I Wanna Know? (Live)",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 282000,
+          "kind": "song",
+          "album": { "id": "MPREb_7GIWODzbstT", "name": "Live at the Royal Albert Hall" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kzu8uErTAd0",
+          "title": "Bem-Vinda ao Submundo",
+          "artists": [
+            { "id": "UCK4K4a7qv0Bk_Qyl2h7C08g", "name": "GP DA ZL" },
+            { "id": "UCV3GEO5s_Mfq_i75SyucHjg", "name": "MC ZL" }
+          ],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_TlKIfyAAucd", "name": "ZL on Air Vol.1" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nNHVTuST8eA",
+          "title": "Cuida do Pet (feat. Mc Negão Original, DU'L & Dj Aladin GDB)",
+          "artists": [
+            { "id": "UCuq0YXAw6uyBTzZ304xC7jg", "name": "Oldilla" },
+            { "id": "UCFmtghpR_QCYd3tWAzWhOZQ", "name": "Mc Iguinho Ct" },
+            { "id": "UCpGZ93aYxJH3hxIpe00Yu4A", "name": "MC Willian" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 460000,
+          "kind": "song",
+          "album": { "id": "MPREb_2z3Ci0accGq", "name": "Cuida do Pet" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mAH9HHr2EN0",
+          "title": "Corporação Cápsula (feat. Xamã)",
+          "artists": [
+            { "id": "UCS8fsyxOeR3-cGcgFNlPEXA", "name": "Major RD" },
+            { "id": "UCcylMiEs-Cnwatx81HTMm_A", "name": "Bagua Records" },
+            { "id": "UCflJYNM9XJh5tTiJ04atkGg", "name": "Neo Beats" }
+          ],
+          "durationMs": 132000,
+          "kind": "song",
+          "album": { "id": "MPREb_vQPPePXMCSc", "name": "2%" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bzXLhj9TUK4",
+          "title": "Naquele Local (feat. MATHINVOKER & MC Ryan SP)",
+          "artists": [
+            { "id": "UCkTjtrL8umgzSwlafw6kRRg", "name": "MC GP" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UClB78Di-BJgq8UeeNZpJZhQ", "name": "DU'L" },
+            { "id": "UCAkUdG6M3gCi0SC87c0lU4g", "name": "Aaron Modesto" }
+          ],
+          "durationMs": 361000,
+          "kind": "song",
+          "album": { "id": "MPREb_VCGn58VEoKl", "name": "Naquele Local" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "P57m2jDb4bM",
+          "title": "I Bet You Look Good On The Dancefloor (Live)",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 171000,
+          "kind": "song",
+          "album": { "id": "MPREb_gB1EhOuXJzb", "name": "iTunes Festival: London 2011" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bIJMtYo-KqA",
+          "title": "Anyways",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 222000,
+          "kind": "song",
+          "album": { "id": "MPREb_WnmQkMVeSwc", "name": "Tranquility Base Hotel & Casino" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pqrUQrAcfo4",
+          "title": "Do I Wanna Know?",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 273000,
+          "kind": "song",
+          "album": { "id": "MPREb_m7saomf2NFN", "name": "AM" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yJkts8ud6uA",
+          "title": "Too Much To Ask",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 184000,
+          "kind": "song",
+          "album": { "id": "MPREb_FnkqEI8ku45", "name": "Fluorescent Adolescent" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1tWFk8ojF4M",
+          "title": "Arctic Monkeys - Do I Wanna Know?  (Live)",
+          "artists": [{ "id": "UC8Yu1_yfN5qPh601Y4btsYw", "name": "Arctic Monkeys" }],
+          "durationMs": 264000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JYO1qEnNSkI",
+          "title": "Arctic Monkeys - Do I Wanna Know (live) (Austin City Limits 2013)",
+          "artists": [{ "id": "UC0VBW2131RqsKCcAwSvNiZg", "name": "Aykut Tosun" }],
+          "durationMs": 265000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9g8z5D22dNc",
+          "title": "Arctic Monkeys - Do I Wanna Know? (Live in Osaka, Japan)",
+          "artists": [{ "id": "UC7IGDAukKzjNEZxb5d9L1uw", "name": "Lila" }],
+          "durationMs": 291000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ISZdk51ZZFs"
+    },
+    {
+      "id": "dz511061402",
+      "tags": ["live"],
+      "target": {
+        "title": "Mr. Brightside (Live From The Royal Albert Hall / 2009)",
+        "artists": ["The Killers"],
+        "album": "Live From The Royal Albert Hall",
+        "durationMs": 233000,
+        "isrc": "USUM70997811"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "0q4944t7NFM",
+          "title": "Mr. Brightside (Live From The Royal Albert Hall / 2009)",
+          "artists": [{ "id": "UCneQ7UWyu9USLDgMya6T7IA", "name": "The Killers" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_8hFvCzpmcev", "name": "Clásicas En Vivo" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ghxa0VRwO5Q",
+          "title": "Mr. Brightside (Live From The Royal Albert Hall / 2009)",
+          "artists": [{ "id": "UCneQ7UWyu9USLDgMya6T7IA", "name": "The Killers" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_LtFtnF7Fz0x", "name": "Live From The Royal Albert Hall" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vBGYtuA1t18",
+          "title": "Battle! Ultra Necrozma (From \"Pokémon Ultra Sun & Ultra Moon\")",
+          "artists": [{ "id": "UC7Z9E24F2HWiz4EJPHz_XSA", "name": "The Zame" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_m6lxJqoLmSD", "name": "Battle! Pokémon Battle Themes (Vol. 8)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jbS96yILM10",
+          "title": "Ultra Necrozma (From \"Pokémon UltraSun and Pokémon UltraMoon\")",
+          "artists": [{ "id": "UC9HloEiB2OWIwPRacmOtRQw", "name": "GaMetal" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_2BWbYEJuF9a", "name": "VIII" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xagvv6R7WVM",
+          "title": "Bling (Confession Of A King)",
+          "artists": [{ "id": "UCneQ7UWyu9USLDgMya6T7IA", "name": "The Killers" }],
+          "durationMs": 249000,
+          "kind": "song",
+          "album": { "id": "MPREb_OH3fhSX4A1k", "name": "Sam's Town" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "i2T5DFKz1vg",
+          "title": "I Can't Stay",
+          "artists": [{ "id": "UCneQ7UWyu9USLDgMya6T7IA", "name": "The Killers" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_mWl38vuLZ0B", "name": "Day & Age (Bonus Tracks)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "p4PXJ7FcPc8",
+          "title": "The Earth and the Air",
+          "artists": [{ "id": "UC4BWO7Sl7sfZZG17H8p7ytw", "name": "Thera" }],
+          "durationMs": 293000,
+          "kind": "song",
+          "album": { "id": "MPREb_VGqN7ItyY51", "name": "If This Is The End" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xSUoqHrqXFA",
+          "title": "The Killers - \"Mr. Brightside\" Live From The Royal Albert Hall 2009",
+          "artists": [{ "id": "UCDYTeLKaDKJkNjDu2OYkqpw", "name": "Walter Tan" }],
+          "durationMs": 373000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "AE9hGCYEDvs",
+          "title": "The Killers   \"Mr  Brightside\" Live From The Royal Albert Hall 2009",
+          "artists": [{ "id": "UCnIuST0DgVkRXTEv8Fqi9gg", "name": "Evi1ways" }],
+          "durationMs": 271000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qTVOvMQFlxQ",
+          "title": "The Killers - Mr Brightside (Royal Albert Hall)",
+          "artists": [{ "id": "UCneQ7UWyu9USLDgMya6T7IA", "name": "The Killers" }],
+          "durationMs": 234000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ghxa0VRwO5Q",
+      "acceptable": ["0q4944t7NFM", "qTVOvMQFlxQ"]
+    },
+    {
+      "id": "dz2156629",
+      "tags": ["live"],
+      "target": {
+        "title": "Sultans Of Swing (Live At Hammersmith Odeon, London/1983)",
+        "artists": ["Dire Straits"],
+        "album": "Alchemy: Dire Straits Live",
+        "durationMs": 654000,
+        "isrc": "GBF088400787"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "_6DWKHLwOSA",
+          "title": "Sultans Of Swing (Live At Hammersmith Odeon, London/1983)",
+          "artists": [{ "id": "UCA37MBUzQgLbUHoUQgl-p0g", "name": "Dire Straits" }],
+          "durationMs": 655000,
+          "kind": "song",
+          "album": { "id": "MPREb_FbtfVuHj06Z", "name": "Alchemy: Dire Straits Live" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dWrCCpglq4c",
+          "title": "bassroll(nowayhome )",
+          "artists": [{ "id": "UChok5W3te9H3su7beDyJQJg", "name": "gbf" }],
+          "durationMs": 271000,
+          "kind": "song",
+          "album": { "id": "MPREb_f5UlnjnpXbr", "name": "bassroll(nowayhome )" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "io72-iJVFUk",
+          "title": "simplemindedpeople",
+          "artists": [{ "id": "UChok5W3te9H3su7beDyJQJg", "name": "gbf" }],
+          "durationMs": 206000,
+          "kind": "song",
+          "album": { "id": "MPREb_LJHHO2MYgFr", "name": "simplemindedpeople" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OvtntnxiNJU",
+          "title": "deppressed",
+          "artists": [{ "id": "UChok5W3te9H3su7beDyJQJg", "name": "gbf" }],
+          "durationMs": 198000,
+          "kind": "song",
+          "album": { "id": "MPREb_CjTAs5s1OmJ", "name": "deppressed" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lAqA-rjBN0Y",
+          "title": "realrecognizereal (feat. gunna da road runner)",
+          "artists": [{ "id": "UChok5W3te9H3su7beDyJQJg", "name": "gbf" }],
+          "durationMs": 203000,
+          "kind": "song",
+          "album": { "id": "MPREb_fpouIDjnZ7R", "name": "realrecognizereal" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "u2bbE8XTH9s",
+          "title": "Twisting by the Pool",
+          "artists": [{ "id": "UC8a708ePxuhAAGMJ8P95H-Q", "name": "Sultans of Swing" }],
+          "durationMs": 214000,
+          "kind": "song",
+          "album": { "id": "MPREb_hzdYZkfD7Rj", "name": "The Music of Dire Straits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "i_MCFhY7YMo",
+          "title": "Tunnel of Love",
+          "artists": [{ "id": "UC8a708ePxuhAAGMJ8P95H-Q", "name": "Sultans of Swing" }],
+          "durationMs": 482000,
+          "kind": "song",
+          "album": { "id": "MPREb_hzdYZkfD7Rj", "name": "The Music of Dire Straits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Daq1NDUZ4dg",
+          "title": "Sultans Of Swing (Live At Hammersmith Odeon, London / 1983 / Remastered 2023)",
+          "artists": [{ "id": "UCA37MBUzQgLbUHoUQgl-p0g", "name": "Dire Straits" }],
+          "durationMs": 655000,
+          "kind": "song",
+          "album": { "id": "MPREb_oxImwxVlp2c", "name": "Live 1978 - 1992" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qmVGPWSDauA",
+          "title": "Lions (Live At The BBC)",
+          "artists": [{ "id": "UCA37MBUzQgLbUHoUQgl-p0g", "name": "Dire Straits" }],
+          "durationMs": 327000,
+          "kind": "song",
+          "album": { "id": "MPREb_MyHD1gJizdf", "name": "Live At The BBC" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8Pa9x9fZBtY",
+          "title": "Sultans Of Swing (Alchemy Live)",
+          "artists": [{ "id": "UCA37MBUzQgLbUHoUQgl-p0g", "name": "Dire Straits" }],
+          "durationMs": 647000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yTcsgxU9jsA",
+          "title": "Mark Knopfler - Sultans Of Swing (A Night In London 1996)",
+          "artists": [{ "id": "UCMRlJWmG6i7LP3TMSGpZVfw", "name": "Mark Knopfler" }],
+          "durationMs": 644000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7G6Khk00q78",
+          "title": "Dire Straits - Sultans of Swing (Part 1) (Alchemy Live @ Hammersmith Odeon, 1983) HD",
+          "artists": [{ "id": "UC76uuT3mVKatjZGD7W3vEcw", "name": "SingleHandedKnopfler" }],
+          "durationMs": 334000,
+          "kind": "video"
+        }
+      ],
+      "expected": "_6DWKHLwOSA",
+      "acceptable": ["Daq1NDUZ4dg"]
+    },
+    {
+      "id": "dz677249",
+      "tags": ["live"],
+      "target": {
+        "title": "Landslide (Live 1977)",
+        "artists": ["Fleetwood Mac"],
+        "album": "Landslide",
+        "durationMs": 237000,
+        "isrc": "USRE19700674"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "itk1IvhZsdY",
+          "title": "Chandni Raat",
+          "artists": [
+            { "id": "UCuM1UZGACG0A8yGFUIV2CeA", "name": "Harnoor" },
+            { "id": "UCEVl-nhguji2Jr6wayuK8vQ", "name": "Mxrci" }
+          ],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_kwI5L2QGBtB", "name": "Chandni Raat" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WxnxkVu_OKs",
+          "title": "Rush E (Hard)｜Cover by Dreaming Piano",
+          "artists": [{ "id": "UCwj-IGZKD33CwE0HZqN1hew", "name": "Dreaming Piano" }],
+          "durationMs": 87000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dshVEZwWLvc",
+          "title": "Landslide (Live 1977)",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "Fleetwood Mac" }],
+          "durationMs": 238000,
+          "kind": "song",
+          "album": { "id": "MPREb_euaIGspl1L1", "name": "Landslide" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "iKejQrGq04w",
+          "title": "Unwritten",
+          "artists": [{ "id": "UCYDsQPS-uLOz3DPhNOvkMQA", "name": "Natasha Bedingfield" }],
+          "durationMs": 260000,
+          "kind": "song",
+          "album": { "id": "MPREb_HyKXK6aeAlJ", "name": "Unwritten" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WWFpVPttS60",
+          "title": "Landslide (Live at the Fabulous Forum, Inglewood, CA, 08/29/77)",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "Fleetwood Mac" }],
+          "durationMs": 258000,
+          "kind": "song",
+          "album": { "id": "MPREb_OWT3CzGkUeU", "name": "Rumours Live" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "k_yZoUWnpaA",
+          "title": "Songbird (Live 1977)",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "Fleetwood Mac" }],
+          "durationMs": 241000,
+          "kind": "song",
+          "album": { "id": "MPREb_HjcbBjzUrg5", "name": "Rumours (Super Deluxe)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "IgJQsjrVr2Q",
+          "title": "You Make Loving Fun (Live at BOK Center, Tulsa, OK 5/19/77)",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "Fleetwood Mac" }],
+          "durationMs": 285000,
+          "kind": "song",
+          "album": { "id": "MPREb_AJAcLRdqThp", "name": "Live (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tpbbbjw19yE",
+          "title": "The Chain (Live at Wembley, June 20, 1980)",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "Fleetwood Mac" }],
+          "durationMs": 478000,
+          "kind": "song",
+          "album": { "id": "MPREb_ebykmxf3uYB", "name": "Tusk (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "WM7-PYtXtJM",
+          "title": "Landslide",
+          "artists": [{ "id": "UCCzULu3prrEaPvM2ZtkJlYQ", "name": "FLEETWOOD MAC" }],
+          "durationMs": 237000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2Ogcdw4UORQ",
+          "title": "Fleetwood Mac - Landslide (Live 1975)",
+          "artists": [{ "id": "UC7J6Jru7ahs7dD7CuudUkow", "name": "Wildheart" }],
+          "durationMs": 215000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "H8yQpGk8aN4",
+          "title": "FLEETWOOD MAC - LANDSLIDE LIVE IN JAPAN 1977",
+          "artists": [{ "id": "UCFQ-W_sKlfHCGD3srwtxttA", "name": "Dave Knowles" }],
+          "durationMs": 273000,
+          "kind": "video"
+        }
+      ],
+      "expected": "dshVEZwWLvc"
+    },
+    {
+      "id": "dz72612816",
+      "tags": ["live"],
+      "target": {
+        "title": "Knights of Cydonia (Live at Rome Olympic Stadium)",
+        "artists": ["Muse"],
+        "album": "Live at Rome Olympic Stadium",
+        "durationMs": 499000,
+        "isrc": "GBAHT1326113"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "rzzxTsGrQEo",
+          "title": "Older Days",
+          "artists": [{ "id": "UCIWt0VG77TB_8eE3gSv7RWQ", "name": "Resolve" }],
+          "durationMs": 246000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FhFyAIZL4_g",
+          "title": "Knights of Cydonia (Live at Rome Olympic Stadium)",
+          "artists": [{ "id": "UCw8jIQzB2mdvvo_CVplLxug", "name": "Muse" }],
+          "durationMs": 500000,
+          "kind": "song",
+          "album": { "id": "MPREb_3wnZjegJKwJ", "name": "Live at Rome Olympic Stadium" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3urN3rqIUpQ",
+          "title": "Pepp@ 2",
+          "artists": [
+            { "id": "UCyQtcxEDn-Pa8cMyuZee3UQ", "name": "LH CHUCRO" },
+            { "id": "UC8Te554pLTiFxLvjugTjlnQ", "name": "prodmelo!" }
+          ],
+          "durationMs": 131000,
+          "kind": "song",
+          "album": { "id": "MPREb_TLrPZAaZmFM", "name": "2 L3Trinha" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RQsr0_RUMJU",
+          "title": "あなたは だあれ？ - Who might you be?",
+          "artists": [{ "id": "UCntaczLM_lWH85oZp6rRX1w", "name": "Toby Fox" }],
+          "durationMs": 64000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_vpJNmhNwIGy",
+            "name": "DELTARUNE Chapter 5 (Original Game Soundtrack)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2CvQKExckSk",
+          "title": "Metal Crusher",
+          "artists": [{ "id": "UCntaczLM_lWH85oZp6rRX1w", "name": "Toby Fox" }],
+          "durationMs": 64000,
+          "kind": "song",
+          "album": { "id": "MPREb_YbNmLbLu1Ap", "name": "UNDERTALE Soundtrack" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bXr-9tWhefo",
+          "title": "Big Freeze",
+          "artists": [{ "id": "UCw8jIQzB2mdvvo_CVplLxug", "name": "Muse" }],
+          "durationMs": 280000,
+          "kind": "song",
+          "album": { "id": "MPREb_dkMPGs3cUSu", "name": "The 2nd Law" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "UcOUJM08bYk",
+          "title": "Survival",
+          "artists": [{ "id": "UCw8jIQzB2mdvvo_CVplLxug", "name": "Muse" }],
+          "durationMs": 258000,
+          "kind": "song",
+          "album": { "id": "MPREb_dkMPGs3cUSu", "name": "The 2nd Law" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Sp4Lj0hG5DI",
+          "title": "Unintended",
+          "artists": [{ "id": "UCw8jIQzB2mdvvo_CVplLxug", "name": "Muse" }],
+          "durationMs": 238000,
+          "kind": "song",
+          "album": { "id": "MPREb_p7gVVjL2Uyl", "name": "Showbiz" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yjpIAejd-O8",
+          "title": "Pressure",
+          "artists": [{ "id": "UCw8jIQzB2mdvvo_CVplLxug", "name": "Muse" }],
+          "durationMs": 236000,
+          "kind": "song",
+          "album": { "id": "MPREb_K9uYQ2tnDIX", "name": "Pressure" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "eNV9gv0NmzU",
+          "title": "Knights of Cydonia - Live at Rome Olympic Stadium",
+          "artists": [{ "id": "UCftBdkwMmGrsYT9OB0nobLQ", "name": "Alexis B" }],
+          "durationMs": 510000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "PHnrXlFk0OU",
+          "title": "Knights Of Cydonia - Muse [HQ]",
+          "artists": [{ "id": "UCqKpXf9ypomN5oz1QyHiHcA", "name": "Ke" }],
+          "durationMs": 369000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sZegeQJVNN8",
+          "title": "Knights Of Cydonia (Muse cover) - Uniisson",
+          "artists": [{ "id": "UCvlPgj7B3mGhHtf0N2D8vfw", "name": "Uniisson" }],
+          "durationMs": 341000,
+          "kind": "video"
+        }
+      ],
+      "expected": "FhFyAIZL4_g"
+    },
+    {
+      "id": "dz858944",
+      "tags": ["live"],
+      "target": {
+        "title": "Thunder Road (Live at the Roxy Theatre, W. Hollywood, CA - October 1975)",
+        "artists": ["Bruce Springsteen"],
+        "album": "Bruce Springsteen & The E Street Band Live 1975-85",
+        "durationMs": 341000,
+        "isrc": "USSM19500019"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "omfz62qu_Bc",
+          "title": "2Pac ft. Dr. Dre - California Love (Official Video) [Full Length Version]",
+          "artists": [{ "id": "UCWGljB8djPusdaKtVx1UKfg", "name": "UPROXX" }],
+          "durationMs": 412000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "zwT6DZCQi9k",
+          "title": "Blurred Lines (Unrated Version) (feat. T.I. & Pharrell Williams)",
+          "artists": [{ "id": "UCyYnxJIyBDCIkDIpE7lsUkw", "name": "Robin Thicke" }],
+          "durationMs": 272000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "efas30f6WPQ",
+          "title": "sum special",
+          "artists": [{ "id": "UCTAzPRodoH9K3eL0VQbqmZw", "name": "USG" }],
+          "durationMs": 201000,
+          "kind": "song",
+          "album": { "id": "MPREb_UlXFaeg0mK3", "name": "DON'T CRASH OUT" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MXATWrbyqo0",
+          "title": "USG TRAP!",
+          "artists": [
+            { "name": "JottaPedrin7" },
+            { "id": "UC1lp5WC_ei_BGQb_T1nYaeg", "name": "yagojapex" },
+            { "id": "UCKpFkx2Q7A_E6ZlgYaFgnOQ", "name": "Telmo Torres" },
+            { "id": "UCDnOzln_izHrxm7vpDwBqow", "name": "Eoauk53" }
+          ],
+          "durationMs": 372000,
+          "kind": "song",
+          "album": { "id": "MPREb_gQVffijjfd2", "name": "KM³" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YgRC8n2zuHY",
+          "title": "Thunder Road (Live at the Roxy Theatre, W. Hollywood, CA - October 1975)",
+          "artists": [{ "id": "UCyFqJ_5TyAeTD7rHpLikbKQ", "name": "Bruce Springsteen" }],
+          "durationMs": 342000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_OF0qWYmC4yi",
+            "name": "Bruce Springsteen & The E Street Band Live 1975-85"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "0u9zYJj4yk0",
+          "title": "Thunder Road - The Song (Live at the Hammersmith Odeon, London, UK - November 1975)",
+          "artists": [{ "id": "UCyFqJ_5TyAeTD7rHpLikbKQ", "name": "Bruce Springsteen" }],
+          "durationMs": 351000,
+          "kind": "song",
+          "album": { "id": "MPREb_y4AbGkBqamF", "name": "Hammersmith Odeon, London '75" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "LWLMaZ7H3B0",
+          "title": "The E Street Shuffle",
+          "artists": [{ "id": "UCyFqJ_5TyAeTD7rHpLikbKQ", "name": "Bruce Springsteen" }],
+          "durationMs": 268000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_wWsBL9XaHeu",
+            "name": "The Wild, the Innocent & The E Street Shuffle"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "cr60xr1O414",
+          "title": "Brilliant Disguise (Live at the Shrine, Los Angeles, CA (Set 1) - 11/16/1990)",
+          "artists": [{ "id": "UCyFqJ_5TyAeTD7rHpLikbKQ", "name": "Bruce Springsteen" }],
+          "durationMs": 310000,
+          "kind": "song",
+          "album": { "id": "MPREb_38eCXlU6fn1", "name": "The Live Series: Songs of Love" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2UmI2DqoOEg",
+          "title": "We Take Care of Our Own",
+          "artists": [{ "id": "UCyFqJ_5TyAeTD7rHpLikbKQ", "name": "Bruce Springsteen" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_5h4aYJRQMs6", "name": "Wrecking Ball" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "K6vXVoXN5YQ",
+          "title": "Bruce Springsteen-The Roxy, West Hollywood Ca 10-18-1975 (Full Concert)",
+          "artists": [{ "id": "UCHyWbcDzdr5mVEZxAt06rNw", "name": "Live Concert Classics" }],
+          "durationMs": 6985000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YEEKnVr-CDE",
+          "title": "Bruce Springsteen - 1975-10-19, The Roxy Theatre, West Hollywood CA",
+          "artists": [{ "id": "UCF10cz9PqQs7r9pDNAc-OvQ", "name": "Springsteen Archives" }],
+          "durationMs": 8027000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gNtC0rT35kE",
+          "title": "Bruce Springsteen - 10/18/1975 - Live from West Hollywood - Early ",
+          "artists": [{ "id": "UClvIMDDGK89ssP-4766RpTw", "name": "The Boss Archive" }],
+          "durationMs": 6664000,
+          "kind": "video"
+        }
+      ],
+      "expected": "YgRC8n2zuHY"
+    },
+    {
+      "id": "dz2526085611",
+      "tags": ["live"],
+      "target": {
+        "title": "Californication (Live)",
+        "artists": ["Red Hot Chili Peppers"],
+        "album": "Around the World 1999 (Live)",
+        "durationMs": 299000,
+        "isrc": "NLV7F1711184"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "itYvJNfM36Q",
+          "title": "Reliquia do 2T (feat. MC Fr da Norte & Mc Dkziin)",
+          "artists": [
+            { "id": "UCdg-dcLUPEuAWRwOYSSZ2fw", "name": "MC Vine7" },
+            { "id": "UClBl4DjZGf5TCdaSyS895ag", "name": "MC Tuto" },
+            { "id": "UCEWsUvm0WtG5jFFgr9u5PXQ", "name": "MC Joãozinho VT" },
+            { "id": "UCQ4og32kY0i2CCOIXMontDg", "name": "DJ Gu" }
+          ],
+          "durationMs": 306000,
+          "kind": "song",
+          "album": { "id": "MPREb_JLGbbsNWYp2", "name": "Reliquia do 2T" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3zh9Wb1KuW8",
+          "title": "死ぬのがいいわ - Shinunoga E-Wa",
+          "artists": [{ "id": "UCxjfYUXFwmjUCGHMeBri5_w", "name": "Fujii Kaze" }],
+          "durationMs": 186000,
+          "kind": "song",
+          "album": { "id": "MPREb_q5Vcb22Ee2s", "name": "HELP EVER HURT NEVER" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "I6KglHVCyEA",
+          "title": "Nkm-G-45-103-1093406708-1-498816-340-43-16-2418-27-0-0-101-0-537-0-536-42-513-43-561-583",
+          "artists": [{ "name": "This Is Lettuce" }],
+          "durationMs": 31000,
+          "kind": "song",
+          "album": { "id": "MPREb_78kKvQgSv4W", "name": "Lettuce Entertain You" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "_M1iPYsHZvU",
+          "title": "Axel F",
+          "artists": [{ "id": "UCCJqyXhkdlx3CgEGx2InPKQ", "name": "Crazy Frog" }],
+          "durationMs": 169000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZJx5MDpLAYC", "name": "Crazy Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "S-Jrxmf7f0U",
+          "title": "Californication (Live at the Great Northern)",
+          "artists": [{ "name": "Spicy Tacos" }],
+          "durationMs": 358000,
+          "kind": "song",
+          "album": { "id": "MPREb_9asWvnRx3oT", "name": "Live at the Great Northern" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "q1zRCe2pytg",
+          "title": "Aeroplane (Live)",
+          "artists": [{ "id": "UCrSorX845CEWXzU4Z7BojjA", "name": "Red Hot Chili Peppers" }],
+          "durationMs": 290000,
+          "kind": "song",
+          "album": { "id": "MPREb_c1HEvxaPZuq", "name": "Aeroplane" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n0nvYWPtLU8",
+          "title": "Higher Ground (Live)",
+          "artists": [{ "id": "UCrSorX845CEWXzU4Z7BojjA", "name": "Red Hot Chili Peppers" }],
+          "durationMs": 209000,
+          "kind": "song",
+          "album": { "id": "MPREb_bQdKdwqcKW5", "name": "Live in Lakewood, OH 21 Nov 89" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "x3kkTjfPD0E",
+          "title": "Get On Top",
+          "artists": [{ "id": "UCrSorX845CEWXzU4Z7BojjA", "name": "Red Hot Chili Peppers" }],
+          "durationMs": 199000,
+          "kind": "song",
+          "album": { "id": "MPREb_9zDg9WFf7KR", "name": "Californication (Deluxe Version)" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hfyi9cewKe4",
+          "title": "Million Miles of Water",
+          "artists": [{ "id": "UCrSorX845CEWXzU4Z7BojjA", "name": "Red Hot Chili Peppers" }],
+          "durationMs": 245000,
+          "kind": "song",
+          "album": { "id": "MPREb_fC5hKrjaveN", "name": "Dani California" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hESflZ5ImrA",
+          "title": "Red Hot Chili Peppers - Californication (Live at Woodstock 99 East Stage Rome, NY 1999)",
+          "artists": [{ "id": "UCDVQygaG39CBegmW969ZldA", "name": "The Mosh Pit" }],
+          "durationMs": 304000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aqG4koqrXBo",
+          "title": "Red Hot Chili Peppers - Californication, Live at Rock am Ring Rockpalast (2004)",
+          "artists": [{ "id": "UCNruo17qogv4jvONOl9FOsQ", "name": "MusicWithTopazVideo" }],
+          "durationMs": 469000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bFLs9mi6TK0",
+          "title": "Red Hot Chili Peppers - Otherside - Live at Slane Castle [HD]",
+          "artists": [{ "id": "UCQpTxXFrHAryxWVa_V-o4Rw", "name": "IlasterixIl" }],
+          "durationMs": 265000,
+          "kind": "video"
+        }
+      ],
+      "expected": null,
+      "note": "Deezer's \"Around the World 1999\" live recording isn't among the results; the Woodstock 99 upload is another show"
+    },
+    {
+      "id": "dz2524456",
+      "tags": ["live"],
+      "target": {
+        "title": "Rock And Roll All Nite (Live At Cobo Hall, Detroit, Michigan / 1975)",
+        "artists": ["KISS"],
+        "album": "The Very Best Of Kiss",
+        "durationMs": 247000,
+        "isrc": "USPR37507379"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "vabnZ9-ex7o",
+          "title": "Come As You Are",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 225000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZDpf1fqO-Wk",
+          "title": "Rock And Roll All Nite (Live)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 239000,
+          "kind": "song",
+          "album": { "id": "MPREb_kCmIipFUlZC", "name": "Killers" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "68RLvhxk_4g",
+          "title": "Bollywood Dj Non Stop Remix(Remix By Dj Jitesh,Psynth)",
+          "artists": [
+            { "id": "UCyLlLf_1tSPom7l71lub4BA", "name": "Bappi Lahiri" },
+            { "id": "UCeBxx7m7yrwSyvpVpKcMI8w", "name": "K.K." },
+            { "id": "UCZX2H6M9RngoW9ZXaiMcJIA", "name": "Anushka Manchanda" },
+            { "id": "UCBWAbin_Md4mBwyWTZF3Tsw", "name": "Kamal Khan" }
+          ],
+          "durationMs": 3023000,
+          "kind": "song",
+          "album": { "id": "MPREb_q0xjHikD2lP", "name": "Bollywood Dj" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GJvGf_ifiKw",
+          "title": "Last Christmas",
+          "artists": [{ "id": "UCpVKXA1YEpLtD_keJogkCwg", "name": "Wham!" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_K99Lwuu94yM", "name": "LAST CHRISTMAS" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "qcX9HNIHwkg",
+          "title": "One Last Breath",
+          "artists": [{ "id": "UCU5EMBTzSO9gg6p4NFu2tWw", "name": "Creed" }],
+          "durationMs": 239000,
+          "kind": "song",
+          "album": { "id": "MPREb_Ly4KisUYFSR", "name": "Weathered" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "YT8woJin9Sc",
+          "title": "Rock And Roll All Nite (Live At Cobo Hall, Detroit, Michigan / 1975)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_u1XdORDw6Rd", "name": "Gold" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yIJJriPKrTU",
+          "title": "Rock And Roll All Nite (Live At Cobo Arena, Detroit, Michigan, May 16, 1975)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 348000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_JkKeZvUdYLj",
+            "name": "Dressed To Kill (50th Anniversary Super Deluxe)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "fLYcryo1rY4",
+          "title": "Peter Criss Drum Solo / God Of Thunder (Live at Anaheim Stadium, Anaheim, California - August 20, 1976)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 218000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_xY8qOZQYO29",
+            "name": "Destroys Anaheim '76 (Live At Anaheim Stadium, Anaheim, California - August 20, 1976)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VXKFOH07FFI",
+          "title": "Take Me (Live)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 188000,
+          "kind": "song",
+          "album": { "id": "MPREb_RW6Oio6wnML", "name": "You Wanted The Best, You Got The Best!!" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yOeJgIHo-b4",
+          "title": "Black Diamond (Live at Anaheim Stadium, Anaheim, California - August 20, 1976)",
+          "artists": [{ "id": "UCL0dlEc0rXV1CIawUKeme4g", "name": "Kiss" }],
+          "durationMs": 418000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_xY8qOZQYO29",
+            "name": "Destroys Anaheim '76 (Live At Anaheim Stadium, Anaheim, California - August 20, 1976)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3wTfsp99rUI",
+          "title": "KISS - ALIVE at Cobo Hall 1975 (Special Edition)",
+          "artists": [{ "id": "UCZCY_JT4tymA6fJBZAdKb_w", "name": "Rocko Van Roman" }],
+          "durationMs": 1953000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ii4rOgLAuvg",
+          "title": "KISS: \"COBO HALL, DETROIT, 1975\"",
+          "artists": [{ "id": "UC1R-8a787jmZ6OEmv-yLtlA", "name": "John Barnes" }],
+          "durationMs": 5296000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "7DldITBInIE",
+          "title": "KISS Live At Cobo Hall Full Broadcast Proshot, Detroit, MI 08.12.1984  (4k Ultra HD Video Quality)",
+          "artists": [{ "id": "UCKZfg_D18d0Pzi3jxPRX_wQ", "name": "MusicEnhance" }],
+          "durationMs": 5323000,
+          "kind": "video"
+        }
+      ],
+      "expected": null,
+      "note": "Cobo Hall recording on \"Gold\" is a 12 s longer edit; \"Killers\" live is a different recording"
+    },
+    {
+      "id": "dz611315",
+      "tags": ["live"],
+      "target": {
+        "title": "I Want You to Want Me (Live at Nippon Budokan, Tokyo, JPN - April 1978)",
+        "artists": ["Cheap Trick"],
+        "album": "The Essential Cheap Trick",
+        "durationMs": 223000,
+        "isrc": "USSM19802599"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "JdZhYqSFCNg",
+          "title": "Jaam: The Casino Song",
+          "artists": [{ "id": "UCGPCYz1FTl_dvFFnzQTQzjw", "name": "Yo Yo Honey Singh" }],
+          "durationMs": 193000,
+          "kind": "song",
+          "album": { "id": "MPREb_tuODVCyoOvO", "name": "Jaam: The Casino Song" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "xkzzBCB27qk",
+          "title": "Veham",
+          "artists": [{ "id": "UC80mAJkTkhCBfYeF0lRov4g", "name": "Shehnaaz Kaur Gill" }],
+          "durationMs": 135000,
+          "kind": "song",
+          "album": { "id": "MPREb_37Kim4Q20GF", "name": "Veham" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jtiE5l_5VwY",
+          "title": "Verity (Minecraft Mod) Vs. Mussa - Batalha Com Games",
+          "artists": [{ "id": "UCLKEaa5SyBa6zy-dMTZiURA", "name": "MUSSA" }],
+          "durationMs": 172000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GQMlWwIXg3M",
+          "title": "It's Gonna Be Me (Official Video)",
+          "artists": [{ "id": "UCm-wsxhI_OOhg4O1TwDJ98A", "name": "*NSYNC" }],
+          "durationMs": 205000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Pf9jh2X0hTY",
+          "title": "Não Adianta Chorar",
+          "artists": [{ "id": "UCEe7VHn5pfT-nq265TDZSTA", "name": "Latino" }],
+          "durationMs": 235000,
+          "kind": "song",
+          "album": { "id": "MPREb_zHMQgbN9dXu", "name": "Marcas De Amor" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dCvbWvQYOmI",
+          "title": "I Want You to Want Me (Live at Nippon Budokan, Tokyo, JPN - April 1978)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 226000,
+          "kind": "song",
+          "album": { "id": "MPREb_MoCssx5O776", "name": "At Budokan" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uquQxhtgaTA",
+          "title": "I Want You To Want Me (Live at Nippon Budokan, Tokyo, JPN - April 28, 1978)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_MMIaPzpU2Zx", "name": "BUDOKAN! (30th Anniversary)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CAdUSkkHkfU",
+          "title": "I Want You to Want Me (Live at Nippon Budokan, Tokyo, JPN - April 1978)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 217000,
+          "kind": "song",
+          "album": { "id": "MPREb_MMIaPzpU2Zx", "name": "BUDOKAN! (30th Anniversary)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "VZDgS_5P2JQ",
+          "title": "I Want You to Want Me (Live at Budokan - 1978)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 224000,
+          "kind": "song",
+          "album": { "id": "MPREb_g6hkLRZ3R45", "name": "Sex, America, Cheap Trick" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "NEtVItaQf04",
+          "title": "I Want You To Want Me (Live 1994)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 244000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZKI5ps62jcQ", "name": "Talk Is Cheap" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-qgpewMCVjs",
+          "title": "I Want You to Want Me (from Budokan!)",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 223000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "51i_8_OAs90",
+          "title": "Cheap Trick - I Want You To Want Me Live 1978 TV",
+          "artists": [{ "id": "UC843XEuTf3X4YO1Gpb9PuXA", "name": "Cheap Trick" }],
+          "durationMs": 442000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8MADGnzrC-A",
+          "title": "Cheap Trick: Budokan! | Full Concert",
+          "artists": [{ "id": "UCLR3FbvzVM-5rN2sWaT2qZQ", "name": "Front Row Music" }],
+          "durationMs": 5176000,
+          "kind": "video"
+        }
+      ],
+      "expected": "dCvbWvQYOmI",
+      "acceptable": ["uquQxhtgaTA", "VZDgS_5P2JQ"]
+    },
+    {
+      "id": "dz1107653522",
+      "tags": ["live"],
+      "target": {
+        "title": "Black (Live MTV Unplugged)",
+        "artists": ["Pearl Jam"],
+        "album": "MTV Unplugged",
+        "durationMs": 331000,
+        "isrc": "USSM11914265"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "obLk8Y--wgw",
+          "title": "Black (Live MTV Unplugged)",
+          "artists": [{ "id": "UCI1tnOMUhNh2QiHTpMrPDbw", "name": "Pearl Jam" }],
+          "durationMs": 331000,
+          "kind": "song",
+          "album": { "id": "MPREb_hReOXgzBKfX", "name": "MTV Unplugged (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "91Niv2q4gvc",
+          "title": "...Baby One More Time",
+          "artists": [{ "id": "UCIOdfgVAkc_8rxhRAz9WRDw", "name": "Britney Spears" }],
+          "durationMs": 212000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_FL9Dv8RfS26",
+            "name": "...Baby One More Time (Digital Deluxe Version)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "T0ZmErXkbxE",
+          "title": "Paradise City",
+          "artists": [{ "id": "UCSLbbBoUqpin6BE34whSOvA", "name": "Guns N' Roses" }],
+          "durationMs": 406000,
+          "kind": "song",
+          "album": { "id": "MPREb_fN7uwe7VDV6", "name": "Appetite For Destruction" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jS_-OA9jYE4",
+          "title": "Fala Sério, Mãe",
+          "artists": [
+            { "id": "UCOOcYGI71DRRfIStoJrA3dQ", "name": "Larissa Manoela, Ingrid Guimarães" }
+          ],
+          "durationMs": 196000,
+          "kind": "song",
+          "album": { "id": "MPREb_JhVN665uAvk", "name": "Fala Sério, Mãe!" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RxUZLmN5RsY",
+          "title": "TiK ToK",
+          "artists": [{ "id": "UC4dTCL_is1o-dQLksanXmRg", "name": "Kesha" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": { "id": "MPREb_YeVFgA1z1kk", "name": "Animal (Expanded Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "X_pOfDFqaA0",
+          "title": "Black (Kaufman Astoria Studios - MTV Unplugged - New York, NY 3/16/1992)",
+          "artists": [{ "id": "UCI1tnOMUhNh2QiHTpMrPDbw", "name": "Pearl Jam" }],
+          "durationMs": 340000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_otuZgnRufrp",
+            "name": "Pearl Jam Twenty Original Motion Picture Soundtrack"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ddLv7b5vUsg",
+          "title": "Black",
+          "artists": [{ "id": "UCyFFkOUbrDLpigb56-3koEw", "name": "Postmodern Jukebox" }],
+          "durationMs": 340000,
+          "kind": "song",
+          "album": { "id": "MPREb_b9K1SfPJKQV", "name": "Black" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Qhat9GLmu84",
+          "title": "Alive (Live)",
+          "artists": [{ "id": "UCI1tnOMUhNh2QiHTpMrPDbw", "name": "Pearl Jam" }],
+          "durationMs": 466000,
+          "kind": "song",
+          "album": { "id": "MPREb_Xzbv9kWIFAb", "name": "2008.06.12 - Tampa, Florida (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "jkCK5WTTBPM",
+          "title": "Release (Live)",
+          "artists": [{ "id": "UCI1tnOMUhNh2QiHTpMrPDbw", "name": "Pearl Jam" }],
+          "durationMs": 358000,
+          "kind": "song",
+          "album": { "id": "MPREb_tSn08KmXxaY", "name": "2003.03.03 - Tokyo, Japan (Live)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "MsR9Z1E1Oww",
+          "title": "HQ Audio Black Pearl Jam Lyrics Subtitled 1080 HD",
+          "artists": [{ "id": "UCIPG1Pz-qLZov7THcW9LboQ", "name": "christopher paiva" }],
+          "durationMs": 329000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "oG4hesaGkTk",
+          "title": "Pearl Jam - MTV Unplugged (Full) 4K/60FPS Remastered",
+          "artists": [{ "id": "UCJ8QpFJy4h9oD0nMCf73eWQ", "name": "LiveRock" }],
+          "durationMs": 2192000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3fG4wegi3uQ",
+          "title": "Pearl Jam - Black (Live @MTV Unplugged 1992)",
+          "artists": [{ "id": "UCY-7f3_v5ve9zMtBIQI9nUQ", "name": "Metal TV" }],
+          "durationMs": 438000,
+          "kind": "video"
+        }
+      ],
+      "expected": "obLk8Y--wgw"
+    },
+    {
+      "id": "dz426703682",
+      "tags": ["live"],
+      "target": {
+        "title": "Hotel California (2013 Remaster)",
+        "artists": ["Eagles"],
+        "album": "Hotel California (40th Anniversary Expanded Edition)",
+        "durationMs": 391000,
+        "isrc": "USEE11300353"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "DC5M7oTwbSs",
+          "title": "Stratxh My Bakk, Ima Stratxh Yours",
+          "artists": [{ "id": "UCqdCYRJmAiuQbxwbpPavyAA", "name": "Fox BD" }],
+          "durationMs": 122000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5tP4uqz4nJY",
+          "title": "Hotel California",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 392000,
+          "kind": "song",
+          "album": { "id": "MPREb_WK828YCGfVP", "name": "To the Limit: The Essential Collection" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HYLPLVsFkUY",
+          "title": "833713 KN13V31",
+          "artists": [{ "id": "UC29KFwJZFggM3yXoVVPwKIA", "name": "V4UC45Y" }],
+          "durationMs": 200000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_YNu7aNy7DuI",
+            "name": "50M371M35, 7H353 7H1N65 P053 45 50M30N3 Y0U 10V3"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "uBPRDJYdipM",
+          "title": "xx",
+          "artists": [{ "id": "UC-jUmeRX5gUBtK_YP9GmZNQ", "name": "Hayley Kiyoko" }],
+          "durationMs": 52000,
+          "kind": "song",
+          "album": { "id": "MPREb_HpMItBPXYmP", "name": "Expectations" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "w0KNUI2kuT8",
+          "title": "Pyotr Tchaikovsky: The Seasons, Op. 37b: VI. June: Barcarolle (Live)",
+          "artists": [{ "id": "UCZaJ3OMCshUvMqhxLokaYhA", "name": "Vadim Chaimovich" }],
+          "durationMs": 319000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_RPsLoaXLMu0",
+            "name": "Pyotr Tchaikovsky: The Seasons, Op. 37b: VI. June: Barcarolle (Live)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BciS5krYL80",
+          "title": "Hotel California",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 392000,
+          "kind": "song",
+          "album": { "id": "MPREb_E2rekB6aBjC", "name": "Legacy" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KfUkiUi1DyI",
+          "title": "Love Will Keep Us Alive (1999 Remaster)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 244000,
+          "kind": "song",
+          "album": { "id": "MPREb_WK828YCGfVP", "name": "To the Limit: The Essential Collection" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "emH5bR27I04",
+          "title": "Hotel California",
+          "artists": [{ "id": "UCQlBQYAfcewy-F7djS3gW2w", "name": "Fuel" }],
+          "durationMs": 318000,
+          "kind": "song",
+          "album": { "id": "MPREb_Z3c6Gf4MfIX", "name": "Pendulum" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sOgAEoURJt8",
+          "title": "I Can't Tell You Why",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 296000,
+          "kind": "song",
+          "album": { "id": "MPREb_SodMF0FVsuF", "name": "The Long Run" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GPbKSFRWR5E",
+          "title": "Hotel California",
+          "artists": [{ "id": "UC_uY9P8sWxOuPESYXt3XIDA", "name": "Yao Si Ting" }],
+          "durationMs": 382000,
+          "kind": "song",
+          "album": { "id": "MPREb_WJCdjypjfAm", "name": "Collection" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "09839DpTctU",
+          "title": "Hotel California (Live)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 405000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dLl4PZtxia8",
+          "title": "Hotel California (Live 1976)",
+          "artists": [{ "id": "UC49r4GNHHpc-eQ9hmD2Rg6A", "name": "Eagles" }],
+          "durationMs": 392000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nyEjG9_Sfes",
+          "title": "The Eagles - Hotel Califórnia",
+          "artists": [{ "id": "UCI50zBdLFS5EkbhI-XSlIYA", "name": "Leandro Loureiro" }],
+          "durationMs": 388000,
+          "kind": "video"
+        }
+      ],
+      "expected": "5tP4uqz4nJY",
+      "acceptable": ["BciS5krYL80"]
+    },
+    {
+      "id": "dz84572613",
+      "tags": ["live"],
+      "target": {
+        "title": "Wonderwall (Remastered)",
+        "artists": ["Oasis"],
+        "album": "(What's The Story) Morning Glory? (Remastered)",
+        "durationMs": 258000,
+        "isrc": "GBQCP1400109"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "P169hsXjYQs",
+          "title": "JUMP (Live)",
+          "artists": [{ "id": "UCkbbMCA40i18i7UdjayMPAg", "name": "BLACKPINK" }],
+          "durationMs": 188000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Euf6ZjZm6KE",
+          "title": "Kyun Rabba",
+          "artists": [
+            { "id": "UCZc_y0R_mSKeNtkcuhgLxCA", "name": "Armaan Malik" },
+            { "id": "UCrLyx_mZBvXD1Xt6UG7kYBg", "name": "Kumaar" }
+          ],
+          "durationMs": 293000,
+          "kind": "song",
+          "album": { "id": "MPREb_b0O7VWLMDtz", "name": "Kyun Rabba (Badla)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2tDL-7w3owY",
+          "title": "Gauchinha (feat. MC LUUKY)",
+          "artists": [
+            { "id": "UC_O348PVKZ9rx_O5qRWgVmQ", "name": "DJ Japa NK" },
+            { "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" },
+            { "id": "UCVRLEQf_wH8zFb4qCfXqDXw", "name": "MC Ryan SP" },
+            { "name": "Mc Brinquedo" }
+          ],
+          "durationMs": 274000,
+          "kind": "song",
+          "album": { "id": "MPREb_r0YzolZinek", "name": "Beat Que Te Deixa Alerta" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "rvUegSKcJI0",
+          "title": "OQIGAP? (feat. Mc Ryan SP, Mc Cebezinho, Mc Hariel & Mc Rick)",
+          "artists": [
+            { "id": "UCy8mM-ay_amwlPoX2Vc6dBA", "name": "Mc IG" },
+            { "id": "UC4xYDLbW8M9KY_tDm9tZcHw", "name": "Mc Davi" },
+            { "id": "UC1sqM1FQ7CGhh99fDiGvRwg", "name": "Mc Neguinho do Kaxeta" },
+            { "id": "UCcg8q7BXMd9342z0kJ5H6FQ", "name": "Dj Oreia" }
+          ],
+          "durationMs": 648000,
+          "kind": "song",
+          "album": { "id": "MPREb_0liNheIfpiR", "name": "O Que O Igor Guilherme Anda Pensando ?" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "-Po48NK4nkk",
+          "title": "Gauchinha (Delicinha) (feat. DJ Japa NK)",
+          "artists": [{ "id": "UCj1Ja_ZGKK2bN495vMrruiQ", "name": "MC Meno K" }],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_ArnojZoW31y", "name": "Gauchinha (Delicinha)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "hpSrLjc5SMs",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": { "id": "MPREb_PITqkpE6ExP", "name": "(What's The Story) Morning Glory?" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FVdjZYfDuLE",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 259000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_SmEdOAdN7en",
+            "name": "(What's The Story) Morning Glory? (Deluxe Remastered Edition)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sLuqT8oZyuM",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCFaj0V6Rzey55KzJQxexlfw", "name": "skameleon" }],
+          "durationMs": 211000,
+          "kind": "song",
+          "album": { "id": "MPREb_ZLXavfQ9Y3Y", "name": "Ska Makes Everything Better" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HPKeoRgdhzI",
+          "title": "Some Might Say",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 328000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_SmEdOAdN7en",
+            "name": "(What's The Story) Morning Glory? (Deluxe Remastered Edition)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "suafMiZQGtY",
+          "title": "Wonderwall",
+          "artists": [
+            { "id": "UCNseZOCieGO3mVz_-kcP4nQ", "name": "Twinkle Twinkle Little Rock Star" }
+          ],
+          "durationMs": 250000,
+          "kind": "song",
+          "album": { "id": "MPREb_8R0GlSVOpTu", "name": "Lullaby Versions of Oasis" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6hzrDeceEKc",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 280000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bx1Bh8ZvH84",
+          "title": "Wonderwall",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 278000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tI-5uv4wryI",
+          "title": "Champagne Supernova (Official Video)",
+          "artists": [{ "id": "UCmMUZbaYdNH0bEd1PAlAqsA", "name": "Oasis" }],
+          "durationMs": 449000,
+          "kind": "video"
+        }
+      ],
+      "expected": "hpSrLjc5SMs",
+      "acceptable": ["FVdjZYfDuLE"]
+    },
+    {
+      "id": "dz13791932",
+      "tags": ["live"],
+      "target": {
+        "title": "Come As You Are",
+        "artists": ["Nirvana"],
+        "album": "Nevermind (Remastered)",
+        "durationMs": 218000,
+        "isrc": "USGF19942503"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "MXATWrbyqo0",
+          "title": "USG TRAP!",
+          "artists": [
+            { "name": "JottaPedrin7" },
+            { "id": "UC1lp5WC_ei_BGQb_T1nYaeg", "name": "yagojapex" },
+            { "id": "UCKpFkx2Q7A_E6ZlgYaFgnOQ", "name": "Telmo Torres" },
+            { "id": "UCDnOzln_izHrxm7vpDwBqow", "name": "Eoauk53" }
+          ],
+          "durationMs": 372000,
+          "kind": "song",
+          "album": { "id": "MPREb_gQVffijjfd2", "name": "KM³" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lYBUbBu4W08",
+          "title": "Never Gonna Give You Up",
+          "artists": [{ "id": "UCwZEU0wAwIyZb4x5G_KJp2w", "name": "Rick Astley" }],
+          "durationMs": 214000,
+          "kind": "song",
+          "album": { "id": "MPREb_dcYZhAh5urI", "name": "Whenever You Need Somebody" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vxwVnkovvF4",
+          "title": "Reggae do manero (Ao vivo)",
+          "artists": [{ "id": "UCqtCiLOwsJu9ufjs_b2U-NQ", "name": "Raimundos" }],
+          "durationMs": 360000,
+          "kind": "song",
+          "album": { "id": "MPREb_30ZAgygjSZN", "name": "MTV Ao Vivo" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GJvGf_ifiKw",
+          "title": "Last Christmas",
+          "artists": [{ "id": "UCpVKXA1YEpLtD_keJogkCwg", "name": "Wham!" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_K99Lwuu94yM", "name": "LAST CHRISTMAS" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZEMBDKMtHqM",
+          "title": "Come As You Are",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_jPOYfjGgApr", "name": "Nevermind" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "f1IdyrhOrGs",
+          "title": "Come As You Are",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 219000,
+          "kind": "song",
+          "album": { "id": "MPREb_d8vgAvq1kPj", "name": "Nevermind (Deluxe Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "JtWaCViY_tc",
+          "title": "Rape Me",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 170000,
+          "kind": "song",
+          "album": { "id": "MPREb_fOBl6NeUrW5", "name": "In Utero (20th Anniversary Remaster)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "sp86SkWKRQE",
+          "title": "School",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 163000,
+          "kind": "song",
+          "album": { "id": "MPREb_I54Tpp5Tqo1", "name": "Bleach: Deluxe Edition" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pXBvuBSYaxc",
+          "title": "The Man Who Sold The World (Live)",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 262000,
+          "kind": "song",
+          "album": { "id": "MPREb_99mXCzrVmLg", "name": "MTV Unplugged In New York" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vabnZ9-ex7o",
+          "title": "Come As You Are",
+          "artists": [{ "id": "UCrPe3hLA51968GwxHSZ1llw", "name": "Nirvana" }],
+          "durationMs": 225000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "G_wmb0EmIsQ",
+          "title": "Nirvana - Come As You Are (hey version) (Buenos Aires 10/30/1992) 60FPS",
+          "artists": [{ "id": "UCvYj0AXlAupjOKmR1_ly5NA", "name": "Bob Harley" }],
+          "durationMs": 206000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "KbIT40LD2iA",
+          "title": "Nirvana - Come As You Are - Live at Teatro Castello, 1991 REMASTERED AUDIO",
+          "artists": [{ "id": "UCrru4Srqu3MMAyWmxLmkDAw", "name": "C Zehn" }],
+          "durationMs": 208000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ZEMBDKMtHqM",
+      "acceptable": ["f1IdyrhOrGs"]
+    },
+    {
+      "id": "dz3128096",
+      "tags": ["live"],
+      "target": {
+        "title": "Yellow",
+        "artists": ["Coldplay"],
+        "album": "Parachutes",
+        "durationMs": 266000,
+        "isrc": "GBAYE0000267"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "zWEOx7TSM6I",
+          "title": "Chand Sifarish",
+          "artists": [
+            { "id": "UCqefmgtPwFWMi1V1f-dJ9vQ", "name": "Shaan" },
+            { "id": "UCNeP2HGGg3xquVicp-lUbsg", "name": "Kailash Kher" }
+          ],
+          "durationMs": 277000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "dodDteh-m3Q",
+          "title": "Kashmir Main Tu Kanyakumari",
+          "artists": [
+            { "id": "UCk4vGGryYSsbzlZ_WKJWH4A", "name": "Neeti Mohan" },
+            { "id": "UCWXJyrk1diAufFuTHCTfQ2A", "name": "Vishal-Shekhar" },
+            { "id": "UCDxKh1gFWeYsqePvgVzmPoQ", "name": "Arijit Singh" },
+            { "id": "UC41L0sFqy6_Q43RGgUnJ75Q", "name": "Sunidhi Chauhan" }
+          ],
+          "durationMs": 222000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ycS5PagXvhQ",
+          "title": "Mera Yaar (From \"Bhaag Milkha Bhaag\")",
+          "artists": [
+            { "id": "UCOI6W_N9wKY-k1e65keLTig", "name": "Javed Bashir" },
+            { "id": "UCD1yqtH3tB9pstyoJFpHl_w", "name": "Shankar Ehsaan Loy" }
+          ],
+          "durationMs": 345000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9qnqYL0eNNI",
+          "title": "Yellow",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 267000,
+          "kind": "song",
+          "album": { "id": "MPREb_oBucXyijinj", "name": "Parachutes" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2jvcGmEdJ-4",
+          "title": "0618",
+          "artists": [{ "id": "UCkKiY8fp8F-GSjGA2aN4FJw", "name": "Sabinshii" }],
+          "durationMs": 99000,
+          "kind": "song",
+          "album": { "id": "MPREb_ewhNotXFTuh", "name": "No One Comes." }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "9wccl94kDTE",
+          "title": "Yellow",
+          "artists": [{ "id": "UCM-u2vzjlPGry2lyu1xfN9A", "name": "Nico Borie" }],
+          "durationMs": 270000,
+          "kind": "song",
+          "album": { "id": "MPREb_5Wy4vvVx7Ep", "name": "Yellow" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E0UN-pVTLf4",
+          "title": "Til Kingdom Come",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 251000,
+          "kind": "song",
+          "album": { "id": "MPREb_YJxrZdhPD1C", "name": "X&Y" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "BrIa2CFIW30",
+          "title": "WE PRAY",
+          "artists": [
+            { "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" },
+            { "id": "UCWMArai9zjUOTgtAF0oyoIA", "name": "Little Simz" },
+            { "id": "UCr61sufuLt7_eB7ak1bXHIg", "name": "Burna Boy" },
+            { "id": "UCjxRY12ohcocW_XXjMWP-pw", "name": "Elyanna" }
+          ],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_tMaF4zqM6WB", "name": "Moon Music (Full Moon Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "SPR6gAPpPxg",
+          "title": "No More Keeping My Feet on the Ground",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 272000,
+          "kind": "song",
+          "album": { "id": "MPREb_0t2mItb2BIf", "name": "Yellow" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yKNxeF4KMsY",
+          "title": "Yellow",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 273000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZTnAq0rHd6g",
+          "title": "Coldplay - Yellow (acoustic) Live @ BBC '08 [HD]",
+          "artists": [{ "id": "UCA0YXMIsQznlRTBE6HPPtgA", "name": "GoncaloCMota" }],
+          "durationMs": 206000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "RB-RcX5DS5A",
+          "title": "The Scientist",
+          "artists": [{ "id": "UCIaFw5VBEK8qaW6nRpx_qnw", "name": "Coldplay" }],
+          "durationMs": 266000,
+          "kind": "video"
+        }
+      ],
+      "expected": "9qnqYL0eNNI"
+    },
+    {
+      "id": "dz1483825282",
+      "tags": ["live"],
+      "target": {
+        "title": "Nothing Else Matters (Remastered 2021)",
+        "artists": ["Metallica"],
+        "album": "Metallica (Remastered 2021)",
+        "durationMs": 389000,
+        "isrc": "QMKHM1900008"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "iywaBOMvYLI",
+          "title": "Toxicity",
+          "artists": [{ "id": "UCDJftX2zx_UT_QSnBGIF96w", "name": "System Of A Down" }],
+          "durationMs": 225000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "3mbvWn1EY6g",
+          "title": "Ace of Spades",
+          "artists": [{ "id": "UC29TwdZt2GUC-AqbhFs_uSA", "name": "Motörhead" }],
+          "durationMs": 165000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ozXZnwYTMbs",
+          "title": "Nothing Else Matters",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 389000,
+          "kind": "song",
+          "album": { "id": "MPREb_SLr8AHQ9KX6", "name": "Metallica (Remastered Deluxe Box Set)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "E0ozmU9cJDg",
+          "title": "Master of Puppets",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 516000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_RH6I3bwVH5t",
+            "name": "Master of Puppets (Remastered Deluxe Box Set)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "pTYIf2pkxzQ",
+          "title": "Nothing Else Matters",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 389000,
+          "kind": "song",
+          "album": { "id": "MPREb_AmmVchA41UA", "name": "Metallica" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ZiIc0HuJ78Q",
+          "title": "Welcome Home (Sanitarium)",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 388000,
+          "kind": "song",
+          "album": { "id": "MPREb_Jmf4n6fHMPL", "name": "Master of Puppets" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TpohVYomw2o",
+          "title": "Sad But True",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 325000,
+          "kind": "song",
+          "album": { "id": "MPREb_SLr8AHQ9KX6", "name": "Metallica (Remastered Deluxe Box Set)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mPf4v9LGF30",
+          "title": "Wherever I May Roam",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 405000,
+          "kind": "song",
+          "album": { "id": "MPREb_AmmVchA41UA", "name": "Metallica" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "tAGnKpE4NCI",
+          "title": "Nothing Else Matters",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 386000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Lli99OmkPwM",
+          "title": "Metallica - Nothing Else Matters 2007 Live Video Full HD",
+          "artists": [{ "id": "UCYMEOGcvav3gCgImK2J07CQ", "name": "NEA ZIXNH" }],
+          "durationMs": 389000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "CD-E-LDc384",
+          "title": "Enter Sandman (Live with the SFSO)",
+          "artists": [{ "id": "UCGexNm_Kw4rdQjLxmpb2EKw", "name": "Metallica" }],
+          "durationMs": 331000,
+          "kind": "video"
+        }
+      ],
+      "expected": "ozXZnwYTMbs",
+      "acceptable": ["pTYIf2pkxzQ"]
+    },
+    {
+      "id": "dz4091936611",
+      "tags": ["live"],
+      "target": {
+        "title": "Somebody To Love",
+        "artists": ["Queen"],
+        "album": "Bohemian Rhapsody (The Original Soundtrack)",
+        "durationMs": 298000,
+        "isrc": "GBUM71029613"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "QrKmPd-Ai_U",
+          "title": "Campo Minado (feat. Bren Oficial, KennedyBeatz, LB ÚNICO & Mainstreet)",
+          "artists": [
+            { "id": "UCkhGNpwpD2nscSRrtvnzWjA", "name": "Chefin" },
+            { "id": "UCKsZ-oTjErojzCeznPykGig", "name": "Raflow" },
+            { "id": "UCPmMQXylomz3uiNK7AtA7tw", "name": "Racovi Oficial" }
+          ],
+          "durationMs": 191000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "poobWJNbucs",
+          "title": "Somebody To Love",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 297000,
+          "kind": "song",
+          "album": { "id": "MPREb_SOTfOho6J2N", "name": "A Day At The Races" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2dkR44GDMSA",
+          "title": "WWMB",
+          "artists": [{ "id": "UCtx93MG0iCzKlgL6yTmsf-Q", "name": "G700" }],
+          "durationMs": 184000,
+          "kind": "song",
+          "album": { "id": "MPREb_Kmr6bvlu3Ny", "name": "G7" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4jtFd2k5P5g",
+          "title": "G&M",
+          "artists": [{ "id": "UCWxcVUb2W8BxY7TtGz-l59g", "name": "Gabbana 013" }],
+          "durationMs": 222000,
+          "kind": "song",
+          "album": { "id": "MPREb_pEEJEfQKEfJ", "name": "Fases" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6xzN8Nt0Pok",
+          "title": "I Wanna Dance with Somebody (Who Loves Me)",
+          "artists": [{ "id": "UCcoxwwIh_afLwJHVBEQw62Q", "name": "Whitney Houston" }],
+          "durationMs": 292000,
+          "kind": "song",
+          "album": { "id": "MPREb_ryh4jqKR3tj", "name": "Whitney" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "2IYhCiGLp6s",
+          "title": "Somebody To Love (Live)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 474000,
+          "kind": "song",
+          "album": { "id": "MPREb_Pe45z4cBo4l", "name": "Queen Rock Montreal" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "mthkvCZ_0Qw",
+          "title": "Somebody to Love",
+          "artists": [{ "id": "UCxLeLqoSSRO55_hY_MgDYbw", "name": "Midnite String Quartet" }],
+          "durationMs": 196000,
+          "kind": "song",
+          "album": { "id": "MPREb_SSOfDRV9vyz", "name": "MSQ Performs Queen" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "TelNveSKt0I",
+          "title": "Somebody To Love (Coverversion)",
+          "artists": [{ "id": "UC2AZ3qzKJYxL521Iu0m9tqw", "name": "The Coverbeats" }],
+          "durationMs": 254000,
+          "kind": "song",
+          "album": { "id": "MPREb_aZbOXF1uR6d", "name": "A Tribute To Queen" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "kijpcUv-b8M",
+          "title": "Queen - Somebody To Love (Official Video)",
+          "artists": [{ "id": "UCEPMVbUzImPl4p8k4LkGevA", "name": "Queen" }],
+          "durationMs": 310000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aA2IRoPFIn0",
+          "title": "Queen - Somebody To Love - HD Live - 1981 Montreal",
+          "artists": [{ "id": "UCiuidWNC_2Nl-ZFAYlDkZmA", "name": "AgoraVoxFrance" }],
+          "durationMs": 421000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8a6IYSjU2pI",
+          "title": "Queen - Somebody To Love (Legendado PT/ENG)",
+          "artists": [{ "id": "UCrrHnqcwY97l_YEaufEt7qg", "name": "moony traduções" }],
+          "durationMs": 296000,
+          "kind": "video"
+        }
+      ],
+      "expected": "poobWJNbucs"
+    },
+    {
+      "id": "dz2924841",
+      "tags": ["live"],
+      "target": {
+        "title": "Use Somebody",
+        "artists": ["Kings of Leon"],
+        "album": "Use Somebody",
+        "durationMs": 231000,
+        "isrc": "USRC10800301"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "YA2fqlLHSQM",
+          "title": "Ano Que Vem Você Descobre",
+          "artists": [
+            { "id": "UClOBniuDdn5Rwnr3mP--u2w", "name": "MC Cebezinho" },
+            { "id": "UCw0C6r4tnLwy1GNzcLxBrWQ", "name": "DJ BOY" }
+          ],
+          "durationMs": 187000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6GATRApPww8",
+          "title": "Big 7",
+          "artists": [{ "id": "UCr61sufuLt7_eB7ak1bXHIg", "name": "Burna Boy" }],
+          "durationMs": 152000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5xppdO2b2rc",
+          "title": "Use Somebody",
+          "artists": [{ "id": "UCHqD2OBWbcWGmCve99uw47A", "name": "Kings Of Leon" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_zPtbdm0qu8W", "name": "Only By The Night" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "ATflA6WOy0I",
+          "title": "Vishnu Sahasranamam - M.S.Subbulakshmi",
+          "artists": [{ "id": "UCfpe3O4lacV3Xe2krEARAdg", "name": "M.S.Subbulakshmi" }],
+          "durationMs": 1786000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_KedegM07SaD",
+            "name": "M. S. Subbulakshmi Sings For Tirupati Lord Balaji Vol 2"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "GJvGf_ifiKw",
+          "title": "Last Christmas",
+          "artists": [{ "id": "UCpVKXA1YEpLtD_keJogkCwg", "name": "Wham!" }],
+          "durationMs": 263000,
+          "kind": "song",
+          "album": { "id": "MPREb_K99Lwuu94yM", "name": "LAST CHRISTMAS" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vIjOWhw0Sqw",
+          "title": "Use Somebody",
+          "artists": [{ "name": "Eating Tape" }],
+          "durationMs": 246000,
+          "kind": "song",
+          "album": { "id": "MPREb_cKttX7lJN0E", "name": "Cover Sessions" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lqNg-mB3H80",
+          "title": "Use Somebody",
+          "artists": [{ "id": "UClVPR3yNH7GdK4OV9VZqJ-w", "name": "Bossa Nova Covers" }],
+          "durationMs": 205000,
+          "kind": "song",
+          "album": { "id": "MPREb_QGfMH72g4GY", "name": "Modern Hits in Bossa Nova, Vol. 2" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "bjnOu6RpbNg",
+          "title": "Family Tree",
+          "artists": [{ "id": "UCHqD2OBWbcWGmCve99uw47A", "name": "Kings Of Leon" }],
+          "durationMs": 231000,
+          "kind": "song",
+          "album": { "id": "MPREb_fWJJQKHF6bK", "name": "Mechanical Bull (Expanded Edition)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "titulJFwljY",
+          "title": "Use Somebody (as made famous by Kings Of Leon)",
+          "artists": [{ "id": "UC3WzCUFTAtZK0LIHBZJ565A", "name": "The Rock Heroes" }],
+          "durationMs": 234000,
+          "kind": "song",
+          "album": { "id": "MPREb_aNygZS1mYM3", "name": "Guitars, Chicks & Hits" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gnhXHvRoUd0",
+          "title": "Use Somebody (Official Video)",
+          "artists": [{ "id": "UCHqD2OBWbcWGmCve99uw47A", "name": "Kings Of Leon" }],
+          "durationMs": 231000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gFp7q-IJqno",
+          "title": "Pyro (Official Video)",
+          "artists": [{ "id": "UCHqD2OBWbcWGmCve99uw47A", "name": "Kings Of Leon" }],
+          "durationMs": 252000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "aRSuElZIe3o",
+          "title": "Kings of Leon - 04 - Use Somebody (Only by the Night, 2008) - HQ",
+          "artists": [{ "id": "UC3YpEv_NBCGE_W5Qr3Xw6lw", "name": "MiCanal" }],
+          "durationMs": 231000,
+          "kind": "video"
+        }
+      ],
+      "expected": "5xppdO2b2rc",
+      "acceptable": ["gnhXHvRoUd0", "aRSuElZIe3o"]
+    },
+    {
+      "id": "dz138539981",
+      "tags": ["live"],
+      "target": {
+        "title": "Karma Police",
+        "artists": ["Radiohead"],
+        "album": "OK Computer",
+        "durationMs": 264000,
+        "isrc": "GBAYE9701368"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "zWEOx7TSM6I",
+          "title": "Chand Sifarish",
+          "artists": [
+            { "id": "UCqefmgtPwFWMi1V1f-dJ9vQ", "name": "Shaan" },
+            { "id": "UCNeP2HGGg3xquVicp-lUbsg", "name": "Kailash Kher" }
+          ],
+          "durationMs": 277000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "4IJI6soiQhI",
+          "title": "Karma Police",
+          "artists": [{ "id": "UCr_iyUANcn9OX_yy9piYoLw", "name": "Radiohead" }],
+          "durationMs": 265000,
+          "kind": "song",
+          "album": { "id": "MPREb_yXhSI4FCUo6", "name": "OK Computer" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "liXP_7KU8nQ",
+          "title": "Vilões Apaixonados (feat. Rei Bxd)",
+          "artists": [
+            { "id": "UC370gUdOjd9jTbls4OChlnw", "name": "BAIXADA" },
+            { "id": "UC_4EeVTVGArzLhd4zgcobWw", "name": "GB Trem" },
+            { "id": "UCu6Ft2iMbRRbfE8HONhIhJQ", "name": "Js da Torre" },
+            { "id": "UCyaOjkNAgT7aNBUmTWbjsaA", "name": "Lyhen" }
+          ],
+          "durationMs": 291000,
+          "kind": "song",
+          "album": { "id": "MPREb_5Amq1E8cYPZ", "name": "Gangster Original" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Rl7s3QlfN1w",
+          "title": "Talvez você precise de mim",
+          "artists": [
+            { "id": "UC7UjEC2p_CtXJXd_f48LI6w", "name": "Veigh" },
+            { "id": "UCCfZzpncNXzyfwjPmyiXCMw", "name": "Supernova Ent" }
+          ],
+          "durationMs": 127000,
+          "kind": "song",
+          "album": { "id": "MPREb_c1u9MJHPs5R", "name": "Eu Venci o Mundo" },
+          "explicit": true
+        },
+        {
+          "provider": "ytmusic",
+          "id": "nbCOAPR33ME",
+          "title": "Karma Police",
+          "artists": [{ "id": "UCr_iyUANcn9OX_yy9piYoLw", "name": "Radiohead" }],
+          "durationMs": 262000,
+          "kind": "song",
+          "album": { "id": "MPREb_b9Yfli6Cg79", "name": "OK Computer OKNOTOK 1997 2017" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "DExBeFCx3mQ",
+          "title": "Paranoid Android",
+          "artists": [{ "id": "UCr_iyUANcn9OX_yy9piYoLw", "name": "Radiohead" }],
+          "durationMs": 384000,
+          "kind": "song",
+          "album": { "id": "MPREb_b9Yfli6Cg79", "name": "OK Computer OKNOTOK 1997 2017" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "vZhhZ7VVFHA",
+          "title": "Karma Police",
+          "artists": [{ "id": "UC441ORma4hrP4SmiuG_ymGw", "name": "Heaven is Shining" }],
+          "durationMs": 265000,
+          "kind": "song",
+          "album": { "id": "MPREb_UcDlyDjuhQv", "name": "Creep" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "F3LgnN7osMA",
+          "title": "Karma Police",
+          "artists": [{ "name": "Zoom Karaoke" }],
+          "durationMs": 258000,
+          "kind": "song",
+          "album": { "id": "MPREb_ytWDbv6z6NZ", "name": "Zoom Karaoke - Radiohead Collection" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "1uYWYWPc9HU",
+          "title": "Karma Police",
+          "artists": [{ "id": "UCr_iyUANcn9OX_yy9piYoLw", "name": "Radiohead" }],
+          "durationMs": 263000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "OFKERHlh2tE",
+          "title": "몇 번을 들어도 소름이 돋는 노래 Radiohead - Karma Police [가사/해석/lyrics]",
+          "artists": [{ "id": "UC5E5SPORo0x7RgnoQ5i_1cw", "name": "고장난 MP3" }],
+          "durationMs": 264000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "FeKTofNg9eg",
+          "title": "Radiohead - Karma Police -- Isolated vocal track",
+          "artists": [{ "id": "UCEDUZi-bqP26rCYCba_7T5w", "name": "SHADOWINLIGHT" }],
+          "durationMs": 262000,
+          "kind": "video"
+        }
+      ],
+      "expected": "4IJI6soiQhI",
+      "acceptable": ["nbCOAPR33ME", "1uYWYWPc9HU"]
+    },
+    {
+      "id": "dz952788",
+      "tags": ["live"],
+      "target": {
+        "title": "Zombie",
+        "artists": ["The Cranberries"],
+        "album": "Girls And Guitars",
+        "durationMs": 307000,
+        "isrc": "USIR29400443"
+      },
+      "candidates": [
+        {
+          "provider": "ytmusic",
+          "id": "2aJUnltwsqs",
+          "title": "Awake and Alive",
+          "artists": [{ "id": "UCUHYrf3BF5yI9QdRw09__BA", "name": "Skillet" }],
+          "durationMs": 222000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "I77mjesUbkw",
+          "title": "Stricken",
+          "artists": [{ "id": "UCMHHDXMvnMKRzuEKtMe8ZRA", "name": "Disturbed" }],
+          "durationMs": 253000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "Ud4HuAzHEUc",
+          "title": "Pain (Official Video)",
+          "artists": [{ "id": "UCfgRkxIufLnYKicOY8aJQ2g", "name": "Three Days Grace" }],
+          "durationMs": 218000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "yGxHDmHoqXc",
+          "title": "Zombie",
+          "artists": [{ "id": "UCE5eDJ9T05bGzDvJ5QYsdJQ", "name": "The Cranberries" }],
+          "durationMs": 307000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_6ydEdre7lFP",
+            "name": "No Need to Argue (The Complete Sessions 1994–1995)"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "n7W2OCNbESE",
+          "title": "Dame Tu Cosita",
+          "artists": [
+            { "id": "UCvlDEVR4EEBd3wt30HbamRQ", "name": "El Chombo" },
+            { "id": "UCVLjC4AsQ-ud91cXA7-KhPg", "name": "Dancing Green Alien" },
+            { "id": "UC-oQw3DvYQkOns9UQ9qEJQQ", "name": "Cutty Ranks" }
+          ],
+          "durationMs": 152000,
+          "kind": "song",
+          "album": { "id": "MPREb_KSJhwDV0tam", "name": "Dame Tu Cosita" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "5LLoGYDtsRk",
+          "title": "I Still Do",
+          "artists": [{ "id": "UCE5eDJ9T05bGzDvJ5QYsdJQ", "name": "The Cranberries" }],
+          "durationMs": 197000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_mlXbTrIR7FC",
+            "name": "Everybody Else Is Doing It, So Why Can't We?"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "lUCiP6fJTKk",
+          "title": "Zombie",
+          "artists": [{ "id": "UCgd0ac7xyo9CRMiuo83OSag", "name": "Peyton Parrish" }],
+          "durationMs": 281000,
+          "kind": "song",
+          "album": { "id": "MPREb_mjJBXNh7TlX", "name": "Zombie" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "HGmLWncmbng",
+          "title": "Song To My Family (Magic Shop Demo)",
+          "artists": [{ "id": "UCE5eDJ9T05bGzDvJ5QYsdJQ", "name": "The Cranberries" }],
+          "durationMs": 275000,
+          "kind": "song",
+          "album": { "id": "MPREb_PG4mHUpEIP2", "name": "No Need To Argue (Deluxe)" }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "gKn20f53Nzc",
+          "title": "What's in Your Head Zombie",
+          "artists": [{ "name": "Natalia Josh" }],
+          "durationMs": 304000,
+          "kind": "song",
+          "album": {
+            "id": "MPREb_yV25uFxJM8A",
+            "name": "90's Alternative Rock Songs: Best Alternative Music & Top HIts of the 1990's Rockstar & Bands"
+          }
+        },
+        {
+          "provider": "ytmusic",
+          "id": "6Ejga4kJUts",
+          "title": "Zombie",
+          "artists": [{ "id": "UCE5eDJ9T05bGzDvJ5QYsdJQ", "name": "The Cranberries" }],
+          "durationMs": 308000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "8MuhFxaT7zo",
+          "title": "The Cranberries - Zombie 1999 Live Video",
+          "artists": [{ "id": "UCYMEOGcvav3gCgImK2J07CQ", "name": "NEA ZIXNH" }],
+          "durationMs": 324000,
+          "kind": "video"
+        },
+        {
+          "provider": "ytmusic",
+          "id": "95HqlWRFrAk",
+          "title": "Zombie Edit",
+          "artists": [{ "id": "UCE5eDJ9T05bGzDvJ5QYsdJQ", "name": "The Cranberries" }],
+          "durationMs": 260000,
+          "kind": "video"
+        }
+      ],
+      "expected": "yGxHDmHoqXc",
+      "acceptable": ["6Ejga4kJUts"]
+    }
+  ]
+}
