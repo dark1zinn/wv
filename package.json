@@ -16,7 +16,10 @@
     "build": "bun scripts/build.ts"
   },
   "dependencies": {
+    "@opentui/core": "0.9.19",
+    "@opentui/solid": "0.9.19",
     "citty": "0.2.2",
+    "solid-js": "1.9.21",
     "valibot": "1.6.0",
     "youtubei.js": "18.3.0"
   },

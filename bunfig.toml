@@ -5,3 +5,6 @@ printWidth = 100
 
 [test]
 root = "test"
+# Solid's JSX transform for .tsx under test. `bun run` has no top-level preload: it would load Babel on every CLI
+# command (+160 ms on `wv --help`); src/tui/index.ts registers the transform only when the TUI starts.
+preload = ["@opentui/solid/preload"]

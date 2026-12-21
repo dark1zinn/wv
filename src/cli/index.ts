@@ -126,6 +126,30 @@ export async function main(
     else out.print(VERSION);
     return Exit.ok;
   }
+  // Bare `wv` on a terminal opens the TUI (PLAN §17); piped or with --json it prints the help below.
+  if (rest.length === 0 && !out.json && process.stdout.isTTY && process.stdin.isTTY) {
+    try {
+      // Lazy: CLI commands never load OpenTUI, Solid or the JSX transform.
+      const [{ runTui }, { openDaemon }] = await Promise.all([
+        import("../tui/index.ts"),
+        import("./daemon-client.ts"),
+      ]);
+      return await runTui({
+        config: await ctx.config(),
+        paths,
+        env,
+        connect: () => openDaemon(ctx, "tui"),
+      });
+    } catch (e) {
+      if (e instanceof CliError) {
+        out.error(`wv: ${e.message}`);
+        return e.exit;
+      }
+      const err = e instanceof Error ? e : new Error(String(e));
+      out.error(`wv: ${globals.verbose ? (err.stack ?? err.message) : err.message}`);
+      return Exit.error;
+    }
+  }
   if (rest.length === 0 || rest.includes("--help") || rest.includes("-h")) {
     const [cmd, parent] = await helpTarget(root, rest);
     out.print((await renderUsage(cmd, parent)) + (cmd === root ? GLOBAL_HELP : ""));

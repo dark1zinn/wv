@@ -5,6 +5,7 @@
  * cross-compile AOT); cross targets embed bytecode instead.
  */
 import { parseArgs } from "node:util";
+import solidTransformPlugin from "@opentui/solid/bun-plugin";
 
 const { values } = parseArgs({
   options: {
@@ -29,6 +30,29 @@ const WORKERS: string[] = [
   "src/workers/download.ts",
 ];
 
+/**
+ * OpenTUI loads its native library from `@opentui/core-<platform>`, one import per platform; the bundler resolves
+ * every branch, so all but the target's package are external (docs/adr/0001 S0.1). The runtime JSX plugin module is
+ * external too: the plugin below compiles .tsx at build time and src/tui/index.ts skips it when compiled.
+ */
+const OPENTUI_NATIVES = [
+  "darwin-arm64",
+  "darwin-x64",
+  "linux-arm64",
+  "linux-arm64-musl",
+  "linux-x64",
+  "linux-x64-musl",
+  "win32-arm64",
+  "win32-x64",
+].map((p) => `@opentui/core-${p}`);
+
+function externalsFor(target: Target): string[] {
+  return [
+    ...OPENTUI_NATIVES.filter((p) => p !== `@opentui/core-${target}`),
+    "@opentui/solid/bun-plugin",
+  ];
+}
+
 let failed = false;
 for (const target of targets) {
   const outfile = `dist/wv-${target}`;
@@ -41,6 +65,8 @@ for (const target of targets) {
     sourcemap: "linked",
     bytecode: !aot,
     format: "esm",
+    plugins: [solidTransformPlugin],
+    external: externalsFor(target),
     compile: {
       target: `bun-${target}`,
       outfile,

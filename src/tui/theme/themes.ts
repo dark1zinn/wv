@@ -1,0 +1,209 @@
+import { join } from "node:path";
+import * as v from "valibot";
+
+/**
+ * TUI colour themes (PLAN §17.5, DemoSpec §9.1). PLAN token names plus the demo's extras; every value is `#rrggbb`.
+ * Custom themes are TOML token files in `~/.config/wv/themes/<name>.toml` that override a built-in base.
+ */
+
+export const THEME_TOKENS = [
+  "bg",
+  "surface",
+  "border",
+  "text",
+  "text_dim",
+  "accent",
+  /** Text on an accent background (the mode label, the ` wv ` label). The demo's `modeText`. */
+  "accent_text",
+  "ok",
+  "warn",
+  "err",
+  "sel_bg",
+  "sel_text",
+  /** Secondary accent: VISUAL/SELECT mode, counts, which-key keys, sync "changes". */
+  "accent2",
+  /** Spotify, YouTube Music and Discord brand colours (title chips, S/Y badges). */
+  "spot",
+  "ytm",
+  "disc",
+  /** Progress and download bars: done part and remaining part. */
+  "bar_done",
+  "bar_todo",
+  /** The demo's simulated tmux status row (layout `tmux` option). */
+  "tmux",
+  "tmux_text",
+] as const;
+
+export type ThemeToken = (typeof THEME_TOKENS)[number];
+
+export const BUILTIN_THEMES = ["wave", "wave-light", "high-contrast", "mono"] as const;
+export type BuiltinThemeName = (typeof BUILTIN_THEMES)[number];
+
+export type ThemeColors = Readonly<Record<ThemeToken, string>>;
+
+export type Theme = ThemeColors & {
+  /** The configured name (a built-in or a custom file's name). */
+  readonly name: string;
+  /** Built on `mono`: album glyphs use `text` and the art fallback fills with `border` instead of album hues. */
+  readonly mono: boolean;
+};
+
+const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
+  wave: {
+    bg: "#0f1117",
+    surface: "#161a23",
+    border: "#3a4357",
+    text: "#d8dee9",
+    text_dim: "#7b8496",
+    accent: "#5ad4c8",
+    accent_text: "#0f1117",
+    ok: "#8bd17c",
+    warn: "#f0c674",
+    err: "#f2777a",
+    sel_bg: "#24324a",
+    sel_text: "#ffffff",
+    accent2: "#a594f9",
+    spot: "#1ed760",
+    ytm: "#ff6b6b",
+    disc: "#8c9eff",
+    bar_done: "#5ad4c8",
+    bar_todo: "#5a6479",
+    tmux: "#2f6f4f",
+    tmux_text: "#e8f5ec",
+  },
+  "wave-light": {
+    bg: "#f7f8fa",
+    surface: "#eceff4",
+    border: "#c3cad6",
+    text: "#1f2430",
+    text_dim: "#5b6475",
+    accent: "#0b7f78",
+    accent_text: "#ffffff",
+    ok: "#2f7d32",
+    warn: "#8a6100",
+    err: "#b3261e",
+    sel_bg: "#d3e2ff",
+    sel_text: "#0b1020",
+    accent2: "#5b43c0",
+    spot: "#137a3a",
+    ytm: "#b3261e",
+    disc: "#4752c4",
+    bar_done: "#0b7f78",
+    bar_todo: "#9aa3b5",
+    tmux: "#2f6f4f",
+    tmux_text: "#ffffff",
+  },
+  "high-contrast": {
+    bg: "#000000",
+    surface: "#000000",
+    border: "#ffffff",
+    text: "#ffffff",
+    text_dim: "#d6d6d6",
+    accent: "#00ffff",
+    accent_text: "#000000",
+    ok: "#00ff66",
+    warn: "#ffff00",
+    err: "#ff7070",
+    sel_bg: "#ffffff",
+    sel_text: "#000000",
+    accent2: "#ffff00",
+    spot: "#00ff66",
+    ytm: "#ff7070",
+    disc: "#aab4ff",
+    bar_done: "#ffffff",
+    bar_todo: "#6b6b6b",
+    tmux: "#ffffff",
+    tmux_text: "#000000",
+  },
+  mono: {
+    bg: "#111111",
+    surface: "#111111",
+    border: "#8a8a8a",
+    text: "#e6e6e6",
+    text_dim: "#a0a0a0",
+    accent: "#e6e6e6",
+    accent_text: "#111111",
+    ok: "#e6e6e6",
+    warn: "#e6e6e6",
+    err: "#e6e6e6",
+    sel_bg: "#e6e6e6",
+    sel_text: "#111111",
+    accent2: "#e6e6e6",
+    spot: "#e6e6e6",
+    ytm: "#e6e6e6",
+    disc: "#e6e6e6",
+    bar_done: "#e6e6e6",
+    bar_todo: "#555555",
+    tmux: "#e6e6e6",
+    tmux_text: "#111111",
+  },
+};
+
+export function isBuiltinTheme(name: string): name is BuiltinThemeName {
+  return (BUILTIN_THEMES as readonly string[]).includes(name);
+}
+
+/** A built-in theme by name. */
+export function builtinTheme(name: BuiltinThemeName): Theme {
+  return { ...PALETTES[name], name, mono: name === "mono" };
+}
+
+export class ThemeError extends Error {
+  constructor(
+    readonly file: string,
+    readonly issues: string[],
+  ) {
+    super(`invalid theme ${file}:\n${issues.map((i) => `  ${i}`).join("\n")}`);
+    this.name = "ThemeError";
+  }
+}
+
+const Hex = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/, "expected a colour like #1e90ff"));
+
+/** `base` picks the built-in to start from (default `wave`); every other key is a token. Unknown keys are typos. */
+const ThemeFileSchema = v.strictObject({
+  base: v.optional(v.picklist(BUILTIN_THEMES), "wave"),
+  ...(Object.fromEntries(THEME_TOKENS.map((t) => [t, v.optional(Hex)])) as Record<
+    ThemeToken,
+    v.OptionalSchema<typeof Hex, undefined>
+  >),
+});
+
+/** Parse a custom theme file's text. Throws ThemeError on TOML or schema errors. */
+export function parseThemeFile(name: string, text: string, file: string): Theme {
+  let raw: unknown;
+  try {
+    raw = Bun.TOML.parse(text);
+  } catch (e) {
+    throw new ThemeError(file, [(e as Error).message]);
+  }
+  const r = v.safeParse(ThemeFileSchema, raw);
+  if (!r.success)
+    throw new ThemeError(
+      file,
+      r.issues.map((i) => `${v.getDotPath(i) ?? "(file)"}: ${i.message}`),
+    );
+  const { base, ...tokens } = r.output;
+  const colors: Record<string, string> = { ...PALETTES[base] };
+  for (const [k, val] of Object.entries(tokens))
+    if (val !== undefined) colors[k] = val.toLowerCase();
+  return { ...(colors as ThemeColors), name, mono: base === "mono" };
+}
+
+/**
+ * Resolve a concrete theme name (not `auto`; see detect.ts): a built-in, or `<themesDir>/<name>.toml`.
+ * Throws ThemeError when the custom file is missing or invalid.
+ */
+export async function loadTheme(name: string, themesDir: string): Promise<Theme> {
+  if (isBuiltinTheme(name)) return builtinTheme(name);
+  // The name comes from config; a path separator would read outside the themes directory.
+  if (!/^[\w.-]+$/.test(name) || name.startsWith("."))
+    throw new ThemeError(name, [`theme names are file names in ${themesDir}`]);
+  const file = join(themesDir, `${name}.toml`);
+  const f = Bun.file(file);
+  if (!(await f.exists()))
+    throw new ThemeError(file, [
+      `no such theme; built-ins: auto, ${BUILTIN_THEMES.join(", ")}, or create ${file}`,
+    ]);
+  return parseThemeFile(name, await f.text(), file);
+}

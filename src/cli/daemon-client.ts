@@ -26,16 +26,12 @@ function socketPath(ctx: CliContext): string {
   return ctx.globals.socket ?? ctx.paths.socket;
 }
 
-/** Connect (auto-starting the daemon unless --no-daemon), run `fn`, and translate failures into exit codes. */
-export async function withDaemon<T>(
-  ctx: CliContext,
-  fn: (client: RpcClient) => Promise<T>,
-): Promise<T> {
-  let client: RpcClient;
+/** Connect (auto-starting the daemon unless --no-daemon); connection failures become CliErrors with exit codes. */
+export async function openDaemon(ctx: CliContext, client: "cli" | "tui"): Promise<RpcClient> {
   try {
-    client = await connectOrStart({
+    return await connectOrStart({
       socket: socketPath(ctx),
-      client: "cli",
+      client,
       autostart: !ctx.globals.noDaemon,
       lockFile: ctx.paths.lockFile,
       logFile: ctx.paths.logFile,
@@ -52,6 +48,14 @@ export async function withDaemon<T>(
     if (e instanceof ProtocolMismatchError) throw new CliError(e.message, Exit.daemonUnavailable);
     throw e;
   }
+}
+
+/** Connect (auto-starting the daemon unless --no-daemon), run `fn`, and translate failures into exit codes. */
+export async function withDaemon<T>(
+  ctx: CliContext,
+  fn: (client: RpcClient) => Promise<T>,
+): Promise<T> {
+  const client = await openDaemon(ctx, "cli");
   try {
     return await fn(client);
   } catch (e) {
