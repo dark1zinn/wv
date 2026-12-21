@@ -1,5 +1,5 @@
 import { type ArgsDef, type CommandDef, defineCommand, renderUsage, runCommand } from "citty";
-import { defaultConfig, loadConfig } from "../core/config/load.ts";
+import { ConfigError, defaultConfig, loadConfig } from "../core/config/load.ts";
 import type { Config } from "../core/config/schema.ts";
 import { resolvePaths } from "../core/paths.ts";
 import { VERSION } from "../core/version.ts";
@@ -134,7 +134,25 @@ export async function main(
       out.error(`wv: ${e.message}\nRun 'wv --help' for usage.`);
       return Exit.usage;
     }
-    out.error(`wv: ${(e as Error).stack ?? String(e)}`);
+    if (e instanceof ConfigError) {
+      if (out.json) {
+        const error = {
+          message: "invalid config",
+          code: Exit.error,
+          file: e.file,
+          issues: e.issues,
+        };
+        out.error(JSON.stringify({ v: 1, error }));
+      } else {
+        out.error(`wv: ${e.message}\n  fix: wv config edit`);
+      }
+      return Exit.error;
+    }
+    // Unexpected failures: a one-line message unless -v asks for the stack.
+    const err = e instanceof Error ? e : new Error(String(e));
+    out.error(
+      `wv: ${globals.verbose ? (err.stack ?? err.message) : `${err.message} (run with -v for details)`}`,
+    );
     return Exit.error;
   }
 }
