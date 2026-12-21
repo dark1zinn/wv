@@ -4,6 +4,7 @@ import {
   displaySeq,
   isKey,
   keyFromEvent,
+  keysFromEvent,
   LEADER,
   parseKey,
   parseSeq,
@@ -122,4 +123,10 @@ describe("parseKey", () => {
     expect(displaySeq(["\\", "l"])).toBe("\\ l");
     expect(displaySeq(["Space", "p"])).toBe("Space p");
   });
+});
+
+test("a legacy ESC ESC burst (Alt-Esc) counts as two Esc presses", () => {
+  expect(keysFromEvent(ev("escape", { meta: true, sequence: "\x1b\x1b" }))).toEqual(["Esc", "Esc"]);
+  expect(keysFromEvent(ev("escape", { sequence: "\x1b" }))).toEqual(["Esc"]);
+  expect(keysFromEvent(ev("j", { sequence: "j" }))).toEqual(["j"]);
 });

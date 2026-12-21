@@ -87,6 +87,16 @@ export function keyFromEvent(e: KeyEventLike): Key | null {
 }
 
 /**
+ * The keys an event stands for. Two Esc presses in quick succession reach a legacy terminal as ESC ESC, which parses
+ * as Alt-Esc; nothing binds Alt-Esc, so it counts as two Esc presses (backing out of two layers at once, as in vim).
+ */
+export function keysFromEvent(e: KeyEventLike): Key[] {
+  const k = keyFromEvent(e);
+  if (k === "A-Esc") return ["Esc", "Esc"];
+  return k ? [k] : [];
+}
+
+/**
  * Parse one key as written in a keymap file: `j`, `G`, `C-n`, `Ctrl-n`, `A-Down`, `Alt-Up`, `S-Tab`, `Shift-F3`,
  * `pgup`, `" "` (Space). Returns the normalized Key or null when invalid.
  */

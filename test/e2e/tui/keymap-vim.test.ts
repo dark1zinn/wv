@@ -307,6 +307,21 @@ test("overlays: palette runs a command, help searches, the / filter, Esc cancels
   await tui.waitForGone("error · Esc to dismiss");
 }, 30_000);
 
+test("two Esc presses in one burst back out of two layers", async () => {
+  tui.write("/");
+  await tui.waitForText(" INSERT ");
+  tui.write("shinjuku");
+  await tui.waitForText("1 match");
+  tui.press("Enter"); // keeps the filter
+  await tui.waitForText(" NORMAL ");
+  tui.write("V");
+  await tui.waitForText(" VISUAL ");
+  // A terminal delivers a quick double Esc as ESC ESC in one read: VISUAL ends and the filter goes.
+  tui.write("\x1b\x1b");
+  await tui.waitForGone("1 match");
+  expect(tui.snapshot()).toContain(" NORMAL ");
+});
+
 test("leader: \\ l lyrics, \\ f fix match, \\ d download", async () => {
   tui.write("\\");
   await tui.waitForText("\\ — leader");

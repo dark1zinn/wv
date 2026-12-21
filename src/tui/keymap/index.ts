@@ -8,7 +8,16 @@ export {
   type TableEntry,
   WHICH_KEY_DELAY_MS,
 } from "./engine.ts";
-export { displayKey, displaySeq, isKey, keyFromEvent, LEADER, parseKey, parseSeq } from "./keys.ts";
+export {
+  displayKey,
+  displaySeq,
+  isKey,
+  keyFromEvent,
+  keysFromEvent,
+  LEADER,
+  parseKey,
+  parseSeq,
+} from "./keys.ts";
 export { keymapFile, type LoadedOverrides, loadKeymapOverrides, parseOverrides } from "./load.ts";
 export { DEFAULT_LEADER, HAS_COUNTS, type ResolvedTable, resolveTable } from "./tables.ts";
 export * from "./types.ts";

@@ -1,6 +1,6 @@
 import { extend, useKeyboard, usePaste } from "@opentui/solid";
 import { onCleanup } from "solid-js";
-import { keyFromEvent } from "./keymap/index.ts";
+import { keysFromEvent } from "./keymap/index.ts";
 import { ScreenRenderable } from "./components/screen.ts";
 import type { Store } from "./store/index.ts";
 
@@ -23,8 +23,7 @@ const REDUCED_TICK_MS = 1000;
 export function App(props: { store: Store }) {
   const s = props.store;
   useKeyboard((e) => {
-    const k = keyFromEvent(e);
-    if (k) s.key(k);
+    for (const k of keysFromEvent(e)) s.key(k);
   });
   // Pasted text goes into whatever input has the keys (filter, search, palette), one character at a time.
   // Never in NORMAL: pasted letters would run as commands.
