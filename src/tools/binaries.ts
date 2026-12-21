@@ -47,7 +47,8 @@ const PROBES: Record<ToolName, Probe> = {
   deno: { args: ["--version"], version: /^deno\s+(\S+)/m },
 };
 
-const EXEC_TIMEOUT_MS = 5000;
+/** A cold Python start (yt-dlp) on a busy machine can take several seconds; a timeout reads as "doesn't run". */
+const EXEC_TIMEOUT_MS = 15_000;
 
 export async function execCapture(argv: string[]): Promise<ExecResult> {
   const proc = Bun.spawn(argv, {
