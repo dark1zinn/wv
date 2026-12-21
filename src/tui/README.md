@@ -1,0 +1,105 @@
+# TUI shell: architecture and view contract
+
+The normative spec is DemoSpec (docs/plan/wv-tui-demo.html, cell-precise). This file is the contract for code that
+adds views on top of the shell.
+
+## Architecture
+
+- **One painter.** `components/screen.ts` is a single full-screen OpenTUI renderable. Each frame it paints every region
+  from store state with `Canvas` (`components/canvas.ts`: `text`, `textR`, `fill`, `box`, all clipped and themed):
+  title bar, sidebar and now-playing bar, mode line (`frame.ts`), main pane (`main.ts`), right pane (`right.ts`), then
+  the overlays (`overlays.ts`). Only visible rows are drawn, so long lists cost nothing. Solid mounts the painter and
+  feeds the keyboard (`app.tsx`).
+- **Hit map.** While painting, regions register mouse targets (`c.hit({ rect, click, dblclick, wheel, drag })`). The
+  topmost target wins. Modal overlays (palette, help, dialogs) cover the whole screen, so nothing under them reacts
+  to a click.
+- **Repaint.** The screen repaints when the store signals a change (`store.touch()`). A 4 Hz clock (1 Hz with
+  `reduce_motion`) also repaints while a track plays. The terminal only receives the cells that changed.
+- **Store** (`store/index.ts`) holds plain mutable state. `touch()` repaints; `invalidate()` also rebuilds view rows
+  (they are cached per `dataVersion`).
+
+## Store API (what views use)
+
+| Member                                                                                                   | Use                                                                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store.d`                                                                                                | Daemon mirror: `player`, `queue`, `providers`, `playlists`, `groups`, `downloads`, `issues`, `lyrics` (playing track), `likedTotal`, `config`. Read only; notifications keep it fresh. |
+| `store.position()`                                                                                       | Playback position now (interpolated from `sampledAt`).                                                                                                                                 |
+| `store.call(method, params)`                                                                             | Daemon call. Never throws: errors become error toasts and resolve `undefined`. Never `await` it in a key handler; update state optimistically and reconcile in `.then`.                |
+| `store.request(method, params)`                                                                          | Same call, but it rejects on error (for loaders that report errors themselves).                                                                                                        |
+| `store.resource(key, load, tags)`                                                                        | Load data once and cache it (`.data`). It refetches in the background on notifications for `tags` (`library`, `playlists`, `downloads`, `issues`, `queue`, `providers`).               |
+| `store.paged(key, fetch, tags)`                                                                          | `PagedList`: windows of 200, `get(i)`, `ensure(from, to)`, `total`, `loaded()`.                                                                                                        |
+| `store.viewState(key, init)`                                                                             | Session-lived state of a view (search query, selected settings row, …).                                                                                                                |
+| `store.invalidate()` / `store.touch()`                                                                   | Data changed (rebuild rows) / only repaint.                                                                                                                                            |
+| `store.toast(text, level)`                                                                               | `info`/`warn` live 4 s; `error` stays until Esc. All go to Messages.                                                                                                                   |
+| `store.openDialog(dialog)` / `closeOverlay()`                                                            | Modal dialog (see `Dialog` in `views/types.ts`).                                                                                                                                       |
+| `store.goView(ref)`                                                                                      | Open a view (clears the filter, NORMAL, focus main, persisted as the last view).                                                                                                       |
+| `store.rows()`, `currentRow()`, `selectedRows()`, `selectedTracks()`, `targetTracks()`, `cursor()`       | Filtered rows, cursor row, selection, the tracks an action applies to (selection or playing track).                                                                                    |
+| `store.setPlayer(snap)` / `setQueue(view)` / `patchLiked(ids, fn)` / `refresh(tag)` / `refetchNow(part)` | Reconcile with replies.                                                                                                                                                                |
+| `store.ui`                                                                                               | `view`, `focus`, `filter`, `insert`, `showInfo`, `overlay`, `yank`, `hint`, `recentSearches`. `addRecentSearch(q)` persists searches.                                                  |
+| `store.glyphs`, `store.theme`, `store.config`, `store.engine`                                            | Icon set, theme, effective config, keymap engine (`bindingsFor`, `keymap`).                                                                                                            |
+
+Shared helpers: `actions.ts` exports `keyFor(store, action)`, `paste`, `playInContext`, `endSelection`, `moveBy`, and
+`seekFraction`. `views/tracks.ts` exports `trackRow`, `trackRows`, `trackMatch`, and `isLowConfidence`.
+
+## Adding a view
+
+1. Write `views/<name>.ts` that exports a `ViewDef` (`views/types.ts`), then replace its stub in `VIEWS` in
+   `views/registry.ts`.
+2. View refs are `{ id, arg }`, keyed `id:arg`. Each key has its own cursor, scroll, and anchor. Arg conventions:
+   `album:<id>`, `artist:<id>`, `playlist:<id>` (an account playlist), `playlist:g<id>` (a linked group), and
+   `search:<query>` (a preset query from the palette's recent searches).
+3. `kind`:
+   - `tracks`: column header plus standard track rows.
+   - `list`: item rows drawn from segments.
+   - `custom`: you paint the content area in `draw(c, rect, ctx)`.
+4. Rows (`Row`):
+   - `header`: never selectable. It survives the filter. `style: "note"` draws it dim italic.
+   - `track`: use `trackRow(t, n, extra)`. `num` is the `#` column. `playing` overrides the playing mark. `data` is yours.
+   - `item`: `segs: Seg[]`, each with `text`, `fg` (theme token or `#rrggbb`), `w` (pad/truncate), `at` (column),
+     `bold`/`italic`/`underline`. `match` is the text the `/` filter matches.
+   - `loading`: a placeholder for a page that has not arrived.
+
+   `rows(ctx)` is called again only after `store.invalidate()`. Fetch in `enter(ctx)` (each time the view opens) or
+   `visible(ctx, from, to)` (on paint, with the visible range; while a filter is active the range is the whole list).
+
+5. `title`, `crumb` (title-bar breadcrumb parts), `sub` (dim text after the title), `foot` (text on the bottom border),
+   and `empty` (empty-state text) give the view its text.
+6. Detail footer: `detail(row, ctx)` returns lines of segments. The shell draws a divider and the lines under the list
+   (Downloads, Sync review, Accounts, Settings).
+7. Actions:
+   - `onAction(action, count, ctx)` gets every action first while the main pane has focus, plus `lyrics`,
+     `fixMatch`, and `discordPrivate` from any pane. Return true when handled. Examples: Settings' `focusLeft`/`focusRight`
+     cycle values; Downloads' `remove` cancels.
+   - `open(row, ctx)` handles Enter. Without it, track rows play in `context(ctx)`. `context` defaults to the view's
+     track rows; return `{ target }` to play a server-side list (Liked: `{ target: { liked: true } }`).
+   - Actions that work the same from every view (the fix-match dialog) go in `ACTION_HOOKS` in `views/registry.ts`.
+     Extra palette entries go in `COMMANDS`.
+8. Own input (Search): set `insert: { onOpen, hint, key(k, ctx) }`. The shell enters INSERT on open (`onOpen`) or on
+   `/`, and passes each key to `key` first. Return false to let the shell handle it: `Esc`/`Enter` leave INSERT, and
+   `Up`/`Down` move. Views without `insert` get the `/` filter. Set `filterable: false` to disable it (Lyrics).
+9. `hint(ctx)` replaces the NORMAL-mode hint on the mode line (Settings).
+
+## Calling the daemon from a key handler
+
+```ts
+onAction(action, _n, { store }) {
+  if (action !== "remove") return false;
+  const row = store.currentRow();
+  // optimistic: change store.d / view state now, then reconcile
+  void store.call("downloads.cancel", { ids: [id] }).then((r) => {
+    if (r) store.refresh("downloads");
+  });
+  store.toast(`Canceled download: ${title}`);
+  return true;
+}
+```
+
+## Testing a view
+
+- Store tests: `storeWithFake()` in `test/unit/tui/helpers.tsx` starts the fake daemon (`test/fakes/daemon.ts`, fixture
+  library) and a loaded store with a fake clock. Drive it with `store.key("j")` or `store.run("open")`, then
+  `await store.idle()` (waits until no daemon call is in flight). Assert `store.rows()`, `fake.calls`, `fake.state`,
+  and `store.toasts`.
+- Frames: `renderFrame(store, W, H)` mounts the App with `testRender`. Use `captureCharFrame()` for text snapshots
+  and `mockMouse` for clicks. Snapshot at 120×36, 100×30, 80×24, and 64×22.
+- PTY: `test/e2e/tui/harness.ts` (`startTui`) runs the real `wv` against the fake daemon.

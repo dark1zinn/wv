@@ -16,8 +16,8 @@ test("the TUI starts, shows the frame and quits with q", async () => {
   try {
     await tui.waitForText("NORMAL", 10_000);
     const lines = tui.screen.lines();
-    // The ` wv ` label (its trailing space is trimmed with the rest of the row).
-    expect(lines[0]).toBe("  wv");
+    // The ` wv ` label, then the breadcrumb of the startup view.
+    expect(lines[0]).toStartWith("  wv  Library › Liked songs");
     expect(lines.at(-1)).toStartWith(" NORMAL ");
     expect(lines.at(-1)).toEndWith("mpv · none");
     expect(tui.screen.altScreen).toBe(true);

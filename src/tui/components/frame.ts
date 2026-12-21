@@ -1,0 +1,268 @@
+import type { ProviderView } from "../../ipc/protocol.ts";
+import type { AccountServiceName } from "../../ipc/schema.ts";
+import { displaySeq } from "../keymap/index.ts";
+import { fitSidebar } from "../layout.ts";
+import { seekFraction } from "../store/actions.ts";
+import { artistsOf, type Store, sidebarEntries } from "../store/index.ts";
+import { LITERAL } from "../theme/glyphs.ts";
+import { fmtTime, pad } from "../text.ts";
+import { viewKey } from "../views/types.ts";
+import type { Canvas, Color } from "./canvas.ts";
+
+/** Title bar, sidebar, now-playing bar and mode line (DemoSpec §1–§2). */
+
+/** A provider counts as expiring when it says so or its login dies within this long. */
+const EXPIRY_WARN_MS = 14 * 86_400_000;
+/** Marquee speed in cells per second (DemoSpec §2.3). */
+const MARQUEE_CPS = 3;
+const MARQUEE_SEP = "   ·   ";
+
+export function serviceChip(
+  s: Store,
+  service: AccountServiceName,
+  label: string,
+  on: Color,
+): { text: string; fg: Color } {
+  const g = s.glyphs;
+  const ps = s.d.providers.filter((p) => p.service === service && p.enabled);
+  const expiring = (p: ProviderView) =>
+    p.state === "expiring" ||
+    (p.loginExpiresAt !== undefined && p.loginExpiresAt - s.now() < EXPIRY_WARN_MS);
+  if (ps.some((p) => p.state === "ok" && !expiring(p))) return { text: `${g.on} ${label}`, fg: on };
+  if (ps.some((p) => (p.state === "ok" || p.state === "expiring") && expiring(p)))
+    return { text: `${g.half} ${label}`, fg: "warn" };
+  return { text: `${g.off} ${label}`, fg: "text_dim" };
+}
+
+export function drawTitleBar(c: Canvas, s: Store): void {
+  const g = s.geo();
+  if (g.titleY === null) return;
+  const y = g.titleY;
+  c.fill(0, y, g.W, 1, "surface");
+  c.text(1, y, " wv ", "accent_text", { bg: "accent", bold: true });
+  const crumb = s.view().crumb(s.ctx()).filter(Boolean).join(LITERAL.crumbSep);
+  c.text(6, y, crumb, "text_dim", { max: Math.max(0, g.W - 50) });
+  const chips = [
+    serviceChip(s, "spotify", "Spotify", "spot"),
+    serviceChip(s, "ytmusic", "YT Music", "ytm"),
+    { text: `${s.glyphs.off} Discord`, fg: "text_dim" as Color },
+  ];
+  const shown = g.allChips ? chips : chips.slice(-2);
+  let right = g.W - 1;
+  for (let i = shown.length - 1; i >= 0; i--) {
+    right = c.textR(right, y, shown[i]!.text, shown[i]!.fg) - 2;
+  }
+}
+
+export function drawSidebar(c: Canvas, s: Store): void {
+  const g = s.geo();
+  if (g.SW === 0) return;
+  const focused = s.ui.focus === "side";
+  c.box(
+    { x: 0, y: g.bodyY, w: g.SW, h: g.bodyH },
+    { heavy: focused, color: focused ? "accent" : "border" },
+  );
+  c.hit({ rect: { x: 0, y: g.bodyY, w: g.SW, h: g.bodyH }, click: () => (s.ui.focus = "side") });
+  const entries = sidebarEntries(s);
+  const shown = fitSidebar(
+    entries.map((e) => e.kind),
+    g.sideRows,
+    { compact: g.compactSidebar, selected: s.ui.sideIdx },
+  );
+  const current = viewKey(s.ui.view);
+  shown.forEach((i, k) => {
+    const e = entries[i]!;
+    const y = g.bodyY + 1 + k;
+    if (e.kind === "sep") {
+      c.text(2, y, LITERAL.hline.repeat(Math.max(0, g.SW - 4)), "border");
+      return;
+    }
+    const selected = focused && i === s.ui.sideIdx;
+    const isCurrent = e.view !== undefined && viewKey(e.view) === current;
+    if (e.view)
+      c.hit({
+        rect: { x: 1, y, w: g.SW - 2, h: 1 },
+        click: () => {
+          s.ui.focus = "side";
+          s.ui.sideIdx = i;
+          s.goView(e.view!, { keepFocus: true });
+        },
+      });
+    if (selected) {
+      c.fill(1, y, g.SW - 2, 1, "sel_bg");
+      c.text(1, y, s.glyphs.bar, "accent", { bg: "sel_bg" });
+    } else if (isCurrent) c.text(1, y, s.glyphs.sel, "accent");
+    if (e.kind === "header") {
+      if (g.compactSidebar) return;
+      c.text(
+        2,
+        y,
+        e.label.toUpperCase(),
+        selected ? "sel_text" : isCurrent ? "accent" : "text_dim",
+        {
+          bold: true,
+        },
+      );
+      return;
+    }
+    const fg: Color = selected ? "sel_text" : isCurrent ? "accent" : "text";
+    c.text(2, y, e.icon, fg);
+    if (g.compactSidebar) return;
+    const right = e.right ?? "";
+    const rw = Bun.stringWidth(right);
+    c.text(4, y, pad(e.label, Math.max(0, g.SW - 6 - (rw ? rw + 1 : 0))), fg, {
+      bold: isCurrent && !selected,
+    });
+    if (rw)
+      c.text(g.SW - 2 - rw, y, right, selected ? "sel_text" : (e.rightColor ?? "text_dim"), {
+        bold: e.kind === "playlist",
+      });
+  });
+}
+
+/** `YT Music · opus 160k`, `local · opus 160k`, `Spotify Connect · Premium` (DemoSpec §2.3). */
+export function sourceText(s: Store): string {
+  const p = s.d.player;
+  if (!p?.track) return "";
+  if (p.engine === "spotify-connect") return "Spotify Connect · Premium";
+  const src = p.track.source === "local" ? "local" : "YT Music";
+  const st = p.stream;
+  const fmt = st
+    ? [st.codec, st.bitrateKbps ? `${st.bitrateKbps}k` : null].filter(Boolean).join(" ")
+    : "";
+  return fmt ? `${src} · ${fmt}` : src;
+}
+
+export function drawNowPlaying(c: Canvas, s: Store): void {
+  const g = s.geo();
+  const { W, npY } = g;
+  if (npY < 0 || npY + 1 >= g.rows) return;
+  c.fill(0, npY, W, 2, "surface");
+  const p = s.d.player;
+  const t = p?.track;
+  const gl = s.glyphs;
+  if (!p || !t) {
+    c.text(1, npY, `${gl.stop} Nothing playing — choose a track and press Enter`, "text_dim");
+    return;
+  }
+  const playing = p.status === "playing";
+  c.text(1, npY, playing ? gl.play : gl.pause, "accent", { bold: true });
+  c.hit({ rect: { x: 1, y: npY, w: 2, h: 1 }, click: () => s.run("toggle") });
+
+  // Right cluster, left to right: heart, shuffle, repeat, volume (3-space gaps).
+  const on = Math.round((p.volume / 100) * 10);
+  const bars = p.muted ? gl.voloff.repeat(10) : gl.vol.repeat(on) + gl.voloff.repeat(10 - on);
+  const vol = `vol ${bars} ${p.muted ? "muted" : `${String(p.volume).padStart(3)}%`}`;
+  const liked = s.likedOn(t).length > 0;
+  const items: { text: string; fg: Color }[] = [{ text: liked ? gl.heart : " ", fg: "err" }];
+  if (g.wideNowPlaying) {
+    items.push({
+      text: `${gl.shuffle} ${p.shuffle ? "shuffle" : "off"}`,
+      fg: p.shuffle ? "accent" : "text_dim",
+    });
+    items.push({
+      text: `${gl.repeat} ${p.repeat}`,
+      fg: p.repeat !== "off" ? "accent" : "text_dim",
+    });
+  }
+  items.push({ text: vol, fg: "text" });
+  const total = items.reduce((n, it) => n + Bun.stringWidth(it.text), 0) + 3 * (items.length - 1);
+  const rx = W - 1 - total;
+  let x = rx;
+  for (const it of items) {
+    c.text(x, npY, it.text, it.fg);
+    x += Bun.stringWidth(it.text) + 3;
+  }
+
+  const line = `${t.title} — ${artistsOf(t)}${t.album ? ` · ${t.album}` : ""}`;
+  const avail = Math.max(0, rx - 4);
+  const lw = Bun.stringWidth(line);
+  if (lw > avail && !s.config.ui.reduce_motion && avail > 0) {
+    // Marquee: the line scrolls with a separator, by elapsed time since the track started.
+    const loop = line + MARQUEE_SEP;
+    const chars = [...loop];
+    const off = Math.floor(((s.now() - s.marqueeSince) / 1000) * MARQUEE_CPS) % chars.length;
+    const text = chars.slice(off).join("") + loop + loop;
+    c.text(3, npY, text, "text", { bold: true, max: avail });
+  } else c.text(3, npY, line, "text", { bold: true, max: avail });
+
+  // Row 2: elapsed, the bar, duration, source.
+  const y = npY + 1;
+  const dur = p.durationMs ?? t.durationMs;
+  const pos = s.position();
+  const left = ` ${fmtTime(pos)} `;
+  const right = ` ${fmtTime(dur)} `;
+  const src = g.wideNowPlaying ? `  ${sourceText(s)}` : "";
+  const bx = 1 + Bun.stringWidth(left);
+  const bw = W - 2 - Bun.stringWidth(left) - Bun.stringWidth(right) - Bun.stringWidth(src);
+  c.text(1, y, left, "text_dim");
+  if (bw > 0) {
+    const frac = s.ui.dragSeek ?? (dur > 0 ? pos / dur : 0);
+    const k = Math.max(0, Math.min(bw - 1, Math.floor(bw * frac)));
+    c.text(bx, y, LITERAL.rule.repeat(k), "bar_done");
+    c.text(bx + k, y, LITERAL.knob, "accent");
+    c.text(bx + k + 1, y, LITERAL.rule.repeat(bw - k - 1), "bar_todo");
+    const at = (px: number) => (bw > 1 ? (px - bx) / (bw - 1) : 0);
+    c.hit({
+      rect: { x: bx, y, w: bw, h: 1 },
+      click: (px) => seekFraction(s, at(px)),
+      drag: (px, _py, end) => {
+        const f = Math.max(0, Math.min(1, at(px)));
+        if (end) {
+          s.ui.dragSeek = null;
+          seekFraction(s, f);
+        } else s.ui.dragSeek = f;
+        s.touch();
+      },
+    });
+  }
+  c.text(bx + Math.max(0, bw), y, right, "text_dim");
+  if (src) c.text(bx + Math.max(0, bw) + Bun.stringWidth(right), y, src, "text_dim");
+}
+
+const MODE_BG: Record<string, Color> = {
+  NORMAL: "accent",
+  INSERT: "ok",
+  VISUAL: "accent2",
+  SELECT: "accent2",
+  COMMAND: "warn",
+};
+
+/** The mode line's hint (DemoSpec §2.4 `hintText()`). */
+export function hintText(s: Store): string {
+  const es = s.engineState;
+  if (es.hint) return es.hint;
+  if (s.ui.hint) return s.ui.hint;
+  const def = s.view();
+  if (s.mode === "INSERT")
+    return s.ui.insert === "view" && def.insert
+      ? def.insert.hint
+      : "type to filter · ↵ keep · Esc clear";
+  if (s.mode === "VISUAL" || s.mode === "SELECT")
+    return "j/k extend · d remove · y yank · a queue · Esc exit";
+  const own = def.hint?.(s.ctx());
+  if (own) return own;
+  switch (s.engine.keymap) {
+    case "vim":
+      return `␣ play/pause · ↵ play · / filter · : cmd · g… goto · ${s.engine.leader ?? "\\"} leader · ? help`;
+    case "helix":
+      return "␣ space menu · ↵ play · x select · g… goto · : cmd · ? help";
+    default:
+      return "␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help";
+  }
+}
+
+export function drawStatus(c: Canvas, s: Store): void {
+  const g = s.geo();
+  const y = g.stY;
+  c.fill(0, y, g.W, 1, "bg");
+  const mode = s.mode;
+  let x = c.text(0, y, ` ${mode} `, "accent_text", { bg: MODE_BG[mode] ?? "accent", bold: true });
+  const es = s.engineState;
+  const pending = es.count + (es.pending.length ? `${displaySeq(es.pending)}…` : "");
+  if (pending) x += 1 + c.text(x + 1, y, pending, "accent2", { bold: true });
+  const engine = s.d.player?.engine === "spotify-connect" ? "Spotify Connect" : "mpv";
+  const right = `${engine} · none`;
+  c.textR(g.W - 1, y, right, "text_dim");
+  c.text(x + 1, y, hintText(s), "text_dim", { max: Math.max(0, g.W - x - 30) });
+}

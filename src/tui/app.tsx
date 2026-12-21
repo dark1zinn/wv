@@ -1,49 +1,46 @@
-import { TextAttributes } from "@opentui/core";
-import { useKeyboard, useTerminalDimensions } from "@opentui/solid";
-import { Show } from "solid-js";
-import { geometry } from "./layout.ts";
-import type { TuiEnv } from "./main.tsx";
-import { pad, truncEnd } from "./text.ts";
+import { extend, useKeyboard, usePaste } from "@opentui/solid";
+import { onCleanup } from "solid-js";
+import { keyFromEvent } from "./keymap/index.ts";
+import { ScreenRenderable } from "./components/screen.ts";
+import type { Store } from "./store/index.ts";
+
+extend({ wv_screen: ScreenRenderable });
+
+declare module "@opentui/solid" {
+  interface OpenTUIComponents {
+    wv_screen: typeof ScreenRenderable;
+  }
+}
+
+/** Position updates while playing: 4 Hz, or 1 Hz with reduce_motion (PLAN §17.5). */
+const TICK_MS = 250;
+const REDUCED_TICK_MS = 1000;
 
 /**
- * Root component. Placeholder frame (title bar + mode line, DemoSpec §2.1/§2.4) until the Shell lands the panes,
- * keymap and store; `q` quits.
+ * Root component: one full-screen painter fed by the store (components/screen.ts), the keyboard routed through the
+ * store's keymap, and a clock that repaints only while something moves (position, marquee, a pending toast).
  */
-export function App(props: { env: TuiEnv; quit: () => void }) {
-  const dims = useTerminalDimensions();
-  const geo = () => geometry(dims().width, dims().height, { showInfo: false });
-  const th = props.env.theme;
-  const hint = "␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help";
-  const right = "mpv · none";
-
-  useKeyboard((key) => {
-    if (key.name === "q" && !key.ctrl && !key.meta) props.quit();
+export function App(props: { store: Store }) {
+  const s = props.store;
+  useKeyboard((e) => {
+    const k = keyFromEvent(e);
+    if (k) s.key(k);
+  });
+  // Pasted text goes into whatever input has the keys (filter, search, palette), one character at a time.
+  // Never in NORMAL: pasted letters would run as commands.
+  usePaste((e) => {
+    if (s.mode !== "INSERT" && s.mode !== "COMMAND") return;
+    for (const ch of new TextDecoder().decode(e.bytes))
+      if (ch >= " ") s.key(ch === " " ? "Space" : ch);
   });
 
-  return (
-    <box width="100%" height="100%" flexDirection="column" backgroundColor={th.bg}>
-      <Show when={geo().titleY !== null}>
-        <box height={1} flexDirection="row" backgroundColor={th.surface}>
-          <text fg={th.text} bg={th.surface}>
-            {" "}
-          </text>
-          <text fg={th.accent_text} bg={th.accent} attributes={TextAttributes.BOLD}>
-            {" wv "}
-          </text>
-        </box>
-      </Show>
-      <box flexGrow={1} />
-      <box height={1} flexDirection="row" backgroundColor={th.bg}>
-        <text fg={th.accent_text} bg={th.accent} attributes={TextAttributes.BOLD}>
-          {" NORMAL "}
-        </text>
-        <text fg={th.text_dim} bg={th.bg}>
-          {` ${pad(hint, Math.max(0, geo().W - 9 - right.length - 2))} `}
-        </text>
-        <text fg={th.text_dim} bg={th.bg}>
-          {truncEnd(right, Math.max(0, geo().W - 9))}
-        </text>
-      </box>
-    </box>
-  );
+  let timer: Timer | undefined;
+  const tick = () => {
+    if (s.d.player?.status === "playing") s.touch();
+    timer = setTimeout(tick, s.config.ui.reduce_motion ? REDUCED_TICK_MS : TICK_MS);
+  };
+  tick();
+  onCleanup(() => clearTimeout(timer));
+
+  return <wv_screen ref={(el: ScreenRenderable) => (el.store = s)} width="100%" height="100%" />;
 }

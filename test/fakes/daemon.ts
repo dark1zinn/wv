@@ -272,6 +272,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       const ids = p.trackIds ?? (p.target ? expand(p.target) : null);
       if (!ids) {
         if (s.index < 0) throw new RpcError(RpcCode.NOT_FOUND, "nothing to play");
+        if (p.index !== undefined) return go(Math.min(p.index, s.queue.length - 1));
         s.sampledAt = Date.now();
         s.status = "playing";
         emitPlayer();

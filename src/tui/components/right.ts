@@ -1,0 +1,146 @@
+import type { LyricsView } from "../../ipc/protocol.ts";
+import { artistsOf, type Store } from "../store/index.ts";
+import { LITERAL } from "../theme/glyphs.ts";
+import { isLowConfidence } from "../views/tracks.ts";
+import type { Canvas, Color } from "./canvas.ts";
+
+/**
+ * Right ("Now playing") pane (DemoSpec §1 "Right pane"): art box, track info, match confidence and synced lyrics.
+ * Art uses the `none` fallback (album colour + initials) until M7 brings images.
+ */
+
+/** Terminal cells are about twice as tall as wide. */
+const CELL_RATIO = 2;
+/** The demo's album hues (DemoSpec §9.1). */
+const HUES = [195, 28, 285, 330, 170, 215, 12, 48];
+
+/** `hsl(h, s%, l%)` → `#rrggbb`. */
+export function hslHex(h: number, s: number, l: number): `#${string}` {
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(v * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+/** A stable album colour from its name (the art fallback and album glyphs). */
+export function albumColor(album: string): `#${string}` {
+  let h = 0;
+  for (const ch of album) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return hslHex(HUES[h % HUES.length]!, 0.55, 0.38);
+}
+
+/** Up to three initials of the album's words. */
+export function initials(album: string): string {
+  return album
+    .split(/\s+/)
+    .filter((w) => /^[\p{L}\p{N}]/u.test(w))
+    .slice(0, 3)
+    .map((w) => [...w][0]!.toUpperCase())
+    .join("");
+}
+
+/** Index of the current synced line at `posMs` (offset applied), or -1 before the first. */
+export function currentLine(l: LyricsView, posMs: number): number {
+  const lines = l.lines;
+  if (!lines) return -1;
+  const t = posMs + l.offsetMs;
+  let cur = -1;
+  for (let i = 0; i < lines.length && lines[i]!.atMs <= t; i++) cur = i;
+  return cur;
+}
+
+export function drawRight(c: Canvas, s: Store): void {
+  const g = s.geo();
+  if (g.RW === 0) return;
+  const focused = s.ui.focus === "right";
+  const box = { x: g.right.x, y: g.bodyY, w: g.right.w, h: g.bodyH };
+  c.box(box, { heavy: focused, color: focused ? "accent" : "border" });
+  c.text(box.x + 2, box.y, " Now playing ", focused ? "accent" : "text", { bold: true });
+  c.hit({ rect: box, click: () => (s.ui.focus = "right") });
+  const x = box.x + 2;
+  const iw = box.w - 4;
+  let y = box.y + 1;
+  const bottom = box.y + box.h - 1;
+  const t = s.d.player?.track;
+  if (!t) {
+    c.text(x, y + 1, "Nothing playing yet.", "text_dim", { italic: true, max: iw });
+    c.text(x, y + 2, "Pick a track and press Enter.", "text_dim", { max: iw });
+    return;
+  }
+
+  const ar = Math.min(Math.round(iw / CELL_RATIO), box.h - 14);
+  if (ar >= 5) {
+    const ac = Math.min(iw, Math.round(ar * CELL_RATIO));
+    const ax = x + Math.floor((iw - ac) / 2);
+    const album = t.album ?? t.title;
+    const fill: Color = s.theme.mono ? "border" : albumColor(album);
+    c.fill(ax, y, ac, ar, fill);
+    const ini = initials(album);
+    c.text(
+      ax + Math.floor((ac - Bun.stringWidth(ini)) / 2),
+      y + Math.floor(ar / 2),
+      ini,
+      "#ffffff",
+      {
+        bold: true,
+        bg: fill,
+      },
+    );
+    y += ar + 1;
+  }
+  const line = (text: string, fg: Color, st = {}) => {
+    if (y < bottom) c.text(x, y, text, fg, { max: iw, ...st });
+    y++;
+  };
+  line(t.title, "text", { bold: true });
+  line(artistsOf(t), "accent");
+  line([t.album, t.year].filter((v) => v !== null && v !== "").join(" · "), "text_dim");
+  const src = t.source === "local" ? "local" : "YT Music";
+  const conf = t.local
+    ? "local file"
+    : t.confidence !== null
+      ? `match ${t.confidence.toFixed(2)}`
+      : "linked";
+  if (y < bottom) {
+    const w = c.text(x, y, `${src} · ${conf}`, "text_dim", { max: iw });
+    if (isLowConfidence(t)) c.text(x + w + 1, y, s.glyphs.warn, "warn");
+  }
+  y += 2;
+  if (y >= bottom) return;
+  c.text(
+    x,
+    y,
+    `${LITERAL.hline.repeat(2)} Lyrics ${LITERAL.hline.repeat(Math.max(0, iw - 10))}`,
+    "text_dim",
+  );
+  y++;
+  const avail = bottom - y;
+  const l = s.d.lyrics;
+  if (!l || l.trackId !== t.id) {
+    line("looking for lyrics…", "text_dim", { italic: true });
+    return;
+  }
+  if (l.instrumental) {
+    line("♪ instrumental ♪", "text_dim");
+    return;
+  }
+  if (!l.lines) {
+    if (!l.plain) {
+      line("No lyrics found", "text_dim", { italic: true });
+      return;
+    }
+    for (const p of l.plain.split("\n").slice(0, avail)) line(p, "text_dim");
+    return;
+  }
+  const cur = currentLine(l, s.position());
+  const start = Math.max(0, Math.min(cur - 1, l.lines.length - avail));
+  for (let i = start; i < Math.min(l.lines.length, start + avail); i++) {
+    const on = i === cur;
+    line(`${on ? "› " : "  "}${l.lines[i]!.text}`, on ? "accent" : "text_dim", { bold: on });
+  }
+}

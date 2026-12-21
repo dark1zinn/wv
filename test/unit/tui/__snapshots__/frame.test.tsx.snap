@@ -1,0 +1,125 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`frame at 120×36 1`] = `
+"  wv  Library › Liked songs                                                            ● Spotify  ● YT Music  ○ Discord
+╭──────────────────────╮┏━ Liked songs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓╭─ Now playing ────────────────────╮
+│ ⌕ Search             │┃   #   Title                  Artist         Src    Time  ┃│                                  │
+│ LIBRARY              │┃▌  1   Saltwater Lines        Lumen Harbor   SY↓ ♥  3:34  ┃│                                  │
+│›♥ Liked songs     29 │┃   2   Undertow               Lumen Harbor   SY↓ ♥  3:18  ┃│                                  │
+│ ▣ Albums             │┃   3   Low Tide Choir         Lumen Harbor   SY· ♥  4:36  ┃│                                  │
+│ ◎ Artists            │┃   4   Tidal Memory           Lumen Harbor   SY· ♥  5:02  ┃│                                  │
+│ ▤ Local files        │┃   5   Orbit of Small Things  Static Orchard SY↓ ♥  4:01  ┃│                                  │
+│ PLAYLISTS            │┃   6   Cathode Garden         Static Orchard SY↓ ♥  4:23  ┃│                                  │
+│ · Night Drive    S+Y │┃   7   Candle Math            Mara Quell     SY· ♥  3:16  ┃│                                  │
+│ · Focus Flow       S │┃   8   Low Light Ritual       Mara Quell     SY↓ ♥  4:05  ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃   9   Ember Index            Mara Quell     SY↓ ♥  3:59  ┃│                                  │
+│ · Gym Mix          Y │┃  10   Signal & Noise         The Velvet In… SY· ♥  3:38  ┃│                                  │
+│ · Road Trip 2026   S │┃  11   Neon Receipt           The Velvet In… SY· ♥  3:22  ┃│                                  │
+│ · Discover Mix     Y │┃  12   Dial Tone Heart        The Velvet In… SY↓ ♥  4:07  ┃│                                  │
+│ ──────────────────── │┃  13   Neon Monsoon           Kenji Arashi   SY· ♥  4:26  ┃│                                  │
+│ ≡ Queue            4 │┃  14   Shinjuku Rain Loop     Kenji Arashi   SY· ♥  3:51  ┃│                                  │
+│ ⤓ Downloads        2 │┃  15   Platform 9 Drift       Kenji Arashi   SY· ♥  4:04  ┃│                                  │
+│ ⇅ Sync review      3 │┃  16   Last Train Glow        Kenji Arashi   SY↓ ♥  4:48  ┃│                                  │
+│ ◈ Accounts           │┃  17   Fjord Signal           Oslo Driftwood SY· ♥  4:18  ┃│ Harbor Lights at 4AM             │
+│ ⚙ Settings           │┃  18   Snowfield Radio        Oslo Driftwood SY· ♥  3:43  ┃│ Lumen Harbor                     │
+│                      │┃  19   Northern Static        Oslo Driftwood SY· ♥  4:31  ┃│ Tidal Memory · 2024              │
+│                      │┃  20   Pine & Copper          Oslo Driftwood SY· ♥  3:25  ┃│ local · local file               │
+│                      │┃  21   Glass Engines          Sabrina Coil   SY· ♥  3:39  ┃│                                  │
+│                      │┃  22   Coil Spring            Sabrina Coil   SY· ♥  3:06  ┃│ ── Lyrics ────────────────────── │
+│                      │┃  23   Mirror Factory         Sabrina Coil   SY· ♥  3:58  ┃│                                  │
+│                      │┃  24   Pressure Waltz         Sabrina Coil   SY· ♥  4:12  ┃│ › I kept your number on the bac… │
+│                      │┃  25   Glass Engines (Live a… Sabrina Coil   ·Y· ♥  4:51  ┃│   drawn in a language the night… │
+│                      │┃  26   Gravel Hymn            Dust & Daylig… SY· ♥  3:53  ┃│   lights on the overpass, slow … │
+│                      │┃  27   Porch Light Sessions   Dust & Daylig… SY· ♥  4:06  ┃│   a song on repeat that is ten … │
+│                      │┃  28   Wheat Field Tape       Dust & Daylig… SY· ♥  4:22  ┃│   we were satellites made out o… │
+│                      │┃  29   Dust & Daylight        Dust & Daylig… SY· ♥  3:39  ┃│   circling the city with nowher… │
+╰──────────────────────╯┗━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛╰──────────────────────────────────╯
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+`;
+
+exports[`frame at 100×30 1`] = `
+"  wv  Library › Liked songs                                        ● Spotify  ● YT Music  ○ Discord
+╭────────────────────╮┏━ Liked songs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ ⌕ Search           │┃   #   Title                  Artist          Album            Src    Time  ┃
+│ LIBRARY            │┃▌  1   Saltwater Lines        Lumen Harbor    Tidal Memory     SY↓ ♥  3:34  ┃
+│›♥ Liked songs   29 │┃   2   Undertow               Lumen Harbor    Tidal Memory     SY↓ ♥  3:18  ┃
+│ ▣ Albums           │┃   3   Low Tide Choir         Lumen Harbor    Tidal Memory     SY· ♥  4:36  ┃
+│ ◎ Artists          │┃   4   Tidal Memory           Lumen Harbor    Tidal Memory     SY· ♥  5:02  ┃
+│ ▤ Local files      │┃   5   Orbit of Small Things  Static Orchard  Paper Satellites SY↓ ♥  4:01  ┃
+│ PLAYLISTS          │┃   6   Cathode Garden         Static Orchard  Paper Satellites SY↓ ♥  4:23  ┃
+│ · Night Drive  S+Y │┃   7   Candle Math            Mara Quell      Low Light Ritua… SY· ♥  3:16  ┃
+│ · Focus Flow     S │┃   8   Low Light Ritual       Mara Quell      Low Light Ritua… SY↓ ♥  4:05  ┃
+│ · Rainy Sunda… S+Y │┃   9   Ember Index            Mara Quell      Low Light Ritua… SY↓ ♥  3:59  ┃
+│ · Gym Mix        Y │┃  10   Signal & Noise         The Velvet Ind… Signal & Noise … SY· ♥  3:38  ┃
+│ · Road Trip 2026 S │┃  11   Neon Receipt           The Velvet Ind… Signal & Noise … SY· ♥  3:22  ┃
+│ · Discover Mix   Y │┃  12   Dial Tone Heart        The Velvet Ind… Signal & Noise … SY↓ ♥  4:07  ┃
+│ ────────────────── │┃  13   Neon Monsoon           Kenji Arashi    Neon Monsoon     SY· ♥  4:26  ┃
+│ ≡ Queue          4 │┃  14   Shinjuku Rain Loop     Kenji Arashi    Neon Monsoon     SY· ♥  3:51  ┃
+│ ⤓ Downloads      2 │┃  15   Platform 9 Drift       Kenji Arashi    Neon Monsoon     SY· ♥  4:04  ┃
+│ ⇅ Sync review    3 │┃  16   Last Train Glow        Kenji Arashi    Neon Monsoon     SY↓ ♥  4:48  ┃
+│ ◈ Accounts         │┃  17   Fjord Signal           Oslo Driftwood  Northern Static  SY· ♥  4:18  ┃
+│ ⚙ Settings         │┃  18   Snowfield Radio        Oslo Driftwood  Northern Static  SY· ♥  3:43  ┃
+│                    │┃  19   Northern Static        Oslo Driftwood  Northern Static  SY· ♥  4:31  │
+│                    │┃  20   Pine & Copper          Oslo Driftwood  Northern Static  SY· ♥  3:25  │
+│                    │┃  21   Glass Engines          Sabrina Coil    Glass Engines    SY· ♥  3:39  │
+│                    │┃  22   Coil Spring            Sabrina Coil    Glass Engines    SY· ♥  3:06  │
+│                    │┃  23   Mirror Factory         Sabrina Coil    Glass Engines    SY· ♥  3:58  │
+╰────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory           ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ?…                  mpv · none"
+`;
+
+exports[`frame at 80×24 1`] = `
+"  wv  Library › Liked songs                               ● YT Music  ○ Discord
+╭───╮┏━ Liked songs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│ ⌕ │┃   #   Title                 Artist         Album           Src    Time  ┃
+│   │┃▌  1   Saltwater Lines       Lumen Harbor   Tidal Memory    SY↓ ♥  3:34  ┃
+│›♥ │┃   2   Undertow              Lumen Harbor   Tidal Memory    SY↓ ♥  3:18  ┃
+│ ▣ │┃   3   Low Tide Choir        Lumen Harbor   Tidal Memory    SY· ♥  4:36  ┃
+│ ◎ │┃   4   Tidal Memory          Lumen Harbor   Tidal Memory    SY· ♥  5:02  ┃
+│ ▤ │┃   5   Orbit of Small Things Static Orchard Paper Satellit… SY↓ ♥  4:01  ┃
+│   │┃   6   Cathode Garden        Static Orchard Paper Satellit… SY↓ ♥  4:23  ┃
+│ · │┃   7   Candle Math           Mara Quell     Low Light Ritu… SY· ♥  3:16  ┃
+│ · │┃   8   Low Light Ritual      Mara Quell     Low Light Ritu… SY↓ ♥  4:05  ┃
+│ · │┃   9   Ember Index           Mara Quell     Low Light Ritu… SY↓ ♥  3:59  ┃
+│ · │┃  10   Signal & Noise        The Velvet In… Signal & Noise… SY· ♥  3:38  ┃
+│ · │┃  11   Neon Receipt          The Velvet In… Signal & Noise… SY· ♥  3:22  │
+│ · │┃  12   Dial Tone Heart       The Velvet In… Signal & Noise… SY↓ ♥  4:07  │
+│ ≡ │┃  13   Neon Monsoon          Kenji Arashi   Neon Monsoon    SY· ♥  4:26  │
+│ ⤓ │┃  14   Shinjuku Rain Loop    Kenji Arashi   Neon Monsoon    SY· ♥  3:51  │
+│ ⇅ │┃  15   Platform 9 Drift      Kenji Arashi   Neon Monsoon    SY· ♥  4:04  │
+│ ◈ │┃  16   Last Train Glow       Kenji Arashi   Neon Monsoon    SY↓ ♥  4:48  │
+│ ⚙ │┃  17   Fjord Signal          Oslo Driftwood Northern Static SY· ♥  4:18  │
+╰───╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory       vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11
+ NORMAL  ␣ play/pause · ↵ play · / filter · : comm…                  mpv · none"
+`;
+
+exports[`frame at 64×22 1`] = `
+"  wv  Library › Lik…                      ● YT Music  ○ Discord
+┏━ Liked songs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  ⌕  [♥ Liked]  ≡   ≡   ⤓   ◈   ⚙   ⇅                         ┃
+┃                                                              ┃
+┃   #   Title                     Artist          Src    Time  ┃
+┃▌  1   Saltwater Lines           Lumen Harbor    SY↓ ♥  3:34  ┃
+┃   2   Undertow                  Lumen Harbor    SY↓ ♥  3:18  ┃
+┃   3   Low Tide Choir            Lumen Harbor    SY· ♥  4:36  ┃
+┃   4   Tidal Memory              Lumen Harbor    SY· ♥  5:02  ┃
+┃   5   Orbit of Small Things     Static Orchard  SY↓ ♥  4:01  ┃
+┃   6   Cathode Garden            Static Orchard  SY↓ ♥  4:23  ┃
+┃   7   Candle Math               Mara Quell      SY· ♥  3:16  │
+┃   8   Low Light Ritual          Mara Quell      SY↓ ♥  4:05  │
+┃   9   Ember Index               Mara Quell      SY↓ ♥  3:59  │
+┃  10   Signal & Noise            The Velvet Ind… SY· ♥  3:38  │
+┃  11   Neon Receipt              The Velvet Ind… SY· ♥  3:22  │
+┃  12   Dial Tone Heart           The Velvet Ind… SY↓ ♥  4:07  │
+┃  13   Neon Monsoon              Kenji Arashi    SY· ♥  4:26  │
+┗━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
+ ‖ Harbor Lights at 4AM — Lumen Harbor…     vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11
+ NORMAL  ␣ play/pause · ↵ play · /…                  mpv · none"
+`;

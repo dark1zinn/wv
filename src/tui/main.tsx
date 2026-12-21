@@ -5,8 +5,14 @@ import type { Config } from "../core/config/schema.ts";
 import type { Paths } from "../core/paths.ts";
 import type { RpcClient } from "../ipc/client.ts";
 import { App } from "./app.tsx";
-import { type QueryInput, type QueryOutput, resolveThemeName } from "./theme/detect.ts";
-import { GLYPHS, type Glyphs } from "./theme/glyphs.ts";
+import { type KeymapName, loadKeymapOverrides } from "./keymap/index.ts";
+import { Store } from "./store/index.ts";
+import {
+  colorFgBgIsLight,
+  type QueryInput,
+  type QueryOutput,
+  resolveThemeName,
+} from "./theme/detect.ts";
 import { builtinTheme, loadTheme, type Theme, ThemeError } from "./theme/themes.ts";
 
 /** TUI entry (PLAN §17): detect the theme, connect to wvd, render <App/> until the user quits. */
@@ -22,14 +28,16 @@ export interface RunTuiOptions {
   stdout?: QueryOutput & NodeJS.WriteStream;
 }
 
-/** What every component reads from the environment, fixed for the session (settings changes swap fields). */
-export interface TuiEnv {
-  client: RpcClient;
-  config: Config;
-  theme: Theme;
-  /** Problems to show once the UI is up (an invalid custom theme, …). */
-  warnings: string[];
-  glyphs: Glyphs;
+/** Printed when the daemon connection drops while the TUI runs. */
+export const DAEMON_LOST_MESSAGE =
+  "wv: lost the connection to wvd (it stopped or crashed) — run `wv` again to restart it";
+
+async function loadOverrides(paths: Paths, name: KeymapName) {
+  const r = await loadKeymapOverrides(paths, name);
+  return {
+    overrides: r.overrides,
+    problems: r.problems.map((p) => `${r.file}${p.key ? ` ${p.key}` : ""}: ${p.message}`),
+  };
 }
 
 /** Run the TUI; resolves with the exit code once it is closed and the terminal is restored. */
@@ -43,14 +51,27 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
     input: stdin,
     output: stdout,
   });
+  // `auto` chosen later (Settings, palette) can't query the terminal any more: reuse what was detected at startup.
+  const autoName =
+    opts.config.ui.theme === "auto"
+      ? themeName
+      : opts.env.NO_COLOR
+        ? "mono"
+        : colorFgBgIsLight(opts.env.COLORFGBG)
+          ? "wave-light"
+          : "wave";
+  const themeFor = (name: string): Promise<Theme> =>
+    loadTheme(name === "auto" ? autoName : name, opts.paths.themesDir);
   let theme: Theme;
   try {
-    theme = await loadTheme(themeName, opts.paths.themesDir);
+    theme = await themeFor(themeName);
   } catch (e) {
     if (!(e instanceof ThemeError)) throw e;
     warnings.push(e.message);
     theme = builtinTheme("wave");
   }
+  const keymap = await loadOverrides(opts.paths, opts.config.ui.keymap);
+  warnings.push(...keymap.problems);
 
   // Connection failures surface as CLI errors on the normal screen, before the alternate screen is entered.
   const client = await opts.connect();
@@ -59,29 +80,53 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
     stdin,
     stdout,
     screenMode: "alternate-screen",
-    useMouse: true,
+    useMouse: opts.config.ui.mouse,
     // The keymap owns Ctrl-C (yank in the default keymap); `q`/`Q` quit.
     exitOnCtrlC: false,
     backgroundColor: theme.bg,
     onDestroy: () => finish(),
   });
-  let code: ExitCode = Exit.ok;
+  // How the TUI ends: set once, by the user (q/Q) or by the daemon going away.
+  const ended: { exit: { code: ExitCode; message: string } | null } = { exit: null };
+  const store = new Store({
+    client,
+    config: structuredClone(opts.config),
+    theme,
+    loadTheme: themeFor,
+    loadOverrides: (name) => loadOverrides(opts.paths, name),
+    overrides: keymap.overrides,
+    warnings,
+    width: renderer.width,
+    height: renderer.height,
+    exit: (code, message) => {
+      ended.exit ??= { code, message };
+      renderer.destroy();
+    },
+    redraw: () => void renderer.suspend().then(() => renderer.resume()),
+  });
   void client.closed.then(() => {
     // The daemon went away (crash, `wv daemon stop`): nothing in the UI can work without it.
-    if (renderer.isDestroyed) return;
-    code = Exit.daemonUnavailable;
+    if (ended.exit || renderer.isDestroyed) return;
+    ended.exit = { code: Exit.daemonUnavailable, message: DAEMON_LOST_MESSAGE };
+    store.exiting = true;
     renderer.destroy();
   });
-  const env: TuiEnv = {
-    client,
-    config: opts.config,
-    theme,
-    warnings,
-    glyphs: GLYPHS[opts.config.ui.icons],
-  };
-  await render(() => <App env={env} quit={() => renderer.destroy()} />, renderer);
+  void store.start().catch((e: unknown) => {
+    ended.exit ??= {
+      code: Exit.daemonUnavailable,
+      message: `wv: ${e instanceof Error ? e.message : String(e)}`,
+    };
+    renderer.destroy();
+  });
+  await render(() => <App store={store} />, renderer);
   await done;
+  // onDestroy fires before the terminal is handed back; `closed` resolves once the alternate screen is left.
+  await renderer.closed;
+  store.dispose();
   client.close();
-  if (code !== Exit.ok) process.stderr.write("wv: lost the connection to wvd\n");
-  return code;
+  // The alternate screen is gone: the message lands on the user's normal screen.
+  const end = ended.exit ?? { code: Exit.ok, message: "" };
+  if (end.message)
+    (end.code === Exit.ok ? process.stdout : process.stderr).write(`${end.message}\n`);
+  return end.code;
 }
