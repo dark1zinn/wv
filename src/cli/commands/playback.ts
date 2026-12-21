@@ -6,7 +6,7 @@ import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 import { formatTemplate, statusLines } from "../format.ts";
-import { resolveQuery } from "../resolve.ts";
+import { hitTarget, parseSource, resolveQuery } from "../resolve.ts";
 
 async function show(ctx: CliContext, s: PlayerSnapshot) {
   if (ctx.out.json) return ctx.out.data({ ...s });
@@ -26,13 +26,15 @@ export const play = (ctx: CliContext) =>
   defineCommand({
     meta: {
       name: "play",
-      description: "Play a track, album or artist from the library (no query: resume)",
+      description:
+        "Play a track, album or artist from the library or YouTube Music (no query: resume)",
     },
     args: {
       query: { type: "positional", required: false, description: "what to play" },
       track: { type: "boolean", description: "only match tracks" },
       album: { type: "boolean", description: "only match albums" },
       artist: { type: "boolean", description: "only match artists" },
+      source: { type: "string", description: "only search here: local or ytmusic" },
       next: {
         type: "boolean",
         description: "queue after the current track instead of playing now",
@@ -49,6 +51,7 @@ export const play = (ctx: CliContext) =>
       if (args.artist) kinds.push("artist");
       if (args.next && args.queue) throw new CliError("use either --next or --queue", Exit.usage);
       const atMs = args.at !== undefined ? clockArg(args.at, "--at") : undefined;
+      const source = parseSource(args.source);
 
       await withDaemon(ctx, async (client) => {
         if (!query) {
@@ -62,8 +65,14 @@ export const play = (ctx: CliContext) =>
             }),
           );
         }
-        const hit = await resolveQuery(ctx, client, query, kinds.length > 0 ? kinds : undefined);
-        const target = { kind: hit.kind, id: hit.id };
+        const hit = await resolveQuery(
+          ctx,
+          client,
+          query,
+          kinds.length > 0 ? kinds : undefined,
+          source,
+        );
+        const target = hitTarget(hit);
         if (args.next || args.queue) {
           const view = await client.call("queue.add", {
             target,

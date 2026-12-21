@@ -4,7 +4,7 @@ import type { QueueView } from "../../ipc/protocol.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
-import { resolveQuery } from "../resolve.ts";
+import { hitTarget, resolveQuery } from "../resolve.ts";
 
 /** `wv queue [list|add Q|rm IDX…|mv FROM TO|clear|undo|redo]`. Indices are 1-based, as `wv queue` prints them. */
 
@@ -48,7 +48,7 @@ export default (ctx: CliContext) => {
           withDaemon(ctx, async (c) => {
             const hit = await resolveQuery(ctx, c, args._.join(" "));
             const view = await c.call("queue.add", {
-              target: { kind: hit.kind, id: hit.id },
+              target: hitTarget(hit),
               position: args.next ? "next" : "end",
             });
             if (ctx.out.json) return ctx.out.data({ ...view });

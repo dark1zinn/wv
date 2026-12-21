@@ -75,6 +75,7 @@ describe("upsertScannedFile / getTracks", () => {
       trackNo: 8,
       discNo: 1,
       durationMs: 200_000,
+      isrc: null,
       path: "/music/1.opus",
       format: "opus",
       bitrate: 128_000,

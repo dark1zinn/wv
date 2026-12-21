@@ -1,3 +1,5 @@
+import type { LogFields, Logger, LogLevel } from "../core/log.ts";
+
 /**
  * Typed worker RPC (PLAN §12). Requests `{ id, method, params }` → replies `{ id, result }` or `{ id, error: { message } }`;
  * the worker may also push `{ event, data }` at any time.
@@ -53,15 +55,7 @@ export function createWorkerClient<Api extends ApiOf<Api>, Events = Record<never
       if (!p) return;
       pending.delete(msg.id);
       if ("error" in msg) {
-        const err = msg.error;
-        const message =
-          typeof err === "object" &&
-          err !== null &&
-          "message" in err &&
-          typeof err.message === "string"
-            ? err.message
-            : "worker error";
-        p.reject(new Error(message));
+        p.reject(toWorkerError(msg.error));
       } else {
         p.resolve("result" in msg ? msg.result : undefined);
       }
@@ -93,6 +87,56 @@ export function createWorkerClient<Api extends ApiOf<Api>, Events = Record<never
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
+  };
+}
+
+/** An error thrown by a worker handler; `kind`/`retryAfterMs` survive the thread boundary. */
+export class WorkerError extends Error {
+  constructor(
+    message: string,
+    readonly kind?: string,
+    readonly retryAfterMs?: number,
+  ) {
+    super(message);
+    this.name = "WorkerError";
+  }
+}
+
+function toWorkerError(err: unknown): WorkerError {
+  if (typeof err !== "object" || err === null) return new WorkerError("worker error");
+  const e = err as { message?: unknown; kind?: unknown; retryAfterMs?: unknown };
+  return new WorkerError(
+    typeof e.message === "string" ? e.message : "worker error",
+    typeof e.kind === "string" ? e.kind : undefined,
+    typeof e.retryAfterMs === "number" ? e.retryAfterMs : undefined,
+  );
+}
+
+function serializeError(err: unknown): { message: string; kind?: string; retryAfterMs?: number } {
+  if (!(err instanceof Error)) return { message: String(err) };
+  const e = err as Error & { kind?: unknown; retryAfterMs?: unknown };
+  return {
+    message: e.message,
+    ...(typeof e.kind === "string" ? { kind: e.kind } : {}),
+    ...(typeof e.retryAfterMs === "number" ? { retryAfterMs: e.retryAfterMs } : {}),
+  };
+}
+
+/** Event that forwards a worker's log lines to the daemon logger. */
+export type LogEvent = { log: { level: LogLevel; msg: string; fields: LogFields } };
+
+/** A Logger inside a worker that emits `log` events. */
+export function workerLogger<E extends LogEvent>(emit: Emit<E>, bindings: LogFields): Logger {
+  const at =
+    (level: LogLevel) =>
+    (msg: string, fields: LogFields = {}) =>
+      emit("log", { level, msg, fields: { ...bindings, ...fields } });
+  return {
+    debug: at("debug"),
+    info: at("info"),
+    warn: at("warn"),
+    error: at("error"),
+    child: (more) => workerLogger(emit, { ...bindings, ...more }),
   };
 }
 
@@ -142,10 +186,7 @@ export function serveWorker<Api extends ApiOf<Api>, Events = Record<never, never
         port.postMessage({ id, result: result.value }, result.transfer);
       else port.postMessage({ id, result }, []);
     } catch (err) {
-      port.postMessage(
-        { id, error: { message: err instanceof Error ? err.message : String(err) } },
-        [],
-      );
+      port.postMessage({ id, error: serializeError(err) }, []);
     }
   });
   if ("start" in port && typeof port.start === "function") port.start();

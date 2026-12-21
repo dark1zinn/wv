@@ -5,16 +5,17 @@ import type { HitKind } from "../../ipc/schema.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
-import { hitDetail } from "../resolve.ts";
+import { hitDetail, parseSource } from "../resolve.ts";
 
 const KINDS: Record<string, HitKind> = { track: "track", album: "album", artist: "artist" };
 
 export const search = (ctx: CliContext) =>
   defineCommand({
-    meta: { name: "search", description: "Search the local library" },
+    meta: { name: "search", description: "Search the library and YouTube Music" },
     args: {
       query: { type: "positional", required: true },
       type: { type: "string", description: "comma-separated: track,album,artist" },
+      source: { type: "string", description: "only search here: local or ytmusic" },
       limit: { type: "string", description: "max results (default 20)" },
     },
     run: ({ args }) => {
@@ -27,11 +28,13 @@ export const search = (ctx: CliContext) =>
       const limit = args.limit === undefined ? 20 : Number(args.limit);
       if (!Number.isInteger(limit) || limit < 1 || limit > 100)
         throw new CliError("--limit must be 1–100", Exit.usage);
+      const source = parseSource(args.source);
       return withDaemon(ctx, async (c) => {
         const { hits } = await c.call("library.search", {
           q: args._.join(" "),
           limit,
           ...(types ? { types } : {}),
+          ...(source ? { providers: [source] } : {}),
         });
         if (ctx.out.json) return ctx.out.data({ hits });
         if (hits.length === 0) return ctx.out.info("no matches");

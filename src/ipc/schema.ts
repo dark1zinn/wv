@@ -13,7 +13,12 @@ export const TopicSchema = v.picklist([
   "library.changed",
   "toast",
 ]);
-const target = v.object({ kind: HitKindSchema, id });
+export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
+/** A catalog item by id, or a provider item by ref (`ytmusic:<kind>:<id>`) that the daemon imports on use. */
+const target = v.union([
+  v.object({ kind: HitKindSchema, id }),
+  v.object({ ref: v.pipe(v.string(), v.regex(/^ytmusic:(track|album|artist):.+$/)) }),
+]);
 const queuePosition = v.union([v.picklist(["next", "end"]), index]);
 
 export const ParamSchemas = {
@@ -70,6 +75,8 @@ export const ParamSchemas = {
   "library.search": v.object({
     q: v.pipe(v.string(), v.minLength(1)),
     types: v.optional(v.array(HitKindSchema)),
+    /** Where to search; default: the local catalog plus every enabled provider. */
+    providers: v.optional(v.pipe(v.array(SearchSourceSchema), v.minLength(1))),
     limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)), 20),
   }),
   "library.scan": v.optional(v.object({ full: v.optional(v.boolean()) }), {}),
@@ -81,6 +88,7 @@ export type Params<M extends Method> = v.InferInput<(typeof ParamSchemas)[M]>;
 export type ParsedParams<M extends Method> = v.InferOutput<(typeof ParamSchemas)[M]>;
 export type Topic = v.InferOutput<typeof TopicSchema>;
 export type HitKind = v.InferOutput<typeof HitKindSchema>;
+export type SearchSource = v.InferOutput<typeof SearchSourceSchema>;
 
 export function isMethod(m: string): m is Method {
   return Object.hasOwn(ParamSchemas, m);

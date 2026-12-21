@@ -2,9 +2,12 @@ import type { Database } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
 import { defaultConfig } from "../../../src/core/config/load.ts";
 import { nullLogger } from "../../../src/core/log.ts";
-import { perceptualVolume, Player } from "../../../src/daemon/player.ts";
+import { Catalog } from "../../../src/daemon/catalog.ts";
+import { perceptualVolume, Player, type PlayerOptions } from "../../../src/daemon/player.ts";
+import { type Resolution, Resolver } from "../../../src/daemon/resolve.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { upsertScannedFile } from "../../../src/db/repo/library.ts";
+import { RpcCode, RpcError } from "../../../src/ipc/errors.ts";
 import type { Notifications } from "../../../src/ipc/protocol.ts";
 import { FakeEngine } from "../../fakes/engine.ts";
 
@@ -39,11 +42,22 @@ let events: { topic: string; params: unknown }[];
 let ids: number[];
 let now: number;
 
-function makePlayer(playback = defaultConfig.playback) {
+function makePlayer(playback = defaultConfig.playback, resolver?: PlayerOptions["resolver"]) {
   return new Player({
     db,
     log: nullLogger,
     playback,
+    resolver:
+      resolver ??
+      new Resolver({
+        db,
+        log: nullLogger,
+        sources: ["local"],
+        ytmusic: null,
+        streams: null,
+        fileExists: () => true,
+      }),
+    catalog: new Catalog({ db, log: nullLogger, ytmusic: null }),
     engineFactory: () => engine,
     emit: <T extends keyof Notifications>(topic: T, params: Notifications[T]) =>
       void events.push({ topic, params }),
@@ -220,5 +234,138 @@ describe("Player", () => {
     await p.play({ trackIds: ids });
     expect(engine.calls.at(-1)).toBe("load /music/2.opus");
     expect(events.find((e) => e.topic === "toast")).toBeDefined();
+  });
+});
+
+/** Streams every track as `https://s/<id>/<n>`; can fail or hold resolutions. */
+class FakeResolver {
+  resolves: string[] = [];
+  invalidated: number[] = [];
+  prefetched: number[][] = [];
+  fail: Record<number, RpcError> = {};
+  gates: Record<number, Promise<void>> = {};
+  #n = 0;
+  async resolve(trackId: number, opts: { fresh?: boolean } = {}): Promise<Resolution> {
+    this.resolves.push(`${trackId}${opts.fresh ? " fresh" : ""}`);
+    await this.gates[trackId];
+    const err = this.fail[trackId];
+    if (err) throw err;
+    return {
+      item: { kind: "url", url: `https://s/${trackId}/${++this.#n}` },
+      source: "ytmusic",
+      confidence: null,
+      flagged: false,
+    };
+  }
+  prefetch(trackIds: number[]) {
+    this.prefetched.push(trackIds);
+  }
+  invalidate(trackId: number) {
+    this.invalidated.push(trackId);
+  }
+}
+
+describe("Player with streams", () => {
+  test("a stream that fails to load is invalidated and re-resolved once, at the same position", async () => {
+    const r = new FakeResolver();
+    const p = makePlayer(defaultConfig.playback, r);
+    await p.play({ trackIds: [ids[0]!] });
+    engine.emit({ type: "position", positionMs: 30_000 });
+    engine.emit({ type: "failed", item: engine.loaded!, error: "HTTP 403" });
+    await settle();
+    expect(r.invalidated).toEqual([ids[0]!]);
+    expect(r.resolves.at(-1)).toBe(`${ids[0]} fresh`);
+    expect(engine.calls.at(-1)).toBe(`load https://s/${ids[0]}/2 @30000`);
+    expect(p.snapshot().track?.source).toBe("ytmusic");
+
+    // The fresh URL fails too: skip (the queue ends, so playback stops).
+    engine.emit({ type: "failed", item: engine.loaded!, error: "HTTP 403" });
+    await settle();
+    expect(engine.calls.at(-1)).toBe("unload");
+    expect(p.status()).toBe("stopped");
+  });
+
+  test("an explicit play that can't resolve anything fails with the reason", async () => {
+    const r = new FakeResolver();
+    r.fail[ids[0]!] = new RpcError(RpcCode.NOT_FOUND, "no confident YouTube Music match");
+    const p = makePlayer(defaultConfig.playback, r);
+    await expect(p.play({ trackIds: [ids[0]!] })).rejects.toThrow(
+      "no confident YouTube Music match",
+    );
+    expect(p.status()).toBe("stopped");
+  });
+
+  test("an unplayable track is skipped when the next one plays", async () => {
+    const r = new FakeResolver();
+    r.fail[ids[0]!] = new RpcError(RpcCode.NOT_FOUND, "gone");
+    const p = makePlayer(defaultConfig.playback, r);
+    const s = await p.play({ trackIds: ids });
+    expect(s.track?.title).toBe("Song 2");
+    expect(events.find((e) => e.topic === "toast")?.params).toMatchObject({
+      text: 'Couldn\'t play "Song 1" — skipped (gone)',
+    });
+  });
+
+  test("a provider-wide failure (throttling) stops on the track instead of skipping through the queue", async () => {
+    const r = new FakeResolver();
+    for (const id of ids)
+      r.fail[id] = new RpcError(RpcCode.PROVIDER_ERROR, "YouTube is throttling requests", {
+        provider: "ytmusic",
+        scope: "provider",
+      });
+    const p = makePlayer(defaultConfig.playback, r);
+    await expect(p.play({ trackIds: ids })).rejects.toThrow("YouTube is throttling requests");
+    expect(r.resolves).toEqual([String(ids[0])]);
+    expect(p.snapshot()).toMatchObject({ status: "stopped", index: 0 });
+    const toasts = events.filter((e) => e.topic === "toast").map((e) => e.params);
+    expect(toasts).toEqual([
+      { level: "error", text: "Can't play: YouTube is throttling requests" },
+    ]);
+
+    // `next` while throttled also stays put (and says why) instead of walking the queue.
+    delete r.fail[ids[0]!];
+    await p.play({});
+    await expect(p.next()).rejects.toThrow("YouTube is throttling requests");
+    expect(r.resolves.slice(-1)).toEqual([String(ids[1])]);
+    expect(p.snapshot()).toMatchObject({ status: "stopped", index: 1 });
+  });
+
+  test("the end of the old track while the next one resolves doesn't skip ahead", async () => {
+    const r = new FakeResolver();
+    const p = makePlayer(defaultConfig.playback, r);
+    await p.play({ trackIds: ids });
+    const gate = Promise.withResolvers<void>();
+    r.gates[ids[1]!] = gate.promise;
+    const next = p.next();
+    await settle();
+    engine.emit({ type: "ended" });
+    gate.resolve();
+    await next;
+    await settle();
+    expect(p.snapshot().track?.title).toBe("Song 2");
+    expect(engine.calls.filter((c) => c.startsWith("load"))).toHaveLength(2);
+  });
+
+  test("a newer load wins over one still resolving", async () => {
+    const r = new FakeResolver();
+    const p = makePlayer(defaultConfig.playback, r);
+    const gate = Promise.withResolvers<void>();
+    r.gates[ids[0]!] = gate.promise;
+    const first = p.play({ trackIds: [ids[0]!] });
+    await settle();
+    await p.play({ trackIds: [ids[2]!] });
+    gate.resolve();
+    await first;
+    expect(engine.calls.filter((c) => c.startsWith("load"))).toEqual([
+      `load https://s/${ids[2]}/1`,
+    ]);
+    expect(p.snapshot().track?.title).toBe("Song 3");
+  });
+
+  test("starting a track prefetches the next two", async () => {
+    const r = new FakeResolver();
+    const p = makePlayer(defaultConfig.playback, r);
+    await p.play({ trackIds: ids });
+    expect(r.prefetched.at(-1)).toEqual([ids[1]!, ids[2]!]);
   });
 });

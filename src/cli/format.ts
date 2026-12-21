@@ -1,6 +1,7 @@
 import type { Config } from "../core/config/schema.ts";
 import { formatClock } from "../core/time.ts";
 import type { PlayerSnapshot, PlayerStatus, TrackInfo } from "../ipc/protocol.ts";
+import { STATUS_GLYPHS } from "./glyphs.ts";
 import type { Out } from "./output.ts";
 
 /** Human-readable renderings of daemon state for the CLI (PLAN §16 "Output"). */
@@ -28,10 +29,14 @@ export function statusLines(s: PlayerSnapshot, out: Out, icons: Icons): string[]
   if (!s.track) return [`${glyph} ${s.status}${s.queueLength === 0 ? " (queue empty)" : ""}`];
   const time = `${formatClock(livePosition(s))} / ${s.durationMs !== null ? formatClock(s.durationMs) : "--:--"}`;
   const vol = s.muted ? "muted" : `vol ${s.volume}%`;
+  const via = s.track.source === "ytmusic" ? out.style("dim", " · YouTube Music") : "";
+  const flag = s.track.flagged
+    ? ` ${out.style("yellow", `${STATUS_GLYPHS[icons].warn} uncertain match`)}`
+    : "";
   return [
     `${out.style("bold", glyph)} ${out.style("bold", s.track.title)} — ${s.track.artists.join(", ")}${
       s.track.album ? out.style("dim", ` · ${s.track.album}`) : ""
-    }`,
+    }${via}${flag}`,
     `  ${time}  ${vol}  shuffle ${s.shuffle ? "on" : "off"}  repeat ${s.repeat}  ${out.style(
       "dim",
       `(${s.index + 1}/${s.queueLength})`,
@@ -56,6 +61,7 @@ export function formatTemplate(template: string, s: PlayerSnapshot, icons: Icons
     muted: s.muted ? "muted" : "",
     shuffle: s.shuffle ? "on" : "off",
     repeat: s.repeat,
+    source: t?.source ?? "",
     index: String(s.index + 1),
     length: String(s.queueLength),
   };

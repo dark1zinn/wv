@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
-import { ratio, tokenSetRatio } from "../../core/text/fuzzy.ts";
 import { normalize, normArtist, normTitle } from "../../core/text/normalize.ts";
+import { albumScore, artistScore, parseQuery, trackScore } from "../../core/text/query.ts";
+import type { ProviderTrack } from "../../providers/types.ts";
 
 /** Local library queries and scan writes (PLAN §6.2, §14). Synchronous; callers own transactions. */
 
@@ -15,6 +16,7 @@ export interface TrackView {
   trackNo: number | null;
   discNo: number | null;
   durationMs: number;
+  isrc: string | null;
   /** Preferred local file (owned first), null for tracks without one. */
   path: string | null;
   format: string | null;
@@ -84,6 +86,7 @@ interface TrackRow {
   track_no: number | null;
   disc_no: number | null;
   duration_ms: number;
+  isrc: string | null;
   path: string | null;
   format: string | null;
   bitrate: number | null;
@@ -110,6 +113,9 @@ function prepareAll(db: Database) {
     ),
     fillAlbumYear: db.prepare<unknown, [{ id: number; year: number }]>(
       "UPDATE albums SET year = $year WHERE id = $id AND year IS NULL",
+    ),
+    fillAlbumArt: db.prepare<unknown, [{ id: number; url: string }]>(
+      "UPDATE albums SET art_url = $url WHERE id = $id AND art_url IS NULL",
     ),
     fileByPath: db.prepare<{ id: number; track_id: number | null }, [{ path: string }]>(
       "SELECT id, track_id FROM local_files WHERE path = $path",
@@ -209,7 +215,7 @@ function prepareAll(db: Database) {
     ),
     tracks: db.prepare<TrackRow, [{ ids: string }]>(
       `SELECT t.id, t.title, t.album_id, al.title AS album, aa.name AS album_artist, al.year,
-              t.track_no, t.disc_no, t.duration_ms, lf.path, lf.format, lf.bitrate,
+              t.track_no, t.disc_no, t.duration_ms, t.isrc, lf.path, lf.format, lf.bitrate,
               (SELECT group_concat(name, char(31)) FROM (
                  SELECT a.name FROM track_artists ta JOIN artists a ON a.id = ta.artist_id
                  WHERE ta.track_id = t.id ORDER BY ta.position)) AS artists
@@ -234,14 +240,25 @@ function prepareAll(db: Database) {
       },
       [{ tok: string; limit: number }]
     >(
+      // Albums and artists only count as "in the library" with local files: streamed tracks make partial albums.
       `SELECT al.id, al.title, al.norm, ar.name AS artist, ar.norm AS artist_norm
        FROM albums al LEFT JOIN artists ar ON ar.id = al.album_artist_id
-       WHERE instr(al.norm, $tok) > 0 OR instr(ar.norm, $tok) > 0 LIMIT $limit`,
+       WHERE (instr(al.norm, $tok) > 0 OR instr(ar.norm, $tok) > 0)
+         AND EXISTS (SELECT 1 FROM tracks t JOIN local_files lf ON lf.track_id = t.id WHERE t.album_id = al.id)
+       LIMIT $limit`,
     ),
     artistCandidates: db.prepare<
       { id: number; name: string; norm: string },
       [{ tok: string; limit: number }]
-    >("SELECT id, name, norm FROM artists WHERE instr(norm, $tok) > 0 LIMIT $limit"),
+    >(
+      `SELECT a.id, a.name, a.norm FROM artists a
+       WHERE instr(a.norm, $tok) > 0
+         AND (EXISTS (SELECT 1 FROM track_artists ta JOIN local_files lf ON lf.track_id = ta.track_id
+                      WHERE ta.artist_id = a.id)
+           OR EXISTS (SELECT 1 FROM albums al JOIN tracks t ON t.album_id = al.id
+                      JOIN local_files lf ON lf.track_id = t.id WHERE al.album_artist_id = a.id))
+       LIMIT $limit`,
+    ),
     albumTracks: db.prepare<Id, [Id]>(
       `SELECT id FROM tracks WHERE album_id = $id
        ORDER BY coalesce(disc_no, 1), track_no IS NULL, track_no, norm, id`,
@@ -299,6 +316,7 @@ function toView(r: TrackRow): TrackView {
     trackNo: r.track_no,
     discNo: r.disc_no,
     durationMs: r.duration_ms,
+    isrc: r.isrc,
     path: r.path,
     format: r.format,
     bitrate: r.bitrate,
@@ -338,32 +356,6 @@ const FTS_CANDIDATES = 100;
 const NAME_CANDIDATES = 200;
 const KIND_ORDER: Record<HitKind, number> = { track: 0, album: 1, artist: 2 };
 
-/**
- * Similarity of a normalized query to a normalized candidate. Token-set ratio makes word order irrelevant; the plain
- * ratio and the share of candidate words the query covers separate "Hello" from "Hello (Remix)" (both score 1 on
- * token sets); prefix coverage of the query rewards search-as-you-type input ("boh rhap").
- */
-function matchScore(q: string, qTokens: string[], cand: string): number {
-  if (cand === "") return 0;
-  const candTokens = cand.split(" ");
-  let qCovered = 0;
-  for (const t of qTokens) if (candTokens.some((c) => c.startsWith(t))) qCovered++;
-  let candCovered = 0;
-  for (const c of candTokens) if (qTokens.some((t) => c.startsWith(t))) candCovered++;
-  return (
-    0.35 * tokenSetRatio(q, cand) +
-    0.25 * ratio(q, cand) +
-    0.2 * (qCovered / qTokens.length) +
-    0.2 * (candCovered / candTokens.length)
-  );
-}
-
-function bestScore(q: string, qTokens: string[], cands: string[]): number {
-  let best = 0;
-  for (const c of cands) best = Math.max(best, matchScore(q, qTokens, c));
-  return best;
-}
-
 function trackCandidates(db: Database, tokens: string[]): number[] {
   const { ftsSearch } = stmts(db);
   const terms = tokens.map((t) => `"${t.replaceAll('"', '""')}"*`);
@@ -379,23 +371,23 @@ export function searchLocal(
   query: string,
   opts: { kinds?: HitKind[]; limit?: number } = {},
 ): SearchHit[] {
-  const q = normalize(query);
-  if (q === "") return [];
-  const tokens = q.split(" ");
+  const parsed = parseQuery(query);
+  if (!parsed) return [];
+  const { tokens } = parsed;
   const kinds = opts.kinds ?? ["track", "album", "artist"];
   const s = stmts(db);
   const hits: SearchHit[] = [];
 
   if (kinds.includes("track")) {
     for (const t of getTracks(db, trackCandidates(db, tokens))) {
-      const title = normTitle(t.title);
-      const full = normalize(t.title);
-      const artists = t.artists.map(normArtist);
-      const cands = [title, ...artists.map((a) => `${a} ${title}`)];
-      if (artists.length > 1) cands.push(`${artists.join(" ")} ${title}`);
-      if (full !== title) cands.push(full, ...artists.map((a) => `${a} ${full}`));
       const label = t.artists.length > 0 ? `${t.artists.join(", ")} — ${t.title}` : t.title;
-      hits.push({ kind: "track", id: t.id, label, score: bestScore(q, tokens, cands), track: t });
+      hits.push({
+        kind: "track",
+        id: t.id,
+        label,
+        score: trackScore(parsed, t.title, t.artists),
+        track: t,
+      });
     }
   }
 
@@ -403,21 +395,18 @@ export function searchLocal(
   const tok = tokens.reduce((a, b) => (b.length > a.length ? b : a));
   if (kinds.includes("album")) {
     for (const al of s.albumCandidates.all({ tok, limit: NAME_CANDIDATES })) {
-      const cands = [al.norm];
-      if (al.artist_norm)
-        cands.push(`${al.artist_norm} ${al.norm}`, `${al.norm} ${al.artist_norm}`);
       const label = al.artist ? `${al.artist} — ${al.title}` : al.title;
-      hits.push({ kind: "album", id: al.id, label, score: bestScore(q, tokens, cands) });
+      hits.push({
+        kind: "album",
+        id: al.id,
+        label,
+        score: albumScore(parsed, al.title, al.artist),
+      });
     }
   }
   if (kinds.includes("artist")) {
     for (const ar of s.artistCandidates.all({ tok, limit: NAME_CANDIDATES })) {
-      hits.push({
-        kind: "artist",
-        id: ar.id,
-        label: ar.name,
-        score: bestScore(q, tokens, [ar.norm]),
-      });
+      hits.push({ kind: "artist", id: ar.id, label: ar.name, score: artistScore(parsed, ar.name) });
     }
   }
 
@@ -434,15 +423,98 @@ function artistId(s: Stmts, name: string): number {
   return s.insertArtist.get({ name, norm })!.id;
 }
 
-function albumId(s: Stmts, f: ScannedFile): number | null {
-  if (f.album === null || f.album.trim() === "") return null;
-  const artistName = f.albumArtist ?? f.artists[0] ?? null;
+function albumId(
+  s: Stmts,
+  a: { album: string | null; albumArtist: string | null; artists: string[]; year: number | null },
+): number | null {
+  if (a.album === null || a.album.trim() === "") return null;
+  const artistName = a.albumArtist ?? a.artists[0] ?? null;
   const artist = artistName === null ? null : artistId(s, artistName);
-  const norm = normalize(f.album);
+  const norm = normalize(a.album);
   const found = s.albumByNorm.get({ norm, artist });
-  if (!found) return s.insertAlbum.get({ title: f.album, norm, year: f.year, artist })!.id;
-  if (f.year !== null) s.fillAlbumYear.run({ id: found.id, year: f.year });
+  if (!found) return s.insertAlbum.get({ title: a.album, norm, year: a.year, artist })!.id;
+  if (a.year !== null) s.fillAlbumYear.run({ id: found.id, year: a.year });
   return found.id;
+}
+
+function insertTrackRows(
+  s: Stmts,
+  t: {
+    title: string;
+    artists: string[];
+    album: string | null;
+    albumId: number | null;
+    trackNo: number | null;
+    discNo: number | null;
+    durationMs: number;
+    isrc: string | null;
+  },
+  now: number,
+): number {
+  const track = s.insertTrack.get({
+    title: t.title,
+    norm: normTitle(t.title),
+    album: t.albumId,
+    trackNo: t.trackNo,
+    discNo: t.discNo,
+    duration: Math.round(t.durationMs),
+    isrc: t.isrc,
+    now,
+  })!.id;
+  t.artists.forEach((name, pos) => {
+    s.insertTrackArtist.run({ track, artist: artistId(s, name), pos });
+  });
+  s.ftsInsert.run({
+    id: track,
+    title: normalize(t.title),
+    artists: t.artists.map(normArtist).join(" "),
+    album: t.album === null ? "" : normalize(t.album),
+  });
+  return track;
+}
+
+/**
+ * Create a canonical track (with artists, album and FTS row) for a provider item that matched nothing in the
+ * catalog. Runs inside the caller's transaction; the caller adds the provider link. Returns the track id.
+ */
+export function insertProviderTrack(db: Database, t: ProviderTrack, now: number): number {
+  const s = stmts(db);
+  const artists = t.artists.map((a) => a.name);
+  const album = t.album ?? null;
+  const albumRow = albumId(s, {
+    album: album?.name ?? null,
+    albumArtist: null,
+    artists,
+    year: album?.year ?? null,
+  });
+  const art = album?.artUrl ?? t.artUrl;
+  if (albumRow !== null && art) s.fillAlbumArt.run({ id: albumRow, url: art });
+  return insertTrackRows(
+    s,
+    {
+      title: t.title,
+      artists,
+      album: album?.name ?? null,
+      albumId: albumRow,
+      trackNo: album?.trackNo ?? null,
+      discNo: album?.discNo ?? null,
+      durationMs: t.durationMs,
+      isrc: t.isrc ?? null,
+    },
+    now,
+  );
+}
+
+/** Tracks whose title and artists share words with the given ones (merge-linking candidates, PLAN §7.1). */
+export function similarTracks(db: Database, title: string, artists: string[]): TrackView[] {
+  const words = [...normTitle(title).split(" "), ...normArtist(artists[0] ?? "").split(" ")]
+    .filter(Boolean)
+    .map((w) => `"${w.replaceAll('"', '""')}"`);
+  if (words.length === 0) return [];
+  const ids = stmts(db)
+    .ftsSearch.all({ q: words.join(" "), limit: 20 })
+    .map((r) => r.id);
+  return getTracks(db, ids);
 }
 
 /**
@@ -452,35 +524,35 @@ function albumId(s: Stmts, f: ScannedFile): number | null {
 export function upsertScannedFile(db: Database, f: ScannedFile, now: number): number {
   const s = stmts(db);
   const album = albumId(s, f);
-  const params = {
-    title: f.title,
-    norm: normTitle(f.title),
-    album,
-    trackNo: f.trackNo,
-    discNo: f.discNo,
-    duration: Math.round(f.durationMs),
-    isrc: f.isrc,
-    now,
-  };
   const existing = s.fileByPath.get({ path: f.path });
   let track: number;
   if (existing?.track_id != null) {
     track = existing.track_id;
-    s.updateTrack.run({ id: track, ...params });
+    s.updateTrack.run({
+      id: track,
+      title: f.title,
+      norm: normTitle(f.title),
+      album,
+      trackNo: f.trackNo,
+      discNo: f.discNo,
+      duration: Math.round(f.durationMs),
+      isrc: f.isrc,
+      now,
+    });
     s.clearTrackArtists.run({ id: track });
     s.ftsDelete.run({ id: track });
+    f.artists.forEach((name, pos) => {
+      s.insertTrackArtist.run({ track, artist: artistId(s, name), pos });
+    });
+    s.ftsInsert.run({
+      id: track,
+      title: normalize(f.title),
+      artists: f.artists.map(normArtist).join(" "),
+      album: f.album === null ? "" : normalize(f.album),
+    });
   } else {
-    track = s.insertTrack.get(params)!.id;
+    track = insertTrackRows(s, { ...f, albumId: album }, now);
   }
-  f.artists.forEach((name, pos) => {
-    s.insertTrackArtist.run({ track, artist: artistId(s, name), pos });
-  });
-  s.ftsInsert.run({
-    id: track,
-    title: normalize(f.title),
-    artists: f.artists.map(normArtist).join(" "),
-    album: f.album === null ? "" : normalize(f.album),
-  });
   const file: FileParams = {
     track,
     path: f.path,

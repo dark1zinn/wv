@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import type { Config } from "../core/config/schema.ts";
 import type { Logger } from "../core/log.ts";
-import { albumTrackIds, artistTrackIds, getTracks, type TrackView } from "../db/repo/library.ts";
+import { getTracks, type TrackView } from "../db/repo/library.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type {
   Notifications,
@@ -10,10 +10,12 @@ import type {
   RepeatMode,
   TrackInfo,
 } from "../ipc/protocol.ts";
-import type { HitKind, ParsedParams } from "../ipc/schema.ts";
+import type { ParsedParams } from "../ipc/schema.ts";
 import type { Playable } from "../providers/types.ts";
+import type { Catalog, Target } from "./catalog.ts";
 import type { EngineEvent, EngineState, PlaybackEngine } from "./engine/types.ts";
 import { Queue, type Rng } from "./queue.ts";
+import { isProviderWide, type Resolution, type Resolver } from "./resolve.ts";
 
 /** Player controller (PLAN §8.2): queue navigation, engine lifecycle, persistence and state broadcasts. */
 
@@ -25,10 +27,17 @@ export interface PlayerOptions {
   playback: Config["playback"];
   /** Creates (not starts) the engine; called on first playback. Throw RpcError when a dependency is missing. */
   engineFactory: () => PlaybackEngine;
+  /** Turns queue items into something the engine can play (local file or stream). */
+  resolver: Pick<Resolver, "resolve" | "prefetch" | "invalidate">;
+  /** Expands play/queue targets (catalog ids and provider refs) into track ids. */
+  catalog: Pick<Catalog, "expand">;
   emit: Emit;
   now?: () => number;
   rng?: Rng;
 }
+
+/** Upcoming tracks whose streams get resolved ahead of time (PLAN §8.2). */
+const PREFETCH = 2;
 
 /** Preload the next item once less than this much of the current one remains (PLAN §8.2). */
 const PRELOAD_WINDOW_MS = 30_000;
@@ -50,7 +59,8 @@ export function perceptualVolume(user: number): number {
   return Math.round(100 * (Math.min(Math.max(user, 0), 100) / 100) ** 1.6 * 100) / 100;
 }
 
-export function trackInfo(t: TrackView): TrackInfo {
+/** `res` is how the track is actually playing, when it is the loaded one. */
+export function trackInfo(t: TrackView, res?: Resolution | null): TrackInfo {
   return {
     id: t.id,
     title: t.title,
@@ -58,9 +68,25 @@ export function trackInfo(t: TrackView): TrackInfo {
     album: t.album,
     year: t.year,
     durationMs: t.durationMs,
-    source: "local",
+    source: res?.source ?? (t.path ? "local" : "ytmusic"),
     path: t.path,
+    ...(res?.flagged ? { flagged: true } : {}),
   };
+}
+
+/** Identity of a playable for matching engine events (engines may hand back equal copies). */
+function playableKey(p: Playable): string {
+  return p.kind === "file"
+    ? `file:${p.path}`
+    : p.kind === "url"
+      ? `url:${p.url}`
+      : `connect:${p.uri}`;
+}
+
+function rpcError(e: unknown): RpcError {
+  return e instanceof RpcError
+    ? e
+    : new RpcError(RpcCode.INTERNAL, e instanceof Error ? e.message : String(e));
 }
 
 export class Player {
@@ -72,7 +98,16 @@ export class Player {
   #engineState: EngineState | null = null;
   /** uid of the queue item loaded in the engine; null when nothing is loaded. */
   #loadedUid: number | null = null;
-  #preload: { uid: number; index: number } | null = null;
+  /** How the loaded item resolved (what the engine got, from which source). */
+  #loaded: Resolution | null = null;
+  #preload: { uid: number; index: number; res: Resolution } | null = null;
+  /** A preload is being resolved (resolution can take seconds for streams). */
+  #preloading = false;
+  /** Bumped by every load; a load whose resolution finishes after a newer one started gives way. */
+  #loadSeq = 0;
+  #loadPending = false;
+  /** Queue uid whose stream was already re-resolved once after a load failure. */
+  #retriedUid: number | null = null;
   /** Explicitly stopped (or reached the end): nothing plays until `play`. */
   #stopped = true;
   #positionMs = 0;
@@ -215,35 +250,17 @@ export class Player {
         void this.#maybePreload();
         break;
       case "started":
-        if (e.gapless && this.#preload) {
-          this.#queue.jump(this.#preload.index);
-          this.#loadedUid = this.#preload.uid;
-          this.#preload = null;
-          this.#positionMs = 0;
-          this.#dirty = true;
-        }
+        if (e.gapless && this.#preload) this.#adoptPreload();
         this.#emitTrack();
+        this.#prefetch();
         void this.#maybePreload();
         break;
-      case "failed": {
-        const title = e.item.kind === "file" ? e.item.path.split("/").pop() : "track";
-        this.#o.emit("toast", { level: "warn", text: `Couldn't play ${title} — skipped` });
-        this.#o.log.warn("playback failed", { item: e.item, error: e.error });
-        // The engine moves on to a preload by itself; when the preload is what failed, it becomes current so
-        // the following `ended` continues after it instead of retrying it.
-        if (
-          this.#preload &&
-          this.#loadedUid !== null &&
-          e.item.kind === "file" &&
-          !this.#isLoadedItem(e.item)
-        ) {
-          this.#queue.jump(this.#preload.index);
-          this.#loadedUid = this.#preload.uid;
-          this.#preload = null;
-        }
+      case "failed":
+        this.#onFailed(e.item, e.error);
         break;
-      }
       case "ended":
+        // A load in progress already decided what plays next.
+        if (this.#loadPending) break;
         void this.#advance(true).catch((err: Error) =>
           this.#o.log.error("advance failed", { error: err.message }),
         );
@@ -259,58 +276,164 @@ export class Player {
     }
   }
 
-  #isLoadedItem(item: Playable): boolean {
-    const cur = this.#queue.current;
-    if (!cur || cur.uid !== this.#loadedUid || item.kind !== "file") return false;
-    return getTracks(this.#o.db, [cur.trackId])[0]?.path === item.path;
+  /** mpv moved on to the preloaded item by itself: it is now the loaded one. */
+  #adoptPreload() {
+    const pre = this.#preload!;
+    this.#queue.jump(pre.index);
+    this.#loadedUid = pre.uid;
+    this.#loaded = pre.res;
+    this.#preload = null;
+    this.#positionMs = 0;
+    this.#dirty = true;
   }
 
-  /** Resolve a queue item to something the engine can play. Local files only until M2 adds streaming. */
-  #playable(trackId: number): { track: TrackView; item: Playable } | null {
-    const track = getTracks(this.#o.db, [trackId])[0];
-    if (!track?.path) return null;
-    return { track, item: { kind: "file", path: track.path } };
+  #trackTitle(trackId: number | undefined): string {
+    const t = trackId === undefined ? undefined : getTracks(this.#o.db, [trackId])[0];
+    return t ? `"${t.title}"` : "track";
   }
 
-  /** Load the queue's current item. Unplayable items are skipped (with a toast) until one works. */
-  async #loadCurrent(opts: { startMs?: number; paused?: boolean }) {
-    const engine = await this.#ensureEngine();
-    await this.#dropPreload();
-    for (let tries = this.#queue.items.length; tries > 0; tries--) {
-      const cur = this.#queue.current;
-      if (!cur) break;
-      const p = this.#playable(cur.trackId);
-      if (p) {
-        // Set before loading: the engine emits `started` while `load` runs, and its handlers need the new item.
-        const previous = this.#loadedUid;
-        this.#loadedUid = cur.uid;
-        this.#stopped = false;
-        this.#positionMs = opts.startMs ?? 0;
-        this.#sampledAt = this.#now();
-        this.#dirty = true;
-        try {
-          await engine.load(p.item, opts);
-        } catch (e) {
-          this.#loadedUid = previous;
-          throw e;
-        }
-        return;
-      }
+  #onFailed(item: Playable, error: string) {
+    const key = playableKey(item);
+    const pre = this.#preload;
+    const isCurrent = this.#loaded !== null && playableKey(this.#loaded.item) === key;
+    const isPreload = !isCurrent && pre !== null && playableKey(pre.res.item) === key;
+    const trackId = isPreload
+      ? this.#queue.items[pre.index]?.trackId
+      : isCurrent
+        ? this.#queue.current?.trackId
+        : undefined;
+    this.#o.log.warn("playback failed", { item: item.kind, track: trackId, error });
+    // Expired or rejected stream URLs (HTTP 403): never reuse them.
+    if (item.kind === "url" && trackId !== undefined) this.#o.resolver.invalidate(trackId);
+
+    if (isPreload) {
+      // The engine moves on to a preload by itself; when the preload is what failed, it becomes current so the
+      // following `ended` continues after it instead of retrying it.
       this.#o.emit("toast", {
         level: "warn",
-        text: `Couldn't play track ${cur.trackId} — skipped (no local file)`,
+        text: `Couldn't play ${this.#trackTitle(trackId)} — skipped`,
       });
-      const next = this.#queue.peekNext(false);
-      if (next === null || next === this.#queue.index) break;
-      this.#queue.jump(next);
+      this.#adoptPreload();
+      return;
     }
-    await this.#stopEngine();
+    if (!isCurrent) return;
+    const uid = this.#loadedUid;
+    if (item.kind === "url" && !pre && uid !== null && this.#retriedUid !== uid) {
+      // One fresh resolve per item: the URL may simply have expired (PLAN §8.2).
+      this.#retriedUid = uid;
+      this.#o.log.info("re-resolving the stream after a load failure", { track: trackId });
+      void this.#loadCurrent({
+        startMs: this.#positionMs,
+        paused: this.status() === "paused",
+        fresh: true,
+      })
+        .then((errors) => this.#reportSkips(errors))
+        .catch((e: unknown) => this.#o.log.error("reload failed", { error: String(e) }));
+      return;
+    }
+    this.#o.emit("toast", {
+      level: "warn",
+      text: `Couldn't play ${this.#trackTitle(trackId)} — skipped`,
+    });
+    this.#loaded = null;
+    // With a preload the engine starts it by itself; otherwise it's idle and the queue moves on here.
+    if (!pre) {
+      void this.#advance(true).catch((err: Error) =>
+        this.#o.log.error("advance failed", { error: err.message }),
+      );
+    }
+  }
+
+  #reportSkips(errors: RpcError[]) {
+    for (const e of errors) this.#o.log.warn("track skipped", { error: e.message });
+  }
+
+  /** Warm the stream cache for the next items (PLAN §8.2 prefetch). */
+  #prefetch() {
+    const i = this.#queue.index;
+    if (i < 0) return;
+    const ids = this.#queue.items.slice(i + 1, i + 1 + PREFETCH).map((x) => x.trackId);
+    if (ids.length > 0) this.#o.resolver.prefetch(ids);
+  }
+
+  /**
+   * Load the queue's current item. Unplayable items are skipped (with a toast) until one works. Returns why items
+   * were skipped; a load superseded by a newer one returns early without touching the engine.
+   */
+  async #loadCurrent(opts: {
+    startMs?: number;
+    paused?: boolean;
+    fresh?: boolean;
+  }): Promise<RpcError[]> {
+    const seq = ++this.#loadSeq;
+    const engine = await this.#ensureEngine();
+    await this.#dropPreload();
+    const errors: RpcError[] = [];
+    this.#loadPending = true;
+    try {
+      for (let tries = this.#queue.items.length; tries > 0; tries--) {
+        const cur = this.#queue.current;
+        if (!cur) break;
+        let res: Resolution | null = null;
+        let error: RpcError | null = null;
+        try {
+          res = await this.#o.resolver.resolve(cur.trackId, { fresh: opts.fresh ?? false });
+        } catch (e) {
+          error = rpcError(e);
+          errors.push(error);
+        }
+        if (seq !== this.#loadSeq) return errors;
+        if (error && isProviderWide(error)) {
+          // Skipping would fail the same way for every track (and keep hammering the provider): stop here, with
+          // the cursor still on this item so `play` retries it.
+          this.#o.emit("toast", { level: "error", text: `Can't play: ${error.message}` });
+          await this.#stopEngine();
+          return errors;
+        }
+        if (res) {
+          // Set before loading: the engine emits `started` while `load` runs, and its handlers need the new item.
+          const previous = { uid: this.#loadedUid, loaded: this.#loaded };
+          this.#loadedUid = cur.uid;
+          this.#loaded = res;
+          if (this.#retriedUid !== cur.uid) this.#retriedUid = null;
+          this.#stopped = false;
+          this.#positionMs = opts.startMs ?? 0;
+          this.#sampledAt = this.#now();
+          this.#dirty = true;
+          // Until the engine reports the new item's duration, the catalog's stands in (not the previous item's).
+          if (this.#engineState) this.#engineState = { ...this.#engineState, durationMs: null };
+          try {
+            await engine.load(res.item, {
+              ...(opts.startMs !== undefined ? { startMs: opts.startMs } : {}),
+              ...(opts.paused !== undefined ? { paused: opts.paused } : {}),
+            });
+          } catch (e) {
+            this.#loadedUid = previous.uid;
+            this.#loaded = previous.loaded;
+            throw e;
+          }
+          return errors;
+        }
+        this.#o.emit("toast", {
+          level: "warn",
+          text: `Couldn't play ${this.#trackTitle(cur.trackId)} — skipped (${errors.at(-1)?.message})`,
+        });
+        const next = this.#queue.peekNext(false);
+        if (next === null || next === this.#queue.index) break;
+        this.#queue.jump(next);
+      }
+      await this.#stopEngine();
+      return errors;
+    } finally {
+      if (seq === this.#loadSeq) this.#loadPending = false;
+    }
   }
 
   async #stopEngine() {
     await this.#dropPreload();
     if (this.#engine && this.#loadedUid !== null) await this.#engine.unload();
     this.#loadedUid = null;
+    this.#loaded = null;
     this.#stopped = true;
     this.#positionMs = 0;
     this.#sampledAt = this.#now();
@@ -327,8 +450,8 @@ export class Player {
   async #maybePreload() {
     const engine = this.#engine;
     const st = this.#engineState;
-    if (!engine || !st || this.#preload || this.#loadedUid === null || !this.#o.playback.gapless)
-      return;
+    if (!engine || !st || this.#preload || this.#preloading || this.#loadedUid === null) return;
+    if (!this.#o.playback.gapless) return;
     // "Next" is relative to the cursor: while the cursor sits on an item not loaded yet, the preload would be wrong.
     if (this.#queue.current?.uid !== this.#loadedUid) return;
     // mpv reports the duration only after the file opened; the catalog duration covers the gap.
@@ -337,21 +460,40 @@ export class Player {
     const next = this.#queue.peekNext(true);
     if (next === null) return;
     const item = this.#queue.items[next]!;
-    const p = this.#playable(item.trackId);
-    if (!p) return;
-    this.#preload = { uid: item.uid, index: next };
-    await engine.preload(p.item);
+    const loadedUid = this.#loadedUid;
+    this.#preloading = true;
+    let res: Resolution;
+    try {
+      res = await this.#o.resolver.resolve(item.trackId);
+    } catch (e) {
+      // It gets another chance (and a toast) when the queue reaches it.
+      this.#o.log.debug("preload resolve failed", { track: item.trackId, error: String(e) });
+      return;
+    } finally {
+      this.#preloading = false;
+    }
+    // Anything may have moved while the stream resolved.
+    if (
+      this.#engine !== engine ||
+      this.#preload ||
+      this.#loadedUid !== loadedUid ||
+      this.#queue.items[next]?.uid !== item.uid ||
+      this.#queue.peekNext(true) !== next
+    )
+      return;
+    this.#preload = { uid: item.uid, index: next, res };
+    await engine.preload(res.item);
   }
 
   /** Move to the next item (auto = the previous one ended) and load it; stop at the end of the queue. */
-  async #advance(auto: boolean) {
+  async #advance(auto: boolean): Promise<RpcError[]> {
     const next = this.#queue.peekNext(auto);
     if (next === null) {
       await this.#stopEngine();
-      return;
+      return [];
     }
     this.#queue.jump(next);
-    await this.#loadCurrent({ paused: auto ? false : this.status() === "paused" });
+    return this.#loadCurrent({ paused: auto ? false : this.status() === "paused" });
   }
 
   /** A queue edit may change what follows the current item: forget the preload so it's recomputed. */
@@ -381,11 +523,18 @@ export class Player {
     return cur ? (getTracks(this.#o.db, [cur.trackId])[0] ?? null) : null;
   }
 
+  /** How the current item plays, when it is the one loaded. */
+  #currentResolution(): Resolution | null {
+    return this.#loadedUid !== null && this.#queue.current?.uid === this.#loadedUid
+      ? this.#loaded
+      : null;
+  }
+
   snapshot(): PlayerSnapshot {
     const track = this.#currentTrack();
     return {
       status: this.status(),
-      track: track && trackInfo(track),
+      track: track && trackInfo(track, this.#currentResolution()),
       positionMs: Math.round(this.#positionMs),
       durationMs:
         this.#loadedUid !== null
@@ -408,7 +557,10 @@ export class Player {
 
   #emitTrack() {
     const t = this.#currentTrack();
-    this.#o.emit("track.changed", { track: t && trackInfo(t), index: this.#queue.index });
+    this.#o.emit("track.changed", {
+      track: t && trackInfo(t, this.#currentResolution()),
+      index: this.#queue.index,
+    });
     this.#emitState();
   }
 
@@ -430,31 +582,31 @@ export class Player {
 
   // ── commands ───────────────────────────────────────────────────────────────
 
-  #expand(
-    target: { kind: HitKind; id: number } | undefined,
-    trackIds: number[] | undefined,
-  ): number[] {
-    if (trackIds) return trackIds;
-    if (!target) return [];
-    const db = this.#o.db;
-    const ids =
-      target.kind === "track"
-        ? getTracks(db, [target.id]).map((t) => t.id)
-        : target.kind === "album"
-          ? albumTrackIds(db, target.id)
-          : artistTrackIds(db, target.id);
-    if (ids.length === 0)
-      throw new RpcError(RpcCode.NOT_FOUND, `no ${target.kind} with id ${target.id}`);
-    return ids;
+  async #expand(target: Target | undefined, trackIds: number[] | undefined): Promise<number[]> {
+    if (trackIds) {
+      const known = new Set(getTracks(this.#o.db, trackIds).map((t) => t.id));
+      const unknown = trackIds.find((id) => !known.has(id));
+      if (unknown !== undefined)
+        throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${unknown}`);
+      return trackIds;
+    }
+    return target ? this.#o.catalog.expand(target) : [];
+  }
+
+  /** After an explicit play: nothing could be loaded → the caller learns why instead of a silent stop. */
+  #throwIfNothingPlays(errors: RpcError[]) {
+    const first = errors[0];
+    if (first && this.#loadedUid === null && !this.#loadPending) throw first;
+    this.#reportSkips(errors);
   }
 
   async play(p: ParsedParams<"player.play">): Promise<PlayerSnapshot> {
-    const ids = this.#expand(p.target, p.trackIds);
+    const ids = await this.#expand(p.target, p.trackIds);
     if (ids.length > 0) {
       if (p.shuffle !== undefined) this.#queue.setShuffle(p.shuffle);
       this.#queue.replace(ids, p.startIndex ?? 0);
       await this.#queueEdited();
-      await this.#loadCurrent({ startMs: p.atMs ?? 0, paused: false });
+      this.#throwIfNothingPlays(await this.#loadCurrent({ startMs: p.atMs ?? 0, paused: false }));
       return this.snapshot();
     }
     if (this.#queue.current === null) throw new RpcError(RpcCode.NOT_FOUND, "the queue is empty");
@@ -463,10 +615,12 @@ export class Player {
       await this.#queueEdited();
     }
     if (this.#loadedUid === null || this.#stopped) {
-      await this.#loadCurrent({
-        startMs: p.atMs ?? (this.#stopped ? 0 : this.#positionMs),
-        paused: false,
-      });
+      this.#throwIfNothingPlays(
+        await this.#loadCurrent({
+          startMs: p.atMs ?? (this.#stopped ? 0 : this.#positionMs),
+          paused: false,
+        }),
+      );
     } else {
       if (p.atMs !== undefined) await this.#engine!.seek(p.atMs);
       await this.#engine!.play();
@@ -490,7 +644,7 @@ export class Player {
 
   async next(): Promise<PlayerSnapshot> {
     if (this.#queue.current === null) throw new RpcError(RpcCode.NOT_FOUND, "the queue is empty");
-    await this.#advance(false);
+    this.#throwIfNothingPlays(await this.#advance(false));
     return this.snapshot();
   }
 
@@ -499,7 +653,7 @@ export class Player {
     const prev = this.#queue.peekPrev();
     if (this.positionMs() > PREV_RESTART_MS || prev === null) return this.seek({ ms: 0 });
     this.#queue.jump(prev);
-    await this.#loadCurrent({ paused: this.status() === "paused" });
+    this.#throwIfNothingPlays(await this.#loadCurrent({ paused: this.status() === "paused" }));
     return this.snapshot();
   }
 
@@ -555,7 +709,7 @@ export class Player {
   }
 
   async queueAdd(p: ParsedParams<"queue.add">): Promise<QueueView> {
-    const ids = this.#expand(p.target, p.trackIds);
+    const ids = await this.#expand(p.target, p.trackIds);
     if (ids.length === 0)
       throw new RpcError(RpcCode.INVALID_PARAMS, "nothing to add: pass target or trackIds");
     const wasEmpty = this.#queue.current === null;

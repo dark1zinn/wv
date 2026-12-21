@@ -5,14 +5,26 @@ import { createLogger, type Logger, type LogSink, rotatingFileSink } from "../co
 import { expandHome, type Paths } from "../core/paths.ts";
 import { PROTOCOL, VERSION } from "../core/version.ts";
 import { openDb } from "../db/index.ts";
-import { libraryStats, searchLocal } from "../db/repo/library.ts";
+import { libraryStats } from "../db/repo/library.ts";
+import { pruneCachedStreams } from "../db/repo/links.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import { CAPABILITIES, type ScanResultView } from "../ipc/protocol.ts";
+import { systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
+import { systemManagedDeps } from "../tools/managed.ts";
+import { Catalog } from "./catalog.ts";
 import { MpvEngine } from "./engine/mpv.ts";
 import { Library } from "./library.ts";
-import { Player, trackInfo } from "./player.ts";
+import { Player } from "./player.ts";
+import { Resolver } from "./resolve.ts";
+import { search } from "./search.ts";
 import { type Handlers, RpcServer } from "./server.ts";
+import { StreamService } from "./streams.ts";
+import { YtMusicService } from "./ytmusic.ts";
+
+/** Managed tools are checked for updates this long after start, then daily (the check itself is weekly). */
+const TOOL_UPDATE_DELAY_MS = 60_000;
+const TOOL_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /** `wv daemon`: the long-running process that owns all state (PLAN §3, D1). */
 
@@ -101,11 +113,37 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       })
     : null;
   let scanning = false;
+  let toolUpdates: ReturnType<typeof setTimeout> | undefined;
+
+  pruneCachedStreams(db, Date.now());
+  const ytmusic = config.providers.ytmusic.enabled
+    ? new YtMusicService({ log: log.child({ mod: "ytmusic" }) })
+    : null;
+  const streams = ytmusic
+    ? new StreamService({
+        db,
+        log: log.child({ mod: "yt-dlp" }),
+        ytdlp: config.ytdlp,
+        toolEnv: systemToolEnv(paths.binDir),
+        managed: systemManagedDeps(paths.binDir),
+        selfPath: process.execPath,
+      })
+    : null;
+  const resolver = new Resolver({
+    db,
+    log: log.child({ mod: "resolve" }),
+    sources: config.sources.order,
+    ytmusic,
+    streams,
+  });
+  const catalog = new Catalog({ db, log: log.child({ mod: "catalog" }), ytmusic });
 
   const player = new Player({
     db,
     log: log.child({ mod: "player" }),
     playback: config.playback,
+    resolver,
+    catalog,
     engineFactory: () => {
       const mpvPath = Bun.which("mpv");
       if (!mpvPath)
@@ -142,8 +180,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
           log.error(`${name} failed during shutdown`, { error: e });
         }
       };
+      clearTimeout(toolUpdates);
+      clearInterval(toolUpdates);
       await step("player", () => player.shutdown());
       await step("library", () => library?.close());
+      await step("ytmusic", () => ytmusic?.close());
       await step("server", () => server.close());
       await step("database", () => db.close());
       exit(code);
@@ -215,16 +256,8 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     "queue.clear": () => player.queueClear(),
     "queue.undo": () => player.queueUndo(false),
     "queue.redo": () => player.queueUndo(true),
-    "library.search": (p) => ({
-      hits: searchLocal(db, p.q, { ...(p.types ? { kinds: p.types } : {}), limit: p.limit }).map(
-        (h) => ({
-          kind: h.kind,
-          id: h.id,
-          label: h.label,
-          score: h.score,
-          ...(h.track ? { track: trackInfo(h.track) } : {}),
-        }),
-      ),
+    "library.search": async (p) => ({
+      hits: await search({ db, log: log.child({ mod: "search" }), ytmusic }, p),
     }),
     "library.scan": (p) => scan(p.full ?? false),
     "library.stats": () => ({ ...libraryStats(db), root, scanning }),
@@ -265,6 +298,15 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     }, 1000);
   } else {
     log.warn("ffprobe not found; the local library won't be scanned");
+  }
+
+  if (streams) {
+    const check = () =>
+      void streams.maybeUpdate().catch((e) => log.warn("tool update check failed", { error: e }));
+    toolUpdates = setTimeout(() => {
+      check();
+      toolUpdates = setInterval(check, TOOL_UPDATE_INTERVAL_MS);
+    }, TOOL_UPDATE_DELAY_MS);
   }
 
   if (config.playback.resume_on_start && player.snapshot().track) {

@@ -5,7 +5,7 @@
 import { readdir, stat } from "node:fs/promises";
 import { basename, extname, join, resolve, sep } from "node:path";
 import * as v from "valibot";
-import type { LogFields, Logger, LogLevel } from "../core/log.ts";
+import type { Logger } from "../core/log.ts";
 import { splitArtists } from "../core/text/normalize.ts";
 import { openDb } from "../db/index.ts";
 import {
@@ -17,7 +17,7 @@ import {
   type ScannedFile,
   upsertScannedFile,
 } from "../db/repo/library.ts";
-import { type Emit, serveWorker } from "./rpc.ts";
+import { type Emit, type LogEvent, serveWorker, workerLogger } from "./rpc.ts";
 
 export interface ScanParams {
   dbFile: string;
@@ -35,9 +35,8 @@ export interface ScanCounts {
 }
 
 export type ScanApi = { scan: { params: ScanParams; result: ScanCounts } };
-export type ScanEvents = {
+export type ScanEvents = LogEvent & {
   progress: { scanned: number; total: number };
-  log: { level: LogLevel; msg: string; fields: LogFields };
 };
 
 const AUDIO_EXT: Record<string, true> = {
@@ -306,20 +305,6 @@ async function scan(p: ScanParams, emit: Emit<ScanEvents>, log: Logger): Promise
   }
   progress(true);
   return counts;
-}
-
-function workerLogger(emit: Emit<ScanEvents>, bindings: LogFields): Logger {
-  const at =
-    (level: LogLevel) =>
-    (msg: string, fields: LogFields = {}) =>
-      emit("log", { level, msg, fields: { ...bindings, ...fields } });
-  return {
-    debug: at("debug"),
-    info: at("info"),
-    warn: at("warn"),
-    error: at("error"),
-    child: (more) => workerLogger(emit, { ...bindings, ...more }),
-  };
 }
 
 // Only when started as a worker; importing this module for its types must not hijack the main thread.

@@ -23,7 +23,7 @@ const targets = values.target.split(",").map((t) => {
 const host = `${process.platform}-${process.arch}`;
 
 /** Every module started with `new Worker(new URL(…, import.meta.url))` must be listed here. */
-const WORKERS: string[] = ["src/workers/scan.ts"];
+const WORKERS: string[] = ["src/workers/scan.ts", "src/workers/match.ts"];
 
 let failed = false;
 for (const target of targets) {

@@ -157,7 +157,11 @@ describe("RpcServer + client", () => {
     // ~900 KB of 2- and 3-byte characters: far beyond a unix socket buffer, so writes come back partial.
     const label = "Café Tacvba — 漢字 ".repeat(40_000).slice(0, 300_000);
     const { socket } = serve(
-      handlers({ "library.search": () => ({ hits: [{ kind: "track", id: 1, label, score: 1 }] }) }),
+      handlers({
+        "library.search": () => ({
+          hits: [{ kind: "track", source: "local", id: 1, label, score: 1 }],
+        }),
+      }),
     );
     const c = await connect({ socket, client: "cli" });
     const { hits } = await c.call("library.search", { q: "x" });

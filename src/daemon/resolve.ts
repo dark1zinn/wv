@@ -1,0 +1,305 @@
+import type { Database } from "bun:sqlite";
+import { existsSync } from "node:fs";
+import type { Logger } from "../core/log.ts";
+import { THRESHOLDS } from "../core/match/score.ts";
+import { getTracks, type TrackView } from "../db/repo/library.ts";
+import {
+  deleteLink,
+  dropCachedStream,
+  getCachedStream,
+  linksForTrack,
+  putCachedStream,
+  saveCandidates,
+  upsertLink,
+} from "../db/repo/links.ts";
+import { RpcCode, RpcError } from "../ipc/errors.ts";
+import type { TrackSource } from "../ipc/protocol.ts";
+import type { Playable } from "../providers/types.ts";
+import { YtdlpError } from "../tools/ytdlp.ts";
+import { matchTarget } from "./catalog.ts";
+import type { StreamSource } from "./streams.ts";
+import type { YtMusicApi } from "./ytmusic.ts";
+
+/**
+ * Source resolution (PLAN §6.1, §8.2): walks `sources.order` and returns the first thing that plays — a local file,
+ * or a YouTube Music stream for the track's linked (or freshly matched) video. Fallback chain per track:
+ * local file → cached URL → fresh resolve → next candidate.
+ */
+
+/** Re-resolve cached URLs with less than this left (PLAN §8.2). */
+const MIN_URL_LIFE_MS = 10 * 60_000;
+/**
+ * After YouTube throttles us (bot check, HTTP 429) no new stream is resolved for this long: every extra request
+ * prolongs the flag. Cached URLs keep working.
+ */
+const THROTTLE_COOLDOWN_MS = 2 * 60_000;
+
+/**
+ * An error that isn't about one track: every track from the provider would fail the same way (throttling, a missing
+ * dependency). Callers stop instead of skipping through the queue.
+ */
+export function isProviderWide(e: RpcError): boolean {
+  if (
+    e.code === RpcCode.DEPENDENCY_MISSING ||
+    e.code === RpcCode.UNSUPPORTED ||
+    e.code === RpcCode.AUTH_REQUIRED ||
+    e.code === RpcCode.BUSY
+  )
+    return true;
+  const data = e.data as { scope?: unknown } | undefined;
+  return e.code === RpcCode.PROVIDER_ERROR && data?.scope === "provider";
+}
+
+export interface Resolution {
+  item: Playable;
+  source: TrackSource;
+  /** Matcher confidence for matched streams; null for files and exact links. */
+  confidence: number | null;
+  /** Played below the auto threshold (0.55–0.72): shown with ⚠. */
+  flagged: boolean;
+}
+
+export interface ResolverOptions {
+  db: Database;
+  log: Logger;
+  /** `sources.order`; unknown or not-yet-supported sources are skipped. */
+  sources: readonly string[];
+  ytmusic: Pick<YtMusicApi, "candidates"> | null;
+  streams: StreamSource | null;
+  now?: () => number;
+  fileExists?: (path: string) => boolean;
+}
+
+export class Resolver {
+  readonly #o: ResolverOptions;
+  readonly #now: () => number;
+  readonly #inflight = new Map<number, Promise<Resolution>>();
+  /** No new streams are resolved before this (epoch ms); see THROTTLE_COOLDOWN_MS. */
+  #cooldownUntil = 0;
+  #cooldownError: RpcError | null = null;
+
+  constructor(opts: ResolverOptions) {
+    this.#o = opts;
+    this.#now = opts.now ?? Date.now;
+  }
+
+  /** Something the engine can play for `trackId`. `fresh` skips cached stream URLs. */
+  resolve(trackId: number, opts: { fresh?: boolean } = {}): Promise<Resolution> {
+    if (opts.fresh) return this.#resolve(trackId, true);
+    let p = this.#inflight.get(trackId);
+    if (!p) {
+      p = this.#resolve(trackId, false).finally(() => this.#inflight.delete(trackId));
+      this.#inflight.set(trackId, p);
+    }
+    return p;
+  }
+
+  /** Warm the stream cache for upcoming tracks (PLAN §8.2 prefetch). Failures only get logged. */
+  prefetch(trackIds: number[]): void {
+    if (this.#now() < this.#cooldownUntil) return;
+    for (const id of trackIds) {
+      this.resolve(id).catch((e: unknown) =>
+        this.#o.log.debug("prefetch failed", { track: id, error: String(e) }),
+      );
+    }
+  }
+
+  /** Forget cached stream URLs of a track (its URL got a 403 or failed to load). */
+  invalidate(trackId: number): void {
+    for (const l of linksForTrack(this.#o.db, trackId, "ytmusic"))
+      dropCachedStream(this.#o.db, "ytmusic", l.externalId);
+  }
+
+  async #resolve(trackId: number, fresh: boolean): Promise<Resolution> {
+    const track = getTracks(this.#o.db, [trackId])[0];
+    if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
+    let lastError: RpcError | null = null;
+    for (const source of this.#o.sources) {
+      if (source === "local") {
+        const exists = this.#o.fileExists ?? existsSync;
+        if (track.path && exists(track.path)) {
+          return {
+            item: { kind: "file", path: track.path },
+            source: "local",
+            confidence: null,
+            flagged: false,
+          };
+        }
+      } else if (source === "ytmusic" && this.#o.streams) {
+        try {
+          return await this.#ytmusic(track, this.#o.streams, fresh);
+        } catch (e) {
+          lastError = asRpcError(e);
+          this.#o.log.debug("ytmusic source failed", { track: trackId, error: lastError.message });
+          const throttled = isProviderWide(lastError) && lastError.code === RpcCode.PROVIDER_ERROR;
+          if (throttled && this.#now() >= this.#cooldownUntil) this.#startCooldown(lastError);
+        }
+      }
+    }
+    throw (
+      lastError ??
+      new RpcError(
+        RpcCode.NOT_FOUND,
+        `nothing can play "${track.title}" (no local file or stream source)`,
+      )
+    );
+  }
+
+  async #ytmusic(track: TrackView, streams: StreamSource, fresh: boolean): Promise<Resolution> {
+    const { db, log } = this.#o;
+    const tried = new Set<string>();
+    const attempt = async (
+      videoId: string,
+      confidence: number | null,
+      automatic: boolean,
+    ): Promise<Resolution | null> => {
+      tried.add(videoId);
+      try {
+        const item = await this.#stream(videoId, streams, fresh);
+        return {
+          item,
+          source: "ytmusic",
+          confidence,
+          flagged: confidence !== null && confidence < THRESHOLDS.play,
+        };
+      } catch (e) {
+        // A video that's gone is a dead link: try the next one. Anything else (rate limit, missing yt-dlp) stops.
+        if (!(e instanceof YtdlpError && e.kind === "unavailable")) throw e;
+        log.info("linked video unavailable; trying the next candidate", {
+          track: track.id,
+          video: videoId,
+          error: e.message,
+        });
+        if (automatic) deleteLink(db, "ytmusic", videoId);
+        return null;
+      }
+    };
+
+    for (const l of linksForTrack(db, track.id, "ytmusic")) {
+      if (l.confidence < THRESHOLDS.flag && l.method === "matcher") continue;
+      const r = await attempt(
+        l.externalId,
+        l.method === "matcher" ? l.confidence : null,
+        l.method !== "manual" && !l.pinned,
+      );
+      if (r) return r;
+    }
+
+    const yt = this.#o.ytmusic;
+    if (!yt)
+      throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    this.#checkCooldown();
+    const scored = await yt.candidates(matchTarget(track));
+    const now = this.#now();
+    saveCandidates(
+      db,
+      track.id,
+      "ytmusic",
+      scored.map((c) => ({ externalId: c.candidate.id, score: c.score, features: c.features })),
+      now,
+    );
+    for (const c of scored) {
+      if (c.score < THRESHOLDS.flag) break;
+      if (tried.has(c.candidate.id)) continue;
+      upsertLink(
+        db,
+        {
+          trackId: track.id,
+          provider: "ytmusic",
+          externalId: c.candidate.id,
+          kind: c.candidate.kind ?? null,
+          method: "matcher",
+          confidence: c.score,
+        },
+        now,
+      );
+      log.info("matched track on YouTube Music", {
+        track: track.id,
+        video: c.candidate.id,
+        score: Math.round(c.score * 1000) / 1000,
+      });
+      const r = await attempt(c.candidate.id, c.score, true);
+      if (r) return r;
+    }
+    const best = scored[0];
+    throw new RpcError(
+      RpcCode.NOT_FOUND,
+      best
+        ? `no confident YouTube Music match for "${track.title}" (best ${best.score.toFixed(2)})`
+        : `YouTube Music has nothing like "${track.title}"`,
+    );
+  }
+
+  #startCooldown(e: RpcError) {
+    const data = e.data as { retryAfter?: unknown } | undefined;
+    const ms = typeof data?.retryAfter === "number" ? data.retryAfter * 1000 : THROTTLE_COOLDOWN_MS;
+    // Keep the longest one when several requests fail together.
+    this.#cooldownUntil = Math.max(this.#cooldownUntil, this.#now() + ms);
+    this.#cooldownError = e;
+    this.#o.log.warn("YouTube is throttling; pausing new stream lookups", {
+      seconds: Math.round(ms / 1000),
+      error: e.message,
+    });
+  }
+
+  /** During a cooldown, fail at once with the throttling error instead of asking YouTube again. */
+  #checkCooldown() {
+    const left = this.#cooldownUntil - this.#now();
+    if (left <= 0 || !this.#cooldownError) return;
+    throw new RpcError(
+      RpcCode.PROVIDER_ERROR,
+      `${this.#cooldownError.message} (not retrying for ${Math.ceil(left / 1000)} s)`,
+      { provider: "ytmusic", scope: "provider", retryAfter: Math.ceil(left / 1000) },
+    );
+  }
+
+  async #stream(videoId: string, streams: StreamSource, fresh: boolean): Promise<Playable> {
+    const { db } = this.#o;
+    const now = this.#now();
+    if (!fresh) {
+      const cached = getCachedStream(db, "ytmusic", videoId, streams.format);
+      if (cached && cached.expiresAt - now > MIN_URL_LIFE_MS)
+        return {
+          kind: "url",
+          url: cached.url,
+          headers: cached.headers,
+          expiresAt: cached.expiresAt,
+        };
+    }
+    this.#checkCooldown();
+    const s = await streams.resolve(videoId);
+    putCachedStream(db, "ytmusic", videoId, streams.format, {
+      url: s.url,
+      headers: s.headers,
+      expiresAt: s.expiresAt,
+    });
+    return {
+      kind: "url",
+      url: s.url,
+      headers: s.headers,
+      expiresAt: s.expiresAt,
+      format: s.format,
+    };
+  }
+}
+
+function asRpcError(e: unknown): RpcError {
+  if (e instanceof RpcError) return e;
+  if (e instanceof YtdlpError) {
+    if (e.kind === "rate-limited" || e.kind === "bot-check")
+      return new RpcError(RpcCode.PROVIDER_ERROR, `YouTube is throttling requests: ${e.message}`, {
+        provider: "ytmusic",
+        scope: "provider",
+      });
+    if (e.kind === "spawn")
+      return new RpcError(RpcCode.DEPENDENCY_MISSING, e.message, {
+        name: "yt-dlp",
+        hint: "wv doctor --fix",
+      });
+    const hint = e.kind === "extractor" || e.kind === "format" ? " (try: wv update-tools)" : "";
+    return new RpcError(RpcCode.PROVIDER_ERROR, `yt-dlp: ${e.message}${hint}`, {
+      provider: "ytmusic",
+    });
+  }
+  return new RpcError(RpcCode.INTERNAL, e instanceof Error ? e.message : String(e));
+}

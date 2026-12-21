@@ -1,4 +1,4 @@
-import type { HitKind, Method, Topic } from "./schema.ts";
+import type { HitKind, Method, SearchSource, Topic } from "./schema.ts";
 
 /** JSON-RPC 2.0 envelopes and the typed results/notifications of every method (PLAN §11). */
 
@@ -12,6 +12,8 @@ export interface RpcRequest {
 }
 
 export type RepeatMode = "off" | "one" | "all";
+/** Where a track's audio comes from. */
+export type TrackSource = "local" | "ytmusic";
 export type PlayerStatus = "playing" | "paused" | "stopped";
 
 export interface TrackInfo {
@@ -21,9 +23,11 @@ export interface TrackInfo {
   album: string | null;
   year: number | null;
   durationMs: number;
-  /** Where the audio comes from. */
-  source: "local";
+  /** Where the audio comes (or would come) from. */
+  source: TrackSource;
   path: string | null;
+  /** Playing a lower-confidence (0.55–0.72) YouTube Music match. */
+  flagged?: boolean;
 }
 
 export interface PlayerSnapshot {
@@ -56,12 +60,26 @@ export interface QueueView {
   canRedo: boolean;
 }
 
+/** Track details of a search hit (provider hits aren't in the catalog yet, so they have no id). */
+export interface HitTrack {
+  title: string;
+  artists: string[];
+  album: string | null;
+  year: number | null;
+  durationMs: number;
+  source: TrackSource;
+}
+
 export interface SearchHitView {
   kind: HitKind;
-  id: number;
+  source: SearchSource;
+  /** Catalog id (local hits). */
+  id?: number;
+  /** Provider ref (`ytmusic:<kind>:<id>`), for hits not in the catalog. */
+  ref?: string;
   label: string;
   score: number;
-  track?: TrackInfo;
+  track?: HitTrack;
 }
 
 export interface LibraryStatsView {
@@ -132,4 +150,11 @@ export interface Notifications {
   toast: { level: "info" | "warn" | "error"; text: string };
 }
 
-export const CAPABILITIES = ["player", "queue", "library.local", "events"] as const;
+export const CAPABILITIES = [
+  "player",
+  "queue",
+  "library.local",
+  "events",
+  "search.ytmusic",
+  "source.ytmusic",
+] as const;
