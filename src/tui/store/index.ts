@@ -26,6 +26,8 @@ import {
   type Mode,
   type SetTimer,
 } from "../keymap/index.ts";
+import { ArtManager } from "../images/art.ts";
+import type { ImageCaps } from "../images/types.ts";
 import { type Geometry, geometry } from "../layout.ts";
 import { fuzzy } from "../text.ts";
 import { GLYPHS, type Glyphs } from "../theme/glyphs.ts";
@@ -108,7 +110,16 @@ export interface StoreDeps {
   env?: Record<string, string | undefined>;
   /** Where custom theme files live (Settings lists them). */
   themesDir?: string;
+  /** How the terminal draws images, detected at start; default: no images. */
+  images?: ImageCaps;
 }
+
+const NO_IMAGES: ImageCaps = {
+  protocol: "none",
+  tmux: false,
+  detail: "none: images not detected",
+  cell: null,
+};
 
 /** Daemon state the TUI mirrors. Views read these; only the store writes them. */
 export interface DaemonMirror {
@@ -195,6 +206,10 @@ export class Store {
   dataVersion = 0;
   /** Set once the TUI is leaving (keys are ignored from then on). */
   exiting = false;
+  /** Image support detected at start; fixed for the session (a protocol change applies on the next start). */
+  readonly images: ImageCaps;
+  /** The playing track's album art. */
+  readonly art: ArtManager;
   /** When the playing track changed: the now-playing marquee scrolls from here. */
   marqueeSince = 0;
   /**
@@ -257,6 +272,8 @@ export class Store {
       ...(deps.setTimer ? { setTimer: deps.setTimer } : {}),
       onChange: () => this.touch(),
     });
+    this.images = deps.images ?? NO_IMAGES;
+    this.art = new ArtManager(this);
   }
 
   // ── change signal ────────────────────────────────────────────────────────────────────────────────────────────

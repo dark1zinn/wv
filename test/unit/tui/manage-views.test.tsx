@@ -446,7 +446,9 @@ describe("Settings", () => {
       "Options: default · vim · helix",
     ]);
     for (let i = 0; i < 4; i++) s.key("Down");
-    expect(detail(s)[1]).toBe("Detected: images off until M7");
+    expect(detail(s)[1]).toBe(
+      "Detected: none: images not detected · a change applies on the next start",
+    );
     expect(s.view().foot?.(s.ctx())).toBe("Enter / ← → change the value · saved to config.toml");
     expect(s.view().hint?.(s.ctx())).toBe("↵ / ← → change value · Tab panes · ? help");
   });

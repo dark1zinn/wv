@@ -5,6 +5,7 @@ import type { Config } from "../core/config/schema.ts";
 import type { Paths } from "../core/paths.ts";
 import type { RpcClient } from "../ipc/client.ts";
 import { App } from "./app.tsx";
+import { detectImages } from "./images/detect.ts";
 import { type KeymapName, loadKeymapOverrides } from "./keymap/index.ts";
 import { Store } from "./store/index.ts";
 import {
@@ -51,6 +52,14 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
     input: stdin,
     output: stdout,
   });
+  // Same reason: the graphics, cell-size and DA1 replies must arrive before OpenTUI reads stdin.
+  const images = await detectImages({
+    images: opts.config.ui.images,
+    showArt: opts.config.ui.show_art,
+    env: opts.env,
+    stdin,
+    stdout,
+  });
   // `auto` chosen later (Settings, palette) can't query the terminal any more: reuse what was detected at startup.
   const autoName =
     opts.config.ui.theme === "auto"
@@ -86,6 +95,11 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
     backgroundColor: theme.bg,
     onDestroy: () => finish(),
   });
+  // Our kitty images are deleted while the session still writes (destroy closes it a microtask later).
+  const quit = () => {
+    store.art.dispose();
+    renderer.destroy();
+  };
   // How the TUI ends: set once, by the user (q/Q) or by the daemon going away.
   const ended: { exit: { code: ExitCode; message: string } | null } = { exit: null };
   const store = new Store({
@@ -100,26 +114,34 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
     height: renderer.height,
     exit: (code, message) => {
       ended.exit ??= { code, message };
-      renderer.destroy();
+      quit();
     },
-    redraw: () => void renderer.suspend().then(() => renderer.resume()),
+    // The terminal may drop images across the suspend (alternate screen left and re-entered): send them again.
+    redraw: () =>
+      void renderer.suspend().then(() => {
+        store.art.reset();
+        return renderer.resume();
+      }),
     copy: (text) => renderer.isOsc52Supported() && renderer.copyToClipboardOSC52(text),
     env: opts.env,
     themesDir: opts.paths.themesDir,
+    images,
   });
+  // `attach` also disposes the art on `destroy` (signals end the TUI without `quit`).
+  store.art.attach(renderer);
   void client.closed.then(() => {
     // The daemon went away (crash, `wv daemon stop`): nothing in the UI can work without it.
     if (ended.exit || renderer.isDestroyed) return;
     ended.exit = { code: Exit.daemonUnavailable, message: DAEMON_LOST_MESSAGE };
     store.exiting = true;
-    renderer.destroy();
+    quit();
   });
   void store.start().catch((e: unknown) => {
     ended.exit ??= {
       code: Exit.daemonUnavailable,
       message: `wv: ${e instanceof Error ? e.message : String(e)}`,
     };
-    renderer.destroy();
+    quit();
   });
   await render(() => <App store={store} />, renderer);
   await done;

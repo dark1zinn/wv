@@ -66,13 +66,16 @@ export const SETTINGS: readonly Setting[] = [
   {
     key: "ui.images.protocol",
     label: "Album art",
-    desc: fixed("Detected: images off until M7"),
+    // Detection runs once, before OpenTUI takes the terminal: a new protocol takes effect when the TUI restarts.
+    desc: (s) => `Detected: ${s.images.detail} · a change applies on the next start`,
     options: () => ["auto", "kitty", "sixel", "iterm", "halfblock", "none"],
   },
   {
     key: "ui.images.tmux_passthrough",
     label: "tmux passthrough",
-    desc: fixed("auto may run tmux set -p allow-passthrough on"),
+    desc: fixed(
+      "auto may run tmux set -p allow-passthrough on · force assumes it is on · off keeps graphics out of tmux",
+    ),
     options: () => ["auto", "force", "off"],
   },
   {

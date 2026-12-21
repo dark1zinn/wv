@@ -6,7 +6,8 @@ import type { Canvas, Color } from "./canvas.ts";
 
 /**
  * Right ("Now playing") pane (DemoSpec §1 "Right pane"): art box, track info, match confidence and synced lyrics.
- * Art uses the `none` fallback (album colour + initials) until M7 brings images.
+ * The art manager (`images/art.ts`) draws the art; the coloured initials block shows while it loads, when a track has
+ * no art, and with images off. `ui.show_art = false` drops the art box: the info starts at the top.
  */
 
 /** Terminal cells are about twice as tall as wide. */
@@ -73,24 +74,24 @@ export function drawRight(c: Canvas, s: Store): void {
     return;
   }
 
-  const ar = Math.min(Math.round(iw / CELL_RATIO), box.h - 14);
+  const ar = s.config.ui.show_art ? Math.min(Math.round(iw / CELL_RATIO), box.h - 14) : 0;
   if (ar >= 5) {
     const ac = Math.min(iw, Math.round(ar * CELL_RATIO));
     const ax = x + Math.floor((iw - ac) / 2);
-    const album = t.album ?? t.title;
-    const fill: Color = s.theme.mono ? "border" : albumColor(album);
-    c.fill(ax, y, ac, ar, fill);
-    const ini = initials(album);
-    c.text(
-      ax + Math.floor((ac - Bun.stringWidth(ini)) / 2),
-      y + Math.floor(ar / 2),
-      ini,
-      "#ffffff",
-      {
-        bold: true,
-        bg: fill,
-      },
-    );
+    const top = y;
+    s.art.draw(c, { x: ax, y: top, w: ac, h: ar }, t, (color) => {
+      const album = t.album ?? t.title;
+      const fill: Color = s.theme.mono ? "border" : (color ?? albumColor(album));
+      c.fill(ax, top, ac, ar, fill);
+      const ini = initials(album);
+      c.text(
+        ax + Math.floor((ac - Bun.stringWidth(ini)) / 2),
+        top + Math.floor(ar / 2),
+        ini,
+        "#ffffff",
+        { bold: true, bg: fill },
+      );
+    });
     y += ar + 1;
   }
   const line = (text: string, fg: Color, st = {}) => {

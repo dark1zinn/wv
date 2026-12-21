@@ -8,7 +8,9 @@ import { createFakeState, type FakeDaemon, type FakeState } from "../../fakes/da
 /**
  * PTY harness for TUI end-to-end tests: runs `wv` in a pseudo-terminal (`Bun.spawn({ terminal })`), feeds keys and
  * keeps a screen model fed by a minimal VT parser. The model tracks what lands in which cell (cursor moves, erase,
- * scroll, the alternate screen) and ignores attributes and colours: tests assert text, not styling.
+ * scroll, the alternate screen) and ignores attributes and colours: tests assert text, not styling. For images it can
+ * play a kitty-graphics terminal: it answers the graphics query and `CSI 16 t`, records every graphics command, and
+ * remembers the foreground colour of kitty placeholder cells.
  */
 
 export const WV = resolve(import.meta.dir, "../../../src/bin/wv.ts");
@@ -74,6 +76,16 @@ export class Screen {
   /** OSC 11 answer (`#rrggbb`), or null to leave the query unanswered like a terminal without support. */
   background: string | null = null;
   altScreen = false;
+  /** Answer kitty graphics queries (`a=q`) with OK, like a terminal with the protocol. */
+  kitty = false;
+  /** Cell size in px for `CSI 16 t`, or null to leave it unanswered. */
+  cell: { width: number; height: number } | null = null;
+  /** Every kitty graphics command received (APC `G`), in order. */
+  readonly graphics: { keys: Record<string, string>; payload: string }[] = [];
+  /** Foreground (`#rrggbb`) a kitty placeholder (U+10EEEE) was printed with, by `x,y`. */
+  readonly #placeholderFg = new Map<string, string | null>();
+  /** Current SGR foreground (truecolor only), null when default. */
+  #fg: string | null = null;
 
   constructor(cols: number, rows: number) {
     this.cols = cols;
@@ -101,6 +113,11 @@ export class Screen {
     this.#top = 0;
     this.#bottom = rows - 1;
     this.#clamp();
+  }
+
+  /** The foreground colour of the placeholder last printed at (x, y). */
+  placeholderFg(x: number, y: number): string | null {
+    return this.#placeholderFg.get(`${x},${y}`) ?? null;
   }
 
   /** The character in cell (x, y): "" for the second half of a wide character. */
@@ -166,6 +183,8 @@ export class Screen {
     }
     const row = this.#grid[this.#cursor.y]!;
     row[this.#cursor.x] = ch;
+    if (ch === "\u{10eeee}")
+      this.#placeholderFg.set(`${this.#cursor.x},${this.#cursor.y}`, this.#fg);
     if (w === 2 && this.#cursor.x + 1 < this.cols) row[this.#cursor.x + 1] = "";
     // Like a terminal's pending wrap: the cursor rests on the last column until the next character.
     this.#cursor.x = Math.min(this.cols, this.#cursor.x + w);
@@ -222,6 +241,7 @@ export class Screen {
       }
       if (j >= s.length) return 0;
       const body = s.slice(i + 2, j);
+      if (kind === "_" && body.startsWith("G")) this.#graphics(body.slice(1));
       if (kind === "]" && body === "11;?" && this.background) {
         const hex = this.background.slice(1);
         const ch = (k: number) => hex.slice(k, k + 2).repeat(2);
@@ -269,6 +289,13 @@ export class Screen {
     switch (final) {
       case "c":
         this.reply("\x1b[?62;22c");
+        return;
+      case "t":
+        if (nums[0] === 16 && this.cell)
+          this.reply(`\x1b[6;${this.cell.height};${this.cell.width}t`);
+        return;
+      case "m":
+        this.#sgr(params);
         return;
       case "n":
         if (nums[0] === 6) this.reply(`\x1b[${c.y + 1};${c.x + 1}R`);
@@ -373,6 +400,34 @@ export class Screen {
     this.#clamp();
   }
 
+  #graphics(body: string) {
+    const at = body.indexOf(";");
+    const head = at < 0 ? body : body.slice(0, at);
+    const keys = Object.fromEntries(head.split(",").map((kv) => kv.split("=") as [string, string]));
+    this.graphics.push({ keys, payload: at < 0 ? "" : body.slice(at + 1) });
+    if (this.kitty && keys.a === "q") this.reply(`\x1b_Gi=${keys.i};OK\x1b\\`);
+  }
+
+  /** Track the truecolor foreground; other attributes don't matter here. */
+  #sgr(params: string) {
+    const p = params.split(/[;:]/).map((v) => (v === "" ? 0 : Number(v)));
+    for (let i = 0; i < p.length; i++) {
+      const v = p[i]!;
+      if (v === 0 || v === 39) this.#fg = null;
+      else if (v === 38 || v === 48) {
+        const mode = p[i + 1];
+        if (mode === 2) {
+          if (v === 38)
+            this.#fg = `#${p
+              .slice(i + 2, i + 5)
+              .map((n) => n.toString(16).padStart(2, "0"))
+              .join("")}`;
+          i += 4;
+        } else if (mode === 5) i += 2;
+      }
+    }
+  }
+
   #switchScreen(alt: boolean) {
     if (alt === this.altScreen) return;
     this.altScreen = alt;
@@ -398,6 +453,10 @@ export interface TuiOptions {
   env?: Record<string, string>;
   /** Answer OSC 11 with this background (`#rrggbb`); default: leave it unanswered. */
   background?: string;
+  /** Play a kitty-graphics terminal (see `Screen.kitty`). */
+  kitty?: boolean;
+  /** Answer `CSI 16 t` with this cell size. */
+  cell?: { width: number; height: number };
   /** Executable argv prefix; default `bun src/bin/wv.ts`. */
   command?: string[];
 }
@@ -493,6 +552,8 @@ export async function startTui(opts: TuiOptions): Promise<TuiSession> {
   const home = mkdtempSync(join(tmpdir(), "wv-tui-"));
   const screen = new Screen(cols, rows);
   screen.background = opts.background ?? null;
+  screen.kitty = opts.kitty ?? false;
+  screen.cell = opts.cell ?? null;
   const raw: Uint8Array[] = [];
   const { NO_COLOR: _n, COLORFGBG: _c, TMUX: _t, ...inherited } = process.env;
   const proc = Bun.spawn(

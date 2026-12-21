@@ -24,6 +24,7 @@ export function paint(c: Canvas, s: Store): void {
   const g = s.geo();
   if (g.W < 20 || g.rows < 8) {
     c.text(0, 0, "wv: terminal too small", "warn");
+    s.art.finish(c);
     return;
   }
   drawTitleBar(c, s);
@@ -32,11 +33,13 @@ export function paint(c: Canvas, s: Store): void {
   drawRight(c, s);
   drawNowPlaying(c, s);
   drawStatus(c, s);
+  c.recordCovers = true;
   drawWhichKey(c, s);
   drawToasts(c, s);
   drawHelp(c, s);
   drawDialog(c, s);
   drawPalette(c, s);
+  s.art.finish(c);
 }
 
 /** Two presses on the same cell within this long make a double-click. */

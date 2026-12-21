@@ -41,7 +41,7 @@ export interface Hit {
 }
 
 /** The subset of OptimizedBuffer the canvas draws with. */
-export type Surface = Pick<OptimizedBuffer, "drawText" | "fillRect">;
+export type Surface = Pick<OptimizedBuffer, "drawText" | "fillRect" | "drawImage">;
 
 const rgbaCache = new Map<string, RGBA>();
 function rgba(hex: string): RGBA {
@@ -55,6 +55,12 @@ function rgba(hex: string): RGBA {
 
 export class Canvas {
   readonly hits: Hit[] = [];
+  /**
+   * While set, every fill is recorded in `covers`: the screen sets it for the overlay pass, so art drawn outside the
+   * cell grid (sixel, iTerm2) knows what lies on top of it. Every overlay starts by filling its box.
+   */
+  recordCovers = false;
+  readonly covers: Rect[] = [];
 
   constructor(
     readonly surface: Surface,
@@ -72,7 +78,9 @@ export class Canvas {
     const y0 = Math.max(0, y);
     const x1 = Math.min(this.W, x + w);
     const y1 = Math.min(this.H, y + h);
-    if (x1 > x0 && y1 > y0) this.surface.fillRect(x0, y0, x1 - x0, y1 - y0, this.color(bg));
+    if (x1 <= x0 || y1 <= y0) return;
+    this.surface.fillRect(x0, y0, x1 - x0, y1 - y0, this.color(bg));
+    if (this.recordCovers) this.covers.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   }
 
   /**

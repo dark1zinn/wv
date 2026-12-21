@@ -85,6 +85,23 @@ Item rows that lay out columns may read `store.geo().iw`: rows are rebuilt when 
    `Up`/`Down` move. Views without `insert` get the `/` filter. Set `filterable: false` to disable it (Lyrics).
 9. `hint(ctx)` replaces the NORMAL-mode hint on the mode line (Settings).
 
+## Album art
+
+`main.tsx` runs `images/detect.ts` before OpenTUI owns stdin; the result is `store.images` (fixed for the session).
+`store.art` (`images/art.ts`) draws the playing track's art: the right pane calls `art.draw(c, slot, track, fallback)`
+and the screen calls `art.finish(c)` after the overlays. The manager asks wvd for art sized to the slot in pixels
+(`art.get`), loads and prepares it per protocol (kitty `kitty.ts`, `halfblock.ts`, `iterm.ts`, sixel through
+OpenTUI's `drawImage`) and repaints when it is ready. Until then, and when a track has no art, `fallback` draws the
+initials block.
+
+- kitty art is placeholder cells (U+10EEEE + diacritics, fg = image id) and half-block art is `▀` cells: overlays cover
+  them like any text. Uploads go through the renderer's output queue before the frame that shows them.
+- Sixel and iTerm2 art is not cells: it is skipped while an overlay (anything filled after `c.recordCovers` is set)
+  touches the slot, and comes back when the overlay closes.
+- Ctrl-L calls `art.reset()` (send images again); leaving calls `art.dispose()` (deletes our kitty images).
+- Tests: `StoreDeps.images` defaults to `none` (no `art.get` calls, frames unchanged); pass caps to test a protocol
+  and `await store.art.settled()` for answers and loads. The PTY harness can play a kitty terminal (`kitty`, `cell`).
+
 ## Calling the daemon from a key handler
 
 ```ts

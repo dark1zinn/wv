@@ -50,6 +50,8 @@ export async function storeWithFake(
     keymap?: KeymapName;
     seed?: FakeDaemonOptions["seed"];
     deps?: Partial<StoreDeps>;
+    /** Wrap the store's client (delay or rewrite calls). */
+    client?: (c: RpcClient) => StoreDeps["client"];
   } = {},
 ): Promise<Harness> {
   const fake = await startFakeDaemon({
@@ -64,7 +66,7 @@ export async function storeWithFake(
   const exits: Harness["exits"] = [];
   const config = structuredClone(fake.state.config);
   const store = new Store({
-    client,
+    client: opts.client ? opts.client(client) : client,
     config,
     theme: builtinTheme("wave"),
     loadTheme: async (n) => builtinTheme(n === "auto" ? "wave" : (n as "wave")),
