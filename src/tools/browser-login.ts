@@ -36,8 +36,8 @@ export interface BrowserProcess {
   pid: number;
   exited: Promise<unknown>;
   kill(signal: NodeJS.Signals): void;
-  /** The last lines the browser wrote to stderr, for explaining a failed start. */
-  stderrTail?(): string;
+  /** The last lines the browser wrote to stderr (after its last chunk was read), for explaining a failed start. */
+  stderrTail?(): Promise<string>;
 }
 
 export type SpawnBrowser = (
@@ -71,6 +71,8 @@ const KILL_GRACE_MS = 2000;
 
 /** Bytes of browser stderr kept for error messages. */
 const STDERR_TAIL = 4096;
+/** How long to wait for the stderr reader to drain after the browser exited. */
+const STDERR_DRAIN_MS = 200;
 
 const defaultSpawn: SpawnBrowser = (argv, env) => {
   const proc = Bun.spawn(argv, {
@@ -80,7 +82,7 @@ const defaultSpawn: SpawnBrowser = (argv, env) => {
     detached: true,
   });
   let tail = "";
-  void (async () => {
+  const drained = (async () => {
     const decoder = new TextDecoder();
     for await (const chunk of proc.stderr) {
       tail = (tail + decoder.decode(chunk, { stream: true })).slice(-STDERR_TAIL);
@@ -89,7 +91,11 @@ const defaultSpawn: SpawnBrowser = (argv, env) => {
   return {
     pid: proc.pid,
     exited: proc.exited,
-    stderrTail: () => tail,
+    // `exited` can settle before the reader has consumed the last chunk, which usually holds the error.
+    stderrTail: async () => {
+      await Promise.race([drained, Bun.sleep(STDERR_DRAIN_MS)]);
+      return tail;
+    },
     kill: (signal) => {
       try {
         process.kill(-proc.pid, signal);
@@ -336,7 +342,7 @@ export async function browserLogin(o: BrowserLoginOptions): Promise<Cookie[]> {
     log.info("login window opened");
     let started = false;
     const launched = proc;
-    void proc.exited.then(() => {
+    void proc.exited.then(async () => {
       exited = true;
       if (started) {
         fail(
@@ -348,7 +354,7 @@ export async function browserLogin(o: BrowserLoginOptions): Promise<Cookie[]> {
         return;
       }
       // Chromium prints its reason (no display, bad flags) as `[pid:…:ERROR:…] message` lines.
-      const reason = (launched.stderrTail?.() ?? "")
+      const reason = ((await launched.stderrTail?.()) ?? "")
         .split("\n")
         .map((l) => l.replace(/^\[[^\]]*\]\s*/, "").trim())
         .filter(Boolean)

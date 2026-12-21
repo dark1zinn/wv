@@ -96,6 +96,31 @@ describe("browserLogin", () => {
     expect(readdirSync(profiles)).toEqual([]);
   });
 
+  test("a browser that dies at startup reports its own last error lines", async () => {
+    const broken = join(root, "broken");
+    writeFileSync(
+      broken,
+      `#!/bin/sh\necho '[1:1:ERROR:wayland_connection.cc:210] Failed to connect to Wayland display' >&2\necho '[1:1:ERROR:env.cc:262] The platform failed to initialize.  Exiting.' >&2\nexit 1\n`,
+    );
+    chmodSync(broken, 0o755);
+    const err = await loginError(
+      browserLogin({
+        target,
+        env: process.env,
+        log: nullLogger,
+        tmpRoot: profiles,
+        which: (c) => (c === "helium" ? broken : null),
+        exists: () => false,
+        timeoutMs: 10_000,
+      }),
+    );
+    expect(err.code).toBe("browser-exited");
+    expect(err.message).toBe(
+      "helium exited before the login window opened: Failed to connect to Wayland display; The platform failed to initialize.  Exiting.",
+    );
+    expect(readdirSync(profiles)).toEqual([]);
+  });
+
   test("abort cancels", async () => {
     const ac = new AbortController();
     setTimeout(() => ac.abort(), 800);
