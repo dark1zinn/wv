@@ -438,7 +438,12 @@ export class MpvEngine implements PlaybackEngine {
     const options: Record<string, string> = {};
     if (startMs !== undefined && startMs > 0) options.start = (startMs / 1000).toFixed(3);
     if (item.kind === "url" && item.headers) {
-      const fields = Object.entries(item.headers).map(([k, val]) => escapeListItem(`${k}: ${val}`));
+      const fields: string[] = [];
+      for (const [k, val] of Object.entries(item.headers)) {
+        // mpv always sends its own User-Agent; a second one in the header fields would make two.
+        if (k.toLowerCase() === "user-agent") options["user-agent"] = val;
+        else fields.push(escapeListItem(`${k}: ${val}`));
+      }
       if (fields.length > 0) options["http-header-fields"] = fields.join(",");
     }
     const url = item.kind === "file" ? item.path : item.url;

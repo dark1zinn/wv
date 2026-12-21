@@ -156,18 +156,21 @@ describe("MpvEngine (fake mpv)", () => {
     expect(fake.commands.slice(i + 1)).toEqual([]);
   });
 
-  test("url headers go into per-file http-header-fields, commas escaped", async () => {
+  test("url headers go into per-file options: user-agent, then http-header-fields with commas escaped", async () => {
     await engine.start();
     await engine.load({
       kind: "url",
       url: "https://x/a",
-      headers: { Cookie: "a=1,b=2", "X-Y": "z" },
+      headers: { "User-Agent": "Mozilla/5.0 (X, Y)", Cookie: "a=1,b=2", "X-Y": "z" },
     });
     expect(fake.named("loadfile")[0]).toEqual({
       name: "loadfile",
       url: "https://x/a",
       flags: "replace",
-      options: { "http-header-fields": "Cookie: a=1\\,b=2,X-Y: z" },
+      options: {
+        "user-agent": "Mozilla/5.0 (X, Y)",
+        "http-header-fields": "Cookie: a=1\\,b=2,X-Y: z",
+      },
     });
   });
 
