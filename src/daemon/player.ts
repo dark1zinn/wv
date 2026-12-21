@@ -713,6 +713,16 @@ export class Player {
       return this.snapshot();
     }
     if (this.#queue.current === null) throw new RpcError(RpcCode.NOT_FOUND, "the queue is empty");
+    if (p.index !== undefined) {
+      if (p.index >= this.#queue.items.length)
+        throw new RpcError(
+          RpcCode.INVALID_PARAMS,
+          `the queue has ${this.#queue.items.length} items`,
+        );
+      this.#queue.jump(p.index);
+      this.#throwIfNothingPlays(await this.#loadCurrent({ startMs: p.atMs ?? 0, paused: false }));
+      return this.snapshot();
+    }
     if (p.shuffle !== undefined) {
       this.#queue.setShuffle(p.shuffle);
       await this.#queueEdited();

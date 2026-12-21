@@ -224,6 +224,17 @@ describe("Player", () => {
     expect(p.status()).toBe("stopped");
   });
 
+  test("play with an index jumps within the queue without rebuilding it", async () => {
+    const p = makePlayer();
+    await p.play({ trackIds: ids });
+    const undo = p.queueView().canUndo;
+    const s = await p.play({ index: 2 });
+    expect(engine.calls.at(-1)).toBe("load /music/3.opus");
+    expect(s).toMatchObject({ index: 2, queueLength: ids.length });
+    expect(p.queueView().canUndo).toBe(undo);
+    await expect(p.play({ index: ids.length })).rejects.toMatchObject({ code: -32602 });
+  });
+
   test("playing an empty queue is NOT_FOUND", async () => {
     const p = makePlayer();
     await expect(p.play({})).rejects.toMatchObject({ code: -32001 });

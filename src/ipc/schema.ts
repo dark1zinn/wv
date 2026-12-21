@@ -87,6 +87,8 @@ export const ParamSchemas = {
       trackIds: v.optional(v.pipe(v.array(id), v.minLength(1))),
       /** Index into trackIds / the expanded target to start at. */
       startIndex: v.optional(index),
+      /** Without target/trackIds: jump to this item of the current queue (the queue stays as it is). */
+      index: v.optional(index),
       atMs: v.optional(index),
       shuffle: v.optional(v.boolean()),
     }),
