@@ -64,13 +64,16 @@ function prepareAll(db: Database) {
         },
       ]
     >(
-      // Manual and pinned links are never changed automatically (PLAN §7.1).
+      // Manual and pinned links are never changed automatically (PLAN §7.1), and a guess (matcher) never moves an
+      // exact or ISRC link to another track.
       `INSERT INTO track_links (track_id, provider, external_id, kind, method, confidence, updated_at)
        VALUES ($track, $provider, $ext, $kind, $method, $confidence, $now)
        ON CONFLICT (provider, external_id) DO UPDATE SET
          track_id = excluded.track_id, kind = coalesce(excluded.kind, kind), method = excluded.method,
          confidence = excluded.confidence, updated_at = excluded.updated_at
-       WHERE method <> 'manual' AND pinned = 0`,
+       WHERE method <> 'manual' AND pinned = 0
+         AND (excluded.track_id = track_links.track_id OR track_links.method = 'matcher'
+              OR excluded.method <> 'matcher')`,
     ),
     deleteLink: db.prepare<unknown, [{ provider: string; ext: string }]>(
       "DELETE FROM track_links WHERE provider = $provider AND external_id = $ext AND method <> 'manual' AND pinned = 0",

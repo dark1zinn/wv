@@ -174,6 +174,17 @@ describe("Catalog.importTrack", () => {
     expect(id).not.toBe(local);
   });
 
+  test("a matcher guess for another track never steals an exact link", async () => {
+    const imported = catalog().importTrack(song("v1", "Song", "Artist", 200_000));
+    const other = localTrack("/m/gone.opus", "Song (Live)", "Artist", 260_000);
+    yt.results = [scored(song("v1", "Song", "Artist", 200_000), 0.6)];
+    await resolver().resolve(other);
+    expect(linkByExternalId(db, "ytmusic", "v1")).toMatchObject({
+      trackId: imported,
+      method: "exact",
+    });
+  });
+
   test("ISRC equality links directly", () => {
     const local = localTrack("/m/a.opus", "Something Else Entirely", "Nobody", 100_000);
     db.run("UPDATE tracks SET isrc = 'GBUM71029604' WHERE id = ?", [local]);
