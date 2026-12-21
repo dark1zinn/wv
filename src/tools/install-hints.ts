@@ -1,6 +1,6 @@
 /** Distro-specific install commands for system dependencies (PLAN §9.3). */
 
-export type SystemPackage = "mpv" | "ffmpeg" | "yt-dlp" | "node" | "librespot";
+export type SystemPackage = "mpv" | "ffmpeg" | "yt-dlp" | "node" | "librespot" | "libsecret";
 
 export type Distro =
   | "arch"
@@ -43,9 +43,9 @@ export function detectDistro(
 
 const NAMES: Record<Distro, Partial<Record<SystemPackage, string>>> = {
   arch: { node: "nodejs" },
-  debian: { node: "nodejs" },
+  debian: { node: "nodejs", libsecret: "libsecret-1-0" },
   fedora: { node: "nodejs", ffmpeg: "ffmpeg-free" },
-  opensuse: { node: "nodejs" },
+  opensuse: { node: "nodejs", libsecret: "libsecret-1-0" },
   alpine: { node: "nodejs" },
   void: { node: "nodejs" },
   gentoo: {
@@ -54,6 +54,7 @@ const NAMES: Record<Distro, Partial<Record<SystemPackage, string>>> = {
     "yt-dlp": "net-misc/yt-dlp",
     node: "net-libs/nodejs",
     librespot: "media-sound/librespot",
+    libsecret: "app-crypt/libsecret",
   },
   nixos: { node: "nodejs_24" },
   macos: { node: "node" },

@@ -98,7 +98,10 @@ test("invalid config is an error, unknown keys a warning", async () => {
 
 test("an unreachable keyring is a warning naming the fallback file", async () => {
   const paths = setup();
-  const broken: SecretStore = { ...keyring, get: () => Promise.reject(new Error("no dbus")) };
+  const broken: SecretStore = {
+    ...keyring,
+    get: () => Promise.reject(new Error("libsecret not available")),
+  };
   const report = await runDoctor({
     paths,
     toolEnv: fakeToolEnv(HEALTHY, paths.binDir),
@@ -110,4 +113,5 @@ test("an unreachable keyring is a warning naming the fallback file", async () =>
   const secrets = report.checks.find((c) => c.id === "secrets");
   expect(secrets?.status).toBe("warn");
   expect(secrets?.summary).toContain(paths.secretsFile);
+  expect(secrets?.fix).toBe("sudo pacman -S libsecret");
 });

@@ -43,6 +43,11 @@
               pkgs.nodejs_24
               pkgs.yt-dlp
             ];
+            # Bun.secrets dlopens libsecret and glib for the OS keyring.
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+              pkgs.libsecret
+              pkgs.glib
+            ];
           };
         }
       );

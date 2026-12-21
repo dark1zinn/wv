@@ -177,17 +177,24 @@ function jsRuntimeCheck(config: Config, node: ToolInfo, qjs: ToolInfo, deps: Doc
   };
 }
 
-async function secretsCheck(keyring: SecretStore, file: string): Promise<Check> {
+async function secretsCheck(keyring: SecretStore, file: string, distro: Distro): Promise<Check> {
   try {
     await keyring.get("__probe__");
     return { id: "secrets", title: "secrets", status: "ok", summary: "OS keyring" };
   } catch (e) {
+    const message = (e as Error).message;
+    // Bun dlopens libsecret; without the library it never reaches the Secret Service at all.
+    const fix = /libsecret/i.test(message)
+      ? distro === "nixos"
+        ? "add libsecret to the environment (Nix: pkgs.libsecret on LD_LIBRARY_PATH)"
+        : installHint("libsecret", distro)
+      : "run a Secret Service provider (gnome-keyring, KeePassXC) on the session D-Bus";
     return {
       id: "secrets",
       title: "secrets",
       status: "warn",
-      summary: `OS keyring unavailable (${(e as Error).message}); secrets go to ${file} (0600)`,
-      fix: "run a Secret Service provider (gnome-keyring, KeePassXC) on the session D-Bus",
+      summary: `OS keyring unavailable (${message}); secrets go to ${file} (0600)`,
+      fix,
     };
   }
 }
@@ -359,7 +366,7 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
     });
   }
   checks.push(
-    await secretsCheck(deps.keyring, deps.paths.secretsFile),
+    await secretsCheck(deps.keyring, deps.paths.secretsFile, deps.distro),
     databaseCheck(deps.paths),
     runtimeDirCheck(deps.paths, deps.uid),
     libraryCheck(config, deps.paths),

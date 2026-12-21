@@ -55,5 +55,11 @@ for (const target of targets) {
   }
   const size = (Bun.file(outfile).size / 1024 / 1024).toFixed(1);
   console.log(`✓ ${outfile} ${size} MiB (${aot ? "aot" : "bytecode"}) in ${ms} ms`);
+  if (target === host && process.execPath.startsWith("/nix/store/")) {
+    // The host binary copies this Bun's ELF interpreter (a /nix/store path); it won't run on other distros.
+    console.warn(
+      `  ! built with Nix's Bun: ${outfile} is for local use only, not for release (docs/adr/0001)`,
+    );
+  }
 }
 process.exit(failed ? 1 : 0);
