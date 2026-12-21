@@ -2,7 +2,7 @@ import type { Socket } from "bun";
 import * as v from "valibot";
 import { PROTOCOL, VERSION } from "../core/version.ts";
 import { RpcError } from "./errors.ts";
-import { encodeFrame, LineDecoder } from "./framing.ts";
+import { encodeFrame, LineDecoder, Outbox } from "./framing.ts";
 import type { HelloResult, Result } from "./protocol.ts";
 import type { Method, Params, Topic } from "./schema.ts";
 
@@ -112,11 +112,9 @@ export async function connect(opts: ConnectOptions): Promise<RpcClient> {
   };
 
   let socket: Socket<undefined> | undefined;
-  let outbox = "";
+  const outbox = new Outbox();
   const flush = () => {
-    if (outbox === "" || !socket) return;
-    const written = socket.write(outbox);
-    outbox = outbox.slice(written);
+    if (socket) outbox.flush(socket);
   };
 
   try {
@@ -172,12 +170,9 @@ export async function connect(opts: ConnectOptions): Promise<RpcClient> {
         reject(e);
       },
     });
-    outbox += encodeFrame({
-      jsonrpc: "2.0",
-      id,
-      method,
-      ...(params === undefined ? {} : { params }),
-    });
+    outbox.push(
+      encodeFrame({ jsonrpc: "2.0", id, method, ...(params === undefined ? {} : { params }) }),
+    );
     flush();
     return promise;
   };

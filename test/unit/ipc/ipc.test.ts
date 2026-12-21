@@ -8,7 +8,7 @@ import { type Handlers, RpcServer } from "../../../src/daemon/server.ts";
 import { connectOrStart, DaemonUnavailableError } from "../../../src/ipc/autostart.ts";
 import { connect, ProtocolMismatchError } from "../../../src/ipc/client.ts";
 import { RpcError } from "../../../src/ipc/errors.ts";
-import { FrameTooLargeError, LineDecoder } from "../../../src/ipc/framing.ts";
+import { FrameTooLargeError, LineDecoder, Outbox } from "../../../src/ipc/framing.ts";
 import type { PlayerSnapshot } from "../../../src/ipc/protocol.ts";
 
 const enc = new TextEncoder();
@@ -27,6 +27,23 @@ describe("LineDecoder", () => {
     expect(() => d.push(enc.encode(`${"x".repeat(17)}\n`))).toThrow(FrameTooLargeError);
     expect(() => new LineDecoder(16).push(enc.encode("y".repeat(40)))).toThrow(FrameTooLargeError);
   });
+});
+
+test("Outbox resumes partial writes at the right byte, mid-character", () => {
+  const out = new Outbox();
+  const sent: number[] = [];
+  // A socket that takes 3 bytes per write: "é" (2 bytes) and "漢" (3 bytes) straddle write boundaries.
+  const socket = {
+    write(data: Uint8Array) {
+      const n = Math.min(3, data.length);
+      sent.push(...data.subarray(0, n));
+      return n;
+    },
+  };
+  out.push('{"t":"Café 漢字"}\n');
+  out.push('{"t":"ü"}\n');
+  while (out.size > 0) out.flush(socket);
+  expect(new TextDecoder().decode(new Uint8Array(sent))).toBe('{"t":"Café 漢字"}\n{"t":"ü"}\n');
 });
 
 const snapshot: PlayerSnapshot = {
@@ -134,6 +151,18 @@ describe("RpcServer + client", () => {
       }),
     );
     await expect(connect({ socket, client: "cli" })).rejects.toBeInstanceOf(ProtocolMismatchError);
+  });
+
+  test("large multibyte results survive partial socket writes", async () => {
+    // ~900 KB of 2- and 3-byte characters: far beyond a unix socket buffer, so writes come back partial.
+    const label = "Café Tacvba — 漢字 ".repeat(40_000).slice(0, 300_000);
+    const { socket } = serve(
+      handlers({ "library.search": () => ({ hits: [{ kind: "track", id: 1, label, score: 1 }] }) }),
+    );
+    const c = await connect({ socket, client: "cli" });
+    const { hits } = await c.call("library.search", { q: "x" });
+    expect(hits[0]?.label).toBe(label);
+    c.close();
   });
 
   test("methods before system.hello are refused", async () => {

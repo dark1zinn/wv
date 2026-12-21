@@ -41,3 +41,36 @@ export class LineDecoder {
 export function encodeFrame(message: unknown): string {
   return `${JSON.stringify(message)}\n`;
 }
+
+const encoder = new TextEncoder();
+
+/**
+ * Pending output for a non-blocking socket. Kept as bytes: `socket.write` reports how many *bytes* it took, so
+ * slicing a string by that count would split multibyte characters and corrupt the stream.
+ */
+export class Outbox {
+  #pending: Uint8Array = new Uint8Array(0);
+
+  push(frame: string) {
+    const bytes = encoder.encode(frame);
+    if (this.#pending.length === 0) {
+      this.#pending = bytes;
+      return;
+    }
+    const merged = new Uint8Array(this.#pending.length + bytes.length);
+    merged.set(this.#pending);
+    merged.set(bytes, this.#pending.length);
+    this.#pending = merged;
+  }
+
+  /** Write as much as the socket takes; call again from the socket's `drain` handler. */
+  flush(socket: { write(data: Uint8Array): number }) {
+    if (this.#pending.length === 0) return;
+    const written = socket.write(this.#pending);
+    if (written > 0) this.#pending = this.#pending.subarray(written);
+  }
+
+  get size(): number {
+    return this.#pending.length;
+  }
+}

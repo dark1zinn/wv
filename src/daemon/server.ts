@@ -3,7 +3,7 @@ import { chmodSync, unlinkSync } from "node:fs";
 import * as v from "valibot";
 import type { Logger } from "../core/log.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
-import { encodeFrame, FrameTooLargeError, LineDecoder } from "../ipc/framing.ts";
+import { encodeFrame, FrameTooLargeError, LineDecoder, Outbox } from "../ipc/framing.ts";
 import type { Notifications, Result } from "../ipc/protocol.ts";
 import {
   isMethod,
@@ -31,7 +31,7 @@ export type Handlers = { [M in Method]: Handler<M> };
 
 interface ConnState extends Connection {
   decoder: LineDecoder;
-  outbox: string;
+  outbox: Outbox;
   socket: Socket<ConnState>;
 }
 
@@ -66,7 +66,7 @@ export class RpcServer {
               client: null,
               topics: new Set(),
               decoder: new LineDecoder(),
-              outbox: "",
+              outbox: new Outbox(),
               socket,
               end: () => socket.end(),
             };
@@ -107,13 +107,11 @@ export class RpcServer {
   }
 
   #flush(conn: ConnState) {
-    if (conn.outbox === "") return;
-    const written = conn.socket.write(conn.outbox);
-    conn.outbox = conn.outbox.slice(written);
+    conn.outbox.flush(conn.socket);
   }
 
   #send(conn: ConnState, msg: unknown) {
-    conn.outbox += encodeFrame(msg);
+    conn.outbox.push(encodeFrame(msg));
     this.#flush(conn);
   }
 
@@ -167,7 +165,7 @@ export class RpcServer {
     for (const conn of this.#conns) {
       if (!conn.topics.has(topic)) continue;
       frame ??= encodeFrame({ jsonrpc: "2.0", method: topic, params });
-      conn.outbox += frame;
+      conn.outbox.push(frame);
       this.#flush(conn);
     }
   }
