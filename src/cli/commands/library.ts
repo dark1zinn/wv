@@ -61,8 +61,12 @@ function bytes(n: number): string {
 
 export const library = (ctx: CliContext) =>
   defineCommand({
-    meta: { name: "library", description: "Scan the local library or show its stats" },
+    meta: {
+      name: "library",
+      description: "Scan the local library, show its stats or liked tracks",
+    },
     subCommands: {
+      liked: () => import("./playlists.ts").then((m) => m.liked(ctx)),
       scan: defineCommand({
         meta: { name: "scan", description: "Scan library.root for new, changed and removed files" },
         args: {

@@ -1,0 +1,254 @@
+import { defineCommand } from "citty";
+import type { RpcClient } from "../../ipc/client.ts";
+import type { LoginView, ProviderView } from "../../ipc/protocol.ts";
+import {
+  type AccountProviderName,
+  BrowserNameSchema,
+  type BrowserName,
+  type LoginMethod,
+  LoginMethodSchema,
+  type Params,
+} from "../../ipc/schema.ts";
+import type { CliContext } from "../context.ts";
+import { withDaemon } from "../daemon-client.ts";
+import { CliError, Exit } from "../exit.ts";
+import { STATUS_GLYPHS, type StatusKind } from "../glyphs.ts";
+import { readSecret, watchLines } from "../prompt.ts";
+
+/** `wv login`, `wv logout`, `wv accounts` (PLAN §6.6, §16). */
+
+const POLL_MS = 2000;
+
+/** Client environment the daemon needs to open a browser on this display and reach this session's keyring. */
+const ENV_KEYS = [
+  "DISPLAY",
+  "WAYLAND_DISPLAY",
+  "XAUTHORITY",
+  "XDG_RUNTIME_DIR",
+  "XDG_CURRENT_DESKTOP",
+  "XDG_SESSION_TYPE",
+  "DBUS_SESSION_BUS_ADDRESS",
+] as const;
+
+const PASTE_PROMPT: Record<AccountProviderName, string> = {
+  "spotify-web": "Paste the sp_dc cookie of open.spotify.com (input hidden): ",
+  "spotify-api": "",
+  ytmusic: "Paste the Cookie header of a music.youtube.com request (input hidden): ",
+};
+
+const STATE_GLYPH: Record<ProviderView["state"], StatusKind> = {
+  ok: "ok",
+  expiring: "warn",
+  "needs-login": "info",
+  error: "error",
+  disabled: "info",
+};
+
+function clientEnv(
+  env: Record<string, string | undefined>,
+): NonNullable<Params<"providers.login.begin">["env"]> {
+  const out: Partial<Record<(typeof ENV_KEYS)[number], string>> = {};
+  for (const k of ENV_KEYS) {
+    const v = env[k];
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+function service(name: string, api: boolean, web: boolean): AccountProviderName {
+  if (api && web) throw new CliError("use either --api or --web", Exit.usage);
+  switch (name) {
+    case "spotify":
+      return api ? "spotify-api" : "spotify-web";
+    case "ytmusic":
+    case "youtube-music":
+      if (api || web) throw new CliError("--api/--web only apply to spotify", Exit.usage);
+      return "ytmusic";
+    default:
+      throw new CliError(`unknown service ${name}; expected spotify or ytmusic`, Exit.usage);
+  }
+}
+
+/** Open a URL in the user's browser, best effort (it's printed too, for SSH sessions). */
+function openUrl(url: string) {
+  const opener = process.platform === "darwin" ? "open" : "xdg-open";
+  if (!Bun.which(opener)) return;
+  try {
+    Bun.spawn([opener, url], { stdio: ["ignore", "ignore", "ignore"] }).unref();
+  } catch {
+    // Printing the URL is enough.
+  }
+}
+
+function since(ms: number, now = Date.now()): string {
+  const s = Math.max(0, Math.round((now - ms) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86_400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86_400)} d ago`;
+}
+
+async function waitForLogin(
+  ctx: CliContext,
+  client: RpcClient,
+  first: LoginView,
+): Promise<LoginView> {
+  let view = first;
+  let stopLines = () => {};
+  const cancel = () =>
+    void client.call("providers.login.cancel", { loginId: first.loginId }).catch(() => {});
+  process.once("SIGINT", cancel);
+  try {
+    if (view.method === "oauth") {
+      // Over SSH the browser can't reach this machine's loopback server; the user pastes where it ended up.
+      stopLines = watchLines((line) => {
+        if (!/^https?:\/\//.test(line)) return;
+        void client
+          .call("providers.login.complete", { loginId: first.loginId, url: line })
+          .catch((e: unknown) => ctx.out.error(`wv: ${(e as Error).message}`));
+      });
+    }
+    while (view.state === "pending") {
+      view = await client.call("providers.login.poll", { loginId: first.loginId, waitMs: POLL_MS });
+    }
+    return view;
+  } finally {
+    stopLines();
+    process.off("SIGINT", cancel);
+  }
+}
+
+export const login = (ctx: CliContext) =>
+  defineCommand({
+    meta: { name: "login", description: "Log in to Spotify or YouTube Music" },
+    args: {
+      service: { type: "positional", required: true, description: "spotify or ytmusic" },
+      api: {
+        type: "boolean",
+        description: "Spotify: the official Web API (OAuth, needs a Client ID)",
+      },
+      web: { type: "boolean", description: "Spotify: the web player session (default)" },
+      method: { type: "string", description: "browser, import or paste" },
+      browser: {
+        type: "string",
+        description: "browser to open or import from (helium, chrome, firefox, …)",
+      },
+      profile: { type: "string", description: "browser profile name or path (import)" },
+      open: { type: "boolean", default: true, description: "open the OAuth page in a browser" },
+    },
+    async run({ args }) {
+      const provider = service(args.service, !!args.api, !!args.web);
+      let method: LoginMethod | undefined;
+      if (args.method !== undefined) {
+        if (
+          !LoginMethodSchema.options.includes(args.method as LoginMethod) ||
+          args.method === "oauth"
+        )
+          throw new CliError(
+            `unknown --method ${args.method}; expected browser, import or paste`,
+            Exit.usage,
+          );
+        if (provider === "spotify-api")
+          throw new CliError("--method doesn't apply to --api (it always uses OAuth)", Exit.usage);
+        method = args.method as LoginMethod;
+      }
+      let browser: BrowserName | undefined;
+      if (args.browser !== undefined) {
+        if (!BrowserNameSchema.options.includes(args.browser as BrowserName))
+          throw new CliError(
+            `unknown --browser ${args.browser}; expected ${BrowserNameSchema.options.join(", ")}`,
+            Exit.usage,
+          );
+        browser = args.browser as BrowserName;
+      }
+      const params: Params<"providers.login.begin"> = { provider, env: clientEnv(ctx.env) };
+      if (method) params.method = method;
+      if (browser) params.browser = browser;
+      if (args.profile) params.profile = args.profile;
+      if (method === "paste") {
+        const secret = await readSecret(PASTE_PROMPT[provider]);
+        if (!secret) throw new CliError("login canceled", Exit.error);
+        params.secret = secret;
+      }
+
+      await withDaemon(ctx, async (client) => {
+        const first = await client.call("providers.login.begin", params);
+        if (first.warning && !ctx.out.json)
+          ctx.out.error(`${ctx.out.style("yellow", "warning:")} ${first.warning}`);
+        if (!ctx.out.json && first.state === "pending") {
+          if (first.method === "oauth" && first.url) {
+            ctx.out.info(`Open this page to approve wv:\n  ${first.url}`);
+            if (args.open) openUrl(first.url);
+          }
+          if (first.message) ctx.out.info(first.message);
+        }
+        const view = await waitForLogin(ctx, client, first);
+        if (view.state !== "done") {
+          throw new CliError(
+            view.state === "canceled"
+              ? "login canceled"
+              : `login failed: ${view.error ?? "unknown error"}`,
+            Exit.authRequired,
+            { provider },
+          );
+        }
+        if (ctx.out.json) return ctx.out.data({ ...view });
+        ctx.out.print(
+          `Logged in to ${provider} as ${view.account?.name ?? "unknown"}; pulling the library in the background`,
+        );
+      });
+    },
+  });
+
+export const logout = (ctx: CliContext) =>
+  defineCommand({
+    meta: {
+      name: "logout",
+      description: "Forget a login (spotify logs out of both Spotify providers)",
+    },
+    args: {
+      provider: {
+        type: "positional",
+        required: true,
+        description: "spotify, spotify-web, spotify-api or ytmusic",
+      },
+    },
+    run: ({ args }) => {
+      const targets: Record<string, AccountProviderName[]> = {
+        spotify: ["spotify-web", "spotify-api"],
+        "spotify-web": ["spotify-web"],
+        "spotify-api": ["spotify-api"],
+        ytmusic: ["ytmusic"],
+      };
+      const ids = targets[args.provider];
+      if (!ids) throw new CliError(`unknown provider ${args.provider}`, Exit.usage);
+      return withDaemon(ctx, async (client) => {
+        const views: ProviderView[] = [];
+        for (const provider of ids) views.push(await client.call("providers.logout", { provider }));
+        if (ctx.out.json) return ctx.out.data({ providers: views });
+        for (const v of views) ctx.out.print(`Logged out of ${v.id}`);
+      });
+    },
+  });
+
+export const accounts = (ctx: CliContext) =>
+  defineCommand({
+    meta: { name: "accounts", description: "Account providers, their login state and roles" },
+    run: () =>
+      withDaemon(ctx, async (client) => {
+        const { providers } = await client.call("providers.list", {});
+        if (ctx.out.json) return ctx.out.data({ providers });
+        const icons = (await ctx.config()).ui.icons;
+        for (const p of providers) {
+          const glyph = STATUS_GLYPHS[icons][STATE_GLYPH[p.state]];
+          const who = p.account ? p.account.name : "";
+          const roles = p.roles.length > 0 ? p.roles.join(", ") : "";
+          const synced = p.syncedAt ? `synced ${since(p.syncedAt)}` : "";
+          const head = `${glyph} ${p.id.padEnd(12)} ${p.state.padEnd(11)} ${who}`;
+          const tail = [roles, synced].filter(Boolean).join(" · ");
+          ctx.out.print(`${head}${tail ? `  ${ctx.out.style("dim", tail)}` : ""}`);
+          if (p.message)
+            ctx.out.print(`    ${ctx.out.style(p.state === "error" ? "red" : "dim", p.message)}`);
+        }
+      }),
+  });

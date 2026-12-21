@@ -35,6 +35,30 @@ wv doctor [--fix]          # check dependencies; --fix installs managed yt-dlp/q
 wv update-tools            # update managed yt-dlp/quickjs-ng (also checked weekly by the daemon)
 ```
 
+### Accounts
+
+```sh
+wv login spotify                     # web player session: log in in the window wv opens (sp_dc cookie)
+wv login spotify --api               # official Web API: OAuth with your own Client ID (Premium)
+wv login ytmusic                     # import YouTube Music cookies from your browser (--browser helium|chrome|firefox|…)
+wv login ytmusic --method paste      # or browser | import; pasted values are read hidden, never from argv
+wv accounts                          # login state, roles, last sync
+wv sync                              # pull playlists and likes now (the daemon also does every sync.interval)
+wv playlist                          # list playlists (S = Spotify, Y = YouTube Music)
+wv playlist "name" [--shuffle | --queue | --tracks]
+wv library liked [--source spotify|ytmusic] [--play [--shuffle]]
+wv logout spotify | spotify-web | spotify-api | ytmusic
+wv update-manifests                  # signed spotify-web manifest update (secrets and query hashes)
+```
+
+For `--api`, create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with the
+redirect URI `http://127.0.0.1:8000/callback`, then set `providers.spotify_api.enabled = true` and
+`providers.spotify_api.client_id` in the config. The Spotify login has to be renewed every 6 months; `wv accounts`
+warns from day 165. Logins live in the OS keyring (a 0600 file when there is none).
+
+`spotify-web` uses Spotify's private web-player API with your session cookie, which goes against Spotify's terms
+and can break without notice. Playlists and likes from Spotify still play through YouTube Music (or local files).
+
 Songs that aren't in your library stream from YouTube Music without an account. Local files always win when
 `sources.order` lists `local` first (the default). Tracks without a file are matched on YouTube Music; matches
 below 0.72 confidence still play but `wv status` marks them as uncertain.

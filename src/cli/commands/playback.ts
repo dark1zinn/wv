@@ -8,7 +8,7 @@ import { CliError, Exit } from "../exit.ts";
 import { formatTemplate, statusLines } from "../format.ts";
 import { hitTarget, parseSource, resolveQuery } from "../resolve.ts";
 
-async function show(ctx: CliContext, s: PlayerSnapshot) {
+export async function show(ctx: CliContext, s: PlayerSnapshot) {
   if (ctx.out.json) return ctx.out.data({ ...s });
   if (ctx.globals.quiet) return;
   const icons = (await ctx.config()).ui.icons;
