@@ -11,7 +11,7 @@ import { createFakeState, type FakeDaemon, type FakeState } from "../../fakes/da
  * scroll, the alternate screen) and ignores attributes and colours: tests assert text, not styling.
  */
 
-const WV = resolve(import.meta.dir, "../../../src/bin/wv.ts");
+export const WV = resolve(import.meta.dir, "../../../src/bin/wv.ts");
 
 /** Key names → the bytes a terminal sends for them (xterm, normal cursor-key mode). */
 export const KEYS = {

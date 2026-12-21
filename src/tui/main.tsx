@@ -123,8 +123,10 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
   });
   await render(() => <App store={store} />, renderer);
   await done;
-  // onDestroy fires before the terminal is handed back; `closed` resolves once the alternate screen is left.
-  await renderer.closed;
+  // onDestroy fires before the terminal is handed back; `closed` resolves once the alternate screen is left. It rejects
+  // when the terminal itself is gone (window closed): there is nothing to restore then, but the daemon connection must
+  // still close, or it keeps this process alive with no terminal.
+  await renderer.closed.catch(() => {});
   store.dispose();
   client.close();
   // The alternate screen is gone: the message lands on the user's normal screen.
