@@ -12,13 +12,52 @@ export const TopicSchema = v.picklist([
   "queue.changed",
   "library.changed",
   "toast",
+  "auth.changed",
+  "sync.progress",
 ]);
 export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
-/** A catalog item by id, or a provider item by ref (`ytmusic:<kind>:<id>`) that the daemon imports on use. */
+/** Services whose account library wv pulls (PLAN §7). */
+export const AccountServiceSchema = v.picklist(["spotify", "ytmusic"]);
+export const AccountProviderSchema = v.picklist(["spotify-web", "spotify-api", "ytmusic"]);
+export const LoginMethodSchema = v.picklist(["browser", "import", "paste", "oauth"]);
+export const BrowserNameSchema = v.picklist([
+  "helium",
+  "chrome",
+  "chromium",
+  "brave",
+  "edge",
+  "vivaldi",
+  "firefox",
+  "zen",
+  "librewolf",
+]);
+/**
+ * A catalog item by id, a provider item by ref (`ytmusic:<kind>:<id>`) that the daemon imports on use, a stored
+ * account playlist, or the liked union (optionally one service's likes).
+ */
 const target = v.union([
   v.object({ kind: HitKindSchema, id }),
   v.object({ ref: v.pipe(v.string(), v.regex(/^ytmusic:(track|album|artist):.+$/)) }),
+  v.object({ playlist: id }),
+  v.object({ liked: v.literal(true), service: v.optional(AccountServiceSchema) }),
 ]);
+/**
+ * Environment of the client that asked for a login: the daemon may run detached (or under systemd) without a display,
+ * but the login browser has to open on the user's screen and reach their keyring.
+ */
+const clientEnv = v.record(
+  v.picklist([
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "XAUTHORITY",
+    "XDG_RUNTIME_DIR",
+    "XDG_CURRENT_DESKTOP",
+    "XDG_SESSION_TYPE",
+    "DBUS_SESSION_BUS_ADDRESS",
+  ]),
+  v.string(),
+);
+const loginId = v.pipe(v.string(), v.minLength(1));
 const queuePosition = v.union([v.picklist(["next", "end"]), index]);
 
 export const ParamSchemas = {
@@ -81,6 +120,45 @@ export const ParamSchemas = {
   }),
   "library.scan": v.optional(v.object({ full: v.optional(v.boolean()) }), {}),
   "library.stats": v.optional(v.object({}), {}),
+  /** Stored liked tracks (the union across services unless `service`), newest first. */
+  "library.tracks": v.object({
+    view: v.literal("liked"),
+    service: v.optional(AccountServiceSchema),
+    offset: v.optional(index, 0),
+    limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
+  }),
+  "providers.list": v.optional(v.object({}), {}),
+  "providers.login.begin": v.object({
+    provider: AccountProviderSchema,
+    /** Default: browser for spotify-web, import for ytmusic, oauth for spotify-api. */
+    method: v.optional(LoginMethodSchema),
+    browser: v.optional(BrowserNameSchema),
+    /** Browser profile name or path (import). */
+    profile: v.optional(v.pipe(v.string(), v.minLength(1))),
+    /** The cookie value or `Cookie:` header for `paste`; never accepted as a CLI argument (PLAN §6.6). */
+    secret: v.optional(v.pipe(v.string(), v.minLength(1))),
+    env: v.optional(clientEnv, {}),
+  }),
+  /** Waits up to `waitMs` for the login to leave `pending`. */
+  "providers.login.poll": v.object({
+    loginId,
+    waitMs: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(60_000)), 0),
+  }),
+  /** OAuth: the redirected URL pasted by the user when the browser can't reach the loopback server (SSH). */
+  "providers.login.complete": v.object({ loginId, url: v.pipe(v.string(), v.url()) }),
+  "providers.login.cancel": v.object({ loginId }),
+  "providers.logout": v.object({ provider: AccountProviderSchema }),
+  "playlists.list": v.optional(v.object({ service: v.optional(AccountServiceSchema) }), {}),
+  "playlists.get": v.object({
+    id,
+    offset: v.optional(index, 0),
+    limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
+  }),
+  /** Pull playlists and likes from the logged-in accounts now. */
+  "playlists.sync": v.optional(
+    v.object({ services: v.optional(v.array(AccountServiceSchema)) }),
+    {},
+  ),
 } as const;
 
 export type Method = keyof typeof ParamSchemas;
@@ -89,6 +167,10 @@ export type ParsedParams<M extends Method> = v.InferOutput<(typeof ParamSchemas)
 export type Topic = v.InferOutput<typeof TopicSchema>;
 export type HitKind = v.InferOutput<typeof HitKindSchema>;
 export type SearchSource = v.InferOutput<typeof SearchSourceSchema>;
+export type AccountServiceName = v.InferOutput<typeof AccountServiceSchema>;
+export type AccountProviderName = v.InferOutput<typeof AccountProviderSchema>;
+export type LoginMethod = v.InferOutput<typeof LoginMethodSchema>;
+export type BrowserName = v.InferOutput<typeof BrowserNameSchema>;
 
 export function isMethod(m: string): m is Method {
   return Object.hasOwn(ParamSchemas, m);

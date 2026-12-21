@@ -10,6 +10,7 @@ import {
   type TrackView,
 } from "../db/repo/library.ts";
 import { linkByExternalId, upsertLink } from "../db/repo/links.ts";
+import { getPlaylist, likedTrackIds, playlistTrackIds } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { HitKind, ParsedParams } from "../ipc/schema.ts";
 import type { ProviderTrack } from "../providers/types.ts";
@@ -150,6 +151,28 @@ export class Catalog {
       return this.#expandRef(ref);
     }
     const db = this.#db;
+    if ("playlist" in target) {
+      const p = getPlaylist(db, target.playlist);
+      if (!p) throw new RpcError(RpcCode.NOT_FOUND, `no playlist with id ${target.playlist}`);
+      const ids = playlistTrackIds(db, p.id);
+      if (ids.length === 0)
+        throw new RpcError(
+          RpcCode.NOT_FOUND,
+          p.syncedAt === null
+            ? `playlist "${p.name}" hasn't been synced yet; run wv sync`
+            : `playlist "${p.name}" is empty`,
+        );
+      return ids;
+    }
+    if ("liked" in target) {
+      const ids = likedTrackIds(db, target.service ?? null);
+      if (ids.length === 0)
+        throw new RpcError(
+          RpcCode.NOT_FOUND,
+          "no liked tracks; log in with wv login and run wv sync",
+        );
+      return ids;
+    }
     const ids =
       target.kind === "track"
         ? getTracks(db, [target.id]).map((t) => t.id)

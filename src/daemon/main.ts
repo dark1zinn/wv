@@ -4,15 +4,21 @@ import { join } from "node:path";
 import { type LoadedConfig, loadConfig } from "../core/config/load.ts";
 import { createLogger, type Logger, type LogSink, rotatingFileSink } from "../core/log.ts";
 import { expandHome, type Paths } from "../core/paths.ts";
+import { openSecrets, type SecretStore } from "../core/secrets.ts";
+import { parseDuration } from "../core/time.ts";
 import { PROTOCOL, VERSION } from "../core/version.ts";
 import { openDb } from "../db/index.ts";
 import { libraryStats } from "../db/repo/library.ts";
 import { pruneCachedStreams } from "../db/repo/links.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import { CAPABILITIES, type ScanResultView } from "../ipc/protocol.ts";
-import { systemToolEnv } from "../tools/binaries.ts";
+import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
+import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
+import { likedTracks, playlistPage, playlists } from "./accounts.ts";
+import { realAuthDeps } from "./auth/deps.ts";
+import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
 import { MpvEngine } from "./engine/mpv.ts";
 import { Library } from "./library.ts";
@@ -21,11 +27,14 @@ import { Resolver } from "./resolve.ts";
 import { search } from "./search.ts";
 import { type Handlers, RpcServer } from "./server.ts";
 import { StreamService } from "./streams.ts";
+import { LibraryPuller } from "./sync/pull.ts";
 import { YtMusicService } from "./ytmusic.ts";
 
 /** Managed tools are checked for updates this long after start, then daily (the check itself is weekly). */
 const TOOL_UPDATE_DELAY_MS = 60_000;
 const TOOL_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+/** The first library pull waits for the daemon to settle (PLAN §7.4: delayed 30 s). */
+const SYNC_DELAY_MS = 30_000;
 
 /** `wv daemon`: the long-running process that owns all state (PLAN §3, D1). */
 
@@ -102,6 +111,14 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     log.error("can't open the database", { error: e });
     return 1;
   }
+  let secrets: SecretStore;
+  try {
+    secrets = await openSecrets({ file: paths.secretsFile, log: log.child({ mod: "secrets" }) });
+  } catch (e) {
+    log.error("can't open the secret store", { error: e });
+    db.close();
+    return 1;
+  }
 
   const root = expandHome(config.library.root, paths.home);
   const ffprobe = Bun.which("ffprobe");
@@ -115,6 +132,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     : null;
   let scanning = false;
   let toolUpdates: ReturnType<typeof setTimeout> | undefined;
+  let syncTimer: ReturnType<typeof setTimeout> | undefined;
 
   pruneCachedStreams(db, Date.now());
   const ytmusic = config.providers.ytmusic.enabled
@@ -140,6 +158,51 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     streams,
   });
   const catalog = new Catalog({ db, log: log.child({ mod: "catalog" }), ytmusic });
+
+  const puller = new LibraryPuller({
+    db,
+    log: log.child({ mod: "sync" }),
+    importTrack: (t) => catalog.importTrack(t),
+    emit: (topic, params) => server.broadcast(topic, params),
+    onAuthError: (p, e) => auth.authFailed(p.id, e),
+  });
+  const pull = (services?: ("spotify" | "ytmusic")[]) => puller.pull(auth.activeAll(services));
+  const auth = new AuthManager({
+    db,
+    log: log.child({ mod: "auth" }),
+    config,
+    secrets,
+    ytmusic,
+    streams,
+    deps: realAuthDeps({
+      config,
+      paths,
+      log,
+      manifests: openManifestStore({
+        cacheDir: paths.manifestsDir,
+        log: log.child({ mod: "manifest" }),
+      }),
+      ytdlpPath: async () => {
+        if (streams) return (await streams.binary()).bin;
+        const t = await detectTool("yt-dlp", systemToolEnv(paths.binDir));
+        if (!t.path)
+          throw new RpcError(
+            RpcCode.DEPENDENCY_MISSING,
+            "yt-dlp not found; needed to import browser cookies",
+            {
+              name: "yt-dlp",
+              hint: "wv doctor --fix",
+            },
+          );
+        return t.path;
+      },
+    }),
+    emit: (topic, view) => server.broadcast(topic, view),
+    onLogin: (service) =>
+      void pull([service]).catch((e) => log.warn("library pull after login failed", { error: e })),
+    syncedAt: (service) => puller.syncedAt(service),
+  });
+  await auth.init();
 
   const player = new Player({
     db,
@@ -185,6 +248,9 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       };
       clearTimeout(toolUpdates);
       clearInterval(toolUpdates);
+      clearTimeout(syncTimer);
+      clearInterval(syncTimer);
+      await step("auth", () => auth.close());
       await step("player", () => player.shutdown());
       await step("library", () => library?.close());
       await step("ytmusic", () => ytmusic?.close());
@@ -264,6 +330,16 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     }),
     "library.scan": (p) => scan(p.full ?? false),
     "library.stats": () => ({ ...libraryStats(db), root, scanning }),
+    "library.tracks": (p) => likedTracks(db, p.service ?? null, p.offset, p.limit),
+    "providers.list": () => ({ providers: auth.list() }),
+    "providers.login.begin": (p) => auth.begin(p),
+    "providers.login.poll": (p) => auth.poll(p.loginId, p.waitMs),
+    "providers.login.complete": (p) => auth.complete(p.loginId, p.url),
+    "providers.login.cancel": (p) => auth.cancel(p.loginId),
+    "providers.logout": (p) => auth.logout(p.provider),
+    "playlists.list": (p) => playlists(db, p.service),
+    "playlists.get": (p) => playlistPage(db, p.id, p.offset, p.limit),
+    "playlists.sync": (p) => pull(p.services),
   };
 
   // Declared after the player and handlers that close over it; they only use it once it's listening.
@@ -302,6 +378,24 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   } else {
     log.warn("ffprobe not found; the local library won't be scanned");
   }
+
+  // Check stored logins now (so `wv accounts` names the accounts), then pull account libraries after a delay and
+  // every sync.interval (PLAN §7.4).
+  void auth.verifyAll().catch((e) => log.warn("login check failed", { error: e }));
+  const syncEvery = parseDuration(config.sync.interval) ?? 30 * 60_000;
+  const syncTick = async () => {
+    await auth.verifyAll();
+    const r = await pull();
+    for (const s of r.services)
+      if (!s.ok) log.warn("scheduled library pull failed", { service: s.service, error: s.error });
+  };
+  syncTimer = setTimeout(() => {
+    void syncTick().catch((e) => log.warn("library pull failed", { error: e }));
+    syncTimer = setInterval(
+      () => void syncTick().catch((e) => log.warn("library pull failed", { error: e })),
+      syncEvery,
+    );
+  }, SYNC_DELAY_MS);
 
   if (streams) {
     const check = () =>
