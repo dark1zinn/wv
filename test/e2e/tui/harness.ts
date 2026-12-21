@@ -2,6 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Subprocess } from "bun";
+import type { Method } from "../../../src/ipc/schema.ts";
+import { createFakeState, type FakeDaemon, type FakeState } from "../../fakes/daemon.ts";
 
 /**
  * PTY harness for TUI end-to-end tests: runs `wv` in a pseudo-terminal (`Bun.spawn({ terminal })`), feeds keys and
@@ -36,7 +38,10 @@ export const KEYS = {
   "C-c": "\x03",
   "C-d": "\x04",
   "C-l": "\x0c",
+  "C-b": "\x02",
+  "C-f": "\x06",
   "C-p": "\x10",
+  "C-r": "\x12",
   "C-u": "\x15",
   "C-v": "\x16",
   "C-y": "\x19",
@@ -96,6 +101,11 @@ export class Screen {
     this.#top = 0;
     this.#bottom = rows - 1;
     this.#clamp();
+  }
+
+  /** The character in cell (x, y): "" for the second half of a wide character. */
+  at(x: number, y: number): string {
+    return this.#grid[y]?.[x] ?? " ";
   }
 
   /** Text of each row, right-trimmed. */
@@ -402,6 +412,8 @@ export interface TuiSession {
   /** Send named keys, one write each. */
   press(...keys: KeyName[]): void;
   waitForText(match: string | RegExp, timeoutMs?: number): Promise<void>;
+  /** Wait until `match` is no longer on screen. */
+  waitForGone(match: string | RegExp, timeoutMs?: number): Promise<void>;
   /** The normalized text grid. */
   snapshot(): string;
   resize(cols: number, rows: number): void;
@@ -409,6 +421,70 @@ export interface TuiSession {
   readonly exited: Promise<number>;
   /** Kill if still running and remove the temp home. */
   close(): Promise<void>;
+}
+
+/** Poll `ok` every 20 ms until it holds; throws `timed out waiting for {what()}` after `timeoutMs`. */
+export async function until(ok: () => boolean, what: () => string, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!ok()) {
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what()}`);
+    await Bun.sleep(20);
+  }
+}
+
+/** Params of every `method` call the fake daemon saw, once there are at least `n`. */
+export async function waitForCalls(
+  fake: FakeDaemon,
+  method: Method,
+  n = 1,
+  timeoutMs = 5000,
+): Promise<unknown[]> {
+  const params = () => fake.calls.filter((c) => c.method === method).map((c) => c.params);
+  await until(
+    () => params().length >= n,
+    () => `${n} × ${method}; saw ${JSON.stringify(fake.calls.map((c) => c.method))}`,
+    timeoutMs,
+  );
+  return params();
+}
+
+/**
+ * Put a shared fake daemon back to its seeded state (after the previous test's TUI closed): tests in a file share one
+ * fake, each with a fresh TUI.
+ */
+export function resetFake(fake: FakeDaemon, seed?: (s: FakeState) => void) {
+  Object.assign(fake.state, createFakeState());
+  seed?.(fake.state);
+  fake.calls.length = 0;
+}
+
+/**
+ * The main pane's cursor row text (the row whose cursor column, `x`, holds the focused bar `▌`), or "" when none.
+ * At 120 columns the main pane's cursor column is 25.
+ */
+export function cursorRow(tui: TuiSession, x = 25): string {
+  const lines = tui.screen.lines();
+  for (let y = 1; y < lines.length - 3; y++) if (tui.screen.at(x, y) === "▌") return lines[y]!;
+  return "";
+}
+
+/** Wait until the main pane's cursor row (see `cursorRow`) contains `text`. */
+export function waitForCursor(tui: TuiSession, text: string, x = 25, timeoutMs = 5000) {
+  return until(
+    () => cursorRow(tui, x).includes(text),
+    () => `the cursor on ${text}; cursor row: “${cursorRow(tui, x)}”\n${tui.snapshot()}`,
+    timeoutMs,
+  );
+}
+
+/** Rows of the main pane in the selection: the cursor bar `▌` plus every `┃` mark in the cursor column `x`. */
+export function selectedRows(tui: TuiSession, x = 25): number {
+  let n = 0;
+  for (let y = 2; y < tui.screen.rows - 4; y++) {
+    const ch = tui.screen.at(x, y);
+    if (ch === "▌" || ch === "┃") n++;
+  }
+  return n;
 }
 
 export async function startTui(opts: TuiOptions): Promise<TuiSession> {
@@ -452,18 +528,22 @@ export async function startTui(opts: TuiOptions): Promise<TuiSession> {
   const terminal = proc.terminal!;
   screen.reply = (s) => void terminal.write(s);
 
-  const waitForText = async (match: string | RegExp, timeoutMs = 5000) => {
-    const deadline = Date.now() + timeoutMs;
-    const hit = () => {
-      const t = screen.text();
-      return typeof match === "string" ? t.includes(match) : match.test(t);
-    };
-    while (!hit()) {
-      if (Date.now() > deadline)
-        throw new Error(`timed out waiting for ${String(match)}; screen:\n${screen.text()}`);
-      await Bun.sleep(20);
-    }
+  const shows = (match: string | RegExp) => {
+    const t = screen.text();
+    return typeof match === "string" ? t.includes(match) : match.test(t);
   };
+  const waitForText = (match: string | RegExp, timeoutMs = 5000) =>
+    until(
+      () => shows(match),
+      () => `${String(match)}; screen:\n${screen.text()}`,
+      timeoutMs,
+    );
+  const waitForGone = (match: string | RegExp, timeoutMs = 5000) =>
+    until(
+      () => !shows(match),
+      () => `${String(match)} to go; screen:\n${screen.text()}`,
+      timeoutMs,
+    );
 
   return {
     screen,
@@ -474,6 +554,7 @@ export async function startTui(opts: TuiOptions): Promise<TuiSession> {
       for (const k of keys) terminal.write(KEYS[k]);
     },
     waitForText,
+    waitForGone,
     snapshot: () => screen.text(),
     resize: (c, r) => {
       terminal.resize(c, r);
