@@ -2,23 +2,38 @@ import type { Logger } from "../core/log.ts";
 import type { MatchTarget, ScoredCandidate } from "../core/match/score.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type {
+  AccountInfo,
+  AccountProvider,
   AlbumDetail,
   ArtistDetail,
+  LikedEntry,
+  Page,
+  PlaylistEntry,
+  ProviderPlaylist,
   ProviderTrack,
   SearchKind,
   SearchResults,
 } from "../providers/types.ts";
+import type { Cookie } from "../tools/cookies.ts";
 import type { MatchApi, MatchEvents } from "../workers/match.ts";
-import { createWorkerClient, type WorkerClient, WorkerError } from "../workers/rpc.ts";
+import {
+  createWorkerClient,
+  type RpcPort,
+  type WorkerClient,
+  WorkerError,
+} from "../workers/rpc.ts";
 
 /**
  * YouTube Music access from the daemon (PLAN §6.5, §12): runs the `match` worker, restarts it when it dies
- * (at most 5 times per 5 minutes, then degraded), and maps worker failures to RPC errors.
+ * (at most 5 times per 5 minutes, then degraded), keeps it logged in with the stored cookies, and maps worker failures
+ * to RPC errors.
  */
 
 const RESTART_WINDOW_MS = 5 * 60_000;
 /** A worker call may make a few rate-limited InnerTube requests; anything slower is a stalled connection. */
 const CALL_TIMEOUT_MS = 20_000;
+/** Library pages queue behind other calls on the shared ≤ 2 req/s limiter and are larger; allow them longer. */
+const LIBRARY_TIMEOUT_MS = 60_000;
 const MAX_RESTARTS = 5;
 /** Recently seen tracks, so playing a search hit doesn't need another lookup. */
 const TRACK_CACHE = 500;
@@ -31,16 +46,51 @@ export interface YtMusicApi {
   candidates(target: MatchTarget): Promise<ScoredCandidate[]>;
 }
 
-export class YtMusicService implements YtMusicApi {
+/** The parts of a `Worker` the service uses. */
+export interface MatchWorker extends RpcPort {
+  terminate(): void;
+  unref(): void;
+}
+
+export interface YtMusicServiceOptions {
+  log: Logger;
+  /** Starts the `match` worker; tests inject an in-process one. */
+  spawn?: () => MatchWorker;
+}
+
+const spawnMatchWorker = (): MatchWorker =>
+  new Worker(new URL("../workers/match.ts", import.meta.url));
+
+export class YtMusicService implements YtMusicApi, AccountProvider {
+  readonly id = "ytmusic";
+  readonly service = "ytmusic";
   readonly #log: Logger;
-  #worker: Worker | null = null;
+  readonly #spawnWorker: () => MatchWorker;
+  #worker: MatchWorker | null = null;
   #client: WorkerClient<MatchApi, MatchEvents> | null = null;
   #restarts: number[] = [];
   #closed = false;
+  #cookies: Cookie[] | null = null;
   readonly #tracks = new Map<string, ProviderTrack>();
 
-  constructor(opts: { log: Logger }) {
+  constructor(opts: YtMusicServiceOptions) {
     this.#log = opts.log;
+    this.#spawnWorker = opts.spawn ?? spawnMatchWorker;
+  }
+
+  /**
+   * Logs the worker in with these youtube.com cookies (anonymous when null). Remembered, so a restarted worker is
+   * configured before its first call.
+   */
+  async setCookies(cookies: Cookie[] | null): Promise<void> {
+    this.#cookies = cookies;
+    const client = this.#client;
+    if (!client) return;
+    try {
+      await client.call("configure", { cookies });
+    } catch (e) {
+      throw toRpcError(e);
+    }
   }
 
   #spawn(): WorkerClient<MatchApi, MatchEvents> {
@@ -55,9 +105,17 @@ export class YtMusicService implements YtMusicApi {
         { provider: "ytmusic" },
       );
     }
-    const worker = new Worker(new URL("../workers/match.ts", import.meta.url));
+    const worker = this.#spawnWorker();
     const client = createWorkerClient<MatchApi, MatchEvents>(worker);
     client.onEvent((e) => this.#log[e.data.level](e.data.msg, e.data.fields));
+    if (this.#cookies) {
+      // Requests are handled in order, so this lands before the call that spawned the worker.
+      client
+        .call("configure", { cookies: this.#cookies })
+        .catch((e: unknown) =>
+          this.#log.warn("match worker: configuring the login failed", { error: String(e) }),
+        );
+    }
     const dead = () => {
       if (this.#worker !== worker) return;
       this.#worker = null;
@@ -79,6 +137,7 @@ export class YtMusicService implements YtMusicApi {
   async #call<M extends keyof MatchApi & string>(
     method: M,
     params: MatchApi[M]["params"],
+    timeoutMs = CALL_TIMEOUT_MS,
   ): Promise<MatchApi[M]["result"]> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
@@ -90,7 +149,7 @@ export class YtMusicService implements YtMusicApi {
               scope: "provider",
             }),
           ),
-        CALL_TIMEOUT_MS,
+        timeoutMs,
       );
     });
     try {
@@ -145,6 +204,42 @@ export class YtMusicService implements YtMusicApi {
     return r;
   }
 
+  account(): Promise<AccountInfo> {
+    return this.#call("account", {}, LIBRARY_TIMEOUT_MS);
+  }
+
+  myPlaylists(cursor?: string): Promise<Page<ProviderPlaylist>> {
+    return this.#call(
+      "libraryPlaylists",
+      cursor === undefined ? {} : { cursor },
+      LIBRARY_TIMEOUT_MS,
+    );
+  }
+
+  playlist(id: string): Promise<ProviderPlaylist | null> {
+    return this.#call("playlist", { id }, LIBRARY_TIMEOUT_MS);
+  }
+
+  async playlistItems(id: string, cursor?: string): Promise<Page<PlaylistEntry>> {
+    const page = await this.#call(
+      "playlistItems",
+      cursor === undefined ? { id } : { id, cursor },
+      LIBRARY_TIMEOUT_MS,
+    );
+    this.#remember(page.items.map((e) => e.track));
+    return page;
+  }
+
+  async likedTracks(cursor?: string): Promise<Page<LikedEntry>> {
+    const page = await this.#call(
+      "likedTracks",
+      cursor === undefined ? {} : { cursor },
+      LIBRARY_TIMEOUT_MS,
+    );
+    this.#remember(page.items.map((e) => e.track));
+    return page;
+  }
+
   close(): void {
     this.#closed = true;
     this.#worker?.terminate();
@@ -157,6 +252,13 @@ function toRpcError(e: unknown): RpcError {
   if (e instanceof RpcError) return e;
   const message = e instanceof Error ? e.message : String(e);
   const kind = e instanceof WorkerError ? e.kind : undefined;
+  if (kind === "auth") {
+    return new RpcError(
+      RpcCode.AUTH_REQUIRED,
+      `YouTube Music login required (${message}); run \`wv login ytmusic\``,
+      { provider: "ytmusic" },
+    );
+  }
   const retryAfter = e instanceof WorkerError ? e.retryAfterMs : undefined;
   const data = {
     provider: "ytmusic",

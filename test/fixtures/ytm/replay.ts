@@ -5,6 +5,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import * as v from "valibot";
 
 export interface Exchange {
   key: string;
@@ -64,11 +65,38 @@ const STRIP: Record<string, true> = {
   annotations: true,
 };
 
+const ResponseContext = v.object({
+  serviceTrackingParams: v.optional(
+    v.array(
+      v.object({
+        params: v.optional(v.array(v.object({ key: v.string(), value: v.string() })), []),
+      }),
+    ),
+    [],
+  ),
+});
+
+/** The only part of `responseContext` the client reads: whether InnerTube served the request signed in. */
+function loginState(context: unknown): unknown {
+  const r = v.safeParse(ResponseContext, context);
+  const param = r.success
+    ? r.output.serviceTrackingParams.flatMap((s) => s.params).find((p) => p.key === "logged_in")
+    : undefined;
+  return param ? { serviceTrackingParams: [{ service: "GFEEDBACK", params: [param] }] } : undefined;
+}
+
 export function stripResponse(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stripResponse);
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) if (!STRIP[k]) out[k] = stripResponse(v);
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "responseContext") {
+        const state = loginState(v);
+        if (state) out[k] = state;
+      } else if (!STRIP[k]) {
+        out[k] = stripResponse(v);
+      }
+    }
     return out;
   }
   return value;

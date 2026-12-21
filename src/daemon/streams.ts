@@ -1,8 +1,10 @@
 import type { Database } from "bun:sqlite";
 import type { Config } from "../core/config/schema.ts";
 import type { Logger } from "../core/log.ts";
+import { kvGet, kvSet } from "../db/repo/kv.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import { detectTool, type ToolEnv } from "../tools/binaries.ts";
+import { type Cookie, withCookieFile } from "../tools/cookies.ts";
 import { type JsRuntime, resolveJsRuntime } from "../tools/jsruntime.ts";
 import {
   ensureTool,
@@ -21,7 +23,8 @@ import {
 
 /**
  * yt-dlp for the daemon (PLAN §9): finds yt-dlp and a Deno-free JS runtime once (installing the managed quickjs-ng
- * on first need), resolves stream URLs, and keeps managed tools current with a weekly self-update.
+ * on first need), resolves stream URLs (with the YouTube Music login's cookies when there is one), and keeps managed
+ * tools current with a weekly self-update.
  */
 
 const UPDATE_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
@@ -45,6 +48,8 @@ export interface StreamServiceOptions {
   selfPath: string;
   /** Persistent yt-dlp cache (player JS and challenge solutions). */
   cacheDir?: string;
+  /** tmpfs dir (`$XDG_RUNTIME_DIR/wv`) for the cookie jar that exists only while a yt-dlp resolve runs (PLAN §6.6). */
+  runtimeDir: string;
   now?: () => number;
   /** Injected for tests. */
   run?: typeof resolveStream;
@@ -56,9 +61,20 @@ export class StreamService implements StreamSource {
   readonly #o: StreamServiceOptions;
   #binary: Promise<YtdlpBinary> | null = null;
   #warnedSelf = false;
+  #cookies: Cookie[] | null = null;
 
   constructor(opts: StreamServiceOptions) {
     this.#o = opts;
+  }
+
+  /** youtube.com cookies every following resolve passes to yt-dlp; null resolves anonymously. */
+  setCookies(cookies: Cookie[] | null): void {
+    this.#cookies = cookies && cookies.length > 0 ? cookies : null;
+  }
+
+  /** The yt-dlp binary and JS runtime resolves use (detected once), for other yt-dlp jobs such as cookie import. */
+  binary(): Promise<YtdlpBinary> {
+    return this.#binaryOnce();
   }
 
   async #detect(): Promise<YtdlpBinary> {
@@ -122,15 +138,21 @@ export class StreamService implements StreamSource {
   async resolve(videoId: string): Promise<ResolvedStream> {
     const binary = await this.#binaryOnce();
     const run = this.#o.run ?? resolveStream;
-    let stream: ResolvedStream;
-    try {
-      stream = await run({
+    const cookies = this.#cookies;
+    const resolveWith = (cookiesFile?: string) =>
+      run({
         ...binary,
         videoId,
         format: this.format,
         now: this.#o.now,
         ...(this.#o.cacheDir ? { cacheDir: this.#o.cacheDir } : {}),
+        ...(cookiesFile ? { cookiesFile } : {}),
       });
+    let stream: ResolvedStream;
+    try {
+      stream = cookies
+        ? await withCookieFile(this.#o.runtimeDir, cookies, resolveWith)
+        : await resolveWith();
     } catch (e) {
       if (e instanceof YtdlpError && e.kind === "spawn") this.#binary = null;
       throw e;
@@ -144,12 +166,9 @@ export class StreamService implements StreamSource {
   async maybeUpdate(): Promise<void> {
     const { db, log, managed } = this.#o;
     const now = (this.#o.now ?? Date.now)();
-    const last = Number(
-      db.query<{ value: string }, [string]>("SELECT value FROM kv WHERE key = ?").get(UPDATE_KV)
-        ?.value ?? 0,
-    );
+    const last = Number(kvGet(db, UPDATE_KV) ?? 0);
     if (now - last < UPDATE_EVERY_MS) return;
-    db.query("INSERT OR REPLACE INTO kv(key, value) VALUES (?, ?)").run(UPDATE_KV, String(now));
+    kvSet(db, UPDATE_KV, String(now));
     for (const entry of readManifest(managed.binDir)) {
       try {
         const r = await updateTool(entry.name, { ...managed, channel: this.#o.ytdlp.channel });

@@ -1,28 +1,51 @@
 /**
- * Anonymous YouTube Music metadata client (PLAN §6.5) over youtubei.js InnerTube calls. Not used for stream URLs
- * (yt-dlp resolves those). One lazily created session per client; every HTTP request goes through a ≤ 2 req/s limiter.
+ * YouTube Music metadata client (PLAN §6.5) over youtubei.js InnerTube calls: anonymous, or logged in from browser
+ * cookies (InnerTube signs each request with a SAPISIDHASH), which adds the account's library. Not used for stream
+ * URLs (yt-dlp resolves those). One lazily created session per client; every HTTP request goes through a ≤ 2 req/s
+ * limiter.
  */
 import type * as YtLib from "youtubei.js";
 import type { ApiResponse, Innertube } from "youtubei.js";
 import type { Logger } from "../../core/log.ts";
 import { nullLogger } from "../../core/log.ts";
+import { errorText, type FetchLike, parseRetryAfter } from "../../core/net/http.ts";
+import {
+  type Clock,
+  createRateLimiter,
+  type RateLimit,
+  realClock,
+} from "../../core/net/ratelimit.ts";
+import { type Cookie, cookieHeader } from "../../tools/cookies.ts";
+import { ProviderError } from "../errors.ts";
 import type {
+  AccountInfo,
   AlbumDetail,
   ArtistDetail,
+  LikedEntry,
+  Page,
+  PlaylistEntry,
   ProviderAlbum,
   ProviderArtist,
+  ProviderPlaylist,
   ProviderTrack,
   SearchKind,
   SearchResults,
 } from "../types.ts";
 import {
   albumPlaylistId,
+  isSignedOut,
+  LIKED_PLAYLIST_ID,
+  type ListItemFactory,
+  mapAccountMenu,
   mapAlbumItem,
   mapAlbumPage,
   mapArtistItem,
   mapArtistPage,
+  mapLibraryPage,
   mapListTrack,
   mapPanelVideo,
+  mapPlaylistHeader,
+  mapPlaylistRows,
   mapPlaylistTracks,
   searchShelfItems,
   type SkipFn,
@@ -37,63 +60,20 @@ export interface YtMusicClient {
   track(videoId: string): Promise<ProviderTrack | null>;
   album(browseId: string): Promise<AlbumDetail | null>;
   artist(channelId: string): Promise<ArtistDetail | null>;
+  /** The logged-in account. Throws `auth` when the client has no cookies or InnerTube answers signed out. */
+  account(): Promise<AccountInfo>;
+  /** Playlists in the account's library (owned and saved; Liked Music excluded), in library order. */
+  libraryPlaylists(cursor?: string): Promise<Page<ProviderPlaylist>>;
+  /** Playlist metadata (id without `VL`), or null when YTM has no such playlist. */
+  playlist(id: string): Promise<ProviderPlaylist | null>;
+  /** A playlist's rows in playlist order; `itemId` is the row's `setVideoId`. */
+  playlistItems(id: string, cursor?: string): Promise<Page<PlaylistEntry>>;
+  /** Liked Music (playlist `LM`), most recently liked first; YTM has no like timestamps. */
+  likedTracks(cursor?: string): Promise<Page<LikedEntry>>;
 }
 
-export type YtMusicErrorKind = "network" | "rate-limited" | "unavailable" | "parse";
-
-export class YtMusicError extends Error {
-  override readonly name = "YtMusicError";
-  readonly kind: YtMusicErrorKind;
-  readonly retryAfterMs?: number;
-
-  constructor(
-    kind: YtMusicErrorKind,
-    message: string,
-    opts: { retryAfterMs?: number; cause?: unknown } = {},
-  ) {
-    super(message, { cause: opts.cause });
-    this.kind = kind;
-    if (opts.retryAfterMs !== undefined) this.retryAfterMs = opts.retryAfterMs;
-  }
-}
-
-/** At most `requests` request starts in any `windowMs`; waits get up to `jitterMs` extra. */
-export interface RateLimit {
-  requests: number;
-  windowMs: number;
-  jitterMs: number;
-}
-
+/** PLAN §6.5: ≤ 2 req/s InnerTube. */
 export const DEFAULT_RATE_LIMIT: RateLimit = { requests: 2, windowMs: 1000, jitterMs: 150 };
-
-export interface Clock {
-  now(): number;
-  sleep(ms: number): Promise<void>;
-}
-
-const realClock: Clock = { now: Date.now, sleep: (ms) => Bun.sleep(ms) };
-
-/**
- * Token bucket of `requests` tokens where each token comes back `windowMs` after it was spent, so no window of that
- * length ever sees more than `requests` starts. Callers are served strictly in order.
- */
-export function createRateLimiter(limit: RateLimit, clock: Clock = realClock): () => Promise<void> {
-  const spent: number[] = [];
-  let tail: Promise<void> = Promise.resolve();
-  return () => {
-    tail = tail.then(async () => {
-      if (spent.length >= limit.requests) {
-        const oldest = spent.shift() ?? 0;
-        const wait = oldest + limit.windowMs - clock.now();
-        if (wait > 0) await clock.sleep(wait + Math.random() * limit.jitterMs);
-      }
-      spent.push(clock.now());
-    });
-    return tail;
-  };
-}
-
-export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 export interface YtMusicClientOptions {
   log?: Logger;
@@ -101,6 +81,67 @@ export interface YtMusicClientOptions {
   fetch?: FetchLike;
   rateLimit?: RateLimit;
   clock?: Clock;
+  /** youtube.com browser cookies; without them the session is anonymous and library calls fail with `auth`. */
+  cookies?: Cookie[];
+}
+
+/** Library paging cursors live this long; a later page request must restart from the first page. */
+const CURSOR_TTL_MS = 10 * 60_000;
+const MAX_CURSORS = 256;
+
+interface CursorEntry {
+  /** What the cursor pages through (`library`, `liked`, `playlist:<id>`). */
+  scope: string;
+  token: string;
+  expiresAt: number;
+}
+
+/**
+ * InnerTube continuation tokens, kept here and handed out as short random keys (`Page.next`), so callers never hold
+ * the long tokens and a stale one fails clearly. Bounded; oldest entries go first.
+ */
+function createCursorStore(clock: Clock) {
+  const entries = new Map<string, CursorEntry>();
+  return {
+    put(scope: string, token: string): string {
+      const now = clock.now();
+      for (const [key, e] of entries) if (e.expiresAt <= now) entries.delete(key);
+      for (const key of entries.keys()) {
+        if (entries.size < MAX_CURSORS) break;
+        entries.delete(key);
+      }
+      const key = crypto.randomUUID();
+      entries.set(key, { scope, token, expiresAt: now + CURSOR_TTL_MS });
+      return key;
+    },
+    get(scope: string, key: string): string {
+      const e = entries.get(key);
+      if (!e || e.scope !== scope || e.expiresAt <= clock.now()) {
+        throw new ProviderError(
+          "ytmusic",
+          "unavailable",
+          "YouTube Music page cursor is unknown or expired; start again from the first page",
+        );
+      }
+      return e.token;
+    },
+  };
+}
+
+/** Puts the cookie InnerTube signs with first: youtubei.js finds it with an unanchored `SAPISID=` match. */
+function sessionCookie(cookies: Cookie[]): string {
+  const sorted = [...cookies].sort(
+    (a, b) => Number(b.name === "SAPISID") - Number(a.name === "SAPISID"),
+  );
+  return cookieHeader(sorted, "https://www.youtube.com/");
+}
+
+function signedOut(): ProviderError {
+  return new ProviderError(
+    "ytmusic",
+    "auth",
+    "YouTube Music answered signed out: the stored login is no longer valid",
+  );
 }
 
 /** Non-2xx, non-429 InnerTube status; classified by `run`. */
@@ -115,16 +156,9 @@ class HttpStatusError extends Error {
 const SESSION_REJECTED: Record<number, true> = { 400: true, 401: true, 403: true };
 const VIDEO_ID_RE = /^[\w-]{11}$/;
 
-function parseRetryAfter(value: string | null, now: number): number | undefined {
-  if (!value) return undefined;
-  const seconds = Number(value);
-  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
-  const at = Date.parse(value);
-  return Number.isNaN(at) ? undefined : Math.max(0, at - now);
-}
-
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+/** Playlist ids are stored without the browse prefix. */
+function stripVL(id: string): string {
+  return id.startsWith("VL") ? id.slice(2) : id;
 }
 
 interface Session {
@@ -138,6 +172,8 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
   const transport = opts.fetch ?? fetch;
   const acquire = createRateLimiter(opts.rateLimit ?? DEFAULT_RATE_LIMIT, clock);
   const skip: SkipFn = (reason, item) => log.debug("ytm: skipped item", { reason, ...item });
+  const cookie = opts.cookies && opts.cookies.length > 0 ? sessionCookie(opts.cookies) : undefined;
+  const cursors = createCursorStore(clock);
 
   const limitedFetch = async (
     input: string | URL | Request,
@@ -148,15 +184,21 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
     try {
       res = await transport(input, init);
     } catch (e) {
-      throw new YtMusicError("network", `YouTube Music request failed: ${errorText(e)}`, {
-        cause: e,
-      });
+      throw new ProviderError(
+        "ytmusic",
+        "network",
+        `YouTube Music request failed: ${errorText(e)}`,
+        {
+          cause: e,
+        },
+      );
     }
     if (res.ok) return res;
     if (res.status === 429) {
       const retryAfterMs = parseRetryAfter(res.headers.get("retry-after"), clock.now());
-      throw new YtMusicError("rate-limited", "YouTube Music rate limit (HTTP 429)", {
+      throw new ProviderError("ytmusic", "rate-limited", "YouTube Music rate limit (HTTP 429)", {
         retryAfterMs,
+        status: 429,
       });
     }
     throw new HttpStatusError(res.status);
@@ -181,6 +223,7 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
         lang: "en",
         location: "US",
         fetch: limitedFetch as typeof fetch,
+        ...(cookie ? { cookie } : {}),
       });
       return { lib, yt };
     })();
@@ -191,7 +234,7 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
     return created;
   };
 
-  /** Runs one operation; recreates a rejected session once, then maps every failure to a YtMusicError. */
+  /** Runs one operation; recreates a rejected session once, then maps every failure to a ProviderError. */
   async function run<T>(op: string, fn: (s: Session) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       let current: Promise<Session> | undefined;
@@ -199,18 +242,37 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
         current = getSession();
         return await fn(await current);
       } catch (e) {
-        if (e instanceof YtMusicError) throw e;
+        if (e instanceof ProviderError) throw e;
         if (e instanceof HttpStatusError) {
           if (attempt === 0 && SESSION_REJECTED[e.status]) {
             log.warn("ytm: session rejected, recreating", { op, status: e.status });
             if (session === current) session = undefined;
             continue;
           }
-          throw new YtMusicError("unavailable", `YouTube Music ${op}: HTTP ${e.status}`, {
-            cause: e,
-          });
+          if (cookie && e.status === 401) {
+            throw new ProviderError(
+              "ytmusic",
+              "auth",
+              `YouTube Music ${op}: login rejected (HTTP 401)`,
+              {
+                cause: e,
+                status: 401,
+              },
+            );
+          }
+          throw new ProviderError(
+            "ytmusic",
+            "unavailable",
+            `YouTube Music ${op}: HTTP ${e.status}`,
+            {
+              cause: e,
+              status: e.status,
+            },
+          );
         }
-        throw new YtMusicError("parse", `YouTube Music ${op}: ${errorText(e)}`, { cause: e });
+        throw new ProviderError("ytmusic", "parse", `YouTube Music ${op}: ${errorText(e)}`, {
+          cause: e,
+        });
       }
     }
   }
@@ -233,6 +295,61 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
     type: "song" | "video" | "album" | "artist",
   ) {
     return searchShelfItems(await s.yt.music.search(q, { type }));
+  }
+
+  function requireLogin(): void {
+    if (!cookie) throw new ProviderError("ytmusic", "auth", "not logged in to YouTube Music");
+  }
+
+  /** A library browse (first page by id or a continuation); signed-out answers mean the login is dead. */
+  async function libraryBrowse(
+    s: Session,
+    body: { browseId: string } | { continuation: string },
+  ): Promise<unknown> {
+    let res: ApiResponse;
+    try {
+      res = await s.yt.actions.execute("/browse", { ...body, client: "YTMUSIC" });
+    } catch (e) {
+      if (e instanceof HttpStatusError && e.status === 404) return null;
+      throw e;
+    }
+    if (isSignedOut(res.data)) throw signedOut();
+    return res.data;
+  }
+
+  const listItem =
+    (s: Session): ListItemFactory =>
+    (raw) =>
+      new s.lib.YTNodes.MusicResponsiveListItem(raw);
+
+  /** One page of a playlist's rows; the first page also reports the playlist's track count. */
+  async function playlistPage(
+    op: string,
+    id: string,
+    scope: string,
+    cursor: string | undefined,
+  ): Promise<Page<PlaylistEntry>> {
+    requireLogin();
+    const token = cursor === undefined ? undefined : cursors.get(scope, cursor);
+    return run(op, async (s) => {
+      const data = await libraryBrowse(
+        s,
+        token ? { continuation: token } : { browseId: `VL${id}` },
+      );
+      if (data === null) {
+        throw new ProviderError("ytmusic", "unavailable", `YouTube Music has no playlist ${id}`, {
+          status: 404,
+        });
+      }
+      const rows = mapPlaylistRows(data, listItem(s), skip);
+      const page: Page<PlaylistEntry> = {
+        items: rows.entries,
+        next: rows.token ? cursors.put(scope, rows.token) : null,
+      };
+      const total = token ? undefined : mapPlaylistHeader(id, data)?.trackCount;
+      if (total !== undefined) page.total = total;
+      return page;
+    });
   }
 
   function take<I, O>(items: I[], limit: number, map: (item: I) => O | null): O[] {
@@ -323,6 +440,59 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
         }
         return { ...page.artist, topTracks };
       });
+    },
+
+    async account() {
+      requireLogin();
+      return run("account", async (s) => {
+        const res = await s.yt.actions.execute("/account/account_menu", { client: "YTMUSIC" });
+        if (isSignedOut(res.data)) throw signedOut();
+        const info = mapAccountMenu(res.data);
+        if (!info) throw signedOut();
+        return info;
+      });
+    },
+
+    async libraryPlaylists(cursor) {
+      requireLogin();
+      const token = cursor === undefined ? undefined : cursors.get("library", cursor);
+      return run("library playlists", async (s) => {
+        const data = await libraryBrowse(
+          s,
+          token ? { continuation: token } : { browseId: "FEmusic_liked_playlists" },
+        );
+        if (data === null)
+          throw new ProviderError("ytmusic", "unavailable", "YouTube Music library not found");
+        const page = mapLibraryPage(data, skip);
+        return {
+          items: page.playlists,
+          next: page.token ? cursors.put("library", page.token) : null,
+        };
+      });
+    },
+
+    async playlist(id) {
+      requireLogin();
+      const pid = stripVL(id);
+      return run("playlist", async (s) => {
+        const data = await libraryBrowse(s, { browseId: `VL${pid}` });
+        return data === null ? null : mapPlaylistHeader(pid, data);
+      });
+    },
+
+    playlistItems(id, cursor) {
+      const pid = stripVL(id);
+      return playlistPage("playlist items", pid, `playlist:${pid}`, cursor);
+    },
+
+    async likedTracks(cursor) {
+      const page = await playlistPage("liked tracks", LIKED_PLAYLIST_ID, "liked", cursor);
+      const liked: Page<LikedEntry> = {
+        items: page.items.map((e) => ({ track: e.track })),
+        next: page.next,
+      };
+      if (page.total !== undefined) liked.total = page.total;
+      return liked;
     },
   };
   return client;

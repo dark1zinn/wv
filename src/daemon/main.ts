@@ -129,6 +129,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         managed: systemManagedDeps(paths.binDir),
         selfPath: process.execPath,
         cacheDir: join(paths.cacheDir, "yt-dlp"),
+        runtimeDir: paths.runtimeDir,
       })
     : null;
   const resolver = new Resolver({

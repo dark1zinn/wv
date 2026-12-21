@@ -1,12 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type Clock,
-  createRateLimiter,
-  createYtMusicClient,
-  type FetchLike,
-  type YtMusicClient,
-  YtMusicError,
-} from "../../../src/providers/ytmusic/client.ts";
+import type { FetchLike } from "../../../src/core/net/http.ts";
+import { type Clock, createRateLimiter } from "../../../src/core/net/ratelimit.ts";
+import { ProviderError } from "../../../src/providers/errors.ts";
+import { createYtMusicClient, type YtMusicClient } from "../../../src/providers/ytmusic/client.ts";
 import { parseDurationMs } from "../../../src/providers/ytmusic/map.ts";
 import type { ProviderTrack } from "../../../src/providers/types.ts";
 import { loadFixtures, replayFetch } from "../../fixtures/ytm/replay.ts";
@@ -23,12 +19,13 @@ function names(t: ProviderTrack): string[] {
   return t.artists.map((a) => a.name);
 }
 
-async function ytmError(p: Promise<unknown>): Promise<YtMusicError> {
+async function ytmError(p: Promise<unknown>): Promise<ProviderError> {
   const err = await p.then(
     () => null,
     (e: unknown) => e,
   );
-  if (!(err instanceof YtMusicError)) throw new Error(`expected YtMusicError, got ${String(err)}`);
+  if (!(err instanceof ProviderError))
+    throw new Error(`expected ProviderError, got ${String(err)}`);
   return err;
 }
 
