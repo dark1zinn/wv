@@ -43,9 +43,20 @@ wv login spotify --api               # official Web API: OAuth with your own Cli
 wv login ytmusic                     # import YouTube Music cookies from your browser (--browser helium|chrome|firefox|…)
 wv login ytmusic --method paste      # or browser | import; pasted values are read hidden, never from argv
 wv accounts                          # login state, roles, last sync
-wv sync                              # pull playlists and likes now (the daemon also does every sync.interval)
-wv playlist                          # list playlists (S = Spotify, Y = YouTube Music)
-wv playlist "name" [--shuffle | --queue | --tracks]
+wv sync                              # pull playlists and likes now, then sync linked groups (also every sync.interval)
+wv sync --dry-run [--playlist name]  # show what group syncs would write
+wv sync undo                         # revert the last sync/like run
+wv sync issues                       # tracks that couldn't be matched or written
+wv sync resolve ID skip | retry | link EXTERNAL_ID
+wv playlist                          # list groups and playlists (S = Spotify, Y = YouTube Music)
+wv playlist "name" [--shuffle | --queue | --tracks]   # a playlist or a linked group
+wv playlist link "a" "b" [--mode view|mirror|push:spotify|push:ytmusic] [--yes]
+wv playlist link                     # suggest pairs with the same name
+wv playlist unlink "name"
+wv playlist create "name" --on spotify|ytmusic
+wv like ["query"] / wv unlike ["query"]   # on every service in likes.write_to (no query: the playing track)
+wv link "track a" "track b"          # same song: merge b into a (queries or track ids)
+wv link "track" --service ytmusic --id VIDEO_ID   # pin the right match; wv unlink "track" --service ytmusic splits it
 wv library liked [--source spotify|ytmusic] [--play [--shuffle]]
 wv logout spotify | spotify-web | spotify-api | ytmusic
 wv update-manifests                  # signed spotify-web manifest update (secrets and query hashes)
@@ -58,6 +69,10 @@ warns from day 165. Logins live in the OS keyring (a 0600 file when there is non
 
 `spotify-web` uses Spotify's private web-player API with your session cookie, which goes against Spotify's terms
 and can break without notice. Playlists and likes from Spotify still play through YouTube Music (or local files).
+
+Linked playlists are one group: `view` only plays them together, `mirror` keeps both in sync both ways, `push`
+copies one service onto the other. The first mirror/push sync shows its plan and waits for your approval
+(`wv playlist link` asks; otherwise `wv sync --playlist "name" --confirm`).
 
 Songs that aren't in your library stream from YouTube Music without an account. Local files always win when
 `sources.order` lists `local` first (the default). Tracks without a file are matched on YouTube Music; matches

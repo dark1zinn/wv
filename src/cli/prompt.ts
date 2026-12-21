@@ -52,6 +52,30 @@ export async function readSecret(
   }
 }
 
+/** Ask a `[y/N]` question on a TTY: true only for y/yes; Enter, anything else or EOF is no. */
+export async function askYesNo(question: string, io: PromptIO = defaultIO()): Promise<boolean> {
+  const { input, output } = io;
+  output.write(`${question} [y/N] `);
+  const { promise, resolve } = Promise.withResolvers<string>();
+  const onData = (chunk: Buffer) => {
+    input.off("end", onEnd);
+    input.off("data", onData);
+    resolve(chunk.toString("utf8"));
+  };
+  const onEnd = () => {
+    input.off("data", onData);
+    resolve("");
+  };
+  input.on("data", onData);
+  input.once("end", onEnd);
+  input.resume();
+  try {
+    return /^\s*y(es)?\s*$/i.test(await promise);
+  } finally {
+    input.pause();
+  }
+}
+
 /**
  * Lines typed on stdin while something else runs (the OAuth paste-back): calls `onLine` for each non-empty line
  * until the returned stop function is called. No-op when stdin isn't a TTY.

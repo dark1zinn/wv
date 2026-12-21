@@ -6,6 +6,7 @@ import { VERSION } from "../core/version.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
 import { createOut, parseGlobals } from "./output.ts";
+import { helpSubCommands } from "./subcommands.ts";
 
 type AnyCommand = CommandDef<ArgsDef>;
 
@@ -32,6 +33,10 @@ function rootCommand(ctx: CliContext): AnyCommand {
       library: () => import("./commands/library.ts").then((m) => m.library(ctx)),
       playlist: () => import("./commands/playlists.ts").then((m) => m.playlist(ctx)),
       sync: () => import("./commands/playlists.ts").then((m) => m.sync(ctx)),
+      like: () => import("./commands/tracks.ts").then((m) => m.like(ctx, true)),
+      unlike: () => import("./commands/tracks.ts").then((m) => m.like(ctx, false)),
+      link: () => import("./commands/tracks.ts").then((m) => m.link(ctx)),
+      unlink: () => import("./commands/tracks.ts").then((m) => m.unlink(ctx)),
       login: () => import("./commands/accounts.ts").then((m) => m.login(ctx)),
       logout: () => import("./commands/accounts.ts").then((m) => m.logout(ctx)),
       accounts: () => import("./commands/accounts.ts").then((m) => m.accounts(ctx)),
@@ -58,7 +63,7 @@ async function resolveValue<T>(v: T | Promise<T> | (() => T | Promise<T>)): Prom
   return typeof v === "function" ? (v as () => T | Promise<T>)() : v;
 }
 
-/** Walk positional args through subcommands to find the command `--help` refers to. */
+/** Walk positional args through subcommands (citty's and hand-dispatched ones) to find what `--help` refers to. */
 async function helpTarget(
   root: AnyCommand,
   args: string[],
@@ -67,7 +72,7 @@ async function helpTarget(
   let parent: AnyCommand | undefined;
   for (const a of args) {
     if (a.startsWith("-")) continue;
-    const subs = cmd.subCommands ? await resolveValue(cmd.subCommands) : undefined;
+    const subs = cmd.subCommands ? await resolveValue(cmd.subCommands) : helpSubCommands(cmd);
     const next = subs?.[a];
     if (!next) break;
     parent = cmd;
