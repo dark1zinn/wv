@@ -79,6 +79,17 @@ test("old node with no quickjs leaves yt-dlp without a JS runtime", async () => 
 test("yt-dlp without EJS support is a warning", async () => {
   const { by } = await doctor({ ...HEALTHY, "/usr/bin/yt-dlp": "2025.10.22\n" });
   expect(by["yt-dlp"]?.status).toBe("warn");
+  expect(by["yt-dlp"]?.fixWith).toBe("yt-dlp");
+});
+
+test("--fix targets: missing yt-dlp and a missing JS runtime; healthy checks have none", async () => {
+  const { "/usr/bin/yt-dlp": _, "/usr/bin/node": __, ...rest } = HEALTHY;
+  const { by } = await doctor(rest);
+  expect(by["yt-dlp"]).toMatchObject({ status: "error", fixWith: "yt-dlp" });
+  expect(by["js-runtime"]).toMatchObject({ status: "error", fixWith: "qjs" });
+  expect(by["js-runtime"]?.fix).toContain("wv doctor --fix");
+  const healthy = await doctor(HEALTHY);
+  expect(healthy.report.checks.filter((c) => c.fixWith)).toEqual([]);
 });
 
 test("deno on PATH is reported as never used", async () => {

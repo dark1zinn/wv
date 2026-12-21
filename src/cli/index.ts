@@ -32,6 +32,7 @@ function rootCommand(ctx: CliContext): AnyCommand {
       library: () => import("./commands/library.ts").then((m) => m.library(ctx)),
       daemon: () => import("./commands/daemon.ts").then((m) => m.default(ctx)),
       doctor: () => import("./commands/doctor.ts").then((m) => m.default(ctx)),
+      "update-tools": () => import("./commands/tools.ts").then((m) => m.default(ctx)),
       config: () => import("./commands/config.ts").then((m) => m.default(ctx)),
     },
   });

@@ -8,6 +8,7 @@ import { SCHEMA_VERSION } from "../db/index.ts";
 import { compareVersions, detectTool, type ToolEnv, type ToolInfo } from "./binaries.ts";
 import { type Distro, installHint, type SystemPackage } from "./install-hints.ts";
 import { MIN_NODE, resolveJsRuntime } from "./jsruntime.ts";
+import type { ManagedName } from "./managed.ts";
 
 /** `wv doctor` (PLAN §25 M0): environment checks, each with a concrete fix. */
 
@@ -19,6 +20,8 @@ export interface Check {
   status: CheckStatus;
   summary: string;
   fix?: string;
+  /** Managed tool `wv doctor --fix` installs (or updates) to resolve this check. */
+  fixWith?: ManagedName;
 }
 
 export interface DoctorReport {
@@ -121,12 +124,22 @@ function ytdlpCheck(t: ToolInfo, distro: Distro): Check {
     distro,
     "needed to stream and download from YouTube Music",
   );
-  if (base.status !== "ok" || !t.version || compareVersions(t.version, MIN_YTDLP) >= 0) return base;
+  if (base.status === "error") {
+    // A managed copy shadows PATH, so a broken one must be replaced or removed.
+    const fix = t.managed
+      ? `wv doctor --fix (reinstalls it), or remove ${t.path} to use a system yt-dlp`
+      : `wv doctor --fix (installs the standalone build), or ${installHint("yt-dlp", distro)}`;
+    return { ...base, fix, fixWith: "yt-dlp" };
+  }
+  if (!t.version || compareVersions(t.version, MIN_YTDLP) >= 0) return base;
   return {
     ...base,
     status: "warn",
     summary: `${where(t)} predates ${MIN_YTDLP}; it can't use an external JS runtime and misses formats`,
-    fix: t.managed ? `${t.path} -U` : installHint("yt-dlp", distro),
+    fix: t.managed
+      ? "wv update-tools"
+      : `wv doctor --fix (installs the standalone build), or ${installHint("yt-dlp", distro)}`,
+    fixWith: "yt-dlp",
   };
 }
 
@@ -147,7 +160,8 @@ function jsRuntimeCheck(config: Config, node: ToolInfo, qjs: ToolInfo, deps: Doc
       title,
       status: "error",
       summary: `none available${old}; YouTube challenges can't be solved (degraded formats)`,
-      fix: `${installHint("node", deps.distro)} (Node >= ${MIN_NODE})`,
+      fix: `wv doctor --fix (installs quickjs-ng), or ${installHint("node", deps.distro)} (Node >= ${MIN_NODE})`,
+      fixWith: "qjs",
     };
   }
   const label = `${rt.kind}${rt.version ? ` v${rt.version}` : ""} (${rt.path})`;
