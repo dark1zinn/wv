@@ -1,0 +1,16 @@
+{
+  "_fixture": "hand-written; shape observed live on 2026-12-21",
+  "data": {
+    "me": {
+      "profile": {
+        "accountId": "fake-account-id",
+        "avatar": null,
+        "avatarBackgroundColor": 0,
+        "name": "WV Test User",
+        "socialHandle": null,
+        "uri": "spotify:user:wvtestuser",
+        "username": "wvtestuser"
+      }
+    }
+  }
+}

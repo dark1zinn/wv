@@ -1,0 +1,284 @@
+{
+  "_fixture": "hand-written; shape observed live on 2026-12-21",
+  "data": {
+    "me": {
+      "libraryV3": {
+        "__typename": "LibraryPage",
+        "availableFilters": [
+          {
+            "id": "By Spotify",
+            "name": "By Spotify"
+          },
+          {
+            "id": "By you",
+            "name": "By you"
+          }
+        ],
+        "availableSortOrders": [
+          {
+            "id": "Recents",
+            "name": "Recents"
+          },
+          {
+            "id": "Custom Order",
+            "name": "Custom Order"
+          }
+        ],
+        "breadcrumbs": [],
+        "items": [
+          {
+            "addedAt": {
+              "isoString": "2026-11-01T09:00:00Z"
+            },
+            "depth": 0,
+            "item": {
+              "__typename": "PlaylistResponseWrapper",
+              "_uri": "spotify:playlist:0FakeOwnedPlaylist0001",
+              "data": {
+                "__typename": "Playlist",
+                "attributes": [],
+                "currentUserCapabilities": {
+                  "canEditItems": true,
+                  "canView": true
+                },
+                "description": "Songs for the morning",
+                "format": "",
+                "images": {
+                  "items": [
+                    {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/fake-owned-1-640",
+                          "width": 640
+                        },
+                        {
+                          "height": 60,
+                          "url": "https://i.scdn.co/image/fake-owned-1-60",
+                          "width": 60
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "name": "Morning Mix",
+                "ownerV2": {
+                  "data": {
+                    "__typename": "User",
+                    "avatar": null,
+                    "id": "wvtestuser",
+                    "name": "WV Test User",
+                    "socialHandle": null,
+                    "uri": "spotify:user:wvtestuser",
+                    "username": "wvtestuser"
+                  }
+                },
+                "revisionId": "AAAAAFakeRevisionOwned1xxxxxxxxx",
+                "uri": "spotify:playlist:0FakeOwnedPlaylist0001"
+              }
+            },
+            "pinnable": true,
+            "pinned": false,
+            "playedAt": null
+          },
+          {
+            "addedAt": {
+              "isoString": "2026-10-01T09:00:00Z"
+            },
+            "depth": 0,
+            "item": {
+              "__typename": "PlaylistResponseWrapper",
+              "_uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+              "data": {
+                "__typename": "Playlist",
+                "attributes": [],
+                "currentUserCapabilities": {
+                  "canEditItems": false,
+                  "canView": true
+                },
+                "description": "The hottest 50.",
+                "format": "editorial",
+                "images": {
+                  "items": [
+                    {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/fake-editorial-1-640",
+                          "width": 640
+                        },
+                        {
+                          "height": 60,
+                          "url": "https://i.scdn.co/image/fake-editorial-1-60",
+                          "width": 60
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "name": "Today’s Top Hits",
+                "ownerV2": {
+                  "data": {
+                    "__typename": "User",
+                    "avatar": null,
+                    "id": "spotify",
+                    "name": "Spotify",
+                    "socialHandle": null,
+                    "uri": "spotify:user:spotify",
+                    "username": "spotify"
+                  }
+                },
+                "revisionId": "AAAAAFakeRevisionEditorialxxxxxx",
+                "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"
+              }
+            },
+            "pinnable": true,
+            "pinned": false,
+            "playedAt": null
+          },
+          {
+            "addedAt": {
+              "isoString": "2026-09-01T09:00:00Z"
+            },
+            "depth": 0,
+            "item": {
+              "__typename": "PlaylistResponseWrapper",
+              "_uri": "spotify:playlist:0FakeCollabPlaylist001",
+              "data": {
+                "__typename": "Playlist",
+                "attributes": [],
+                "currentUserCapabilities": {
+                  "canEditItems": true,
+                  "canView": true
+                },
+                "description": "",
+                "format": "",
+                "images": {
+                  "items": [
+                    {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/fake-collab-1-640",
+                          "width": 640
+                        },
+                        {
+                          "height": 60,
+                          "url": "https://i.scdn.co/image/fake-collab-1-60",
+                          "width": 60
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "name": "Road Trip",
+                "ownerV2": {
+                  "data": {
+                    "__typename": "User",
+                    "avatar": null,
+                    "id": "fakefriend",
+                    "name": "Fake Friend",
+                    "socialHandle": null,
+                    "uri": "spotify:user:fakefriend",
+                    "username": "fakefriend"
+                  }
+                },
+                "revisionId": "AAAAAFakeRevisionCollabxxxxxxxxx",
+                "uri": "spotify:playlist:0FakeCollabPlaylist001"
+              }
+            },
+            "pinnable": true,
+            "pinned": false,
+            "playedAt": null
+          },
+          {
+            "addedAt": {
+              "isoString": "2026-08-01T09:00:00Z"
+            },
+            "depth": 0,
+            "item": {
+              "__typename": "PlaylistResponseWrapper",
+              "_uri": "spotify:playlist:0FakeFollowedPlaylist1",
+              "data": {
+                "__typename": "Playlist",
+                "attributes": [],
+                "currentUserCapabilities": {
+                  "canEditItems": false,
+                  "canView": true
+                },
+                "description": "Picked by a friend",
+                "format": "",
+                "images": {
+                  "items": [
+                    {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/fake-followed-1-640",
+                          "width": 640
+                        },
+                        {
+                          "height": 60,
+                          "url": "https://i.scdn.co/image/fake-followed-1-60",
+                          "width": 60
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "name": "Friend's Picks",
+                "ownerV2": {
+                  "data": {
+                    "__typename": "User",
+                    "avatar": null,
+                    "id": "fakefriend",
+                    "name": "Fake Friend",
+                    "socialHandle": null,
+                    "uri": "spotify:user:fakefriend",
+                    "username": "fakefriend"
+                  }
+                },
+                "revisionId": "AAAAAFakeRevisionFollowedxxxxxxx",
+                "uri": "spotify:playlist:0FakeFollowedPlaylist1"
+              }
+            },
+            "pinnable": true,
+            "pinned": false,
+            "playedAt": null
+          },
+          {
+            "addedAt": {
+              "isoString": "2026-07-01T09:00:00Z"
+            },
+            "depth": 0,
+            "item": {
+              "__typename": "PlaylistResponseWrapper",
+              "_uri": "spotify:playlist:0FakeGonePlaylist00001",
+              "data": {
+                "__typename": "NotFound"
+              }
+            },
+            "pinnable": true,
+            "pinned": false,
+            "playedAt": null
+          }
+        ],
+        "pagingInfo": {
+          "limit": 50,
+          "offset": 0
+        },
+        "selectedFilters": [
+          {
+            "id": "Playlists",
+            "name": "Playlists"
+          }
+        ],
+        "selectedSortOrder": {
+          "id": "Recents",
+          "name": "Recents"
+        },
+        "totalCount": 9
+      }
+    }
+  }
+}

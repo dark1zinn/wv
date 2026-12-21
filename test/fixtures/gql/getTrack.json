@@ -1,0 +1,82 @@
+{
+  "data": {
+    "trackUnion": {
+      "__typename": "Track",
+      "associationsV3": {
+        "audioAssociations": {
+          "__typename": "TrackAudioAssociationPage",
+          "items": []
+        },
+        "videoAssociations": {
+          "totalCount": 1
+        }
+      },
+      "contentRating": {
+        "label": "NONE"
+      },
+      "contentRatingV2": null,
+      "duration": {
+        "totalMilliseconds": 320357
+      },
+      "id": "0DiWol3AO6WpXZgp0goxAV",
+      "mediaType": "AUDIO",
+      "name": "One More Time",
+      "playability": {
+        "playable": true,
+        "reason": "PLAYABLE"
+      },
+      "playcount": "1024964179",
+      "saved": false,
+      "trackNumber": 1,
+      "uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV",
+      "albumOfTrack": {
+        "id": "2noRn2Aes5aoNVsU6iWThc",
+        "date": {
+          "isoString": "2001-03-12T00:00:00Z",
+          "precision": "DAY",
+          "year": 2001
+        },
+        "name": "Discovery",
+        "playability": {
+          "playable": true
+        },
+        "type": "ALBUM",
+        "uri": "spotify:album:2noRn2Aes5aoNVsU6iWThc",
+        "coverArt": {
+          "sources": [
+            {
+              "height": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e021e81bff9807a9e629fce5ade",
+              "width": 300
+            },
+            {
+              "height": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048511e81bff9807a9e629fce5ade",
+              "width": 64
+            },
+            {
+              "height": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2731e81bff9807a9e629fce5ade",
+              "width": 640
+            }
+          ]
+        }
+      },
+      "firstArtist": {
+        "items": [
+          {
+            "id": "4tZwfgrHOc3mvqYlEYSvVi",
+            "profile": {
+              "name": "Daft Punk"
+            },
+            "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi"
+          }
+        ],
+        "totalCount": 1
+      },
+      "otherArtists": {
+        "items": []
+      }
+    }
+  }
+}

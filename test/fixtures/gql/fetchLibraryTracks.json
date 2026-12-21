@@ -1,0 +1,323 @@
+{
+  "_fixture": "hand-written; shape observed live on 2026-12-21",
+  "data": {
+    "me": {
+      "library": {
+        "tracks": {
+          "__typename": "UserLibraryTrackPage",
+          "items": [
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2026-12-10T12:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV",
+                "data": {
+                  "__typename": "Track",
+                  "artists": {
+                    "items": [
+                      {
+                        "profile": {
+                          "name": "Daft Punk"
+                        },
+                        "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi"
+                      }
+                    ]
+                  },
+                  "associationsV3": {
+                    "audioAssociations": {
+                      "__typename": "TrackAudioAssociationPage",
+                      "items": []
+                    },
+                    "videoAssociations": {
+                      "totalCount": 0
+                    }
+                  },
+                  "contentRating": {
+                    "label": "NONE"
+                  },
+                  "discNumber": 1,
+                  "mediaType": "AUDIO",
+                  "name": "One More Time",
+                  "playability": {
+                    "playable": true,
+                    "reason": "PLAYABLE"
+                  },
+                  "trackNumber": 1,
+                  "albumOfTrack": {
+                    "artists": {
+                      "items": [
+                        {
+                          "profile": {
+                            "name": "Daft Punk"
+                          },
+                          "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi"
+                        }
+                      ]
+                    },
+                    "coverArt": {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/ab67616d0000b2731e81bff9807a9e629fce5ade",
+                          "width": 640
+                        },
+                        {
+                          "height": 64,
+                          "url": "https://i.scdn.co/image/ab67616d000048511e81bff9807a9e629fce5ade",
+                          "width": 64
+                        }
+                      ]
+                    },
+                    "name": "Discovery",
+                    "uri": "spotify:album:2noRn2Aes5aoNVsU6iWThc"
+                  },
+                  "duration": {
+                    "totalMilliseconds": 320357
+                  }
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2026-12-08T12:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:3zOYmiNOuyDL0ClxJcEJ0T",
+                "data": {
+                  "__typename": "Track",
+                  "artists": {
+                    "items": [
+                      {
+                        "profile": {
+                          "name": "Ashe"
+                        },
+                        "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM"
+                      }
+                    ]
+                  },
+                  "associationsV3": {
+                    "audioAssociations": {
+                      "__typename": "TrackAudioAssociationPage",
+                      "items": []
+                    },
+                    "videoAssociations": {
+                      "totalCount": 0
+                    }
+                  },
+                  "contentRating": {
+                    "label": "NONE"
+                  },
+                  "discNumber": 1,
+                  "mediaType": "AUDIO",
+                  "name": "Stop The Wedding!",
+                  "playability": {
+                    "playable": true,
+                    "reason": "PLAYABLE"
+                  },
+                  "trackNumber": 1,
+                  "albumOfTrack": {
+                    "artists": {
+                      "items": [
+                        {
+                          "profile": {
+                            "name": "Ashe"
+                          },
+                          "uri": "spotify:artist:6P5NO5hzJbuOqSdyPB7SJM"
+                        }
+                      ]
+                    },
+                    "coverArt": {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/ab67616d0000b2730893a0c33fd4b8497b0ef2f6",
+                          "width": 640
+                        },
+                        {
+                          "height": 64,
+                          "url": "https://i.scdn.co/image/ab67616d000048510893a0c33fd4b8497b0ef2f6",
+                          "width": 64
+                        }
+                      ]
+                    },
+                    "name": "Stop The Wedding!",
+                    "uri": "spotify:album:4dem9qxmFf4RD6fqoCH6wc"
+                  },
+                  "duration": {
+                    "totalMilliseconds": 198840
+                  }
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2026-12-06T12:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:2sFepQNyl1WjpROruP8bJ0",
+                "data": {
+                  "__typename": "Track",
+                  "artists": {
+                    "items": [
+                      {
+                        "profile": {
+                          "name": "Tate McRae"
+                        },
+                        "uri": "spotify:artist:45dkTj5sMRSjrmBSBeiHym"
+                      }
+                    ]
+                  },
+                  "associationsV3": {
+                    "audioAssociations": {
+                      "__typename": "TrackAudioAssociationPage",
+                      "items": []
+                    },
+                    "videoAssociations": {
+                      "totalCount": 0
+                    }
+                  },
+                  "contentRating": {
+                    "label": "NONE"
+                  },
+                  "discNumber": 1,
+                  "mediaType": "AUDIO",
+                  "name": "Housewife",
+                  "playability": {
+                    "playable": true,
+                    "reason": "PLAYABLE"
+                  },
+                  "trackNumber": 1,
+                  "albumOfTrack": {
+                    "artists": {
+                      "items": [
+                        {
+                          "profile": {
+                            "name": "Tate McRae"
+                          },
+                          "uri": "spotify:artist:45dkTj5sMRSjrmBSBeiHym"
+                        }
+                      ]
+                    },
+                    "coverArt": {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/ab67616d0000b273f2d3185e46b03c243f60ce53",
+                          "width": 640
+                        },
+                        {
+                          "height": 64,
+                          "url": "https://i.scdn.co/image/ab67616d00004851f2d3185e46b03c243f60ce53",
+                          "width": 64
+                        }
+                      ]
+                    },
+                    "name": "Housewife",
+                    "uri": "spotify:album:6JvmSyocXef7RZDZFaymNl"
+                  },
+                  "duration": {
+                    "totalMilliseconds": 208810
+                  }
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2026-12-04T12:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:0KZi2EIPlUGzm75Mcp9MGo",
+                "data": {
+                  "__typename": "Track",
+                  "artists": {
+                    "items": [
+                      {
+                        "profile": {
+                          "name": "Don Toliver"
+                        },
+                        "uri": "spotify:artist:4Gso3d4CscCijv0lmajZWs"
+                      },
+                      {
+                        "profile": {
+                          "name": "Tame Impala"
+                        },
+                        "uri": "spotify:artist:5INjqkS1o8h1imAzPqGZBb"
+                      },
+                      {
+                        "profile": {
+                          "name": "FKA twigs"
+                        },
+                        "uri": "spotify:artist:6nB0iY1cjSY1KyhYyuIIKH"
+                      }
+                    ]
+                  },
+                  "associationsV3": {
+                    "audioAssociations": {
+                      "__typename": "TrackAudioAssociationPage",
+                      "items": []
+                    },
+                    "videoAssociations": {
+                      "totalCount": 0
+                    }
+                  },
+                  "contentRating": {
+                    "label": "EXPLICIT"
+                  },
+                  "discNumber": 1,
+                  "mediaType": "AUDIO",
+                  "name": "VOGUE (feat. Tame Impala & FKA Twigs)",
+                  "playability": {
+                    "playable": true,
+                    "reason": "PLAYABLE"
+                  },
+                  "trackNumber": 2,
+                  "albumOfTrack": {
+                    "artists": {
+                      "items": [
+                        {
+                          "profile": {
+                            "name": "Don Toliver"
+                          },
+                          "uri": "spotify:artist:4Gso3d4CscCijv0lmajZWs"
+                        }
+                      ]
+                    },
+                    "coverArt": {
+                      "sources": [
+                        {
+                          "height": 640,
+                          "url": "https://i.scdn.co/image/ab67616d0000b2737daa0908e25a26eb577f6f26",
+                          "width": 640
+                        },
+                        {
+                          "height": 64,
+                          "url": "https://i.scdn.co/image/ab67616d000048517daa0908e25a26eb577f6f26",
+                          "width": 64
+                        }
+                      ]
+                    },
+                    "name": "NITROUS",
+                    "uri": "spotify:album:7x7rZk8fM299wJZSD7yy3n"
+                  },
+                  "duration": {
+                    "totalMilliseconds": 187906
+                  }
+                }
+              }
+            }
+          ],
+          "pagingInfo": {
+            "limit": 50,
+            "offset": 0
+          },
+          "totalCount": 4
+        }
+      }
+    }
+  }
+}

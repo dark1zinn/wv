@@ -1,0 +1,125 @@
+{
+  "_fixture": "hand-written; shape observed live on 2026-12-21",
+  "data": {
+    "me": {
+      "library": {
+        "tracks": {
+          "__typename": "UserLibraryTrackPage",
+          "pagingInfo": {
+            "offset": 0,
+            "limit": 50
+          },
+          "totalCount": 4,
+          "items": [
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2025-06-01T12:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV",
+                "data": {
+                  "__typename": "Track",
+                  "name": "One More Time",
+                  "albumOfTrack": {
+                    "uri": "spotify:album:2noRn2Aes5aoNVsU6iWThc",
+                    "name": "Discovery",
+                    "artists": {
+                      "items": [
+                        {
+                          "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi",
+                          "profile": {
+                            "name": "Daft Punk"
+                          }
+                        }
+                      ]
+                    },
+                    "coverArt": {
+                      "sources": []
+                    }
+                  },
+                  "artists": {
+                    "items": [
+                      {
+                        "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi",
+                        "profile": {
+                          "name": "Daft Punk"
+                        }
+                      }
+                    ]
+                  },
+                  "duration": {
+                    "totalMilliseconds": 320357
+                  },
+                  "discNumber": 1,
+                  "trackNumber": 1,
+                  "playability": {
+                    "playable": true
+                  },
+                  "contentRating": {
+                    "label": "NONE"
+                  }
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2025-04-01T00:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:5RemovedFromCatalogue00",
+                "data": {
+                  "__typename": "NotFound",
+                  "message": "Track not found"
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2025-03-01T00:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:track:6RegionLockedTrack00000",
+                "data": {
+                  "__typename": "Track",
+                  "name": "Region Locked",
+                  "albumOfTrack": null,
+                  "artists": {
+                    "items": []
+                  },
+                  "duration": {
+                    "totalMilliseconds": 200000
+                  },
+                  "discNumber": 1,
+                  "trackNumber": 1,
+                  "playability": {
+                    "playable": false,
+                    "reason": "COUNTRY_RESTRICTED"
+                  },
+                  "contentRating": {
+                    "label": "EXPLICIT"
+                  }
+                }
+              }
+            },
+            {
+              "__typename": "UserLibraryTrackResponse",
+              "addedAt": {
+                "isoString": "2025-02-01T00:00:00Z"
+              },
+              "track": {
+                "_uri": "spotify:episode:7SomePodcastEpisode000",
+                "data": {
+                  "__typename": "Episode",
+                  "name": "Some Episode"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

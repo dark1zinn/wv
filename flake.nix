@@ -42,6 +42,8 @@
               pkgs.ffmpeg
               pkgs.nodejs_24
               pkgs.yt-dlp
+              # Signs and verifies the spotify-web manifest release asset
+              pkgs.minisign
             ];
             # Bun.secrets dlopens libsecret and glib for the OS keyring.
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [

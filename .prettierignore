@@ -1,0 +1,2 @@
+# Read by `bun fmt`. Signed fixtures: reformatting changes the bytes the signatures cover.
+test/fixtures/minisign/
