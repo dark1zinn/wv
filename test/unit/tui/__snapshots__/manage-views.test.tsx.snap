@@ -1,0 +1,118 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`snapshots of Downloads, Sync review and Settings at 120×36: downloads 1`] = `
+"  wv  Downloads                                                                        ● Spotify  ● YT Music  ○ Discord
+╭──────────────────────╮┏━ Downloads ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓╭─ Now playing ────────────────────╮
+│ ⌕ Search             │┃▌Velvet Hours — Mara … █████░░░░░░░  42% 2.1 MB/s · 0:06  ┃│                                  │
+│ LIBRARY              │┃ Pine & Copper — Oslo… ░░░░░░░░░░░░ queued                ┃│                                  │
+│ ♥ Liked songs     29 │┃ Mirror Factory — Sab… ██░░░░░░░░░░ ✗ failed · ↵ retry    ┃│                                  │
+│ ▣ Albums             │┃ Saltwater Lines — Lu… ✓ done · opus                      ┃│                                  │
+│ ◎ Artists            │┃                                                          ┃│                                  │
+│ ▤ Local files        │┃                                                          ┃│                                  │
+│ PLAYLISTS            │┃                                                          ┃│                                  │
+│ · Night Drive    S+Y │┃                                                          ┃│                                  │
+│ · Focus Flow       S │┃                                                          ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃                                                          ┃│                                  │
+│ · Gym Mix          Y │┃                                                          ┃│                                  │
+│ · Road Trip 2026   S │┃                                                          ┃│                                  │
+│ · Discover Mix     Y │┃                                                          ┃│                                  │
+│ ──────────────────── │┃                                                          ┃│                                  │
+│ ≡ Queue            4 │┃                                                          ┃│                                  │
+│›⤓ Downloads        2 │┃                                                          ┃│                                  │
+│ ⇅ Sync review      3 │┃                                                          ┃│                                  │
+│ ◈ Accounts           │┃                                                          ┃│ Harbor Lights at 4AM             │
+│ ⚙ Settings           │┃                                                          ┃│ Lumen Harbor                     │
+│                      │┃                                                          ┃│ Tidal Memory · 2024              │
+│                      │┃                                                          ┃│ local · local file               │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ ── Lyrics ────────────────────── │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ › I kept your number on the bac… │
+│                      │┃                                                          ┃│   drawn in a language the night… │
+│                      │┃                                                          ┃│   lights on the overpass, slow … │
+│                      │┃ ──────────────────────────────────────────────────────── ┃│   a song on repeat that is ten … │
+│                      │┃ Velvet Hours — Mara Quell · Low Light Rituals            ┃│   we were satellites made out o… │
+│                      │┃ → ~/Music/Mara Quell/Low Light Rituals (2025)/Velvet Ho… ┃│   circling the city with nowher… │
+╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 active · ~/Music ━┛╰──────────────────────────────────╯
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+`;
+
+exports[`snapshots of Downloads, Sync review and Settings at 120×36: sync 1`] = `
+"  wv  Sync review                                                                      ● Spotify  ● YT Music  ○ Discord
+╭──────────────────────╮┏━ Sync review ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓╭─ Now playing ────────────────────╮
+│ ⌕ Search             │┃▌✗ “Glass Engines (Live at Hall 4)” has no confident mat… ┃│                                  │
+│ LIBRARY              │┃ ⚠ “Velvet Hours” matched a YT Music video at 0.63        ┃│                                  │
+│ ♥ Liked songs     29 │┃ ✗ Couldn’t add “Platform 9 Drift” to “Gym Mix” on YT Mu… ┃│                                  │
+│ ▣ Albums             │┃                                                          ┃│                                  │
+│ ◎ Artists            │┃                                                          ┃│                                  │
+│ ▤ Local files        │┃                                                          ┃│                                  │
+│ PLAYLISTS            │┃                                                          ┃│                                  │
+│ · Night Drive    S+Y │┃                                                          ┃│                                  │
+│ · Focus Flow       S │┃                                                          ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃                                                          ┃│                                  │
+│ · Gym Mix          Y │┃                                                          ┃│                                  │
+│ · Road Trip 2026   S │┃                                                          ┃│                                  │
+│ · Discover Mix     Y │┃                                                          ┃│                                  │
+│ ──────────────────── │┃                                                          ┃│                                  │
+│ ≡ Queue            4 │┃                                                          ┃│                                  │
+│ ⤓ Downloads        2 │┃                                                          ┃│                                  │
+│›⇅ Sync review      3 │┃                                                          ┃│                                  │
+│ ◈ Accounts           │┃                                                          ┃│ Harbor Lights at 4AM             │
+│ ⚙ Settings           │┃                                                          ┃│ Lumen Harbor                     │
+│                      │┃                                                          ┃│ Tidal Memory · 2024              │
+│                      │┃                                                          ┃│ local · local file               │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ ── Lyrics ────────────────────── │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ › I kept your number on the bac… │
+│                      │┃                                                          ┃│   drawn in a language the night… │
+│                      │┃ ──────────────────────────────────────────────────────── ┃│   lights on the overpass, slow … │
+│                      │┃ “Glass Engines (Live at Hall 4)” has no confident match… ┃│   a song on repeat that is ten … │
+│                      │┃ Road Trip 2026                                           ┃│   we were satellites made out o… │
+│                      │┃ Enter: retry matching · s: skip                          ┃│   circling the city with nowher… │
+╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━ Enter resolves the selected item ━┛╰──────────────────────────────────╯
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+`;
+
+exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1`] = `
+"  wv  Settings                                                                         ● Spotify  ● YT Music  ○ Discord
+╭──────────────────────╮┏━ Settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓╭─ Now playing ────────────────────╮
+│ ⌕ Search             │┃▌Keymap                 ‹ default                      ›  ┃│                                  │
+│ LIBRARY              │┃ Theme                  ‹ auto                         ›  ┃│                                  │
+│ ♥ Liked songs     29 │┃ Icons                  ‹ unicode                      ›  ┃│                                  │
+│ ▣ Albums             │┃ Reduce motion          ‹ off                          ›  ┃│                                  │
+│ ◎ Artists            │┃ Album art              ‹ auto                         ›  ┃│                                  │
+│ ▤ Local files        │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
+│ PLAYLISTS            │┃ Discord presence       available in M8                   ┃│                                  │
+│ · Night Drive    S+Y │┃ Discord private mode   available in M8                   ┃│                                  │
+│ · Focus Flow       S │┃ Presence when paused   available in M8                   ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃ Likes write to         ‹ all                          ›  ┃│                                  │
+│ · Gym Mix          Y │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
+│ · Road Trip 2026   S │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
+│ · Discover Mix     Y │┃ Normalize              ‹ replaygain                   ›  ┃│                                  │
+│ ──────────────────── │┃ Autoplay radio         ‹ on                           ›  ┃│                                  │
+│ ≡ Queue            4 │┃                                                          ┃│                                  │
+│ ⤓ Downloads        2 │┃                                                          ┃│                                  │
+│ ⇅ Sync review      3 │┃                                                          ┃│                                  │
+│ ◈ Accounts           │┃                                                          ┃│ Harbor Lights at 4AM             │
+│›⚙ Settings           │┃                                                          ┃│ Lumen Harbor                     │
+│                      │┃                                                          ┃│ Tidal Memory · 2024              │
+│                      │┃                                                          ┃│ local · local file               │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ ── Lyrics ────────────────────── │
+│                      │┃                                                          ┃│                                  │
+│                      │┃                                                          ┃│ › I kept your number on the bac… │
+│                      │┃                                                          ┃│   drawn in a language the night… │
+│                      │┃ ──────────────────────────────────────────────────────── ┃│   lights on the overpass, slow … │
+│                      │┃ Keymap                                                   ┃│   a song on repeat that is ten … │
+│                      │┃ Opt-in vim or helix navigation                           ┃│   we were satellites made out o… │
+│                      │┃ Options: default · vim · helix                           ┃│   circling the city with nowher… │
+╰──────────────────────╯┗━━━━ Enter / ← → change the value · saved to config.toml ━┛╰──────────────────────────────────╯
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+  1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
+ NORMAL  ↵ / ← → change value · Tab panes · ? help                                                           mpv · none"
+`;

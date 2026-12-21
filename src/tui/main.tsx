@@ -103,6 +103,9 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
       renderer.destroy();
     },
     redraw: () => void renderer.suspend().then(() => renderer.resume()),
+    copy: (text) => renderer.isOsc52Supported() && renderer.copyToClipboardOSC52(text),
+    env: opts.env,
+    themesDir: opts.paths.themesDir,
   });
   void client.closed.then(() => {
     // The daemon went away (crash, `wv daemon stop`): nothing in the UI can work without it.

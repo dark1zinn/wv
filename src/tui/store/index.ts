@@ -102,6 +102,12 @@ export interface StoreDeps {
   warnings?: string[];
   /** Keymap overrides already loaded for `config.ui.keymap`. */
   overrides?: KeymapOverrides;
+  /** Copy text to the system clipboard (OSC 52); false when the terminal can't. */
+  copy?(text: string): boolean;
+  /** The client's environment (logins open the browser on this display). */
+  env?: Record<string, string | undefined>;
+  /** Where custom theme files live (Settings lists them). */
+  themesDir?: string;
 }
 
 /** Daemon state the TUI mirrors. Views read these; only the store writes them. */
@@ -191,6 +197,11 @@ export class Store {
   exiting = false;
   /** When the playing track changed: the now-playing marquee scrolls from here. */
   marqueeSince = 0;
+  /**
+   * Changes the last `Sync now (dry run)` planned per linked group, with the group's `baseAt` then: Playlists shows
+   * `↻ N changes pending` until a sync moves `baseAt`.
+   */
+  readonly syncPending = new Map<number, { changes: number; baseAt: number | null }>();
   readonly #listeners = new Set<() => void>();
   #notifyQueued = false;
   readonly #cursors = new Map<string, Cursor>();
@@ -513,7 +524,8 @@ export class Store {
     const g = this.geo();
     if ((this.ui.focus === "side" && g.SW === 0) || (this.ui.focus === "right" && g.RW === 0))
       this.ui.focus = "main";
-    this.touch();
+    // Item rows lay out their columns for the pane width.
+    this.invalidate();
   }
 
   /** Every row of the current view (unfiltered). */
@@ -529,7 +541,8 @@ export class Store {
   }
 
   #rows(): void {
-    const key = viewKey(this.ui.view);
+    // Item rows lay out their segments for the list width, so a resize or the info pane rebuilds them.
+    const key = `${viewKey(this.ui.view)}@${this.geo().iw}`;
     const c = this.#rowsCache;
     if (c && c.key === key && c.version === this.dataVersion && c.filter === this.ui.filter) return;
     const all =

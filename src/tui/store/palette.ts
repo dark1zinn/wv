@@ -114,6 +114,13 @@ function syncDryRun(s: Store): void {
   s.toast("Sync dry run started…");
   void s.call("playlists.sync", { dryRun: true }).then((r) => {
     if (!r) return;
+    for (const g of r.groups) {
+      if (!g.plan) continue;
+      const changes = g.plan.sides.reduce((n, x) => n + x.add.length + x.remove.length, 0);
+      const baseAt = s.d.groups.find((x) => x.id === g.groupId)?.baseAt ?? null;
+      s.syncPending.set(g.groupId, { changes, baseAt });
+    }
+    s.invalidate();
     const parts = r.groups.map((g) => {
       if (g.error) return `${g.name}: ${g.error}`;
       if (g.skipped && !g.plan) return `${g.name}: skipped (${g.skipped})`;

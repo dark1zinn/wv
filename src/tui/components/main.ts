@@ -4,7 +4,7 @@ import { keepVisible, selectable, snap } from "../store/cursor.ts";
 import { artistsOf, type Store } from "../store/index.ts";
 import { moveBy } from "../store/actions.ts";
 import { LITERAL } from "../theme/glyphs.ts";
-import { fmtTime, pad, padL, truncEnd } from "../text.ts";
+import { fmtDuration, pad, padL, truncEnd } from "../text.ts";
 import { isLowConfidence } from "../views/tracks.ts";
 import type { Row, Seg, TrackRow, ViewId } from "../views/types.ts";
 import type { Canvas, Color, Rect } from "./canvas.ts";
@@ -312,5 +312,5 @@ function drawTrack(
   cx += C.src;
   if (s.likedOn(t).length > 0) c.text(cx, y, g.heart, "err");
   cx += C.like;
-  c.text(cx, y, `${padL(fmtTime(t.durationMs), 5)} `, fg("text_dim"));
+  c.text(cx, y, `${padL(fmtDuration(t.durationMs), 5)} `, fg("text_dim"));
 }

@@ -6,6 +6,23 @@
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const ELLIPSIS = "…";
 
+/**
+ * Hangul fillers are invisible but terminals and OpenTUI disagree on their width (0, 1 or 2 cells), so a title made
+ * of them (a common "blank name" trick) would shift every column after it: they become plain spaces.
+ */
+const FILLERS = /[\u115f\u1160\u3164\uffa0]+/g;
+/** Zero-width spaces, direction marks and bidi overrides: no cell of their own, or they reorder the row. ZWJ stays (emoji sequences). */
+const INVISIBLE =
+  /[\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|\p{Cc}/gu;
+
+/**
+ * `s` as it may reach a one-line cell: every character takes the cells `Bun.stringWidth` says it takes. A run of
+ * fillers becomes one space (a title of 100 fillers is blank, not 100 cells of nothing); controls go.
+ */
+export function cells(s: string): string {
+  return s.replace(FILLERS, " ").replace(INVISIBLE, "");
+}
+
 /** The longest prefix of `s` that fits in `w` cells, and its width. */
 function head(s: string, w: number): [string, number] {
   let out = "";
@@ -36,6 +53,7 @@ function tail(s: string, w: number): string {
 /** Cut `s` to at most `w` cells, ending in `…` when it was cut. */
 export function truncEnd(s: string, w: number): string {
   if (w <= 0) return "";
+  s = cells(s);
   if (Bun.stringWidth(s) <= w) return s;
   return head(s, w - 1)[0] + ELLIPSIS;
 }
@@ -43,6 +61,7 @@ export function truncEnd(s: string, w: number): string {
 /** Cut `s` to at most `w` cells by replacing its middle with `…`, so a path keeps its root and file name. */
 export function truncMiddle(s: string, w: number): string {
   if (w <= 0) return "";
+  s = cells(s);
   if (Bun.stringWidth(s) <= w) return s;
   if (w === 1) return ELLIPSIS;
   const room = w - 1;
@@ -61,6 +80,15 @@ export function pad(s: string, w: number): string {
 export function padL(s: string | number, w: number): string {
   const t = truncEnd(String(s), w);
   return " ".repeat(Math.max(0, w - Bun.stringWidth(t))) + t;
+}
+
+/** A duration in at most 5 cells for list columns: `m:ss`, `mm:ss`, then `2h22m` from one hour. */
+export function fmtDuration(ms: number): string {
+  const total = Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 1000) : 0;
+  if (total < 3600) return fmtTime(ms);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor(total / 60) % 60;
+  return h < 10 ? `${h}h${String(m).padStart(2, "0")}m` : `${h}h`;
 }
 
 /** `m:ss`, or `h:mm:ss` from one hour. Negative and non-finite values show as 0:00. */

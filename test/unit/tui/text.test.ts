@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  fmtDuration,
   fmtLong,
   fmtTime,
   fuzzy,
@@ -91,4 +92,21 @@ test("wrapWords wraps at word boundaries and splits words longer than a line", (
   // A wide character on a 1-cell line still makes progress.
   expect(wrapWords("漢字", 1)).toEqual(["漢", "字"]);
   expect(wrapWords("anything", 0)).toEqual([]);
+});
+
+test("invisible fillers and zero-width marks can't shift the columns after them", () => {
+  const blank = "\u3164".repeat(30);
+  expect(pad(blank, 10)).toBe(" ".repeat(10));
+  expect(pad(` Liked songs `, 15)).toBe(" Liked songs   ");
+  expect(Bun.stringWidth(pad(`a\u200bb\u202ec\u0007`, 5))).toBe(5);
+  expect(pad("a\u200bb\u202ec", 5)).toBe("abc  ");
+  // Emoji sequences keep their joiner.
+  expect(truncEnd("👩\u200d💻 code", 20)).toBe("👩\u200d💻 code");
+});
+
+test("list durations always fit 5 cells", () => {
+  expect(fmtDuration(142_000)).toBe("2:22");
+  expect(fmtDuration(59 * 60_000 + 59_000)).toBe("59:59");
+  expect(fmtDuration(2 * 3_600_000 + 22 * 60_000 + 5_000)).toBe("2h22m");
+  expect(fmtDuration(12 * 3_600_000)).toBe("12h");
 });

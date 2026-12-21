@@ -96,7 +96,7 @@ test("emit() reaches subscribed clients", async () => {
 });
 
 test("methods outside the fake fail loudly, bad config keys too", async () => {
-  await expect(client.call("library.scan", {})).rejects.toThrow(RpcError);
+  await expect(client.call("sync.undo", {})).rejects.toThrow(RpcError);
   await expect(client.call("config.set", { key: "ui.nope", value: 1 })).rejects.toThrow(
     "unknown key",
   );

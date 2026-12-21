@@ -12,7 +12,7 @@ import type { Canvas, Color } from "./canvas.ts";
 /** Terminal cells are about twice as tall as wide. */
 const CELL_RATIO = 2;
 /** The demo's album hues (DemoSpec §9.1). */
-const HUES = [195, 28, 285, 330, 170, 215, 12, 48];
+export const HUES = [195, 28, 285, 330, 170, 215, 12, 48];
 
 /** `hsl(h, s%, l%)` → `#rrggbb`. */
 export function hslHex(h: number, s: number, l: number): `#${string}` {

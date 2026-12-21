@@ -40,10 +40,15 @@ adds views on top of the shell.
 
 Shared helpers: `actions.ts` exports `keyFor(store, action)`, `paste`, `playInContext`, `endSelection`, `moveBy`, and
 `seekFraction`. `views/tracks.ts` exports `trackRow`, `trackRows`, `trackMatch`, and `isLowConfidence`.
+`views/lists.ts` turns a `PagedList` into rows (`pagedRows`, `pagedTrackRows`) and a `{n} tracks · {length}` foot
+(`tracksFoot`).
+`components/confirm.ts` exports `confirmDialog` (a yes/no dialog for actions that write outside wv) and
+`components/fixmatch.ts` exports `openFixMatch(store, track, { pin? })` (Sync review pins through `sync.resolve`).
+Item rows that lay out columns may read `store.geo().iw`: rows are rebuilt when the list width changes.
 
 ## Adding a view
 
-1. Write `views/<name>.ts` that exports a `ViewDef` (`views/types.ts`), then replace its stub in `VIEWS` in
+1. Write `views/<name>.ts` that exports a `ViewDef` (`views/types.ts`), then list it in `VIEWS()` in
    `views/registry.ts`.
 2. View refs are `{ id, arg }`, keyed `id:arg`. Each key has its own cursor, scroll, and anchor. Arg conventions:
    `album:<id>`, `artist:<id>`, `playlist:<id>` (an account playlist), `playlist:g<id>` (a linked group), and
@@ -59,7 +64,8 @@ Shared helpers: `actions.ts` exports `keyFor(store, action)`, `paste`, `playInCo
      `bold`/`italic`/`underline`. `match` is the text the `/` filter matches.
    - `loading`: a placeholder for a page that has not arrived.
 
-   `rows(ctx)` is called again only after `store.invalidate()`. Fetch in `enter(ctx)` (each time the view opens) or
+   `rows(ctx)` is called again only after `store.invalidate()` (a resize invalidates too, so rows may size their
+   segments from `store.geo().iw`). Fetch in `enter(ctx)` (each time the view opens) or
    `visible(ctx, from, to)` (on paint, with the visible range; while a filter is active the range is the whole list).
 
 5. `title`, `crumb` (title-bar breadcrumb parts), `sub` (dim text after the title), `foot` (text on the bottom border),

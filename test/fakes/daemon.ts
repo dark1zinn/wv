@@ -8,8 +8,12 @@ import { PROTOCOL, VERSION } from "../../src/core/version.ts";
 import { type Handler, type Handlers, RpcServer } from "../../src/daemon/server.ts";
 import { RpcCode, RpcError } from "../../src/ipc/errors.ts";
 import type {
+  GroupSyncView,
+  LoginView,
   Notifications,
+  PlanSideView,
   PlayerSnapshot,
+  ProviderView,
   PlayerStatus,
   QueueView,
   RepeatMode,
@@ -54,6 +58,17 @@ export interface FakeState {
   config: Config;
   ui: Map<string, unknown>;
   lyricOffsets: Map<number, number>;
+  /** Logins started with providers.login.begin, by login id. */
+  logins: Map<string, { view: LoginView; polls: number }>;
+  /** Polls a login stays `pending` before it ends with `loginResult`. */
+  loginPolls: number;
+  loginResult: "done" | "failed";
+  /** config.set answers `restart: true` for these keys. */
+  restartKeys: string[];
+  /** Methods that fail with this message (scripted errors). */
+  failures: Map<Method, string>;
+  /** Delay (ms) before `library.search` answers, per call: tests reorder replies to check stale ones are dropped. */
+  searchDelay?: (p: ParsedParams<"library.search">) => number;
 }
 
 export interface FakeCall {
@@ -132,6 +147,11 @@ export function createFakeState(): FakeState {
     config: structuredClone(defaultConfig),
     ui: new Map(),
     lyricOffsets: new Map(),
+    logins: new Map(),
+    loginPolls: 1,
+    loginResult: "done",
+    restartKeys: [],
+    failures: new Map(),
   };
 }
 
@@ -212,11 +232,26 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     emit("queue.changed", { length: s.queue.length, index: s.index });
     return queueView();
   };
+  /** Change a provider's auth state and broadcast `auth.changed` like the daemon. */
+  const setProvider = (id: ProviderView["id"], patch: Partial<ProviderView>): ProviderView => {
+    const p = s.lib.providers.find((x) => x.id === id);
+    if (!p) throw notFound(`provider ${id}`);
+    Object.assign(p, patch);
+    emit("auth.changed", p);
+    return p;
+  };
 
   type Target = NonNullable<ParsedParams<"queue.add">["target"]>;
   const expand = (target: Target): number[] => {
-    if ("ref" in target)
-      throw new RpcError(RpcCode.PROVIDER_ERROR, "provider refs aren't in the fake");
+    if ("ref" in target) {
+      // The fake's own search refs stand for catalog tracks (a live session plays the studio track).
+      const m = /^ytmusic:(track:live|album:deluxe)(\d+)$/.exec(target.ref);
+      if (!m) throw new RpcError(RpcCode.PROVIDER_ERROR, "provider refs aren't in the fake");
+      const n = Number(m[2]);
+      return m[1] === "track:live"
+        ? [track(n).id]
+        : s.lib.tracks.filter((t) => t.albumId === n).map((t) => t.id);
+    }
     if ("playlist" in target) {
       const p = s.lib.playlists.find((x) => x.view.id === target.playlist);
       if (!p) throw notFound(`playlist ${target.playlist}`);
@@ -410,10 +445,50 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       }
       return queueChanged();
     },
-    "library.search": (p) => {
-      if (p.providers && !p.providers.includes("local")) return { hits: [] };
+    "library.search": async (p) => {
+      const delay = s.searchDelay?.(p) ?? 0;
+      if (delay > 0) await Bun.sleep(delay);
       const types = p.types ?? ["track", "album", "artist"];
       const hits: SearchHitView[] = [];
+      // YouTube Music (only when asked for explicitly): invented live sessions and deluxe editions not in the catalog.
+      if (p.providers?.includes("ytmusic")) {
+        if (types.includes("track"))
+          for (const t of s.lib.tracks) {
+            const title = `${t.title} (Live Session)`;
+            const score = fuzzy(p.q, `${title} ${t.artists.join(" ")}`);
+            if (score > 0 && t.services.includes("ytmusic"))
+              hits.push({
+                kind: "track",
+                source: "ytmusic",
+                ref: `ytmusic:track:live${t.id}`,
+                label: `${t.artists.join(", ")} — ${title}`,
+                score: score - 1,
+                track: {
+                  title,
+                  artists: t.artists,
+                  album: null,
+                  year: null,
+                  durationMs: t.durationMs + 30_000,
+                  source: "ytmusic",
+                },
+              });
+          }
+        if (types.includes("album"))
+          for (const a of s.lib.albums) {
+            const title = `${a.title} (Deluxe)`;
+            const score = fuzzy(p.q, `${title} ${a.artist}`);
+            if (score > 0)
+              hits.push({
+                kind: "album",
+                source: "ytmusic",
+                ref: `ytmusic:album:deluxe${a.id}`,
+                label: `${a.artist} — ${title}`,
+                score: score - 1,
+              });
+          }
+      }
+      if (p.providers && !p.providers.includes("local"))
+        return { hits: hits.sort((a, b) => b.score - a.score).slice(0, p.limit) };
       if (types.includes("track"))
         for (const t of s.lib.tracks) {
           const score = fuzzy(p.q, `${t.title} ${t.artists.join(" ")} ${t.album}`);
@@ -432,6 +507,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
                 durationMs: t.durationMs,
                 source: t.source,
               },
+              info: info(t),
             });
         }
       if (types.includes("album"))
@@ -533,7 +609,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       if (!(last in node)) throw new RpcError(RpcCode.INVALID_PARAMS, `unknown key ${p.key}`);
       node[last] = p.value;
       emit("config.changed", { key: p.key, value: p.value });
-      return { key: p.key, value: p.value, restart: false };
+      return { key: p.key, value: p.value, restart: s.restartKeys.includes(p.key) };
     },
     "ui.get": (p) => ({
       values: Object.fromEntries(p.keys.filter((k) => s.ui.has(k)).map((k) => [k, s.ui.get(k)])),
@@ -550,6 +626,14 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       groups: s.lib.groups,
     }),
     "playlists.get": (p) => {
+      if (p.groupId !== undefined) {
+        const items = expand({ group: p.groupId }).map((id, index) => ({
+          index,
+          track: info(track(id)),
+          addedAt: null,
+        }));
+        return { playlist: null, ...page(items, p.offset, p.limit) };
+      }
       const pl = s.lib.playlists.find((x) => x.view.id === p.id);
       if (!pl) throw notFound(`playlist ${p.id}`);
       const items = pl.trackIds.map((id, index) => ({
@@ -620,6 +704,98 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
         }
       return { changed };
     },
+    "library.scan": () => ({
+      added: 0,
+      updated: 0,
+      removed: 0,
+      unchanged: s.lib.tracks.filter((t) => t.local).length,
+      errors: [],
+      durationMs: 12,
+    }),
+    "providers.login.begin": (p) => {
+      const loginId = `login-${s.logins.size + 1}`;
+      const method = p.method ?? (p.provider === "spotify-api" ? "oauth" : "import");
+      const view: LoginView = {
+        loginId,
+        provider: p.provider,
+        method,
+        state: "pending",
+        ...(method === "oauth"
+          ? { url: "https://accounts.example.test/authorize?client=wv" }
+          : { message: "Importing cookies from your browser…" }),
+      };
+      s.logins.set(loginId, { view, polls: 0 });
+      return view;
+    },
+    "providers.login.poll": (p) => {
+      const l = s.logins.get(p.loginId);
+      if (!l) throw notFound(`login ${p.loginId}`);
+      if (l.view.state !== "pending") return l.view;
+      if (++l.polls <= s.loginPolls) return l.view;
+      if (s.loginResult === "failed") {
+        l.view = { ...l.view, state: "failed", error: "the browser has no cookies for this site" };
+        return l.view;
+      }
+      const account = { name: "Demo Listener" };
+      l.view = { ...l.view, state: "done", account };
+      setProvider(l.view.provider, { state: "ok", account, message: undefined });
+      return l.view;
+    },
+    "providers.login.cancel": (p) => {
+      const l = s.logins.get(p.loginId);
+      if (!l) throw notFound(`login ${p.loginId}`);
+      if (l.view.state === "pending") l.view = { ...l.view, state: "canceled" };
+      return l.view;
+    },
+    "providers.logout": (p) =>
+      setProvider(p.provider, {
+        state: p.provider === "ytmusic" ? "anonymous" : "needs-login",
+        account: null,
+        loginExpiresAt: undefined,
+        message: undefined,
+      }),
+    "playlists.sync": (p) => {
+      const groups: GroupSyncView[] = s.lib.groups
+        .filter((g) => p.groupId === undefined || g.id === p.groupId)
+        .map((g) => {
+          if (g.mode === "view")
+            return { groupId: g.id, name: g.name, plan: null, applied: false, skipped: "view" };
+          // Union of the members; each side lacks what the others have (tracks not on its service stay unresolved).
+          const lists = g.members.map(
+            (m) => s.lib.playlists.find((x) => x.view.id === m.id)?.trackIds ?? [],
+          );
+          const union = [...new Set(lists.flat())];
+          const sides: PlanSideView[] = g.members.map((m, i) => {
+            const missing = union
+              .filter((id) => !lists[i]!.includes(id))
+              .map((id) => info(track(id)));
+            return {
+              service: m.service,
+              playlistId: m.id,
+              playlistName: m.name,
+              add: missing.filter((t) => t.services.includes(m.service)),
+              remove: [],
+              unresolved: missing
+                .filter((t) => !t.services.includes(m.service))
+                .map((t) => ({ track: t, reason: "unmatched" as const })),
+            };
+          });
+          const plan = {
+            groupId: g.id,
+            name: g.name,
+            mode: g.mode,
+            sides,
+            empty: sides.every((x) => !x.add.length && !x.remove.length),
+          };
+          if (p.dryRun) return { groupId: g.id, name: g.name, plan, applied: false };
+          if (!g.confirmed && !p.confirm)
+            return { groupId: g.id, name: g.name, plan, applied: false, skipped: "unconfirmed" };
+          g.confirmed = true;
+          sides.forEach((side, i) => lists[i]!.push(...side.add.map((t) => t.id)));
+          return { groupId: g.id, name: g.name, plan, applied: true };
+        });
+      return { services: [], groups, runId: p.dryRun ? null : "run-1", durationMs: 20 };
+    },
     "downloads.retry": (p) => {
       let changed = 0;
       for (const d of s.lib.downloads)
@@ -640,6 +816,8 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       const wrapped: Handler<Method> = (params, conn) => {
         calls.push({ method: m, params });
         if (!h) throw new RpcError(RpcCode.METHOD_NOT_FOUND, `${m} isn't in the fake daemon`);
+        const failure = s.failures.get(m);
+        if (failure) throw new RpcError(RpcCode.PROVIDER_ERROR, failure);
         return h(params, conn);
       };
       return [m, wrapped];

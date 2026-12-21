@@ -90,9 +90,6 @@ export function runAction(s: Store, action: ActionId, count: number): void {
     case "discordPrivate":
       s.toast("Discord presence arrives in M8");
       return;
-    case "fixMatch":
-      s.toast("Fix match isn’t available in this view", "warn");
-      return;
 
     // ── panes ──
     case "focusNext":
