@@ -208,6 +208,29 @@ describe("track", () => {
   });
 });
 
+describe("radio", () => {
+  test("the automix queue for a song, seed left out, capped at the limit", async () => {
+    const tracks = await replayClient().radio("JhulBGMA7G4", 5);
+    expect(tracks).toHaveLength(5);
+    expect(tracks.map((t) => t.id)).not.toContain("JhulBGMA7G4");
+    expect(new Set(tracks.map((t) => t.id)).size).toBe(5);
+    expect(tracks[0]).toMatchObject({
+      provider: "ytmusic",
+      id: "Jb6gcoR266U",
+      title: "Around the World",
+      artists: [DAFT_PUNK],
+      album: { name: "Homework", year: 1997 },
+      durationMs: 430_000,
+      kind: "song",
+    });
+  });
+
+  test("an invalid video id needs no request", async () => {
+    const fail: FetchLike = () => Promise.reject(new Error("no request expected"));
+    expect(await replayClient(fail).radio("not a video id", 5)).toEqual([]);
+  });
+});
+
 describe("missing items and errors", () => {
   test("unknown ids resolve to null", async () => {
     const c = replayClient();

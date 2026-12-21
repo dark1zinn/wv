@@ -24,6 +24,8 @@ export interface PlaylistRow {
   artUrl: string | null;
   /** Epoch ms of the last successful item fetch, null when the items were never fetched. */
   syncedAt: number | null;
+  /** Open sync issues about this playlist. */
+  issues: number;
 }
 
 export interface PlaylistItemInput {
@@ -68,10 +70,12 @@ interface PlaylistDbRow {
   snapshot: string | null;
   art_url: string | null;
   synced_at: number | null;
+  issue_count: number;
 }
 
 const PLAYLIST_COLS = `p.id, p.provider, p.external_id, p.name, p.description, p.owner, p.writable, p.track_count,
-  (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = p.id) AS item_count, p.snapshot, p.art_url, p.synced_at`;
+  (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = p.id) AS item_count, p.snapshot, p.art_url, p.synced_at,
+  (SELECT count(*) FROM sync_issues s WHERE s.resolved_at IS NULL AND s.playlist_id = p.id) AS issue_count`;
 
 function toRow(r: PlaylistDbRow): PlaylistRow {
   return {
@@ -87,6 +91,7 @@ function toRow(r: PlaylistDbRow): PlaylistRow {
     snapshot: r.snapshot,
     artUrl: r.art_url,
     syncedAt: r.synced_at,
+    issues: r.issue_count,
   };
 }
 

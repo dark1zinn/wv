@@ -60,6 +60,11 @@ export interface YtMusicClient {
   /** One filtered search, used for matcher candidates (PLAN §10: songs top 5, videos top 3). */
   searchTracks(q: string, filter: "song" | "video", limit: number): Promise<ProviderTrack[]>;
   track(videoId: string): Promise<ProviderTrack | null>;
+  /**
+   * The radio ("automix" up-next queue) YTM builds for a video, in play order, ≤ limit tracks; the seed itself and
+   * repeats are left out. Works anonymously.
+   */
+  radio(videoId: string, limit: number): Promise<ProviderTrack[]>;
   album(browseId: string): Promise<AlbumDetail | null>;
   artist(channelId: string): Promise<ArtistDetail | null>;
   /** The logged-in account. Throws `auth` when the client has no cookies or InnerTube answers signed out. */
@@ -491,6 +496,33 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
         const videos = res.contents_memo?.getType(s.lib.YTNodes.PlaylistPanelVideo) ?? [];
         const current = videos.find((v) => v.video_id === videoId);
         return current ? mapPanelVideo(current) : null;
+      });
+    },
+
+    async radio(videoId, limit) {
+      if (!VIDEO_ID_RE.test(videoId) || limit <= 0) return [];
+      return run("radio", async (s) => {
+        // `next` for a bare video id only previews the automix; getUpNext follows it to the radio playlist (RDAMVM…).
+        const panel = await s.yt.music.getUpNext(videoId, true);
+        const seen = new Set([videoId]);
+        const out: ProviderTrack[] = [];
+        for (const node of panel.contents) {
+          const video = node.is(s.lib.YTNodes.PlaylistPanelVideo)
+            ? node
+            : node.is(s.lib.YTNodes.PlaylistPanelVideoWrapper)
+              ? node.primary
+              : null;
+          if (!video || seen.has(video.video_id)) continue;
+          seen.add(video.video_id);
+          const track = mapPanelVideo(video);
+          if (!track) {
+            skip("radio item without title, artist or duration", { id: video.video_id });
+            continue;
+          }
+          out.push(track);
+          if (out.length >= limit) break;
+        }
+        return out;
       });
     },
 

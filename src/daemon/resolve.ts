@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
 import type { Logger } from "../core/log.ts";
-import { THRESHOLDS } from "../core/match/score.ts";
+import { type ScoredCandidate, THRESHOLDS } from "../core/match/score.ts";
 import { getTracks, type TrackView } from "../db/repo/library.ts";
 import {
   deleteLink,
@@ -136,13 +136,7 @@ export class Resolver {
     this.#checkCooldown();
     const scored = await yt.candidates(matchTarget(track));
     const now = this.#now();
-    saveCandidates(
-      db,
-      trackId,
-      "ytmusic",
-      scored.map((c) => ({ externalId: c.candidate.id, score: c.score, features: c.features })),
-      now,
-    );
+    saveCandidates(db, trackId, "ytmusic", scored.map(candidateRow), now);
     const good = scored.filter((c) => {
       if (c.score < THRESHOLDS.play) return false;
       const owner = linkByExternalId(db, "ytmusic", c.candidate.id);
@@ -162,6 +156,33 @@ export class Resolver {
       automatic: true,
       match: { confidence: c.score, kind: c.candidate.kind ?? null },
     }));
+  }
+
+  /** Ask the matcher again for a track's YouTube Music candidates and store them (fix-match dialog, PLAN §17.2). */
+  async refreshCandidates(trackId: number): Promise<void> {
+    const { db } = this.#o;
+    const track = getTracks(db, [trackId])[0];
+    if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
+    const yt = this.#o.ytmusic;
+    if (!yt)
+      throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    this.#checkCooldown();
+    const scored = await yt.candidates(matchTarget(track)).catch((e: unknown) => {
+      throw asRpcError(e);
+    });
+    saveCandidates(db, trackId, "ytmusic", scored.map(candidateRow), this.#now());
+  }
+
+  /** A playable stream for any YouTube video (match previews); cached like track streams. */
+  async stream(videoId: string): Promise<Playable> {
+    const streams = this.#o.streams;
+    if (!streams)
+      throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    try {
+      return await this.#stream(videoId, streams, false);
+    } catch (e) {
+      throw asRpcError(e);
+    }
   }
 
   /** A matched candidate downloaded fine: it's the track's video from now on (playback uses it too). */
@@ -278,13 +299,7 @@ export class Resolver {
     this.#checkCooldown();
     const scored = await yt.candidates(matchTarget(track));
     const now = this.#now();
-    saveCandidates(
-      db,
-      track.id,
-      "ytmusic",
-      scored.map((c) => ({ externalId: c.candidate.id, score: c.score, features: c.features })),
-      now,
-    );
+    saveCandidates(db, track.id, "ytmusic", scored.map(candidateRow), now);
     for (const c of scored) {
       if (c.score < THRESHOLDS.flag) break;
       if (tried.has(c.candidate.id)) continue;
@@ -351,6 +366,7 @@ export class Resolver {
           url: cached.url,
           headers: cached.headers,
           expiresAt: cached.expiresAt,
+          ...(cached.audio ? { format: cached.audio } : {}),
         };
     }
     this.#checkCooldown();
@@ -359,6 +375,7 @@ export class Resolver {
       url: s.url,
       headers: s.headers,
       expiresAt: s.expiresAt,
+      audio: s.format,
     });
     return {
       kind: "url",
@@ -368,6 +385,28 @@ export class Resolver {
       format: s.format,
     };
   }
+}
+
+/** A scored candidate as stored: score terms plus what the fix-match dialog shows of the video. */
+function candidateRow(c: ScoredCandidate) {
+  const v = c.candidate;
+  return {
+    externalId: v.id,
+    score: c.score,
+    features: c.features,
+    video: {
+      title: v.title,
+      channel: v.artists[0]?.name ?? null,
+      durationMs: v.durationMs,
+      // A positive type term on a non-song is the artist's own channel (score.ts TYPE_OFFICIAL_VIDEO).
+      kind:
+        v.kind === "song"
+          ? "song"
+          : c.features.type > 0
+            ? `${v.kind ?? "video"} · official artist`
+            : (v.kind ?? null),
+    },
+  };
 }
 
 function asRpcError(e: unknown): RpcError {

@@ -37,6 +37,23 @@ export interface TrackInfo {
   path: string | null;
   /** Playing a lower-confidence (0.55–0.72) YouTube Music match. */
   flagged?: boolean;
+  /** Services the track is linked on (the S / Y badges). */
+  services: AccountServiceName[];
+  /** A local file exists: downloaded by wv or the user's own (the ↓ badge). */
+  local: boolean;
+  /** Services it's liked on (♥). */
+  liked: AccountServiceName[];
+  /**
+   * Confidence of the YouTube Music video it streams from when that link is a matcher guess (⚠ below 0.72); null for
+   * local files, exact, ISRC and manual links, or when no video is linked yet.
+   */
+  confidence: number | null;
+}
+
+/** What the engine is playing: codec and bitrate of the stream or file ("opus 160k"). */
+export interface StreamInfoView {
+  codec: string | null;
+  bitrateKbps: number | null;
 }
 
 export interface PlayerSnapshot {
@@ -55,6 +72,8 @@ export interface PlayerSnapshot {
   engine: EngineKind;
   /** Epoch ms when positionMs was sampled; clients interpolate while playing. */
   sampledAt: number;
+  /** The loaded stream or file; null when nothing is loaded. */
+  stream: StreamInfoView | null;
 }
 
 export interface QueueItemView {
@@ -67,6 +86,98 @@ export interface QueueView {
   items: QueueItemView[];
   canUndo: boolean;
   canRedo: boolean;
+  /** `playback.autoplay`: what plays once the queue ends (YouTube Music radio for the last track). */
+  autoplay: AutoplayView;
+}
+
+export interface AutoplayView {
+  enabled: boolean;
+  /** Where the suggestions come from, e.g. "YT Music radio"; null when there are none. */
+  source: string | null;
+  /** Appended to the queue when it ends; `index` counts from 0 within this list. */
+  items: QueueItemView[];
+}
+
+/** A row of a track list (liked, local files, an album or artist): `likedAt` only for the liked view. */
+export interface TrackItemView {
+  index: number;
+  track: TrackInfo;
+  likedAt: number | null;
+}
+
+export interface AlbumView {
+  id: number;
+  title: string;
+  artist: string | null;
+  year: number | null;
+  trackCount: number;
+  artUrl: string | null;
+}
+
+export interface ArtistView {
+  id: number;
+  name: string;
+  trackCount: number;
+}
+
+export interface LyricLineView {
+  atMs: number;
+  text: string;
+}
+
+/** Lyrics of a track (PLAN §21). Synced lines win; `instrumental` means "known: no words". */
+export interface LyricsView {
+  trackId: number;
+  lines: LyricLineView[] | null;
+  plain: string | null;
+  instrumental: boolean;
+  source: "lrclib" | null;
+  /** The user's per-track offset; add it to the playback position before picking the current line. */
+  offsetMs: number;
+}
+
+export interface MatchFeaturesView {
+  title: number;
+  artist: number;
+  duration: number;
+  type: number;
+  penalty: number;
+}
+
+/** A YouTube Music candidate for a catalog track (fix match dialog, PLAN §17.2). */
+export interface MatchCandidateView {
+  videoId: string;
+  title: string;
+  channel: string | null;
+  durationMs: number;
+  /** Candidate minus track duration. */
+  deltaMs: number;
+  /** "song", "video · official artist", … */
+  kind: string | null;
+  score: number;
+  features: MatchFeaturesView;
+  /** The track's current link. */
+  current: boolean;
+}
+
+export interface MatchCandidatesView {
+  track: TrackInfo;
+  current: { videoId: string; method: string; confidence: number; pinned: boolean } | null;
+  /** Best first. */
+  candidates: MatchCandidateView[];
+}
+
+export interface ConfigView {
+  /** The effective config (defaults filled in). */
+  config: unknown;
+  path: string;
+}
+
+export interface ConfigSetView {
+  key: string;
+  value: unknown;
+  /** The running daemon can't apply it live; it takes effect after `wv daemon restart`. */
+  restart: boolean;
 }
 
 /** Track details of a search hit (provider hits aren't in the catalog yet, so they have no id). */
@@ -160,6 +271,8 @@ export interface PlaylistView {
   trackCount: number | null;
   itemCount: number;
   syncedAt: number | null;
+  /** Open sync issues about this playlist. */
+  issues: number;
 }
 
 export interface PlaylistItemView {
@@ -351,7 +464,17 @@ export interface Results {
   "library.search": { hits: SearchHitView[] };
   "library.scan": ScanResultView;
   "library.stats": LibraryStatsView;
-  "library.tracks": { items: LikedItemView[]; total: number };
+  "library.tracks": { items: TrackItemView[]; total: number };
+  "library.albums": { items: AlbumView[]; total: number };
+  "library.artists": { items: ArtistView[]; total: number };
+  "lyrics.get": LyricsView;
+  "lyrics.offset": LyricsView;
+  "match.candidates": MatchCandidatesView;
+  "match.preview": { ok: true };
+  "config.get": ConfigView;
+  "config.set": ConfigSetView;
+  "ui.get": { values: Record<string, unknown> };
+  "ui.set": { ok: true };
   "providers.list": { providers: ProviderView[] };
   "providers.login.begin": LoginView;
   "providers.login.poll": LoginView;
@@ -400,6 +523,8 @@ export interface Notifications {
   };
   /** A job changed (status, progress); `track` is omitted to keep progress events small. */
   "download.progress": Omit<DownloadView, "track">;
+  /** A config key was set (by `wv config set`, the TUI's Settings view, or another client). */
+  "config.changed": { key: string; value: unknown };
 }
 
 export const CAPABILITIES = [
@@ -412,4 +537,6 @@ export const CAPABILITIES = [
   "accounts",
   "playlists",
   "downloads",
+  "lyrics",
+  "config",
 ] as const;

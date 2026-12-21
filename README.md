@@ -31,6 +31,7 @@ wv volume up | down | 70 | +10 | -10
 wv queue [add Q|rm N|mv A B|clear|undo|redo]
 wv status [--json] [--format '{artist} — {title} [{position}/{duration}]']
 wv daemon start | stop | restart | status | logs -f
+wv config set ui.keymap vim   # wv edits config.toml in place, keeping comments; wv config get <key> | validate | edit
 wv doctor [--fix]          # check dependencies; --fix installs managed yt-dlp/quickjs-ng
 wv update-tools            # update managed yt-dlp/quickjs-ng (also checked weekly by the daemon)
 ```

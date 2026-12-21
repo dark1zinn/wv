@@ -9,14 +9,16 @@ import type {
   PlayerSnapshot,
   QueueView,
   RepeatMode,
-  TrackInfo,
+  StreamInfoView,
 } from "../ipc/protocol.ts";
 import type { ParsedParams } from "../ipc/schema.ts";
 import type { Playable } from "../providers/types.ts";
+import { AUTOPLAY_SOURCE, Autoplay, type AutoplayOptions } from "./autoplay.ts";
 import type { Catalog, Target } from "./catalog.ts";
 import type { EngineEvent, EngineState, PlaybackEngine } from "./engine/types.ts";
 import { Queue, type Rng } from "./queue.ts";
 import { isProviderWide, type Resolution, type Resolver } from "./resolve.ts";
+import { trackInfo, trackInfoMap } from "./trackinfo.ts";
 
 /** Player controller (PLAN §8.2): queue navigation, engine lifecycle, persistence and state broadcasts. */
 
@@ -29,12 +31,14 @@ export interface PlayerOptions {
   /** Creates (not starts) the engine; called on first playback. Throw RpcError when a dependency is missing. */
   engineFactory: () => PlaybackEngine;
   /** Turns queue items into something the engine can play (local file or stream). */
-  resolver: Pick<Resolver, "resolve" | "prefetch" | "invalidate">;
+  resolver: Pick<Resolver, "resolve" | "prefetch" | "invalidate" | "stream">;
   /** Expands play/queue targets (catalog ids and provider refs) into track ids. */
   catalog: Pick<Catalog, "expand">;
   emit: Emit;
   now?: () => number;
   rng?: Rng;
+  /** Autoplay (PLAN §6.5) from YouTube Music radio; without it the queue just stops at its end. */
+  autoplay?: Omit<AutoplayOptions, "db" | "log" | "onChange"> | null;
 }
 
 /** Upcoming tracks whose streams get resolved ahead of time (PLAN §8.2). */
@@ -58,21 +62,6 @@ const KV = {
 /** User volume 0–100 → engine volume with a perceptual curve (PLAN §8.2). */
 export function perceptualVolume(user: number): number {
   return Math.round(100 * (Math.min(Math.max(user, 0), 100) / 100) ** 1.6 * 100) / 100;
-}
-
-/** `res` is how the track is actually playing, when it is the loaded one. */
-export function trackInfo(t: TrackView, res?: Resolution | null): TrackInfo {
-  return {
-    id: t.id,
-    title: t.title,
-    artists: t.artists,
-    album: t.album,
-    year: t.year,
-    durationMs: t.durationMs,
-    source: res?.source ?? (t.path ? "local" : "ytmusic"),
-    path: t.path,
-    ...(res?.flagged ? { flagged: true } : {}),
-  };
 }
 
 /** Identity of a playable for matching engine events (engines may hand back equal copies). */
@@ -117,11 +106,29 @@ export class Player {
   #muted = false;
   #saveTimer: ReturnType<typeof setInterval> | null = null;
   #dirty = false;
+  /**
+   * A match preview (match.preview) is playing in place of the loaded item. The queue, cursor and loaded item stay
+   * as they were; the snapshot keeps reporting what to go back to.
+   */
+  #preview: {
+    positionMs: number;
+    status: PlayerSnapshot["status"];
+    timer: ReturnType<typeof setTimeout> | undefined;
+  } | null = null;
+  readonly #autoplay: Autoplay | null;
 
   constructor(opts: PlayerOptions) {
     this.#o = opts;
     this.#now = opts.now ?? Date.now;
     this.#queue = new Queue(opts.rng);
+    this.#autoplay = opts.autoplay
+      ? new Autoplay({
+          ...opts.autoplay,
+          db: opts.db,
+          log: opts.log.child({ mod: "autoplay" }),
+          onChange: () => this.#emitQueueChanged(),
+        })
+      : null;
   }
 
   // ── persistence ────────────────────────────────────────────────────────────
@@ -186,6 +193,7 @@ export class Player {
   }
 
   async shutdown() {
+    clearTimeout(this.#preview?.timer);
     clearInterval(this.#saveTimer ?? undefined);
     this.#saveTimer = null;
     this.save();
@@ -227,6 +235,16 @@ export class Player {
   }
 
   #onEngine(e: EngineEvent) {
+    if (this.#preview) {
+      // The engine plays the preview: nothing it reports is about the queue.
+      if (e.type === "failed")
+        this.#o.emit("toast", { level: "warn", text: `Couldn't play the preview: ${e.error}` });
+      if (e.type === "ended" || e.type === "failed")
+        void this.#endPreview().catch((err: Error) =>
+          this.#o.log.error("ending the preview failed", { error: err.message }),
+        );
+      return;
+    }
     switch (e.type) {
       case "state":
         this.#engineState = e.state;
@@ -453,6 +471,8 @@ export class Player {
     const engine = this.#engine;
     const st = this.#engineState;
     if (!engine || !st || this.#preload || this.#preloading || this.#loadedUid === null) return;
+    // The engine is playing a match preview; the preload is set up once the loaded item is back.
+    if (this.#preview) return;
     if (!this.#o.playback.gapless) return;
     // "Next" is relative to the cursor: while the cursor sits on an item not loaded yet, the preload would be wrong.
     if (this.#queue.current?.uid !== this.#loadedUid) return;
@@ -491,6 +511,8 @@ export class Player {
   async #advance(auto: boolean): Promise<RpcError[]> {
     const next = this.#queue.peekNext(auto);
     if (next === null) {
+      if (await this.#appendAutoplay())
+        return this.#loadCurrent({ paused: auto ? false : this.status() === "paused" });
       await this.#stopEngine();
       return [];
     }
@@ -512,19 +534,59 @@ export class Player {
   async #queueEdited() {
     this.#dirty = true;
     await this.#dropPreload();
-    this.#o.emit("queue.changed", { length: this.#queue.items.length, index: this.#queue.index });
+    this.#emitQueueChanged();
+    this.#updateAutoplay();
     void this.#maybePreload();
+  }
+
+  #emitQueueChanged() {
+    this.#o.emit("queue.changed", { length: this.#queue.items.length, index: this.#queue.index });
+  }
+
+  // ── autoplay ───────────────────────────────────────────────────────────────
+
+  #updateAutoplay() {
+    this.#autoplay?.update({
+      items: this.#queue.items,
+      index: this.#queue.index,
+      repeat: this.#queue.repeat,
+    });
+  }
+
+  /** `playback.autoplay` changed at runtime: compute or drop suggestions now rather than at the next track. */
+  refreshAutoplay() {
+    this.#updateAutoplay();
+  }
+
+  /**
+   * The queue ran out (repeat off): append the autoplay suggestions as one undoable edit and point at the first.
+   * False when there are none (autoplay off, or the radio failed): playback then stops as usual.
+   */
+  async #appendAutoplay(): Promise<boolean> {
+    const ap = this.#autoplay;
+    if (!ap?.enabled || this.#queue.repeat !== "off") return false;
+    const ids = ap.take(new Set(this.#queue.items.map((x) => x.trackId)));
+    if (ids.length === 0) return false;
+    this.#queue.jump(this.#queue.insert(ids, "end"));
+    this.#o.emit("toast", {
+      level: "info",
+      text: `Autoplay: added ${ids.length} track${ids.length === 1 ? "" : "s"} from ${AUTOPLAY_SOURCE}`,
+    });
+    await this.#queueEdited();
+    return true;
   }
 
   // ── snapshots ──────────────────────────────────────────────────────────────
 
   positionMs(): number {
+    if (this.#preview) return this.#preview.positionMs;
     return this.status() === "playing"
       ? this.#positionMs + (this.#now() - this.#sampledAt)
       : this.#positionMs;
   }
 
   status(): PlayerSnapshot["status"] {
+    if (this.#preview) return this.#preview.status;
     if (this.#stopped || this.#queue.current === null) return "stopped";
     if (this.#loadedUid === null) return "paused";
     return this.#engineState?.paused ? "paused" : "playing";
@@ -544,11 +606,28 @@ export class Player {
     return this.#cursorOnLoaded() ? this.#loaded : null;
   }
 
+  /** Codec and bitrate of what's loaded for the current item. */
+  #streamInfo(track: TrackView | null): StreamInfoView | null {
+    const res = this.#currentResolution();
+    if (!res) return null;
+    if (res.item.kind === "file")
+      return {
+        codec: track?.format ?? null,
+        bitrateKbps: track?.bitrate ? Math.round(track.bitrate / 1000) : null,
+      };
+    if (res.item.kind === "url")
+      return {
+        codec: res.item.format?.codec ?? null,
+        bitrateKbps: res.item.format?.bitrateKbps ?? null,
+      };
+    return { codec: null, bitrateKbps: null };
+  }
+
   snapshot(): PlayerSnapshot {
     const track = this.#currentTrack();
     return {
       status: this.status(),
-      track: track && trackInfo(track, this.#currentResolution()),
+      track: track && trackInfo(this.#o.db, track, this.#currentResolution()),
       positionMs: Math.round(this.#positionMs),
       durationMs: this.#cursorOnLoaded()
         ? (this.#engineState?.durationMs ?? track?.durationMs ?? null)
@@ -561,6 +640,7 @@ export class Player {
       queueLength: this.#queue.items.length,
       engine: "mpv",
       sampledAt: this.#sampledAt,
+      stream: this.#streamInfo(track),
     };
   }
 
@@ -569,9 +649,11 @@ export class Player {
   }
 
   #emitTrack() {
+    // The cursor moved (or playback stopped): the queue may be about to run out.
+    this.#updateAutoplay();
     const t = this.#currentTrack();
     this.#o.emit("track.changed", {
-      track: t && trackInfo(t, this.#currentResolution()),
+      track: t && trackInfo(this.#o.db, t, this.#currentResolution()),
       index: this.#queue.index,
     });
     this.#emitState();
@@ -579,17 +661,24 @@ export class Player {
 
   queueView(): QueueView {
     const items = this.#queue.items;
-    const tracks = new Map(
-      getTracks(this.#o.db, [...new Set(items.map((x) => x.trackId))]).map((t) => [t.id, t]),
-    );
+    const suggested = this.#autoplay?.items ?? [];
+    const tracks = trackInfoMap(this.#o.db, [...items.map((x) => x.trackId), ...suggested]);
     return {
       index: this.#queue.index,
       items: items.flatMap((x, index) => {
-        const t = tracks.get(x.trackId);
-        return t ? [{ index, track: trackInfo(t) }] : [];
+        const track = tracks.get(x.trackId);
+        return track ? [{ index, track }] : [];
       }),
       canUndo: this.#queue.canUndo,
       canRedo: this.#queue.canRedo,
+      autoplay: {
+        enabled: this.#autoplay?.enabled ?? false,
+        source: suggested.length > 0 ? AUTOPLAY_SOURCE : null,
+        items: suggested.flatMap((id, index) => {
+          const track = tracks.get(id);
+          return track ? [{ index, track }] : [];
+        }),
+      },
     };
   }
 
@@ -615,6 +704,7 @@ export class Player {
 
   async play(p: ParsedParams<"player.play">): Promise<PlayerSnapshot> {
     const ids = await this.#expand(p.target, p.trackIds);
+    await this.#endPreview();
     if (ids.length > 0) {
       if (p.shuffle !== undefined) this.#queue.setShuffle(p.shuffle);
       this.#queue.replace(ids, p.startIndex ?? 0);
@@ -642,6 +732,7 @@ export class Player {
   }
 
   async pause(): Promise<PlayerSnapshot> {
+    await this.#endPreview();
     if (this.#engine && this.#loadedUid !== null) await this.#engine.pause();
     return this.snapshot();
   }
@@ -651,18 +742,21 @@ export class Player {
   }
 
   async stop(): Promise<PlayerSnapshot> {
+    await this.#endPreview();
     await this.#stopEngine();
     return this.snapshot();
   }
 
   async next(): Promise<PlayerSnapshot> {
     if (this.#queue.current === null) throw new RpcError(RpcCode.NOT_FOUND, "the queue is empty");
+    await this.#endPreview();
     this.#throwIfNothingPlays(await this.#advance(false));
     return this.snapshot();
   }
 
   async prev(): Promise<PlayerSnapshot> {
     if (this.#queue.current === null) throw new RpcError(RpcCode.NOT_FOUND, "the queue is empty");
+    await this.#endPreview();
     const prev = this.#queue.peekPrev();
     if (this.positionMs() > PREV_RESTART_MS || prev === null) return this.seek({ ms: 0 });
     this.#queue.jump(prev);
@@ -671,6 +765,7 @@ export class Player {
   }
 
   async seek(p: ParsedParams<"player.seek">): Promise<PlayerSnapshot> {
+    await this.#endPreview();
     const duration = this.snapshot().durationMs;
     let ms: number;
     if ("ms" in p) ms = p.ms;
@@ -734,6 +829,7 @@ export class Player {
   }
 
   async queueRemove(p: ParsedParams<"queue.remove">): Promise<QueueView> {
+    await this.#endPreview();
     const { removedCurrent } = this.#queue.remove(p.indices);
     await this.#queueEdited();
     if (removedCurrent && this.#loadedUid !== null) {
@@ -754,6 +850,7 @@ export class Player {
   }
 
   async queueClear(): Promise<QueueView> {
+    await this.#endPreview();
     this.#queue.clear();
     await this.#queueEdited();
     await this.#stopEngine();
@@ -761,6 +858,7 @@ export class Player {
   }
 
   async queueUndo(redo: boolean): Promise<QueueView> {
+    await this.#endPreview();
     const loaded = this.#queue.current?.uid;
     if (!(redo ? this.#queue.redo() : this.#queue.undo())) return this.queueView();
     await this.#queueEdited();
@@ -771,5 +869,60 @@ export class Player {
     }
     this.#emitState();
     return this.queueView();
+  }
+
+  // ── match preview ──────────────────────────────────────────────────────────
+
+  /**
+   * Play `seconds` of a YouTube video (fix-match dialog), then go back to the loaded item at its position, paused if
+   * it was. The queue is untouched; a second preview replaces the first and still returns to the original item.
+   */
+  async preview(videoId: string, seconds: number): Promise<void> {
+    const item = await this.#o.resolver.stream(videoId);
+    const engine = await this.#ensureEngine();
+    const prev = this.#preview;
+    clearTimeout(prev?.timer);
+    this.#preview = {
+      positionMs: prev?.positionMs ?? this.positionMs(),
+      status: prev?.status ?? this.status(),
+      timer: undefined,
+    };
+    await this.#dropPreload();
+    try {
+      await engine.load(item, { paused: false });
+    } catch (e) {
+      await this.#endPreview();
+      throw rpcError(e);
+    }
+    const current = this.#preview;
+    if (current)
+      current.timer = setTimeout(
+        () =>
+          void this.#endPreview().catch((err: Error) =>
+            this.#o.log.error("ending the preview failed", { error: err.message }),
+          ),
+        seconds * 1000,
+      );
+  }
+
+  /** Stop a running preview and put back what played before it. */
+  async #endPreview(): Promise<void> {
+    const p = this.#preview;
+    if (!p) return;
+    clearTimeout(p.timer);
+    this.#preview = null;
+    const engine = this.#engine;
+    if (!engine) return;
+    if (this.#loadedUid !== null && this.#loaded) {
+      await engine.load(this.#loaded.item, {
+        startMs: p.positionMs,
+        paused: p.status !== "playing",
+      });
+    } else {
+      await engine.unload();
+    }
+    this.#positionMs = p.positionMs;
+    this.#sampledAt = this.#now();
+    this.#emitState();
   }
 }

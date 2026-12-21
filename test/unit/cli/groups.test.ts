@@ -34,6 +34,7 @@ function pl(id: number, name: string, service: PlaylistView["service"]): Playlis
     trackCount: 3,
     itemCount: 3,
     syncedAt: 1,
+    issues: 0,
   };
 }
 
@@ -60,6 +61,10 @@ function track(title: string): TrackInfo {
     durationMs: 1000,
     source: "ytmusic",
     path: null,
+    services: ["ytmusic"],
+    local: false,
+    liked: [],
+    confidence: null,
   };
 }
 

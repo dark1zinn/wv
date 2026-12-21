@@ -21,6 +21,7 @@ function fakeClient(results: Record<string, ProviderTrack[]>): {
   const client: YtMusicClient = {
     search: unused,
     track: unused,
+    radio: unused,
     album: unused,
     artist: unused,
     account: unused,

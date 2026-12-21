@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { defaultConfig } from "../../../src/core/config/load.ts";
 import { nullLogger } from "../../../src/core/log.ts";
 import { Catalog } from "../../../src/daemon/catalog.ts";
@@ -9,6 +9,7 @@ import { openDb } from "../../../src/db/index.ts";
 import { upsertScannedFile } from "../../../src/db/repo/library.ts";
 import { RpcCode, RpcError } from "../../../src/ipc/errors.ts";
 import type { Notifications } from "../../../src/ipc/protocol.ts";
+import type { Playable } from "../../../src/providers/types.ts";
 import { FakeEngine } from "../../fakes/engine.ts";
 
 function addTrack(db: Database, n: number, durationMs = 200_000): number {
@@ -251,7 +252,11 @@ class FakeResolver {
     const err = this.fail[trackId];
     if (err) throw err;
     return {
-      item: { kind: "url", url: `https://s/${trackId}/${++this.#n}` },
+      item: {
+        kind: "url",
+        url: `https://s/${trackId}/${++this.#n}`,
+        format: { codec: "opus", bitrateKbps: 128 },
+      },
       source: "ytmusic",
       confidence: null,
       flagged: false,
@@ -262,6 +267,9 @@ class FakeResolver {
   }
   invalidate(trackId: number) {
     this.invalidated.push(trackId);
+  }
+  async stream(videoId: string): Promise<Playable> {
+    return { kind: "url", url: `https://p/${videoId}` };
   }
 }
 
@@ -386,5 +394,105 @@ describe("Player with streams", () => {
     const p = makePlayer(defaultConfig.playback, r);
     await p.play({ trackIds: ids });
     expect(r.prefetched.at(-1)).toEqual([ids[1]!, ids[2]!]);
+  });
+});
+
+describe("Player stream info", () => {
+  test("a local file reports its codec and bitrate; nothing loaded reports null", async () => {
+    const p = makePlayer();
+    expect(p.snapshot().stream).toBeNull();
+    await p.play({ trackIds: ids });
+    expect(p.snapshot().stream).toEqual({ codec: "opus", bitrateKbps: 160 });
+    await p.stop();
+    expect(p.snapshot().stream).toBeNull();
+  });
+
+  test("a stream reports what yt-dlp resolved", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    expect(p.snapshot().stream).toEqual({ codec: "opus", bitrateKbps: 128 });
+  });
+});
+
+describe("Player match preview", () => {
+  // The preview timer runs on fake time; real sleeps and setImmediate would hang under it, so only microtasks drain.
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const drain = async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  };
+  const expire = async () => {
+    vi.advanceTimersByTime(20);
+    await drain();
+  };
+
+  test("plays the video, then resumes the track where it was without touching the queue", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    engine.emit({ type: "position", positionMs: 30_000 });
+    const queue = p.queueView();
+    await p.preview("vid", 0.02);
+    expect(engine.calls.at(-1)).toBe("load https://p/vid");
+    // Engine reports about the preview don't move the queue item.
+    engine.emit({ type: "position", positionMs: 5_000 });
+    expect(p.snapshot()).toMatchObject({ status: "playing", positionMs: 30_000, index: 0 });
+    await expire();
+    expect(engine.calls.at(-1)).toBe(`load https://s/${ids[0]}/1 @30000`);
+    expect(p.status()).toBe("playing");
+    expect(p.queueView()).toEqual(queue);
+  });
+
+  test("a paused track comes back paused", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    await p.pause();
+    engine.setState({ paused: true, positionMs: 12_000 });
+    await p.preview("vid", 0.02);
+    expect(p.status()).toBe("paused");
+    await expire();
+    expect(engine.calls.at(-1)).toBe(`load https://s/${ids[0]}/1 @12000 paused`);
+    expect(p.status()).toBe("paused");
+  });
+
+  test("a second preview replaces the first and still goes back to the track once", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    engine.emit({ type: "position", positionMs: 7_000 });
+    await p.preview("a", 0.02);
+    await p.preview("b", 0.02);
+    await expire();
+    expect(engine.calls.filter((c) => c.startsWith("load"))).toEqual([
+      `load https://s/${ids[0]}/1`,
+      "load https://p/a",
+      "load https://p/b",
+      `load https://s/${ids[0]}/1 @7000`,
+    ]);
+  });
+
+  test("a transport command ends the preview first and cancels its timer", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    engine.emit({ type: "position", positionMs: 9_000 });
+    await p.preview("vid", 0.02);
+    await p.pause();
+    expect(engine.calls.slice(-2)).toEqual([`load https://s/${ids[0]}/1 @9000`, "pause"]);
+    await expire();
+    expect(engine.calls.at(-1)).toBe("pause");
+  });
+
+  test("the preview ending early goes back at once; with nothing loaded the engine is unloaded", async () => {
+    const p = makePlayer(defaultConfig.playback, new FakeResolver());
+    await p.play({ trackIds: ids });
+    await p.preview("vid", 10);
+    engine.emit({ type: "ended" });
+    await drain();
+    expect(engine.calls.at(-1)).toBe(`load https://s/${ids[0]}/1`);
+    expect(p.snapshot().index).toBe(0);
+
+    await p.stop();
+    await p.preview("vid", 0.02);
+    await expire();
+    expect(engine.calls.at(-1)).toBe("unload");
+    expect(p.status()).toBe("stopped");
   });
 });

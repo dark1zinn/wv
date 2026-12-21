@@ -36,6 +36,10 @@ const track: TrackInfo = {
   durationMs: 366_000,
   source: "ytmusic",
   path: null,
+  services: ["ytmusic"],
+  local: false,
+  liked: [],
+  confidence: null,
 };
 
 function job(id: number, over: Partial<DownloadView> = {}): DownloadView {

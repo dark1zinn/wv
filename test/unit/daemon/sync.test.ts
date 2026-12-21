@@ -266,7 +266,12 @@ describe("linked playlist groups", () => {
     expect(dry.runId).toBeNull();
 
     const applied = await w.sync.run();
-    expect(applied.groups[0]?.plan).toEqual(plan!);
+    // Same writes; track badges may differ since applying links the tracks it adds.
+    for (const service of ["spotify", "ytmusic"])
+      for (const kind of ["add", "remove"] as const)
+        expect(titlesOf(applied.groups[0]?.plan, service, kind)).toEqual(
+          titlesOf(plan, service, kind),
+        );
     expect(new Set(w.sp.songs("SP1"))).toEqual(new Set(["a", "d", "e"]));
     expect(new Set(w.yt.songs("YT1"))).toEqual(new Set(["a", "d", "e"]));
 

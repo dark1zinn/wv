@@ -27,6 +27,8 @@ export type MatchApi = {
   configure: { params: { cookies: Cookie[] | null }; result: void };
   search: { params: { q: string; kinds: SearchKind[]; limit: number }; result: SearchResults };
   track: { params: { id: string }; result: ProviderTrack | null };
+  /** YouTube Music radio (automix) for a video, seed excluded; works anonymously. */
+  radio: { params: { videoId: string; limit: number }; result: ProviderTrack[] };
   album: { params: { id: string }; result: AlbumDetail | null };
   artist: { params: { id: string }; result: ArtistDetail | null };
   candidates: { params: { target: MatchTarget }; result: ScoredCandidate[] };
@@ -57,6 +59,7 @@ if (!Bun.isMainThread) {
     },
     search: (p) => yt().search(p.q, { kinds: p.kinds, limit: p.limit }),
     track: (p) => yt().track(p.id),
+    radio: (p) => yt().radio(p.videoId, p.limit),
     album: (p) => yt().album(p.id),
     artist: (p) => yt().artist(p.id),
     candidates: (p) => findCandidates(yt(), p.target),

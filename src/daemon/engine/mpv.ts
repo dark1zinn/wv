@@ -39,6 +39,21 @@ const EQ_PRESETS: Record<Exclude<EqPreset, "custom">, readonly number[]> = {
   treble: [0, 0, 0, 0, 0, 1, 2, 4, 5, 6],
 };
 
+/** Audio settings `config.set` can change while mpv runs. */
+export type MpvAudioSettings = Pick<MpvEngineOptions, "normalize" | "gapless" | "eq">;
+
+/** The `--af` filter chain (loudnorm, then the EQ bands that aren't 0 dB). Pure. */
+function audioFilters(opts: Pick<MpvEngineOptions, "normalize" | "eq">): string {
+  const filters: string[] = [];
+  if (opts.normalize === "loudnorm") filters.push("loudnorm=I=-14");
+  const gains = opts.eq.preset === "custom" ? opts.eq.custom : EQ_PRESETS[opts.eq.preset];
+  EQ_BANDS_HZ.forEach((hz, i) => {
+    const g = gains[i] ?? 0;
+    if (g !== 0 && Number.isFinite(g)) filters.push(`equalizer=f=${hz}:t=o:w=1:g=${g}`);
+  });
+  return filters.join(",");
+}
+
 /** The mpv command line (without the binary) for the given settings. Pure. */
 export function buildMpvArgs(
   opts: Pick<MpvEngineOptions, "socketPath" | "normalize" | "gapless" | "eq">,
@@ -58,14 +73,8 @@ export function buildMpvArgs(
     "--no-config",
   ];
   if (opts.normalize === "replaygain") args.push("--replaygain=track");
-  const filters: string[] = [];
-  if (opts.normalize === "loudnorm") filters.push("loudnorm=I=-14");
-  const gains = opts.eq.preset === "custom" ? opts.eq.custom : EQ_PRESETS[opts.eq.preset];
-  EQ_BANDS_HZ.forEach((hz, i) => {
-    const g = gains[i] ?? 0;
-    if (g !== 0 && Number.isFinite(g)) filters.push(`equalizer=f=${hz}:t=o:w=1:g=${g}`);
-  });
-  if (filters.length > 0) args.push(`--af=${filters.join(",")}`);
+  const af = audioFilters(opts);
+  if (af) args.push(`--af=${af}`);
   return args;
 }
 
@@ -288,6 +297,25 @@ export class MpvEngine implements PlaybackEngine {
 
   async setMuted(muted: boolean): Promise<void> {
     await (await this.connection()).command(["set_property", "mute", muted]);
+  }
+
+  /**
+   * Apply changed audio settings (`config.set`): a running mpv gets them as properties right away (the filter
+   * chain takes effect immediately), and a respawned one starts with them.
+   */
+  async configure(settings: MpvAudioSettings): Promise<void> {
+    this.opts.normalize = settings.normalize;
+    this.opts.gapless = settings.gapless;
+    this.opts.eq = settings.eq;
+    if (!this.running || !this.client) return;
+    const c = await this.connection();
+    await c.command(["set_property", "gapless-audio", settings.gapless ? "yes" : "no"]);
+    await c.command([
+      "set_property",
+      "replaygain",
+      settings.normalize === "replaygain" ? "track" : "no",
+    ]);
+    await c.command(["set_property", "af", audioFilters(settings)]);
   }
 
   state(): EngineState {

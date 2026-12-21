@@ -8,7 +8,6 @@ import {
   type IssueRow,
   openIssues,
 } from "../../db/repo/groups.ts";
-import { getTracks } from "../../db/repo/library.ts";
 import {
   type AccountService,
   getPlaylist,
@@ -16,11 +15,17 @@ import {
   type PlaylistRow,
 } from "../../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../../ipc/errors.ts";
-import type { GroupPlanView, GroupView, IssueView, PlaylistView } from "../../ipc/protocol.ts";
+import type {
+  GroupPlanView,
+  GroupView,
+  IssueView,
+  PlaylistView,
+  TrackInfo,
+} from "../../ipc/protocol.ts";
 import type { ParsedParams } from "../../ipc/schema.ts";
 import { SERVICE_OF } from "../../providers/types.ts";
 import { playlistView } from "../accounts.ts";
-import { trackInfo } from "../player.ts";
+import { trackInfoMap } from "../trackinfo.ts";
 import type { GroupSync } from "./groups.ts";
 
 /** Group, issue and playlist-creation requests (PLAN §7.3, §7.4) that don't need a sync run. */
@@ -116,14 +121,18 @@ export function suggestLinks(db: Database): { pairs: { a: PlaylistView; b: Playl
   return { pairs };
 }
 
-export function issueView(db: Database, i: IssueRow): IssueView {
-  const t = i.trackId === null ? undefined : getTracks(db, [i.trackId])[0];
+/** `tracks` holds the issue's track when a caller batched them (see {@link issues}). */
+export function issueView(
+  db: Database,
+  i: IssueRow,
+  tracks: Map<number, TrackInfo> = trackInfoMap(db, i.trackId === null ? [] : [i.trackId]),
+): IssueView {
   const pl = i.playlistId === null ? null : getPlaylist(db, i.playlistId);
   return {
     id: i.id,
     kind: i.kind,
     service: i.service,
-    track: t ? trackInfo(t) : null,
+    track: (i.trackId !== null && tracks.get(i.trackId)) || null,
     playlist: pl ? { id: pl.id, name: pl.name } : null,
     detail: i.detail,
     createdAt: i.createdAt,
@@ -131,7 +140,12 @@ export function issueView(db: Database, i: IssueRow): IssueView {
 }
 
 export function issues(db: Database): { issues: IssueView[] } {
-  return { issues: openIssues(db).map((i) => issueView(db, i)) };
+  const open = openIssues(db);
+  const tracks = trackInfoMap(
+    db,
+    open.flatMap((i) => (i.trackId === null ? [] : [i.trackId])),
+  );
+  return { issues: open.map((i) => issueView(db, i, tracks)) };
 }
 
 export function requireIssue(db: Database, id: number): IssueRow {

@@ -29,6 +29,7 @@ import { getTracks, type TrackView } from "../db/repo/library.ts";
 import { getLyrics, lyricsStale, putLyrics } from "../db/repo/lyrics.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { Resolver } from "./resolve.ts";
+import { trackInfoMap } from "./trackinfo.ts";
 import type {
   DownloadEnqueueView,
   DownloadFormat,
@@ -36,7 +37,6 @@ import type {
   DownloadStatus,
   DownloadView,
   Notifications,
-  TrackInfo,
 } from "../ipc/protocol.ts";
 import type { TrackTags } from "../tools/ffmpeg.ts";
 import type { YtdlpBinary } from "../tools/ytdlp.ts";
@@ -187,14 +187,12 @@ export class DownloadService {
   list(o: { status?: DownloadStatus[]; limit?: number }): DownloadListView {
     const { db } = this.#o;
     const rows = listDownloads(db, o);
-    const tracks = new Map(
-      getTracks(db, [...new Set(rows.map((r) => r.trackId))]).map((t) => [t.id, t]),
+    const tracks = trackInfoMap(
+      db,
+      rows.map((r) => r.trackId),
     );
     return {
-      jobs: rows.map((r) => {
-        const t = tracks.get(r.trackId);
-        return { ...this.#view(r), track: t ? info(t) : null };
-      }),
+      jobs: rows.map((r) => ({ ...this.#view(r), track: tracks.get(r.trackId) ?? null })),
       counts: downloadCounts(db),
     };
   }
@@ -523,19 +521,6 @@ export class DownloadService {
     const r = getDownload(this.#o.db, id);
     if (r) this.#o.emit("download.progress", this.#view(r));
   }
-}
-
-function info(t: TrackView): TrackInfo {
-  return {
-    id: t.id,
-    title: t.title,
-    artists: t.artists,
-    album: t.album,
-    year: t.year,
-    durationMs: t.durationMs,
-    source: t.path ? "local" : "ytmusic",
-    path: t.path,
-  };
 }
 
 function kindOf(e: unknown): string | undefined {

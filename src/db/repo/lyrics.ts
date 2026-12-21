@@ -10,7 +10,8 @@ export interface LyricsRow {
   source: string | null;
   /** User's sync correction; survives refetches. */
   offsetMs: number;
-  fetchedAt: number;
+  /** Null when never looked up (the row only holds an offset). */
+  fetchedAt: number | null;
 }
 
 /** A miss is retried after this long, in case someone has uploaded lyrics since. */
@@ -20,7 +21,7 @@ export function getLyrics(db: Database, trackId: number): LyricsRow | null {
   return (
     db
       .query<LyricsRow, [number]>(
-        `SELECT synced, plain, source, coalesce(offset_ms, 0) AS offsetMs, coalesce(fetched_at, 0) AS fetchedAt
+        `SELECT synced, plain, source, coalesce(offset_ms, 0) AS offsetMs, fetched_at AS fetchedAt
          FROM lyrics WHERE track_id = ?`,
       )
       .get(trackId) ?? null
@@ -41,8 +42,19 @@ export function putLyrics(
   ).run(trackId, found?.synced ?? null, found?.plain ?? null, found?.source ?? null, now);
 }
 
+/**
+ * Store the user's sync correction. A track never looked up gets a row that still counts as not fetched
+ * (`fetched_at` stays null, so {@link lyricsStale} holds).
+ */
+export function setLyricsOffset(db: Database, trackId: number, offsetMs: number): void {
+  db.query(
+    `INSERT INTO lyrics(track_id, offset_ms) VALUES (?, ?)
+     ON CONFLICT(track_id) DO UPDATE SET offset_ms = excluded.offset_ms`,
+  ).run(trackId, offsetMs);
+}
+
 /** Whether to (re)fetch: nothing cached yet, or a miss older than {@link LYRICS_MISS_TTL_MS}. Hits never expire. */
 export function lyricsStale(row: LyricsRow | null, now: number): boolean {
-  if (!row) return true;
+  if (!row || row.fetchedAt === null) return true;
   return row.source === null && now - row.fetchedAt > LYRICS_MISS_TTL_MS;
 }

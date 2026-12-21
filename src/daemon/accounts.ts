@@ -1,5 +1,4 @@
 import type { Database } from "bun:sqlite";
-import { getTracks } from "../db/repo/library.ts";
 import {
   type AccountService,
   getPlaylist,
@@ -9,8 +8,8 @@ import {
   playlistItemPage,
 } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
-import type { LikedItemView, PlaylistItemView, PlaylistView } from "../ipc/protocol.ts";
-import { trackInfo } from "./player.ts";
+import type { PlaylistItemView, PlaylistView, TrackItemView } from "../ipc/protocol.ts";
+import { trackInfoMap } from "./trackinfo.ts";
 
 /** Read views over pulled account libraries (playlists.list/get, library.tracks view=liked). */
 
@@ -25,6 +24,7 @@ export function playlistView(r: PlaylistRow): PlaylistView {
     trackCount: r.trackCount,
     itemCount: r.itemCount,
     syncedAt: r.syncedAt,
+    issues: r.issues,
   };
 }
 
@@ -41,16 +41,14 @@ export function playlistPage(
   const p = getPlaylist(db, id);
   if (!p) throw new RpcError(RpcCode.NOT_FOUND, `no playlist with id ${id}`);
   const rows = playlistItemPage(db, id, offset, limit);
-  const tracks = new Map(
-    getTracks(
-      db,
-      rows.map((r) => r.trackId),
-    ).map((t) => [t.id, t]),
+  const tracks = trackInfoMap(
+    db,
+    rows.map((r) => r.trackId),
   );
   const items: PlaylistItemView[] = [];
   rows.forEach((r, i) => {
-    const t = tracks.get(r.trackId);
-    if (t) items.push({ index: offset + i, track: trackInfo(t), addedAt: r.addedAt });
+    const track = tracks.get(r.trackId);
+    if (track) items.push({ index: offset + i, track, addedAt: r.addedAt });
   });
   return { playlist: playlistView(p), items, total: p.itemCount };
 }
@@ -60,24 +58,16 @@ export function likedTracks(
   service: AccountService | null,
   offset: number,
   limit: number,
-): { items: LikedItemView[]; total: number } {
+): { items: TrackItemView[]; total: number } {
   const { rows, total } = likedPage(db, service, offset, limit);
-  const tracks = new Map(
-    getTracks(
-      db,
-      rows.map((r) => r.trackId),
-    ).map((t) => [t.id, t]),
+  const tracks = trackInfoMap(
+    db,
+    rows.map((r) => r.trackId),
   );
-  const items: LikedItemView[] = [];
+  const items: TrackItemView[] = [];
   rows.forEach((r, i) => {
-    const t = tracks.get(r.trackId);
-    if (t)
-      items.push({
-        index: offset + i,
-        track: trackInfo(t),
-        likedAt: r.likedAt,
-        services: r.services,
-      });
+    const track = tracks.get(r.trackId);
+    if (track) items.push({ index: offset + i, track, likedAt: r.likedAt });
   });
   return { items, total };
 }

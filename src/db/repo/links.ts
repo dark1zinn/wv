@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { ServiceId } from "../../providers/types.ts";
+import type { AudioFormat, ServiceId } from "../../providers/types.ts";
 
 /** Provider links, matcher candidates and the stream URL cache (PLAN §7.1, §10, §14). Synchronous. */
 
@@ -15,18 +15,32 @@ export interface TrackLink {
   pinned: boolean;
 }
 
+/** The candidate video as the matcher saw it (shown by the fix-match dialog). */
+export interface CandidateVideo {
+  title: string;
+  /** Uploading channel or first credited artist. */
+  channel: string | null;
+  durationMs: number;
+  /** "song", "video · official artist", "video", … */
+  kind: string | null;
+}
+
 export interface StoredCandidate {
   externalId: string;
   score: number;
   rank: number;
   /** JSON-decoded `features`. */
   features: unknown;
+  /** Null for candidates saved before the video details were kept (schema 6). */
+  video: CandidateVideo | null;
 }
 
 export interface CachedStream {
   url: string;
   headers: Record<string, string>;
   expiresAt: number;
+  /** Codec and bitrate of the stream, when yt-dlp reported them. */
+  audio?: AudioFormat;
 }
 
 interface LinkRow {
@@ -92,24 +106,38 @@ function prepareAll(db: Database) {
           features: string;
           rank: number;
           now: number;
+          title: string | null;
+          channel: string | null;
+          duration: number | null;
+          kind: string | null;
         },
       ]
     >(
-      `INSERT OR REPLACE INTO match_candidates (track_id, provider, external_id, score, features, rank, created_at)
-       VALUES ($track, $provider, $ext, $score, $features, $rank, $now)`,
+      `INSERT OR REPLACE INTO match_candidates
+         (track_id, provider, external_id, score, features, rank, created_at, title, channel, duration_ms, kind)
+       VALUES ($track, $provider, $ext, $score, $features, $rank, $now, $title, $channel, $duration, $kind)`,
     ),
     candidates: db.prepare<
-      { external_id: string; score: number; rank: number; features: string | null },
+      {
+        external_id: string;
+        score: number;
+        rank: number;
+        features: string | null;
+        title: string | null;
+        channel: string | null;
+        duration_ms: number | null;
+        kind: string | null;
+      },
       [{ track: number; provider: string }]
     >(
-      `SELECT external_id, score, rank, features FROM match_candidates
+      `SELECT external_id, score, rank, features, title, channel, duration_ms, kind FROM match_candidates
        WHERE track_id = $track AND provider = $provider ORDER BY rank`,
     ),
     getStream: db.prepare<
-      { url: string; headers: string | null; expires_at: number },
+      { url: string; headers: string | null; expires_at: number; audio: string | null },
       [{ provider: string; ext: string; format: string }]
     >(
-      `SELECT url, headers, expires_at FROM stream_cache
+      `SELECT url, headers, expires_at, audio FROM stream_cache
        WHERE provider = $provider AND external_id = $ext AND format = $format`,
     ),
     putStream: db.prepare<
@@ -122,11 +150,12 @@ function prepareAll(db: Database) {
           url: string;
           headers: string;
           expires: number;
+          audio: string | null;
         },
       ]
     >(
-      `INSERT OR REPLACE INTO stream_cache (provider, external_id, format, url, headers, expires_at)
-       VALUES ($provider, $ext, $format, $url, $headers, $expires)`,
+      `INSERT OR REPLACE INTO stream_cache (provider, external_id, format, url, headers, expires_at, audio)
+       VALUES ($provider, $ext, $format, $url, $headers, $expires, $audio)`,
     ),
     dropStream: db.prepare<unknown, [{ provider: string; ext: string }]>(
       "DELETE FROM stream_cache WHERE provider = $provider AND external_id = $ext",
@@ -198,7 +227,7 @@ export function saveCandidates(
   db: Database,
   trackId: number,
   provider: ServiceId,
-  cands: { externalId: string; score: number; features: unknown }[],
+  cands: { externalId: string; score: number; features: unknown; video?: CandidateVideo }[],
   now: number,
 ): void {
   const s = stmts(db);
@@ -213,6 +242,10 @@ export function saveCandidates(
         features: JSON.stringify(c.features),
         rank,
         now,
+        title: c.video?.title ?? null,
+        channel: c.video?.channel ?? null,
+        duration: c.video?.durationMs ?? null,
+        kind: c.video?.kind ?? null,
       });
     });
   })();
@@ -232,7 +265,16 @@ export function storedCandidates(
       } catch {
         // Unreadable features only lose the explanation.
       }
-      return { externalId: r.external_id, score: r.score, rank: r.rank, features };
+      return {
+        externalId: r.external_id,
+        score: r.score,
+        rank: r.rank,
+        features,
+        video:
+          r.title === null || r.duration_ms === null
+            ? null
+            : { title: r.title, channel: r.channel, durationMs: r.duration_ms, kind: r.kind },
+      };
     });
 }
 
@@ -251,7 +293,14 @@ export function getCachedStream(
   } catch {
     // Treat unreadable headers as none.
   }
-  return { url: r.url, headers, expiresAt: r.expires_at };
+  let audio: AudioFormat | undefined;
+  try {
+    const parsed: unknown = r.audio === null ? null : JSON.parse(r.audio);
+    if (parsed && typeof parsed === "object") audio = parsed as AudioFormat;
+  } catch {
+    // Unknown codec: the status line just leaves it out.
+  }
+  return { url: r.url, headers, expiresAt: r.expires_at, ...(audio ? { audio } : {}) };
 }
 
 export function putCachedStream(
@@ -268,6 +317,7 @@ export function putCachedStream(
     url: s.url,
     headers: JSON.stringify(s.headers),
     expires: s.expiresAt,
+    audio: s.audio ? JSON.stringify(s.audio) : null,
   });
 }
 

@@ -58,6 +58,7 @@ const snapshot: PlayerSnapshot = {
   index: -1,
   queueLength: 0,
   engine: "mpv",
+  stream: null,
   sampledAt: 0,
 };
 

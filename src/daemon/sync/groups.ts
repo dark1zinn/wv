@@ -7,7 +7,6 @@ import {
   raiseIssue,
   setGroupBase,
 } from "../../db/repo/groups.ts";
-import { getTracks } from "../../db/repo/library.ts";
 import {
   type AccountService,
   getPlaylist,
@@ -24,7 +23,7 @@ import type {
 } from "../../ipc/protocol.ts";
 import type { AccountProvider, PlaylistRemoval } from "../../providers/types.ts";
 import { playlistView } from "../accounts.ts";
-import { trackInfo } from "../player.ts";
+import { trackInfoMap } from "../trackinfo.ts";
 import type { LinkResolution, LinkResolver } from "./links.ts";
 import { mergePlaylists, type SideItem } from "./merge.ts";
 
@@ -208,7 +207,7 @@ export class GroupSync {
         ...s.unresolved.map((u) => u.trackId),
       ]),
     );
-    const info = new Map(getTracks(this.#d.db, ids).map((t) => [t.id, trackInfo(t)]));
+    const info = trackInfoMap(this.#d.db, ids);
     const pick = (id: number): TrackInfo[] => {
       const t = info.get(id);
       return t ? [t] : [];

@@ -346,6 +346,161 @@ export function artistTrackIds(db: Database, artistId: number): number[] {
     .map((r) => r.id);
 }
 
+/** What a track list shows about each track beyond its metadata (the S/Y, ↓ and ♥ badges, ⚠ confidence). */
+export interface TrackBadges {
+  /** Services with a link, spotify before ytmusic. */
+  services: ("spotify" | "ytmusic")[];
+  /** Any local_files row. */
+  local: boolean;
+  /** Services it's liked on, spotify before ytmusic. */
+  liked: ("spotify" | "ytmusic")[];
+  /** The best YouTube Music link's confidence when the matcher made it; null otherwise or without one. */
+  matchConfidence: number | null;
+}
+
+/** Badges of many tracks in one query; unknown ids are missing from the map. */
+export function trackBadges(db: Database, ids: number[]): Map<number, TrackBadges> {
+  const out = new Map<number, TrackBadges>();
+  if (ids.length === 0) return out;
+  const rows = db
+    .query<
+      {
+        id: number;
+        sp: number;
+        yt: number;
+        local: number;
+        sp_like: number;
+        yt_like: number;
+        conf: number | null;
+      },
+      [string]
+    >(
+      // The best link is picked with the order linksForTrack uses (links.ts).
+      `SELECT t.id,
+         EXISTS (SELECT 1 FROM track_links WHERE track_id = t.id AND provider = 'spotify') AS sp,
+         EXISTS (SELECT 1 FROM track_links WHERE track_id = t.id AND provider = 'ytmusic') AS yt,
+         EXISTS (SELECT 1 FROM local_files WHERE track_id = t.id) AS local,
+         EXISTS (SELECT 1 FROM likes WHERE track_id = t.id AND provider = 'spotify') AS sp_like,
+         EXISTS (SELECT 1 FROM likes WHERE track_id = t.id AND provider = 'ytmusic') AS yt_like,
+         (SELECT CASE WHEN method = 'matcher' THEN confidence END FROM track_links
+          WHERE track_id = t.id AND provider = 'ytmusic'
+          ORDER BY pinned DESC, method = 'manual' DESC, confidence DESC, kind = 'song' DESC, updated_at DESC
+          LIMIT 1) AS conf
+       FROM (SELECT DISTINCT value AS id FROM json_each(?)) j JOIN tracks t ON t.id = j.id`,
+    )
+    .all(JSON.stringify(ids));
+  for (const r of rows) {
+    const services: TrackBadges["services"] = [];
+    if (r.sp) services.push("spotify");
+    if (r.yt) services.push("ytmusic");
+    const liked: TrackBadges["liked"] = [];
+    if (r.sp_like) liked.push("spotify");
+    if (r.yt_like) liked.push("ytmusic");
+    out.set(r.id, { services, local: r.local === 1, liked, matchConfidence: r.conf });
+  }
+  return out;
+}
+
+/** A page of tracks with a local file, by artist (album artist first), album, disc, track. */
+export function localTrackPage(
+  db: Database,
+  offset: number,
+  limit: number,
+): { ids: number[]; total: number } {
+  const ids = db
+    .query<Id, [number, number]>(
+      `SELECT t.id FROM tracks t
+       LEFT JOIN albums al ON al.id = t.album_id
+       LEFT JOIN artists aa ON aa.id = al.album_artist_id
+       WHERE EXISTS (SELECT 1 FROM local_files WHERE track_id = t.id)
+       ORDER BY coalesce(aa.norm, (SELECT a.norm FROM track_artists ta JOIN artists a ON a.id = ta.artist_id
+                                   WHERE ta.track_id = t.id ORDER BY ta.position LIMIT 1)) IS NULL,
+                coalesce(aa.norm, (SELECT a.norm FROM track_artists ta JOIN artists a ON a.id = ta.artist_id
+                                   WHERE ta.track_id = t.id ORDER BY ta.position LIMIT 1)),
+                al.norm IS NULL, al.norm, al.id, coalesce(t.disc_no, 1), t.track_no IS NULL, t.track_no, t.norm, t.id
+       LIMIT ? OFFSET ?`,
+    )
+    .all(limit, offset)
+    .map((r) => r.id);
+  const total =
+    db
+      .query<{ n: number }, []>(
+        "SELECT count(DISTINCT track_id) AS n FROM local_files WHERE track_id IS NOT NULL",
+      )
+      .get()?.n ?? 0;
+  return { ids, total };
+}
+
+export interface AlbumRow {
+  id: number;
+  title: string;
+  artist: string | null;
+  year: number | null;
+  trackCount: number;
+  artUrl: string | null;
+}
+
+/** Albums with tracks, by album artist then title (albums without an artist last). */
+export function albumPage(
+  db: Database,
+  offset: number,
+  limit: number,
+): { items: AlbumRow[]; total: number } {
+  const items = db
+    .query<AlbumRow, [number, number]>(
+      `SELECT al.id, al.title, ar.name AS artist, al.year, count(t.id) AS trackCount, al.art_url AS artUrl
+       FROM albums al JOIN tracks t ON t.album_id = al.id
+       LEFT JOIN artists ar ON ar.id = al.album_artist_id
+       GROUP BY al.id
+       ORDER BY ar.norm IS NULL, ar.norm, al.norm, al.id
+       LIMIT ? OFFSET ?`,
+    )
+    .all(limit, offset);
+  const total =
+    db
+      .query<{ n: number }, []>(
+        "SELECT count(DISTINCT album_id) AS n FROM tracks WHERE album_id IS NOT NULL",
+      )
+      .get()?.n ?? 0;
+  return { items, total };
+}
+
+export interface ArtistRow {
+  id: number;
+  name: string;
+  /** Distinct tracks the artist is credited on. */
+  trackCount: number;
+}
+
+/** Artists credited on at least one track, by name. */
+export function artistPage(
+  db: Database,
+  offset: number,
+  limit: number,
+): { items: ArtistRow[]; total: number } {
+  const items = db
+    .query<ArtistRow, [number, number]>(
+      `SELECT a.id, a.name, count(DISTINCT ta.track_id) AS trackCount
+       FROM artists a JOIN track_artists ta ON ta.artist_id = a.id
+       GROUP BY a.id ORDER BY a.norm, a.id
+       LIMIT ? OFFSET ?`,
+    )
+    .all(limit, offset);
+  const total =
+    db.query<{ n: number }, []>("SELECT count(DISTINCT artist_id) AS n FROM track_artists").get()
+      ?.n ?? 0;
+  return { items, total };
+}
+
+/** Whether an album / artist row exists (NOT_FOUND checks). */
+export function albumExists(db: Database, id: number): boolean {
+  return db.query<Id, [number]>("SELECT id FROM albums WHERE id = ?").get(id) !== null;
+}
+
+export function artistExists(db: Database, id: number): boolean {
+  return db.query<Id, [number]>("SELECT id FROM artists WHERE id = ?").get(id) !== null;
+}
+
 export function libraryStats(db: Database): LibraryStats {
   const s = stmts(db).stats.get();
   return s ?? { tracks: 0, albums: 0, artists: 0, files: 0, totalDurationMs: 0, totalBytes: 0 };

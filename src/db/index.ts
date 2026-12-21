@@ -7,9 +7,10 @@ import m0002 from "./migrations/0002_accounts.sql" with { type: "text" };
 import m0003 from "./migrations/0003_playlist_seen_by.sql" with { type: "text" };
 import m0004 from "./migrations/0004_sync.sql" with { type: "text" };
 import m0005 from "./migrations/0005_downloads.sql" with { type: "text" };
+import m0006 from "./migrations/0006_tui.sql" with { type: "text" };
 
 /** Ordered migrations; index + 1 is the `user_version` each one produces. Append only. */
-export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004, m0005];
+export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004, m0005, m0006];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 const PRAGMAS = [

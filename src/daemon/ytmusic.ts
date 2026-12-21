@@ -189,6 +189,13 @@ export class YtMusicService implements YtMusicApi, AccountProvider {
     return t;
   }
 
+  /** YouTube Music radio for a video (PLAN §6.5 autoplay), seed excluded; works anonymously. */
+  async radio(videoId: string, limit: number): Promise<ProviderTrack[]> {
+    const tracks = await this.#call("radio", { videoId, limit });
+    this.#remember(tracks);
+    return tracks;
+  }
+
   async album(id: string): Promise<AlbumDetail | null> {
     const a = await this.#call("album", { id });
     if (a) this.#remember(a.tracks);

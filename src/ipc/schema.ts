@@ -15,6 +15,7 @@ export const TopicSchema = v.picklist([
   "auth.changed",
   "sync.progress",
   "download.progress",
+  "config.changed",
 ]);
 export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
 export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
@@ -131,13 +132,64 @@ export const ParamSchemas = {
   }),
   "library.scan": v.optional(v.object({ full: v.optional(v.boolean()) }), {}),
   "library.stats": v.optional(v.object({}), {}),
-  /** Stored liked tracks (the union across services unless `service`), newest first. */
-  "library.tracks": v.object({
-    view: v.literal("liked"),
-    service: v.optional(AccountServiceSchema),
-    offset: v.optional(index, 0),
-    limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
+  /**
+   * Catalog track lists: `liked` (the union across services unless `service`, newest first), `local` (tracks with a
+   * file, by artist/album/track), `album` (`id`, in track order) or `artist` (`id`, by album then track).
+   */
+  "library.tracks": v.pipe(
+    v.object({
+      view: v.picklist(["liked", "local", "album", "artist"]),
+      id: v.optional(id),
+      service: v.optional(AccountServiceSchema),
+      offset: v.optional(index, 0),
+      limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
+    }),
+    v.check(
+      (p) => (p.view === "album" || p.view === "artist") === (p.id !== undefined),
+      "album and artist views need an id; the others take none",
+    ),
+  ),
+  /** Albums of the catalog, by album artist then title. */
+  "library.albums": v.optional(
+    v.object({
+      offset: v.optional(index, 0),
+      limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 200),
+    }),
+    {},
+  ),
+  /** Artists credited on catalog tracks, by name. */
+  "library.artists": v.optional(
+    v.object({
+      offset: v.optional(index, 0),
+      limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 200),
+    }),
+    {},
+  ),
+  /** Lyrics of a track: cached, else looked up (LRCLIB, PLAN §21). */
+  "lyrics.get": v.object({ trackId: id }),
+  /** Set the track's lyrics offset (ms, kept across sessions). */
+  "lyrics.offset": v.object({
+    trackId: id,
+    ms: v.pipe(v.number(), v.integer(), v.minValue(-60_000), v.maxValue(60_000)),
   }),
+  /** YouTube Music candidates for a track with their score breakdown (stored ones unless `refresh`). */
+  "match.candidates": v.object({ trackId: id, refresh: v.optional(v.boolean()) }),
+  /** Play 10 s of a candidate video, then go back to what was playing (paused as it was). */
+  "match.preview": v.object({
+    videoId: v.pipe(v.string(), v.minLength(1)),
+    seconds: v.optional(v.pipe(v.number(), v.minValue(1), v.maxValue(30)), 10),
+  }),
+  "config.get": v.optional(v.object({}), {}),
+  /** Set one key (dotted path, e.g. "ui.keymap") in config.toml, keeping the file's comments and layout. */
+  "config.set": v.object({
+    key: v.pipe(v.string(), v.regex(/^[a-z_]+(\.[a-z_]+)+$/)),
+    value: v.unknown(),
+  }),
+  /** UI state the TUI keeps in the daemon's database (recent searches, last view, …); keys start with "ui.". */
+  "ui.get": v.object({
+    keys: v.pipe(v.array(v.pipe(v.string(), v.startsWith("ui."))), v.minLength(1)),
+  }),
+  "ui.set": v.object({ key: v.pipe(v.string(), v.startsWith("ui.")), value: v.unknown() }),
   "providers.list": v.optional(v.object({}), {}),
   "providers.login.begin": v.object({
     provider: AccountProviderSchema,

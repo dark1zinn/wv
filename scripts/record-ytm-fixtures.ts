@@ -189,6 +189,8 @@ const SCENARIOS: Record<string, () => Promise<unknown>> = {
   "artist-daft-punk": () => client.artist("UCRr1xG_2WIDs18a6cIiCxeA"),
   "track-song-one-more-time": () => client.track("fa5IWHDbftI"),
   "track-video-bohemian-rhapsody": () => client.track("fJ9rUzIMcZQ"),
+  // Its own seed: the `next` request for a track scenario's video would share that scenario's request key.
+  "radio-harder-better-faster-stronger": () => client.radio("JhulBGMA7G4", 5),
   "missing-items": async () => [
     await client.album("MPREb_xxxxxxxxxxxxx"),
     await client.artist("UCxxxxxxxxxxxxxxxxxxxxxx"),

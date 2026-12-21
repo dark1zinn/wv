@@ -24,6 +24,7 @@ class FakeWorker extends EventTarget implements MatchWorker {
       configure: (p) => void this.calls.push({ method: "configure", params: p }),
       search: () => ({ tracks: [], albums: [], artists: [] }),
       track: () => null,
+      radio: () => [],
       album: () => null,
       artist: () => null,
       candidates: () => [],

@@ -388,7 +388,9 @@ export const liked = (ctx: CliContext) =>
         if (page.total === 0)
           return ctx.out.info("no liked tracks yet; log in with wv login, then wv sync");
         for (const it of page.items) {
-          const badges = it.services.map((s) => BADGE[s]).join("+");
+          // --service lists that account's likes: only its badge, as before TrackInfo carried every service.
+          const liked = service ? it.track.liked.filter((s) => s === service) : it.track.liked;
+          const badges = liked.map((s) => BADGE[s]).join("+");
           ctx.out.print(
             `${ctx.out.style("bold", badges.padEnd(3))} ${trackLine(it.track)}  ${ctx.out.style("dim", formatClock(it.track.durationMs))}`,
           );

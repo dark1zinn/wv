@@ -19,12 +19,16 @@ import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
-import { likedTracks, playlistPage, playlists, playlistView } from "./accounts.ts";
+import { playlistPage, playlists, playlistView } from "./accounts.ts";
 import { realAuthDeps } from "./auth/deps.ts";
 import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
+import { ConfigService } from "./config.ts";
 import { MpvEngine } from "./engine/mpv.ts";
+import { libraryAlbums, libraryArtists, libraryTracks, uiGet, uiSet } from "./browse.ts";
 import { Library } from "./library.ts";
+import { LyricsService } from "./lyrics.ts";
+import { matchCandidates } from "./match.ts";
 import { Player } from "./player.ts";
 import { DownloadService, WorkerDownloadRunner } from "./downloads.ts";
 import { Resolver } from "./resolve.ts";
@@ -275,19 +279,28 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   });
   await auth.init();
 
+  // Kept so `config.set` can push audio settings to a running mpv.
+  let mpv: MpvEngine | null = null;
   const player = new Player({
     db,
     log: log.child({ mod: "player" }),
     playback: config.playback,
     resolver,
     catalog,
+    autoplay: ytmusic && {
+      enabled: () => config.playback.autoplay,
+      radio: ytmusic,
+      // The track's YouTube Music link, else a fresh confident match; local-only tracks without one throw.
+      videoFor: async (trackId) => (await resolver.videoCandidates(trackId))[0]?.videoId ?? null,
+      importTrack: (t) => catalog.importTrack(t),
+    },
     engineFactory: () => {
       const mpvPath = Bun.which("mpv");
       if (!mpvPath)
         throw new RpcError(RpcCode.DEPENDENCY_MISSING, "mpv not found; needed for playback", {
           name: "mpv",
         });
-      return new MpvEngine({
+      mpv = new MpvEngine({
         mpvPath,
         socketPath: paths.mpvSocket,
         log: log.child({ mod: "mpv" }),
@@ -297,10 +310,28 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         // Debugging/testing aid, e.g. WV_MPV_ARGS="--ao=null" on a machine without an audio device.
         extraArgs: process.env.WV_MPV_ARGS?.split(/\s+/).filter(Boolean) ?? [],
       });
+      return mpv;
     },
     emit: (topic, params) => server.broadcast(topic, params),
   });
   player.restore();
+
+  const configService = new ConfigService({
+    file: paths.configFile,
+    config,
+    log: log.child({ mod: "config" }),
+    emit: (topic, params) => server.broadcast(topic, params),
+    // Live keys not read at their point of use (src/daemon/config.ts LIVE_KEYS).
+    onApply: async (key) => {
+      if (key === "playback.autoplay") player.refreshAutoplay();
+      else if (key === "sync.interval") rescheduleSync();
+      else if (key === "library.auto_download_liked") downloads.enqueueLiked();
+      else if (/^playback\.(normalize|gapless|eq\.)/.test(key))
+        await mpv?.configure(config.playback);
+    },
+  });
+
+  const lyrics = new LyricsService({ db, log: log.child({ mod: "lyrics" }) });
 
   const { promise: exited, resolve: exit } = Promise.withResolvers<number>();
   let shuttingDown: Promise<void> | null = null;
@@ -402,7 +433,13 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     }),
     "library.scan": (p) => scan(p.full ?? false),
     "library.stats": () => ({ ...libraryStats(db), root, scanning }),
-    "library.tracks": (p) => likedTracks(db, p.service ?? null, p.offset, p.limit),
+    "library.tracks": (p) => libraryTracks(db, p),
+    "library.albums": (p) => libraryAlbums(db, p),
+    "library.artists": (p) => libraryArtists(db, p),
+    "lyrics.get": (p) => lyrics.get(p.trackId),
+    "lyrics.offset": (p) => lyrics.setOffset(p.trackId, p.ms),
+    "ui.get": (p) => uiGet(db, p.keys),
+    "ui.set": (p) => uiSet(db, p.key, p.value),
     "providers.list": () => ({ providers: auth.list() }),
     "providers.login.begin": (p) => auth.begin(p),
     "providers.login.poll": (p) => auth.poll(p.loginId, p.waitMs),
@@ -479,6 +516,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       player.retargetTrack(p.drop, p.keep);
       return { trackId: p.keep };
     },
+    "match.candidates": (p) => matchCandidates(db, resolver, p.trackId, p.refresh ?? false),
+    "match.preview": async (p) => {
+      await player.preview(p.videoId, p.seconds);
+      return { ok: true };
+    },
     "match.split": (p) => {
       const fresh = splitTrack(db, p.trackId, p.service, Date.now());
       if (fresh === null)
@@ -502,6 +544,8 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     "downloads.list": (p) => downloads.list(p),
     "downloads.cancel": (p) => downloads.cancel(p.ids ?? null),
     "downloads.retry": (p) => downloads.retry(p.ids ?? null),
+    "config.get": () => configService.get(),
+    "config.set": (p) => configService.set(p.key, p.value),
   };
 
   // Declared after the player and handlers that close over it; they only use it once it's listening.
@@ -545,7 +589,6 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   // Check stored logins now (so `wv accounts` names the accounts), then pull account libraries after a delay and
   // every sync.interval (PLAN §7.4).
   void auth.verifyAll().catch((e) => log.warn("login check failed", { error: e }));
-  const syncEvery = parseDuration(config.sync.interval) ?? 30 * 60_000;
   const syncTick = async () => {
     await auth.verifyAll();
     const r = await sync.run();
@@ -555,12 +598,23 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     for (const g of r.groups)
       if (g.error) log.warn("scheduled group sync failed", { group: g.groupId, error: g.error });
   };
-  syncTimer = setTimeout(() => {
-    void syncTick().catch((e) => log.warn("library pull failed", { error: e }));
+  let syncRepeating = false;
+  const repeatSync = () => {
+    syncRepeating = true;
     syncTimer = setInterval(
       () => void syncTick().catch((e) => log.warn("library pull failed", { error: e })),
-      syncEvery,
+      parseDuration(config.sync.interval) ?? 30 * 60_000,
     );
+  };
+  // `config.set sync.interval`: the first pull still waits for its delay; after that the new interval applies.
+  function rescheduleSync() {
+    if (!syncRepeating) return;
+    clearInterval(syncTimer);
+    repeatSync();
+  }
+  syncTimer = setTimeout(() => {
+    void syncTick().catch((e) => log.warn("library pull failed", { error: e }));
+    repeatSync();
   }, SYNC_DELAY_MS);
 
   if (streams) {
