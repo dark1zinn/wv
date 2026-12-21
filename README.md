@@ -109,6 +109,7 @@ git config core.hooksPath .githooks   # once per clone: pre-commit redaction sca
 bun dev doctor          # run from source
 bun check && bun lint && bun test
 bun run build           # dist/wv-<platform>-<arch>
+bun install --cpu='*' --os='*' && bun run build --target linux-arm64,darwin-arm64   # cross builds
 ```
 
 ## License

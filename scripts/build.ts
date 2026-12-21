@@ -2,7 +2,8 @@
 /**
  * Build standalone `wv` executables (PLAN D11): `bun scripts/build.ts [--target linux-x64,linux-arm64] [--no-aot]`.
  * Output: dist/wv-<target>. Defaults to the host target. AOT is used for the host target only (Bun can't
- * cross-compile AOT); cross targets embed bytecode instead.
+ * cross-compile AOT); cross targets embed bytecode instead. Cross targets need every platform's OpenTUI native package:
+ * `bun install --cpu='*' --os='*'`.
  */
 import { parseArgs } from "node:util";
 import solidTransformPlugin from "@opentui/solid/bun-plugin";
@@ -57,6 +58,14 @@ let failed = false;
 for (const target of targets) {
   const outfile = `dist/wv-${target}`;
   const aot = !values["no-aot"] && target === host;
+  // `bun install` fetches only the host's OpenTUI native package (an optional dependency); a cross build needs its own.
+  if (!(await Bun.file(`node_modules/@opentui/core-${target}/package.json`).exists())) {
+    failed = true;
+    console.error(
+      `✗ ${outfile}: @opentui/core-${target} isn't installed; run: bun install --cpu='*' --os='*'`,
+    );
+    continue;
+  }
   const started = performance.now();
   const result = await Bun.build({
     entrypoints: ["src/bin/wv.ts", ...WORKERS],
