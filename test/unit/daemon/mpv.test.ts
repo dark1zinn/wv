@@ -245,6 +245,24 @@ describe("MpvEngine (fake mpv)", () => {
     expect(engine.state()).toMatchObject({ volume: 40, muted: true, durationMs: 180_250 });
   });
 
+  test("play, pause and load settle the paused state before mpv reports the change", async () => {
+    // The fake acknowledges set_property and never sends the property-change by itself.
+    await engine.start();
+    await engine.pause();
+    expect(engine.state().paused).toBe(true);
+    await engine.play();
+    expect(engine.state().paused).toBe(false);
+    await engine.pause();
+    await engine.load({ kind: "file", path: "/a.flac" });
+    expect(engine.state().paused).toBe(false);
+    expect(ofType("state").map((e) => e.state.paused)).toEqual([true, false, true, false]);
+    // The late report repeats what is known: no second event.
+    fake.setProperty("pause", false);
+    fake.setProperty("volume", 33);
+    await fake.until(() => engine.state().volume === 33);
+    expect(ofType("state")).toHaveLength(5);
+  });
+
   test("position is throttled to 4 Hz, seek reports immediately", async () => {
     await engine.start();
     for (let i = 1; i <= 10; i++) fake.setProperty("time-pos", i / 100);

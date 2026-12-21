@@ -247,12 +247,12 @@ export class MpvEngine implements PlaybackEngine {
 
   async load(item: Playable, opts: LoadOptions = {}): Promise<void> {
     const c = await this.connection();
-    if (opts.paused) await c.command(["set_property", "pause", true]);
+    if (opts.paused) await this.setPaused(c, true);
     const id = await this.loadfile(c, item, "replace", opts.startMs);
     this.preloaded = null;
     this.endedPending = false;
     this.becameCurrent({ id, item, gapless: false });
-    if (!opts.paused) await c.command(["set_property", "pause", false]);
+    if (!opts.paused) await this.setPaused(c, false);
   }
 
   async preload(item: Playable): Promise<void> {
@@ -276,11 +276,11 @@ export class MpvEngine implements PlaybackEngine {
   }
 
   async play(): Promise<void> {
-    await (await this.connection()).command(["set_property", "pause", false]);
+    await this.setPaused(await this.connection(), false);
   }
 
   async pause(): Promise<void> {
-    await (await this.connection()).command(["set_property", "pause", true]);
+    await this.setPaused(await this.connection(), true);
   }
 
   async seek(ms: number): Promise<void> {
@@ -623,6 +623,15 @@ export class MpvEngine implements PlaybackEngine {
       this.current = null;
       this.emit({ type: "ended" });
     }
+  }
+
+  /**
+   * mpv acknowledges the command before it reports the property change. The state follows the acknowledgement, so
+   * whoever awaits play/pause/load reads the new state, not the one before; the late report then changes nothing.
+   */
+  private async setPaused(c: MpvIpcClient, paused: boolean): Promise<void> {
+    await c.command(["set_property", "pause", paused]);
+    this.onProperty("pause", paused);
   }
 
   private onTimePos(ms: number): void {
