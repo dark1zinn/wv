@@ -82,6 +82,11 @@ export function padL(s: string | number, w: number): string {
   return " ".repeat(Math.max(0, w - Bun.stringWidth(t))) + t;
 }
 
+/** `1 track`, `12 tracks`. */
+export function tracks(n: number): string {
+  return `${n} ${n === 1 ? "track" : "tracks"}`;
+}
+
 /** A duration in at most 5 cells for list columns: `m:ss`, `mm:ss`, then `2h22m` from one hour. */
 export function fmtDuration(ms: number): string {
   const total = Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 1000) : 0;

@@ -1,3 +1,4 @@
+import { tracks } from "../text.ts";
 import type { ArtistView, TrackItemView } from "../../ipc/protocol.ts";
 import type { Store } from "../store/index.ts";
 import type { PagedList } from "../store/paged.ts";
@@ -45,7 +46,7 @@ export const artistsView: ViewDef = {
       segs: [
         { text: `${store.glyphs.artists} `, fg: "accent2" },
         { text: a.name, bold: true, w: 30 },
-        { text: `${a.trackCount} tracks`, fg: "text_dim", at: 33 },
+        { text: tracks(a.trackCount), fg: "text_dim", at: 33 },
       ],
     })),
   foot: ({ store }) => `${artistsList(store).total ?? 0} artists`,
@@ -66,7 +67,7 @@ export const artistView: ViewDef = {
   title: ({ store, ref }) => artistName(store, Number(ref.arg)),
   crumb: ({ store, ref }) => ["Artists", artistName(store, Number(ref.arg))],
   rows: ({ store, ref }) => pagedTrackRows(artistTracks(store, Number(ref.arg))),
-  foot: ({ store, ref }) => `${artistTracks(store, Number(ref.arg)).total ?? 0} tracks`,
+  foot: ({ store, ref }) => tracks(artistTracks(store, Number(ref.arg)).total ?? 0),
   empty: ({ store, ref }) =>
     artistTracks(store, Number(ref.arg)).total === null ? "Loading…" : "No tracks by this artist",
   enter: ({ store, ref }) => ensureFirst(artistTracks(store, Number(ref.arg))),

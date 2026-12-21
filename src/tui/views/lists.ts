@@ -1,6 +1,6 @@
 import type { TrackInfo } from "../../ipc/protocol.ts";
 import { PagedList } from "../store/paged.ts";
-import { fmtLong } from "../text.ts";
+import { fmtLong, tracks } from "../text.ts";
 import { trackRow } from "./tracks.ts";
 import type { Row } from "./types.ts";
 
@@ -26,8 +26,8 @@ export function pagedTrackRows<T extends { track: TrackInfo }>(p: PagedList<T>):
 export function tracksFoot<T extends { track: TrackInfo }>(p: PagedList<T>): string {
   const n = p.total ?? 0;
   const items = p.loaded();
-  if (n === 0 || items.length < n) return `${n} tracks`;
-  return `${n} tracks · ${fmtLong(items.reduce((ms, it) => ms + it.track.durationMs, 0))}`;
+  if (n === 0 || items.length < n) return tracks(n);
+  return `${tracks(n)} · ${fmtLong(items.reduce((ms, it) => ms + it.track.durationMs, 0))}`;
 }
 
 /** Load the first window when a view opens. */

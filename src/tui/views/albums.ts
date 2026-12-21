@@ -1,3 +1,4 @@
+import { tracks } from "../text.ts";
 import type { AlbumView, TrackItemView } from "../../ipc/protocol.ts";
 import { HUES, hslHex } from "../components/right.ts";
 import type { Color } from "../components/canvas.ts";
@@ -49,9 +50,7 @@ export const albumsView: ViewDef = {
   rows({ store }) {
     const w = store.geo().iw;
     return pagedRows(albumsList(store), (a) => {
-      const meta = [a.artist, a.year, `${a.trackCount} tracks`].filter(
-        (x) => x !== null && x !== "",
-      );
+      const meta = [a.artist, a.year, tracks(a.trackCount)].filter((x) => x !== null && x !== "");
       return {
         type: "item",
         id: `a${a.id}`,

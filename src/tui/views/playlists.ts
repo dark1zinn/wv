@@ -94,7 +94,11 @@ export const playlistsView: ViewDef = {
               w: 6,
             },
             { text: p.name, bold: true, w: nw },
-            { text: `${String(n).padStart(3)} tracks${mode}`, fg: "text_dim", w: 20 },
+            {
+              text: `${String(n).padStart(3)} ${n === 1 ? "track " : "tracks"}${mode}`,
+              fg: "text_dim",
+              w: 20,
+            },
             { text: sync.text, fg: sync.fg, at: 26 + nw },
           ],
         },
