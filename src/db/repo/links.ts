@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { ProviderId } from "../../providers/types.ts";
+import type { ServiceId } from "../../providers/types.ts";
 
 /** Provider links, matcher candidates and the stream URL cache (PLAN §7.1, §10, §14). Synchronous. */
 
@@ -7,7 +7,7 @@ export type LinkMethod = "exact" | "isrc" | "matcher" | "manual";
 
 export interface TrackLink {
   trackId: number;
-  provider: ProviderId;
+  provider: ServiceId;
   externalId: string;
   kind: string | null;
   method: LinkMethod;
@@ -31,7 +31,7 @@ export interface CachedStream {
 
 interface LinkRow {
   track_id: number;
-  provider: ProviderId;
+  provider: ServiceId;
   external_id: string;
   kind: string | null;
   method: LinkMethod;
@@ -162,13 +162,13 @@ function toLink(r: LinkRow): TrackLink {
 }
 
 /** Best first: pinned, manual, then by confidence (songs before videos on ties). */
-export function linksForTrack(db: Database, trackId: number, provider: ProviderId): TrackLink[] {
+export function linksForTrack(db: Database, trackId: number, provider: ServiceId): TrackLink[] {
   return stmts(db).linksForTrack.all({ track: trackId, provider }).map(toLink);
 }
 
 export function linkByExternalId(
   db: Database,
-  provider: ProviderId,
+  provider: ServiceId,
   externalId: string,
 ): TrackLink | null {
   const r = stmts(db).linkByExternal.get({ provider, ext: externalId });
@@ -189,7 +189,7 @@ export function upsertLink(db: Database, l: Omit<TrackLink, "pinned">, now: numb
 }
 
 /** Drop an automatic link (e.g. the video turned out to be unplayable). */
-export function deleteLink(db: Database, provider: ProviderId, externalId: string): void {
+export function deleteLink(db: Database, provider: ServiceId, externalId: string): void {
   stmts(db).deleteLink.run({ provider, ext: externalId });
 }
 
@@ -197,7 +197,7 @@ export function deleteLink(db: Database, provider: ProviderId, externalId: strin
 export function saveCandidates(
   db: Database,
   trackId: number,
-  provider: ProviderId,
+  provider: ServiceId,
   cands: { externalId: string; score: number; features: unknown }[],
   now: number,
 ): void {
@@ -221,7 +221,7 @@ export function saveCandidates(
 export function storedCandidates(
   db: Database,
   trackId: number,
-  provider: ProviderId,
+  provider: ServiceId,
 ): StoredCandidate[] {
   return stmts(db)
     .candidates.all({ track: trackId, provider })
@@ -238,7 +238,7 @@ export function storedCandidates(
 
 export function getCachedStream(
   db: Database,
-  provider: ProviderId,
+  provider: ServiceId,
   externalId: string,
   format: string,
 ): CachedStream | null {
@@ -256,7 +256,7 @@ export function getCachedStream(
 
 export function putCachedStream(
   db: Database,
-  provider: ProviderId,
+  provider: ServiceId,
   externalId: string,
   format: string,
   s: CachedStream,
@@ -272,7 +272,7 @@ export function putCachedStream(
 }
 
 /** Forget every cached URL of an item (after a 403 or a failed load). */
-export function dropCachedStream(db: Database, provider: ProviderId, externalId: string): void {
+export function dropCachedStream(db: Database, provider: ServiceId, externalId: string): void {
   stmts(db).dropStream.run({ provider, ext: externalId });
 }
 
