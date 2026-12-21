@@ -5,6 +5,7 @@
  * limiter.
  */
 import type * as YtLib from "youtubei.js";
+import * as v from "valibot";
 import type { ApiResponse, Innertube } from "youtubei.js";
 import type { Logger } from "../../core/log.ts";
 import { nullLogger } from "../../core/log.ts";
@@ -24,6 +25,7 @@ import type {
   LikedEntry,
   Page,
   PlaylistEntry,
+  PlaylistRemoval,
   ProviderAlbum,
   ProviderArtist,
   ProviderPlaylist,
@@ -70,6 +72,17 @@ export interface YtMusicClient {
   playlistItems(id: string, cursor?: string): Promise<Page<PlaylistEntry>>;
   /** Liked Music (playlist `LM`), most recently liked first; YTM has no like timestamps. */
   likedTracks(cursor?: string): Promise<Page<LikedEntry>>;
+  /** Likes or unlikes videos, one request each; liking a liked video is a no-op on YTM's side. */
+  setLiked(videoIds: string[], liked: boolean): Promise<void>;
+  /** Appends videos to the end of an owned playlist, in order; duplicates are added too. */
+  playlistAdd(playlistId: string, videoIds: string[]): Promise<void>;
+  /**
+   * Removes playlist rows by `setVideoId` (`itemId`); items without one remove every row of that video, found by
+   * reading the playlist. Rows already gone are skipped.
+   */
+  playlistRemove(playlistId: string, items: PlaylistRemoval[]): Promise<void>;
+  /** Creates an empty PRIVATE playlist in the library and returns its id (without `VL`). */
+  createPlaylist(name: string, opts?: { description?: string }): Promise<string>;
 }
 
 /** PLAN §6.5: ≤ 2 req/s InnerTube. */
@@ -155,6 +168,12 @@ class HttpStatusError extends Error {
 /** Statuses that mean InnerTube rejected the session (visitor data/context), not the request. */
 const SESSION_REJECTED: Record<number, true> = { 400: true, 401: true, 403: true };
 const VIDEO_ID_RE = /^[\w-]{11}$/;
+
+/** Playlist edits per `browse/edit_playlist` request; keeps each write small. */
+const EDIT_BATCH = 50;
+
+const EditResult = v.object({ status: v.optional(v.string()) });
+const CreateResult = v.object({ playlistId: v.string() });
 
 /** Playlist ids are stored without the browse prefix. */
 function stripVL(id: string): string {
@@ -352,6 +371,74 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
     });
   }
 
+  /** A logged-in write; signed-out answers mean the login is dead, 403 that the account may not do it. */
+  async function write(s: Session, op: string, endpoint: string, body: object): Promise<unknown> {
+    let res: ApiResponse;
+    try {
+      res = await s.yt.actions.execute(endpoint, { ...body, client: "YTMUSIC" });
+    } catch (e) {
+      if (e instanceof HttpStatusError && e.status === 403) {
+        throw new ProviderError(
+          "ytmusic",
+          "forbidden",
+          `YouTube Music ${op}: not allowed for this account (HTTP 403)`,
+          { cause: e, status: 403 },
+        );
+      }
+      throw e;
+    }
+    if (isSignedOut(res.data)) throw signedOut();
+    return res.data;
+  }
+
+  /** One `browse/edit_playlist` call per batch of actions; YTM answers `STATUS_SUCCEEDED` when it applied them. */
+  async function editPlaylist(
+    op: string,
+    playlistId: string,
+    actions: Record<string, string>[],
+  ): Promise<void> {
+    for (let i = 0; i < actions.length; i += EDIT_BATCH) {
+      const batch = actions.slice(i, i + EDIT_BATCH);
+      await run(op, async (s) => {
+        const data = await write(s, op, "/browse/edit_playlist", { playlistId, actions: batch });
+        const status = v.parse(EditResult, data).status;
+        if (status !== "STATUS_SUCCEEDED") {
+          throw new ProviderError(
+            "ytmusic",
+            "unavailable",
+            `YouTube Music ${op}: playlist ${playlistId} edit failed (${status ?? "no status"})`,
+          );
+        }
+      });
+    }
+  }
+
+  /** Every row of a playlist, all pages. */
+  async function allRows(op: string, playlistId: string): Promise<PlaylistEntry[]> {
+    const rows: PlaylistEntry[] = [];
+    let token: string | null = null;
+    do {
+      const body: { browseId: string } | { continuation: string } = token
+        ? { continuation: token }
+        : { browseId: `VL${playlistId}` };
+      token = await run(op, async (s) => {
+        const data = await libraryBrowse(s, body);
+        if (data === null) {
+          throw new ProviderError(
+            "ytmusic",
+            "unavailable",
+            `YouTube Music has no playlist ${playlistId}`,
+            { status: 404 },
+          );
+        }
+        const page = mapPlaylistRows(data, listItem(s), skip);
+        rows.push(...page.entries);
+        return page.token;
+      });
+    } while (token);
+    return rows;
+  }
+
   function take<I, O>(items: I[], limit: number, map: (item: I) => O | null): O[] {
     const out: O[] = [];
     for (const item of items) {
@@ -493,6 +580,69 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
       };
       if (page.total !== undefined) liked.total = page.total;
       return liked;
+    },
+
+    async setLiked(videoIds, liked) {
+      requireLogin();
+      const endpoint = liked ? "/like/like" : "/like/removelike";
+      const op = liked ? "like" : "unlike";
+      for (const videoId of videoIds) {
+        await run(op, (s) => write(s, op, endpoint, { target: { videoId } }));
+      }
+    },
+
+    async playlistAdd(playlistId, videoIds) {
+      requireLogin();
+      if (videoIds.length === 0) return;
+      // DEDUPE_OPTION_SKIP: add videos already in the playlist instead of failing the whole batch.
+      await editPlaylist(
+        "playlist add",
+        stripVL(playlistId),
+        videoIds.map((addedVideoId) => ({
+          action: "ACTION_ADD_VIDEO",
+          addedVideoId,
+          dedupeOption: "DEDUPE_OPTION_SKIP",
+        })),
+      );
+    },
+
+    async playlistRemove(playlistId, items) {
+      requireLogin();
+      if (items.length === 0) return;
+      const pid = stripVL(playlistId);
+      const byRow = new Map<string, string>();
+      const wholeTracks = new Set<string>();
+      for (const item of items) {
+        if (item.itemId) byRow.set(item.itemId, item.id);
+        else wholeTracks.add(item.id);
+      }
+      // Without row ids, and to skip rows that are already gone (YTM fails the whole batch on those), read the rows.
+      const rows = await allRows("playlist remove", pid);
+      const actions: Record<string, string>[] = [];
+      for (const row of rows) {
+        if (!row.itemId) continue;
+        if (byRow.has(row.itemId) || wholeTracks.has(row.track.id)) {
+          actions.push({
+            action: "ACTION_REMOVE_VIDEO",
+            setVideoId: row.itemId,
+            removedVideoId: row.track.id,
+          });
+        }
+      }
+      if (actions.length > 0) await editPlaylist("playlist remove", pid, actions);
+    },
+
+    async createPlaylist(name, opts = {}) {
+      requireLogin();
+      return run("create playlist", async (s) => {
+        const data = await write(s, "create playlist", "/playlist/create", {
+          title: name,
+          description: opts.description ?? "",
+          privacyStatus: "PRIVATE",
+          videoIds: [],
+        });
+        return stripVL(v.parse(CreateResult, data).playlistId);
+      });
     },
   };
   return client;

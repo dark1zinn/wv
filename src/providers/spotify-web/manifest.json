@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-21",
-  "clientVersion": "1.3.16.1063.g0fb7ec604b10",
+  "clientVersion": "1.3.16.756.gf283dd587821",
   "totp": [
     {
       "v": 61,
@@ -17,11 +17,15 @@
     }
   ],
   "ops": {
+    "addToLibrary": "896ebcb47815681340860d121cb5d494e157e2a78d3950385cd54e0393c67148",
+    "addToPlaylist": "b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a",
     "fetchLibraryTracks": "087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240",
-    "fetchPlaylist": "5c94045b048151be305a86df3e5c339309cbe07082e2f7975dbf14b055b06e6b",
+    "fetchPlaylist": "9d10e82a075b6d371a5a8161fc8b1b802ca55971d52bb79d127a0251a432c57e",
     "getTrack": "e7b1bf4e95cb3d733d48b442f93006e9712fd504e8b88d7a82e6e3bac9306a6b",
     "libraryV3": "83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c",
     "profileAttributes": "08ffb4730af3746e04a8301396f20875dbbce10c75243803091a9274eacc8ac0",
+    "removeFromLibrary": "896ebcb47815681340860d121cb5d494e157e2a78d3950385cd54e0393c67148",
+    "removeFromPlaylist": "b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a",
     "searchAlbums": "202cb3305e31e5a0767ba7925f28bd728cf8f8b0217e6da43909056071cd70e9",
     "searchArtists": "7bf95d754fdbe32c8b161fbbe54d1ae50974900df4dce4c8f1afcbcad153224d",
     "searchDesktop": "dd4baf2c2759133c5422531bda654eadd8363589991778e0496abb8b9d9a40bc",

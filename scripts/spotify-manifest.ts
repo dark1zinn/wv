@@ -18,8 +18,12 @@ import { base32Encode, deobfuscateSecret } from "../src/providers/spotify-web/to
 
 const PLAYER_URL = "https://open.spotify.com/";
 const OUT = join(import.meta.dir, "../src/providers/spotify-web/manifest.json");
-/** Ops beyond REQUIRED_OPS, with the lazy chunk that defines them when the main bundle doesn't. */
-const EXTRA_OPS: Record<string, string> = {
+/** Ops beyond REQUIRED_OPS, with the lazy chunk that defines them (null: the main bundle). */
+const EXTRA_OPS: Record<string, string | null> = {
+  addToLibrary: null,
+  removeFromLibrary: null,
+  addToPlaylist: null,
+  removeFromPlaylist: null,
   searchDesktop: "xpui-routes-search",
   searchTracks: "xpui-routes-search",
   searchAlbums: "xpui-routes-search",
@@ -137,7 +141,7 @@ const wanted = [...REQUIRED_OPS, ...Object.keys(EXTRA_OPS)];
 const chunks = new Set(
   Object.entries(EXTRA_OPS)
     .filter(([op]) => !found[op])
-    .map(([, chunk]) => chunk),
+    .flatMap(([, chunk]) => (chunk ? [chunk] : [])),
 );
 for (const chunk of chunks) ops(await get(chunkUrl(bundle, chunk)), found);
 const missing = wanted.filter((op) => !found[op]);

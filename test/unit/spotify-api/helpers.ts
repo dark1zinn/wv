@@ -37,6 +37,8 @@ export interface Recorded {
   url: URL;
   headers: Headers;
   form?: URLSearchParams;
+  /** Parsed JSON request body. */
+  body?: unknown;
 }
 
 export type Route = (req: Recorded) => Response | Promise<Response>;
@@ -62,6 +64,7 @@ export function fakeFetch(routes: {
       headers: new Headers(init?.headers),
     };
     if (init?.body instanceof URLSearchParams) req.form = new URLSearchParams(init.body);
+    if (typeof init?.body === "string") req.body = JSON.parse(init.body);
     calls.push(req);
     const route = url.host === "accounts.spotify.com" ? routes.token : routes.api;
     if (!route) throw new Error(`unexpected request ${req.method} ${url.href}`);

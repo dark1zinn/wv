@@ -11,6 +11,7 @@ import type {
   LikedEntry,
   Page,
   PlaylistEntry,
+  PlaylistRemoval,
   ProviderPlaylist,
   ProviderTrack,
   SearchKind,
@@ -34,6 +35,12 @@ export type MatchApi = {
   playlist: { params: { id: string }; result: ProviderPlaylist | null };
   playlistItems: { params: { id: string; cursor?: string }; result: Page<PlaylistEntry> };
   likedTracks: { params: { cursor?: string }; result: Page<LikedEntry> };
+  /** Songs only, best first; works anonymously. */
+  searchTracks: { params: { q: string; limit: number }; result: ProviderTrack[] };
+  setLiked: { params: { ids: string[]; liked: boolean }; result: void };
+  playlistAdd: { params: { playlistId: string; ids: string[] }; result: void };
+  playlistRemove: { params: { playlistId: string; items: PlaylistRemoval[] }; result: void };
+  createPlaylist: { params: { name: string; description?: string }; result: string };
 };
 export type MatchEvents = LogEvent;
 
@@ -58,6 +65,15 @@ if (!Bun.isMainThread) {
     playlist: (p) => yt().playlist(p.id),
     playlistItems: (p) => yt().playlistItems(p.id, p.cursor),
     likedTracks: (p) => yt().likedTracks(p.cursor),
+    searchTracks: (p) => yt().searchTracks(p.q, "song", p.limit),
+    setLiked: (p) => yt().setLiked(p.ids, p.liked),
+    playlistAdd: (p) => yt().playlistAdd(p.playlistId, p.ids),
+    playlistRemove: (p) => yt().playlistRemove(p.playlistId, p.items),
+    createPlaylist: (p) =>
+      yt().createPlaylist(
+        p.name,
+        p.description === undefined ? {} : { description: p.description },
+      ),
   });
   log = workerLogger(emit, { worker: "match" });
 }

@@ -157,10 +157,18 @@ export interface LikedEntry {
   likedAt?: number;
 }
 
+/** A playlist row to remove: the track's provider id, plus the row id when the provider removes by row. */
+export interface PlaylistRemoval {
+  id: string;
+  /** `PlaylistEntry.itemId` (Spotify GQL uid, YTM setVideoId); without it every row of `id` goes. */
+  itemId?: string;
+}
+
 /**
- * Read access to an account's library (PLAN §6.1 `MetadataProvider` library half). Every list is paged; items the
- * provider returns that aren't tracks (podcast episodes, Spotify local files, unavailable videos) are skipped.
- * Methods throw `ProviderError` (kind `auth` when the credentials are dead).
+ * An account's library (PLAN §6.1 `MetadataProvider`): reads, writes and the track search used to link canonical
+ * tracks to this service (PLAN §7.1, §10). Every list is paged; items the provider returns that aren't tracks
+ * (podcast episodes, Spotify local files, unavailable videos) are skipped. Methods throw `ProviderError` (kind `auth`
+ * when the credentials are dead, `forbidden` when the account may not do it).
  */
 export interface AccountProvider {
   readonly id: AccountProviderId;
@@ -175,4 +183,18 @@ export interface AccountProvider {
   playlistItems(id: string, cursor?: string): Promise<Page<PlaylistEntry>>;
   /** Liked/saved tracks, most recently liked first. */
   likedTracks(cursor?: string): Promise<Page<LikedEntry>>;
+
+  /** Like (save) or unlike tracks by provider id. Idempotent: liking a liked track is not an error. */
+  setLiked(ids: string[], liked: boolean): Promise<void>;
+  /** Append tracks (provider ids, in order) to the end of a playlist the account may edit. */
+  playlistAdd(playlistId: string, ids: string[]): Promise<void>;
+  /** Remove playlist rows. Rows that are already gone are not an error. */
+  playlistRemove(playlistId: string, items: PlaylistRemoval[]): Promise<void>;
+  /** Create a private playlist in the account's library and return its id; absent when the provider can't. */
+  createPlaylist?(name: string, opts?: { description?: string }): Promise<string>;
+  /**
+   * Track search, best first. Spotify providers also accept `isrc:<ISRC>` as the query. Only songs/tracks: no
+   * videos, episodes or uploads.
+   */
+  searchTracks(q: string, limit: number): Promise<ProviderTrack[]>;
 }

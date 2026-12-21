@@ -20,6 +20,11 @@ export const MANIFEST: SpotifyManifest = {
     fetchPlaylist: "c".repeat(64),
     fetchLibraryTracks: "d".repeat(64),
     getTrack: "e".repeat(64),
+    addToLibrary: "f".repeat(64),
+    removeFromLibrary: "f".repeat(64),
+    addToPlaylist: "0".repeat(64),
+    removeFromPlaylist: "0".repeat(64),
+    searchTracks: "1".repeat(64),
   },
 };
 
@@ -56,6 +61,13 @@ export interface GqlCall {
   clientToken: string | null;
 }
 
+/** A POST to the spclient playlist service. */
+export interface PlaylistApiCall {
+  path: string;
+  body: unknown;
+  authorization: string | null;
+}
+
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -80,6 +92,9 @@ export class FakeSpotify {
   clientTokenTtlS = 1_209_600;
   /** GraphQL endpoint; default serves `test/fixtures/gql/<op>.json`. */
   gql: (call: GqlCall, n: number) => Response = (call) => json({ data: fixtureData(call.op) });
+  readonly playlistApiCalls: PlaylistApiCall[] = [];
+  /** spclient playlist service; default: 404. */
+  playlistApi: (call: PlaylistApiCall) => Response = () => json({}, 404);
 
   readonly fetch: FetchLike = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
@@ -113,8 +128,20 @@ export class FakeSpotify {
         this.gqlCalls.push(call);
         return this.gql(call, this.gqlCalls.length);
       }
-      default:
+      default: {
+        const prefix = "spclient.wg.spotify.com/playlist/v2/";
+        const at = `${url.host}${url.pathname}`;
+        if (init?.method === "POST" && at.startsWith(prefix)) {
+          const call: PlaylistApiCall = {
+            path: `/${at.slice(prefix.length)}`,
+            body: JSON.parse(String(init.body)),
+            authorization: headers.get("authorization"),
+          };
+          this.playlistApiCalls.push(call);
+          return this.playlistApi(call);
+        }
         throw new Error(`unexpected request ${url.href}`);
+      }
     }
   };
 }

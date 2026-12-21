@@ -9,6 +9,7 @@ import type {
   LikedEntry,
   Page,
   PlaylistEntry,
+  PlaylistRemoval,
   ProviderPlaylist,
   ProviderTrack,
   SearchKind,
@@ -34,6 +35,8 @@ const RESTART_WINDOW_MS = 5 * 60_000;
 const CALL_TIMEOUT_MS = 20_000;
 /** Library pages queue behind other calls on the shared ≤ 2 req/s limiter and are larger; allow them longer. */
 const LIBRARY_TIMEOUT_MS = 60_000;
+/** Likes go one request per track through the ≤ 2 req/s limiter; each adds this much to the library timeout. */
+const PER_LIKE_MS = 600;
 const MAX_RESTARTS = 5;
 /** Recently seen tracks, so playing a search hit doesn't need another lookup. */
 const TRACK_CACHE = 500;
@@ -240,6 +243,33 @@ export class YtMusicService implements YtMusicApi, AccountProvider {
     return page;
   }
 
+  /** Song search for linking canonical tracks (PLAN §10); anonymous when not logged in. */
+  async searchTracks(q: string, limit: number): Promise<ProviderTrack[]> {
+    const tracks = await this.#call("searchTracks", { q, limit });
+    this.#remember(tracks);
+    return tracks;
+  }
+
+  setLiked(ids: string[], liked: boolean): Promise<void> {
+    return this.#call("setLiked", { ids, liked }, LIBRARY_TIMEOUT_MS + ids.length * PER_LIKE_MS);
+  }
+
+  playlistAdd(playlistId: string, ids: string[]): Promise<void> {
+    return this.#call("playlistAdd", { playlistId, ids }, LIBRARY_TIMEOUT_MS);
+  }
+
+  playlistRemove(playlistId: string, items: PlaylistRemoval[]): Promise<void> {
+    return this.#call("playlistRemove", { playlistId, items }, LIBRARY_TIMEOUT_MS);
+  }
+
+  createPlaylist(name: string, opts: { description?: string } = {}): Promise<string> {
+    return this.#call(
+      "createPlaylist",
+      opts.description === undefined ? { name } : { name, description: opts.description },
+      LIBRARY_TIMEOUT_MS,
+    );
+  }
+
   close(): void {
     this.#closed = true;
     this.#worker?.terminate();
@@ -262,6 +292,8 @@ function toRpcError(e: unknown): RpcError {
   const retryAfter = e instanceof WorkerError ? e.retryAfterMs : undefined;
   const data = {
     provider: "ytmusic",
+    // The account may not do this (e.g. edit someone else's playlist); retrying won't help.
+    ...(kind === "forbidden" ? { kind } : {}),
     // Throttling and a dead network affect every request, not just this one.
     ...(kind === "rate-limited" || kind === "network" ? { scope: "provider" } : {}),
     ...(retryAfter !== undefined ? { retryAfter: Math.ceil(retryAfter / 1000) } : {}),

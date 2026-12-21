@@ -237,6 +237,30 @@ describe("request errors", () => {
     expect(down.fetch.calls).toHaveLength(4);
   });
 
+  test("writes send JSON bodies; empty answers are undefined", async () => {
+    const { client, fetch } = setup({ api: () => new Response("", { status: 200 }) });
+    expect(
+      await client.request("DELETE", "playlists/x/items", { body: { items: [{ uri: "u" }] } }),
+    ).toBeUndefined();
+    expect(fetch.calls[0]?.method).toBe("DELETE");
+    expect(fetch.calls[0]?.body).toEqual({ items: [{ uri: "u" }] });
+    expect(fetch.calls[0]?.headers.get("content-type")).toBe("application/json");
+  });
+
+  test("a POST that fails with 5xx isn't resent (it may have been applied); DELETE is", async () => {
+    const post = setup({ api: () => json({}, 502) });
+    const err = await providerError(post.client.request("POST", "playlists/x/items", { body: {} }));
+    expect(err.kind).toBe("unavailable");
+    expect(post.fetch.calls).toHaveLength(1);
+
+    let n = 0;
+    const del = setup({ api: () => (++n === 1 ? json({}, 503) : json({ snapshot_id: "s" })) });
+    expect(await del.client.request("DELETE", "playlists/x/items", { body: {} })).toEqual({
+      snapshot_id: "s",
+    });
+    expect(del.fetch.calls).toHaveLength(2);
+  });
+
   test("network failures and bad JSON", async () => {
     const net = setup({
       api: () => {

@@ -50,6 +50,10 @@ function fakeProvider(
     playlist: async () => null,
     playlistItems: empty,
     likedTracks: empty,
+    setLiked: async () => {},
+    playlistAdd: async () => {},
+    playlistRemove: async () => {},
+    searchTracks: async () => [],
   };
 }
 

@@ -1,0 +1,126 @@
+{
+  "data": {
+    "searchV2": {
+      "tracksV2": {
+        "items": [
+          {
+            "matchedFields": [],
+            "item": {
+              "__typename": "TrackResponseWrapper",
+              "data": {
+                "__typename": "Track",
+                "id": "0DiWol3AO6WpXZgp0goxAV",
+                "uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV",
+                "name": "One More Time",
+                "trackMediaType": "AUDIO",
+                "albumOfTrack": {
+                  "id": "2noRn2Aes5aoNVsU6iWThc",
+                  "uri": "spotify:album:2noRn2Aes5aoNVsU6iWThc",
+                  "name": "Discovery",
+                  "coverArt": {
+                    "sources": [
+                      {
+                        "url": "https://i.scdn.co/image/ab67616d00001e021e81bff9807a9e629fce5ade",
+                        "width": 300,
+                        "height": 300
+                      },
+                      {
+                        "url": "https://i.scdn.co/image/ab67616d0000b2731e81bff9807a9e629fce5ade",
+                        "width": 640,
+                        "height": 640
+                      }
+                    ]
+                  }
+                },
+                "artists": {
+                  "items": [
+                    {
+                      "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi",
+                      "profile": { "name": "Daft Punk" }
+                    }
+                  ]
+                },
+                "associationsV3": {
+                  "audioAssociations": { "totalCount": 0 },
+                  "videoAssociations": { "totalCount": 1 }
+                },
+                "contentRating": { "label": "NONE" },
+                "duration": { "totalMilliseconds": 320357 },
+                "playability": { "playable": true, "reason": "PLAYABLE" }
+              }
+            }
+          },
+          {
+            "matchedFields": [],
+            "item": {
+              "__typename": "TrackResponseWrapper",
+              "data": {
+                "__typename": "Track",
+                "id": "1FakeMusicVideoTrack00",
+                "uri": "spotify:track:1FakeMusicVideoTrack00",
+                "name": "One More Time (Official Video)",
+                "trackMediaType": "VIDEO",
+                "artists": {
+                  "items": [
+                    {
+                      "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi",
+                      "profile": { "name": "Daft Punk" }
+                    }
+                  ]
+                },
+                "contentRating": { "label": "NONE" },
+                "duration": { "totalMilliseconds": 320000 },
+                "playability": { "playable": true, "reason": "PLAYABLE" }
+              }
+            }
+          },
+          {
+            "matchedFields": [],
+            "item": {
+              "__typename": "TrackResponseWrapper",
+              "_uri": "spotify:track:2FakeRemovedTrack00000",
+              "data": { "__typename": "NotFound" }
+            }
+          },
+          {
+            "matchedFields": [],
+            "item": {
+              "__typename": "TrackResponseWrapper",
+              "data": {
+                "__typename": "Track",
+                "id": "3FakeExplicitTrack0000",
+                "uri": "spotify:track:3FakeExplicitTrack0000",
+                "name": "One More Time (Fake Cover)",
+                "trackMediaType": "AUDIO",
+                "albumOfTrack": {
+                  "id": "4FakeCoverAlbum0000000",
+                  "uri": "spotify:album:4FakeCoverAlbum0000000",
+                  "name": "Fake Covers",
+                  "coverArt": { "sources": [] }
+                },
+                "artists": {
+                  "items": [
+                    {
+                      "uri": "spotify:artist:5FakeCoverArtist000000",
+                      "profile": { "name": "Fake Cover Band" }
+                    },
+                    {
+                      "uri": "spotify:artist:6FakeFeatureArtist0000",
+                      "profile": { "name": "Fake Feature" }
+                    }
+                  ]
+                },
+                "contentRating": { "label": "EXPLICIT" },
+                "duration": { "totalMilliseconds": 210000 },
+                "playability": { "playable": true, "reason": "PLAYABLE" }
+              }
+            }
+          }
+        ],
+        "pagingInfo": { "limit": 4, "nextOffset": 4 },
+        "totalCount": 1000
+      }
+    }
+  },
+  "extensions": {}
+}

@@ -3,6 +3,7 @@ import { nullLogger } from "../../../src/core/log.ts";
 import { type MatchWorker, YtMusicService } from "../../../src/daemon/ytmusic.ts";
 import { RpcCode, RpcError } from "../../../src/ipc/errors.ts";
 import { ProviderError } from "../../../src/providers/errors.ts";
+import type { ProviderTrack } from "../../../src/providers/types.ts";
 import type { Cookie } from "../../../src/tools/cookies.ts";
 import type { MatchApi, MatchEvents } from "../../../src/workers/match.ts";
 import { type Handlers, serveWorker } from "../../../src/workers/rpc.ts";
@@ -37,6 +38,17 @@ class FakeWorker extends EventTarget implements MatchWorker {
         this.calls.push({ method: "likedTracks", params: p });
         return { items: [], next: null };
       },
+      searchTracks: (p) => {
+        this.calls.push({ method: "searchTracks", params: p });
+        return [TRACK];
+      },
+      setLiked: (p) => void this.calls.push({ method: "setLiked", params: p }),
+      playlistAdd: (p) => void this.calls.push({ method: "playlistAdd", params: p }),
+      playlistRemove: (p) => void this.calls.push({ method: "playlistRemove", params: p }),
+      createPlaylist: (p) => {
+        this.calls.push({ method: "createPlaylist", params: p });
+        return "PLfake1xxxxxx";
+      },
       ...override,
     };
     serveWorker(handlers, {
@@ -56,6 +68,15 @@ class FakeWorker extends EventTarget implements MatchWorker {
 
   unref(): void {}
 }
+
+const TRACK: ProviderTrack = {
+  provider: "ytmusic",
+  id: "fakeVid0001",
+  title: "One More Time",
+  artists: [{ name: "Daft Punk" }],
+  durationMs: 320_000,
+  kind: "song",
+};
 
 const COOKIES: Cookie[] = [
   {
@@ -146,6 +167,62 @@ describe("YtMusicService", () => {
     expect(err.code).toBe(RpcCode.AUTH_REQUIRED);
     expect(err.data).toEqual({ provider: "ytmusic" });
     expect(err.message).toContain("wv login ytmusic");
+  });
+
+  test("searchTracks works anonymously and remembers its hits", async () => {
+    const { service, workers } = serviceWith(() => new FakeWorker());
+    expect(await service.searchTracks("one more time", 5)).toEqual([TRACK]);
+    expect(workers[0]?.calls).toEqual([
+      { method: "searchTracks", params: { q: "one more time", limit: 5 } },
+    ]);
+    expect(await service.track("fakeVid0001")).toEqual(TRACK);
+    expect(workers[0]?.calls).toHaveLength(1);
+  });
+
+  test("writes go to the logged-in worker", async () => {
+    const { service, workers } = serviceWith(() => new FakeWorker());
+    await service.setCookies(COOKIES);
+    await service.setLiked(["fakeVid0001"], false);
+    await service.playlistAdd("PLfake1xxxxxx", ["fakeVid0001", "fakeVid0002"]);
+    await service.playlistRemove("PLfake1xxxxxx", [{ id: "fakeVid0001", itemId: "FAKESET1" }]);
+    expect(await service.createPlaylist("wv sync test", { description: "d" })).toBe(
+      "PLfake1xxxxxx",
+    );
+    expect(await service.createPlaylist("plain")).toBe("PLfake1xxxxxx");
+    expect(workers[0]?.calls).toEqual([
+      { method: "configure", params: { cookies: COOKIES } },
+      { method: "setLiked", params: { ids: ["fakeVid0001"], liked: false } },
+      {
+        method: "playlistAdd",
+        params: { playlistId: "PLfake1xxxxxx", ids: ["fakeVid0001", "fakeVid0002"] },
+      },
+      {
+        method: "playlistRemove",
+        params: { playlistId: "PLfake1xxxxxx", items: [{ id: "fakeVid0001", itemId: "FAKESET1" }] },
+      },
+      { method: "createPlaylist", params: { name: "wv sync test", description: "d" } },
+      { method: "createPlaylist", params: { name: "plain" } },
+    ]);
+  });
+
+  test("write failures: auth is AUTH_REQUIRED, forbidden is a PROVIDER_ERROR marked forbidden", async () => {
+    const { service } = serviceWith(
+      () =>
+        new FakeWorker({
+          setLiked: () => {
+            throw new ProviderError("ytmusic", "auth", "not logged in to YouTube Music");
+          },
+          playlistAdd: () => {
+            throw new ProviderError("ytmusic", "forbidden", "not allowed (HTTP 403)");
+          },
+        }),
+    );
+    expect((await rpcError(service.setLiked(["fakeVid0001"], true))).code).toBe(
+      RpcCode.AUTH_REQUIRED,
+    );
+    const err = await rpcError(service.playlistAdd("PLfake1xxxxxx", ["fakeVid0001"]));
+    expect(err.code).toBe(RpcCode.PROVIDER_ERROR);
+    expect(err.data).toEqual({ provider: "ytmusic", kind: "forbidden" });
   });
 
   test("other provider failures keep their PROVIDER_ERROR mapping", async () => {

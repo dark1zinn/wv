@@ -28,6 +28,10 @@ function fakeClient(results: Record<string, ProviderTrack[]>): {
     playlist: unused,
     playlistItems: unused,
     likedTracks: unused,
+    setLiked: unused,
+    playlistAdd: unused,
+    playlistRemove: unused,
+    createPlaylist: unused,
     async searchTracks(q, filter, limit) {
       calls.push({ q, filter, limit });
       return (results[`${filter}:${q}`] ?? []).slice(0, limit);

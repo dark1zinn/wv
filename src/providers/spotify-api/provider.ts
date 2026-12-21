@@ -1,4 +1,5 @@
 /** `spotify-api` account provider: the official Web API, Personal tier (PLAN §6.4). */
+import * as v from "valibot";
 import type { Logger } from "../../core/log.ts";
 import { nullLogger } from "../../core/log.ts";
 import { errorText, type FetchLike } from "../../core/net/http.ts";
@@ -25,6 +26,7 @@ export interface SpotifyApiProviderOptions {
   log?: Logger;
   clock?: Clock;
   rateLimit?: RateLimit;
+  writeRateLimit?: RateLimit;
 }
 
 export type SpotifyApiProvider = AccountProvider & {
@@ -38,6 +40,23 @@ export type SpotifyApiProvider = AccountProvider & {
 const PLAYLIST_FIELDS =
   "id,name,description,collaborative,snapshot_id,images,owner(id,display_name),items.total";
 const SPOTIFY_ID_RE = /^[0-9A-Za-z]{22}$/;
+/** `PUT`/`DELETE /me/library` take at most 40 URIs per request. */
+const LIBRARY_BATCH = 40;
+/** `POST`/`DELETE /playlists/{id}/items` take at most 100 items per request. */
+const PLAYLIST_BATCH = 100;
+/** Personal tier: `/search` returns at most 10 results per type and page (Feb 2026). */
+const SEARCH_PAGE = 10;
+
+const CreatedPlaylistSchema = v.object({ id: v.string() });
+const SearchResponseSchema = v.object({ tracks: v.unknown() });
+
+const trackUri = (id: string): string => `spotify:track:${id}`;
+
+function chunks<T>(xs: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += size) out.push(xs.slice(i, i + size));
+  return out;
+}
 
 export function createSpotifyApiProvider(opts: SpotifyApiProviderOptions): SpotifyApiProvider {
   const log = opts.log ?? nullLogger;
@@ -125,6 +144,69 @@ export function createSpotifyApiProvider(opts: SpotifyApiProviderOptions): Spoti
       parsed("me/tracks", async () => {
         const raw = await client.get(cursor ?? "me/tracks", cursor ? undefined : { limit: 50 });
         return mapPage(raw, (it) => mapSavedTrack(it, skip));
+      }),
+
+    setLiked: (ids, liked) =>
+      parsed("me/library", async () => {
+        // Since Feb 2026 the library is saved/removed by URI; both are idempotent.
+        for (const batch of chunks(ids, LIBRARY_BATCH)) {
+          await client.request(liked ? "PUT" : "DELETE", "me/library", {
+            query: { uris: batch.map(trackUri).join(",") },
+          });
+        }
+      }),
+
+    playlistAdd: (playlistId, ids) =>
+      parsed("playlists/items", async () => {
+        // No `position`: appended in order, one batch after the other.
+        for (const batch of chunks(ids, PLAYLIST_BATCH)) {
+          await client.request("POST", `playlists/${encodeURIComponent(playlistId)}/items`, {
+            body: { uris: batch.map(trackUri) },
+          });
+        }
+      }),
+
+    playlistRemove: (playlistId, items) =>
+      parsed("playlists/items", async () => {
+        // The Web API removes by URI only (every occurrence), so `itemId` can't narrow it to one row.
+        const uris = [...new Set(items.map((it) => trackUri(it.id)))];
+        for (const batch of chunks(uris, PLAYLIST_BATCH)) {
+          await client.request("DELETE", `playlists/${encodeURIComponent(playlistId)}/items`, {
+            body: { items: batch.map((uri) => ({ uri })) },
+          });
+        }
+      }),
+
+    createPlaylist: (name, createOpts) =>
+      parsed("me/playlists", async () => {
+        const raw = await client.request("POST", "me/playlists", {
+          body: {
+            name,
+            public: false,
+            ...(createOpts?.description !== undefined && { description: createOpts.description }),
+          },
+        });
+        return v.parse(CreatedPlaylistSchema, raw).id;
+      }),
+
+    searchTracks: (q, limit) =>
+      parsed("search", async () => {
+        const out: ProviderTrack[] = [];
+        if (limit <= 0) return out;
+        // `isrc:<ISRC>` is Spotify's own field filter and passes through as is.
+        let next: string | null = null;
+        do {
+          const raw = await client.get(
+            next ?? "search",
+            next ? undefined : { q, type: "track", limit: Math.min(limit, SEARCH_PAGE) },
+          );
+          const page = mapPage(v.parse(SearchResponseSchema, raw).tracks, (it) =>
+            mapTrack(it, skip),
+          );
+          out.push(...page.items);
+          next = page.next;
+        } while (next !== null && out.length < limit);
+        return out.slice(0, limit);
       }),
 
     track: (id) =>

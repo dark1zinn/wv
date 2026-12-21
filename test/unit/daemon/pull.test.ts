@@ -70,6 +70,12 @@ class FakeProvider implements AccountProvider {
     this.#call("likedTracks");
     return this.#page(this.likes, cursor);
   }
+  async setLiked() {}
+  async playlistAdd() {}
+  async playlistRemove() {}
+  async searchTracks() {
+    return [];
+  }
 }
 
 function setup(now = () => 1_000_000) {

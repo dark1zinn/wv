@@ -142,6 +142,24 @@ const TrackUnion = v.looseObject({
   data: v.looseObject({ trackUnion: v.looseObject({ __typename: str }) }),
 });
 
+const SearchTracks = v.looseObject({
+  data: v.looseObject({
+    searchV2: v.looseObject({
+      tracksV2: v.looseObject({ items: v.array(v.unknown()) }),
+    }),
+  }),
+});
+const SearchItem = v.looseObject({
+  item: v.looseObject({ __typename: str, _uri: v.nullish(str), data: v.nullish(v.unknown()) }),
+});
+const MediaType = v.looseObject({ uri: v.nullish(str), trackMediaType: v.nullish(str) });
+
+/** A mutation's payload node: a `…Payload`/`…Response` on success, a `GenericError` (or other error type) otherwise. */
+const MutationPayload = v.looseObject({ __typename: str, message: v.nullish(str) });
+
+const CreatedPlaylist = v.looseObject({ uri: str });
+const AnyObject = v.record(str, v.unknown());
+
 function parseData<S extends v.GenericSchema>(
   schema: S,
   data: unknown,
@@ -253,6 +271,53 @@ export function mapTrack(node: unknown, skip: SkipFn, wrapperUri?: string): Prov
 export function mapTrackUnion(data: unknown, skip: SkipFn): ProviderTrack | null {
   const node = parseData(TrackUnion, data, "getTrack").data.trackUnion;
   return node.__typename === "Track" ? mapTrack(node, skip) : null;
+}
+
+/** `searchTracks` → tracks in Spotify's relevance order; music videos and non-tracks are skipped. */
+export function mapSearchTracks(data: unknown, skip: SkipFn): ProviderTrack[] {
+  const items = parseData(SearchTracks, data, "searchTracks").data.searchV2.tracksV2.items;
+  const out: ProviderTrack[] = [];
+  for (const raw of items) {
+    const r = v.safeParse(SearchItem, raw);
+    if (!r.success) {
+      skip("malformed search item", {});
+      continue;
+    }
+    const { item } = r.output;
+    const uri = item._uri ?? undefined;
+    if (item.__typename !== "TrackResponseWrapper") {
+      skip("not a track", { uri, type: item.__typename });
+      continue;
+    }
+    const media = v.safeParse(MediaType, item.data);
+    if (media.success && media.output.trackMediaType === "VIDEO") {
+      skip("music video", { uri: media.output.uri ?? uri, type: "Track" });
+      continue;
+    }
+    const track = mapTrack(item.data, skip, uri);
+    if (track) out.push(track);
+  }
+  return out;
+}
+
+/**
+ * A mutation's `data` → null when `data[field]` is a success payload, or the error message Spotify returned in its
+ * place (e.g. a `GenericError` "… upstream status: 403").
+ */
+export function mutationError(data: unknown, field: string, op: string): string | null {
+  const r = v.safeParse(MutationPayload, v.is(AnyObject, data) ? data[field] : null);
+  if (!r.success) throw new SpotifyShapeError(`unexpected ${op} response: no ${field} payload`);
+  const { __typename, message } = r.output;
+  if (/(?:Payload|Response)$/.test(__typename)) return null;
+  return message ? `${__typename}: ${message}` : __typename;
+}
+
+/** The spclient `POST /playlist` response → the new playlist's base-62 id. */
+export function mapCreatedPlaylist(body: unknown): string {
+  const r = v.safeParse(CreatedPlaylist, body);
+  const id = r.success ? uriId(r.output.uri, "playlist") : undefined;
+  if (!id) throw new SpotifyShapeError("unexpected create playlist response: no playlist uri");
+  return id;
 }
 
 /** `profileAttributes` → the logged-in account (id = the Spotify username/user id). */
