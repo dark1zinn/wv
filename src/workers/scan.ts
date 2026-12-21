@@ -5,6 +5,7 @@
 import { readdir, stat } from "node:fs/promises";
 import { basename, extname, join, resolve, sep } from "node:path";
 import * as v from "valibot";
+import { quickHash } from "../core/hash.ts";
 import type { Logger } from "../core/log.ts";
 import { splitArtists } from "../core/text/normalize.ts";
 import { openDb } from "../db/index.ts";
@@ -57,7 +58,6 @@ const AUDIO_EXT: Record<string, true> = {
 };
 const BATCH = 500;
 const PROBE_CONCURRENCY = 4;
-const HASH_SPAN = 64 * 1024;
 const PROGRESS_EVERY = 25;
 
 interface Found {
@@ -90,20 +90,6 @@ async function walk(dir: string, out: Found[], log: Logger): Promise<void> {
       // Dangling symlink or the file vanished mid-walk.
     }
   }
-}
-
-/** sha1 over the first and last 64 KiB plus the size: cheap, and stable across renames and moves. */
-async function quickHash(path: string, size: number): Promise<string> {
-  const file = Bun.file(path);
-  const h = new Bun.CryptoHasher("sha1");
-  if (size <= 2 * HASH_SPAN) {
-    h.update(await file.arrayBuffer());
-  } else {
-    h.update(await file.slice(0, HASH_SPAN).arrayBuffer());
-    h.update(await file.slice(size - HASH_SPAN, size).arrayBuffer());
-  }
-  h.update(String(size));
-  return h.digest("hex");
 }
 
 const Tags = v.record(v.string(), v.string());
