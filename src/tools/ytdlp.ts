@@ -32,7 +32,14 @@ export interface ResolvedStream {
 }
 
 export type YtdlpErrorKind =
-  "unavailable" | "rate-limited" | "bot-check" | "format" | "extractor" | "timeout" | "spawn";
+  | "unavailable"
+  | "rate-limited"
+  | "bot-check"
+  | "format"
+  | "extractor"
+  | "timeout"
+  | "spawn"
+  | "canceled";
 
 export class YtdlpError extends Error {
   constructor(

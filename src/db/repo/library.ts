@@ -117,9 +117,10 @@ function prepareAll(db: Database) {
     fillAlbumArt: db.prepare<unknown, [{ id: number; url: string }]>(
       "UPDATE albums SET art_url = $url WHERE id = $id AND art_url IS NULL",
     ),
-    fileByPath: db.prepare<{ id: number; track_id: number | null }, [{ path: string }]>(
-      "SELECT id, track_id FROM local_files WHERE path = $path",
-    ),
+    fileByPath: db.prepare<
+      { id: number; track_id: number | null; owned: number },
+      [{ path: string }]
+    >("SELECT id, track_id, owned FROM local_files WHERE path = $path"),
     insertTrack: db.prepare<
       Id,
       [
@@ -537,8 +538,23 @@ export function similarTracks(db: Database, title: string, artists: string[]): T
  */
 export function upsertScannedFile(db: Database, f: ScannedFile, now: number): number {
   const s = stmts(db);
-  const album = albumId(s, f);
   const existing = s.fileByPath.get({ path: f.path });
+  // A file wv downloaded was tagged from its canonical track: the track's metadata (album with art, artists from the
+  // provider) stays the source of truth, and only the file's own facts are refreshed.
+  if (existing?.owned && existing.track_id != null) {
+    s.updateFile.run({
+      track: existing.track_id,
+      path: f.path,
+      format: f.format,
+      bitrate: f.bitrate,
+      size: f.size,
+      mtime: Math.trunc(f.mtimeMs),
+      hash: f.quickHash,
+      gain: f.rgTrackGain,
+    });
+    return existing.track_id;
+  }
+  const album = albumId(s, f);
   let track: number;
   if (existing?.track_id != null) {
     track = existing.track_id;

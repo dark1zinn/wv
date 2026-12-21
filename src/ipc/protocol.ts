@@ -283,6 +283,48 @@ export interface HelloResult {
   restarting?: boolean;
 }
 
+export type DownloadStatus = "queued" | "running" | "done" | "failed" | "canceled";
+export type DownloadFormat = "opus" | "m4a" | "mp3";
+
+/** One download job (PLAN §9.4). */
+export interface DownloadView {
+  id: number;
+  trackId: number;
+  track: TrackInfo | null;
+  status: DownloadStatus;
+  format: DownloadFormat;
+  /** 0..1 */
+  progress: number;
+  /** Live while running; null otherwise. */
+  speedBps: number | null;
+  etaS: number | null;
+  attempts: number;
+  error: string | null;
+  /** The library file, once done. */
+  path: string | null;
+  /** A queued job waits until then (epoch ms) after a throttle or a failed attempt. */
+  nextAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface DownloadEnqueueView {
+  /** New jobs, in queue order. */
+  ids: number[];
+  skipped: {
+    /** The track already has a local file (downloaded or the user's own). */
+    downloaded: number;
+    /** A queued or running job exists for the track. */
+    active: number;
+  };
+}
+
+export interface DownloadListView {
+  jobs: DownloadView[];
+  /** Every job in the table by status (not only the listed ones). */
+  counts: Record<DownloadStatus, number>;
+}
+
 export interface Results {
   "system.hello": HelloResult;
   "system.shutdown": { ok: true };
@@ -330,6 +372,10 @@ export interface Results {
   "match.pin": { trackId: number };
   "match.merge": { trackId: number };
   "match.split": { trackId: number };
+  "downloads.enqueue": DownloadEnqueueView;
+  "downloads.list": DownloadListView;
+  "downloads.cancel": { changed: number };
+  "downloads.retry": { changed: number };
 }
 
 export type Result<M extends Method> = Results[M];
@@ -341,7 +387,8 @@ export interface Notifications {
   "queue.changed": { length: number; index: number };
   "library.changed":
     | { kind: "scan"; added: number; updated: number; removed: number }
-    | { kind: "sync"; services: AccountServiceName[] };
+    | { kind: "sync"; services: AccountServiceName[] }
+    | { kind: "download"; ids: number[] };
   toast: { level: "info" | "warn" | "error"; text: string };
   "auth.changed": ProviderView;
   "sync.progress": {
@@ -351,6 +398,8 @@ export interface Notifications {
     total: number | null;
     message?: string;
   };
+  /** A job changed (status, progress); `track` is omitted to keep progress events small. */
+  "download.progress": Omit<DownloadView, "track">;
 }
 
 export const CAPABILITIES = [
@@ -362,4 +411,5 @@ export const CAPABILITIES = [
   "source.ytmusic",
   "accounts",
   "playlists",
+  "downloads",
 ] as const;

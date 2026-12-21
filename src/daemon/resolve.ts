@@ -104,6 +104,72 @@ export class Resolver {
     }
   }
 
+  /**
+   * YouTube Music videos to download for a track, best first: its links, else fresh matcher candidates (which get
+   * linked). Downloads keep a file for good, so only confident ones count: no flagged (0.55–0.72) matches.
+   */
+  async videoCandidates(trackId: number): Promise<{ videoId: string; automatic: boolean }[]> {
+    const { db, log } = this.#o;
+    const track = getTracks(db, [trackId])[0];
+    if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
+    const linked = linksForTrack(db, trackId, "ytmusic").filter(
+      (l) => l.method !== "matcher" || l.confidence >= THRESHOLDS.play,
+    );
+    if (linked.length > 0)
+      return linked.map((l) => ({
+        videoId: l.externalId,
+        automatic: l.method !== "manual" && !l.pinned,
+      }));
+    const yt = this.#o.ytmusic;
+    if (!yt)
+      throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    this.#checkCooldown();
+    const scored = await yt.candidates(matchTarget(track));
+    const now = this.#now();
+    saveCandidates(
+      db,
+      trackId,
+      "ytmusic",
+      scored.map((c) => ({ externalId: c.candidate.id, score: c.score, features: c.features })),
+      now,
+    );
+    const good = scored.filter((c) => c.score >= THRESHOLDS.play);
+    if (good.length === 0) {
+      const best = scored[0];
+      throw new RpcError(
+        RpcCode.NOT_FOUND,
+        best
+          ? `no confident YouTube Music match for "${track.title}" (best ${best.score.toFixed(2)}); link one with wv link`
+          : `YouTube Music has nothing like "${track.title}"`,
+      );
+    }
+    for (const c of good) {
+      upsertLink(
+        db,
+        {
+          trackId,
+          provider: "ytmusic",
+          externalId: c.candidate.id,
+          kind: c.candidate.kind ?? null,
+          method: "matcher",
+          confidence: c.score,
+        },
+        now,
+      );
+    }
+    log.info("matched track on YouTube Music for download", {
+      track: trackId,
+      video: good[0]!.candidate.id,
+      score: Math.round(good[0]!.score * 1000) / 1000,
+    });
+    return good.map((c) => ({ videoId: c.candidate.id, automatic: true }));
+  }
+
+  /** A video turned out unavailable: an automatic link to it is dead. */
+  dropVideo(videoId: string): void {
+    deleteLink(this.#o.db, "ytmusic", videoId);
+  }
+
   /** Forget cached stream URLs of a track (its URL got a 403 or failed to load). */
   invalidate(trackId: number): void {
     for (const l of linksForTrack(this.#o.db, trackId, "ytmusic"))

@@ -14,7 +14,10 @@ export const TopicSchema = v.picklist([
   "toast",
   "auth.changed",
   "sync.progress",
+  "download.progress",
 ]);
+export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
+export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
 export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
 /** Services whose account library wv pulls (PLAN §7). */
 export const AccountServiceSchema = v.picklist(["spotify", "ytmusic"]);
@@ -230,6 +233,47 @@ export const ParamSchemas = {
   "match.merge": v.pipe(
     v.object({ keep: id, drop: id }),
     v.check((p) => p.keep !== p.drop, "keep and drop are the same track"),
+  ),
+  /**
+   * Queue downloads (PLAN §9.4, §16 `wv download`): exactly one of `trackIds`, `target` (a track, album, artist,
+   * playlist, group or the liked union) or `current`. Tracks that already have a local file or an active job are skipped.
+   */
+  "downloads.enqueue": v.pipe(
+    v.object({
+      trackIds: v.optional(v.pipe(v.array(id), v.minLength(1))),
+      target: v.optional(target),
+      current: v.optional(v.literal(true)),
+      /** Defaults to `library.format`. */
+      format: v.optional(DownloadFormatSchema),
+    }),
+    v.check(
+      (p) => [p.trackIds, p.target, p.current].filter((x) => x !== undefined).length === 1,
+      "give exactly one of trackIds, target or current",
+    ),
+  ),
+  /** Jobs, newest first. Without `status`: every queued, running and failed job plus the 20 latest finished ones. */
+  "downloads.list": v.optional(
+    v.object({
+      status: v.optional(v.pipe(v.array(DownloadStatusSchema), v.minLength(1))),
+      limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1000))),
+    }),
+    {},
+  ),
+  /** Cancel queued or running jobs: the given ids, or every active one. */
+  "downloads.cancel": v.pipe(
+    v.object({
+      ids: v.optional(v.pipe(v.array(id), v.minLength(1))),
+      all: v.optional(v.literal(true)),
+    }),
+    v.check((p) => (p.ids === undefined) !== (p.all === undefined), "give ids or all"),
+  ),
+  /** Queue failed or canceled jobs again: the given ids, or every failed one. */
+  "downloads.retry": v.pipe(
+    v.object({
+      ids: v.optional(v.pipe(v.array(id), v.minLength(1))),
+      failed: v.optional(v.literal(true)),
+    }),
+    v.check((p) => (p.ids === undefined) !== (p.failed === undefined), "give ids or failed"),
   ),
   /** Detach a service's links from a canonical track into a new one (`wv unlink`). */
   "match.split": v.object({ trackId: id, service: AccountServiceSchema }),

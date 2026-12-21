@@ -26,6 +26,7 @@ import { Catalog } from "./catalog.ts";
 import { MpvEngine } from "./engine/mpv.ts";
 import { Library } from "./library.ts";
 import { Player } from "./player.ts";
+import { DownloadService, WorkerDownloadRunner } from "./downloads.ts";
 import { Resolver } from "./resolve.ts";
 import { search } from "./search.ts";
 import { type Handlers, RpcServer } from "./server.ts";
@@ -174,6 +175,33 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     streams,
   });
   const catalog = new Catalog({ db, log: log.child({ mod: "catalog" }), ytmusic });
+  const toolEnv = systemToolEnv(paths.binDir);
+  const downloads = new DownloadService({
+    db,
+    log: log.child({ mod: "downloads" }),
+    config,
+    libraryRoot: root,
+    partialDir: paths.partialDir,
+    artDir: paths.artDir,
+    ytdlpCacheDir: join(paths.cacheDir, "yt-dlp"),
+    resolver,
+    tools: async () => {
+      if (!streams)
+        throw new RpcError(
+          RpcCode.UNSUPPORTED,
+          "downloads come from YouTube Music, which is disabled (providers.ytmusic)",
+        );
+      const ffmpeg = await detectTool("ffmpeg", toolEnv);
+      if (!ffmpeg.path || ffmpeg.error)
+        throw new RpcError(RpcCode.DEPENDENCY_MISSING, "ffmpeg not found; needed for downloads", {
+          name: "ffmpeg",
+          hint: "wv doctor",
+        });
+      return { ytdlp: await streams.binary(), ffmpeg: ffmpeg.path, ffprobe };
+    },
+    runner: new WorkerDownloadRunner({ log: log.child({ mod: "downloads" }) }),
+    emit: (topic, params) => server.broadcast(topic, params),
+  });
 
   const puller = new LibraryPuller({
     db,
@@ -241,6 +269,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     onLogin: (service) =>
       void sync
         .run({ services: [service] })
+        .then(() => downloads.enqueueLiked())
         .catch((e) => log.warn("library pull after login failed", { error: e })),
     syncedAt: (service) => puller.syncedAt(service),
   });
@@ -293,6 +322,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       clearTimeout(syncTimer);
       clearInterval(syncTimer);
       await step("auth", () => auth.close());
+      await step("downloads", () => downloads.close());
       await step("player", () => player.shutdown());
       await step("library", () => library?.close());
       await step("ytmusic", () => ytmusic?.close());
@@ -458,6 +488,20 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         );
       return { trackId: fresh };
     },
+    "downloads.enqueue": async (p) => {
+      let ids: number[];
+      if (p.trackIds) ids = p.trackIds;
+      else if (p.target) ids = await catalog.expand(p.target);
+      else {
+        const current = player.snapshot().track?.id;
+        if (current === undefined) throw new RpcError(RpcCode.NOT_FOUND, "nothing is playing");
+        ids = [current];
+      }
+      return downloads.enqueue(ids, p.format);
+    },
+    "downloads.list": (p) => downloads.list(p),
+    "downloads.cancel": (p) => downloads.cancel(p.ids ?? null),
+    "downloads.retry": (p) => downloads.retry(p.ids ?? null),
   };
 
   // Declared after the player and handlers that close over it; they only use it once it's listening.
@@ -470,6 +514,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     return 1;
   }
   player.startAutosave();
+  void downloads.start().catch((e) => log.warn("starting downloads failed", { error: e }));
   log.info("daemon started", { version: VERSION, pid: process.pid, socket: paths.socket });
 
   for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => void shutdown(sig));
@@ -504,6 +549,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const syncTick = async () => {
     await auth.verifyAll();
     const r = await sync.run();
+    downloads.enqueueLiked();
     for (const s of r.services)
       if (!s.ok) log.warn("scheduled library pull failed", { service: s.service, error: s.error });
     for (const g of r.groups)
