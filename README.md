@@ -70,6 +70,7 @@ Every command accepts `--json` for scripting. Exit codes: 0 ok, 1 error, 2 usage
 
 ```sh
 bun install
+git config core.hooksPath .githooks   # once per clone: pre-commit redaction scan of staged files
 bun dev doctor          # run from source
 bun check && bun lint && bun test
 bun run build           # dist/wv-<platform>-<arch>

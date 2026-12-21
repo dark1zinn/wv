@@ -1,0 +1,21 @@
+#!/bin/sh
+# Redaction pass over the staged content (skill://redact-before-commit). Enabled per clone with
+#   git config core.hooksPath .githooks
+# Personal terms live in .git/info/redact-denylist and public-on-purpose strings in .git/info/redact-allowlist;
+# both are local to the clone and never committed.
+set -eu
+root=$(git rev-parse --show-toplevel)
+info=$(git rev-parse --git-path info)
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-commit: bun is needed for the redaction scan (nix develop), refusing to commit" >&2
+  exit 1
+fi
+if [ ! -s "$info/redact-denylist" ]; then
+  echo "pre-commit: warning: $info/redact-denylist is missing or empty; only generic secret shapes are checked" >&2
+fi
+if ! bun "$root/.omp/skills/redact-before-commit/scan.ts" --staged \
+  --terms "$info/redact-denylist" --allow "$info/redact-allowlist"; then
+  echo "pre-commit: the redaction scan found the matches above; strip them (skill://redact-before-commit)" >&2
+  echo "pre-commit: or add a string that is public on purpose to $info/redact-allowlist" >&2
+  exit 1
+fi
