@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "citty": "0.2.2",
-    "valibot": "1.6.0"
+    "valibot": "1.6.0",
+    "youtubei.js": "18.3.0"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0"
