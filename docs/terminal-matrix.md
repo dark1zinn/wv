@@ -8,19 +8,24 @@ Album art checked by eye in real terminals (PLAN §18.5). Repeat before each rel
 2. A toast (like a track with `L`) covers part of it; when the toast goes, the art is whole again.
 3. In tmux: split the pane, resize it, enter and leave copy mode, switch to another window and back. Art stays inside
    wv's pane and nothing is left in the other window.
-4. After `q`, no art is left on the screen.
+4. `Ctrl-L` redraws the screen with the art.
+5. After `q`, no art is left on the screen.
+
+Half blocks can pass for an image at a glance: record what wv writes (`script -c wv out.raw`) and look for `ESC _G` and
+U+10EEEE (kitty), `1337;File` (iTerm2), `ESC P … q` (sixel) or `▀`. Run wv from the project's dev shell, so it uses the
+pinned Bun.
 
 ## Results
 
-Linux (Wayland, wlroots headless), 2026-12-21, `ui.images.protocol = "auto"`.
+Linux (Wayland, wlroots headless), Bun 1.5.0, 2026-12-21, `ui.images.protocol = "auto"`.
 
 | Terminal               | Outside tmux       | tmux 3.6a, passthrough on | tmux 3.6a, passthrough off (wv turns it on) |
 | ---------------------- | ------------------ | ------------------------- | ------------------------------------------- |
 | kitty 0.51.1           | ✓ kitty graphics   | ✓ kitty graphics          | ✓ kitty graphics                            |
-| Ghostty 1.4.0          | ✓ kitty graphics   | ✓ kitty graphics          | not tested                                  |
-| WezTerm (2026-12-10)   | ✓ iTerm2 images    | ✓ half blocks             | not tested                                  |
-| foot 1.28.0            | ✓ sixel            | ✓ half blocks             | not tested                                  |
-| Alacritty 0.17.0       | ✓ half blocks      | ✓ half blocks             | not tested                                  |
+| Ghostty 1.4.0          | ✓ kitty graphics   | ✓ kitty graphics          | ✓ kitty graphics                            |
+| WezTerm (2026-12-10)   | ✓ iTerm2 images    | ✓ half blocks             | ✓ half blocks                               |
+| foot 1.28.0            | ✓ sixel            | ✓ half blocks             | ✓ half blocks                               |
+| Alacritty 0.17.0       | ✓ half blocks      | ✓ half blocks             | ✓ half blocks                               |
 | iTerm2                 | not tested (macOS) | not tested                | not tested                                  |
 | any, over `ssh` + tmux | not tested         | not tested                | not tested                                  |
 
