@@ -214,11 +214,19 @@ export const ParamSchemas = {
   "providers.login.cancel": v.object({ loginId }),
   "providers.logout": v.object({ provider: AccountProviderSchema }),
   "playlists.list": v.optional(v.object({ service: v.optional(AccountServiceSchema) }), {}),
-  "playlists.get": v.object({
-    id,
-    offset: v.optional(index, 0),
-    limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
-  }),
+  /** A page of an account playlist (`id`) or of a linked group's deduped union (`groupId`). */
+  "playlists.get": v.pipe(
+    v.object({
+      id: v.optional(id),
+      groupId: v.optional(id),
+      offset: v.optional(index, 0),
+      limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
+    }),
+    v.check(
+      (p) => (p.id === undefined) !== (p.groupId === undefined),
+      "give exactly one of id or groupId",
+    ),
+  ),
   /**
    * Pull playlists and likes from the logged-in accounts, then sync linked groups (PLAN §7.3, §7.4). `dryRun` pulls
    * and plans without writing. `groupId` limits the group step to one group; `confirm` approves its first mirror run.

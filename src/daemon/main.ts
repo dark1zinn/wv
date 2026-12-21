@@ -19,7 +19,7 @@ import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
-import { playlistPage, playlists, playlistView } from "./accounts.ts";
+import { groupPage, playlistPage, playlists, playlistView } from "./accounts.ts";
 import { realAuthDeps } from "./auth/deps.ts";
 import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
@@ -450,7 +450,10 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       ...playlists(db, p.service),
       groups: listGroups(db).map((g) => groupSync.view(g)),
     }),
-    "playlists.get": (p) => playlistPage(db, p.id, p.offset, p.limit),
+    "playlists.get": (p) =>
+      p.groupId !== undefined
+        ? groupPage(db, p.groupId, p.offset, p.limit)
+        : playlistPage(db, p.id!, p.offset, p.limit),
     "playlists.sync": (p) => sync.run(p),
     "playlists.link": (p) => linkPlaylists(db, config, groupSync, p),
     "playlists.unlink": (p) => unlinkGroup(db, p.groupId),

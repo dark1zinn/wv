@@ -9,10 +9,10 @@ import {
   uiGet,
   uiSet,
 } from "../../../src/daemon/browse.ts";
-import { playlists } from "../../../src/daemon/accounts.ts";
+import { groupPage, playlists } from "../../../src/daemon/accounts.ts";
 import { trackInfo } from "../../../src/daemon/trackinfo.ts";
 import { openDb } from "../../../src/db/index.ts";
-import { raiseIssue } from "../../../src/db/repo/groups.ts";
+import { createGroup, raiseIssue } from "../../../src/db/repo/groups.ts";
 import { kvSet } from "../../../src/db/repo/kv.ts";
 import {
   getTracks,
@@ -21,7 +21,11 @@ import {
   upsertScannedFile,
 } from "../../../src/db/repo/library.ts";
 import { upsertLink } from "../../../src/db/repo/links.ts";
-import { replaceLikes, replacePlaylists } from "../../../src/db/repo/playlists.ts";
+import {
+  replaceLikes,
+  replacePlaylistItems,
+  replacePlaylists,
+} from "../../../src/db/repo/playlists.ts";
 import { RpcCode } from "../../../src/ipc/errors.ts";
 import type { Resolution } from "../../../src/daemon/resolve.ts";
 
@@ -271,6 +275,42 @@ describe("playlists", () => {
     raiseIssue(db, { ...issue, trackId: 3, playlistId: null }, 0);
     db.run("UPDATE sync_issues SET resolved_at = 1 WHERE track_id = 2");
     expect(playlists(db).playlists.map((x) => x.issues)).toEqual([1]);
+  });
+
+  test("a group page is the members' deduped union, the primary's order first", () => {
+    const [a, b, c] = ["A", "B", "C"].map((t) => file({ path: `/m/${t}.flac`, title: t }));
+    const [sp] = replacePlaylists(db, "spotify", "spotify-web", [
+      { provider: "spotify", id: "S1", name: "Mix", writable: true },
+    ]);
+    const [yt] = replacePlaylists(db, "ytmusic", "ytmusic", [
+      { provider: "ytmusic", id: "Y1", name: "Mix", writable: true },
+    ]);
+    const item = (trackId: number) => ({
+      trackId,
+      externalId: `x${trackId}`,
+      itemId: null,
+      addedAt: null,
+    });
+    replacePlaylistItems(db, yt!.id, [item(c!), item(a!)], null, 0);
+    replacePlaylistItems(db, sp!.id, [item(a!), item(b!)], null, 0);
+    const g = createGroup(db, {
+      name: "Mix",
+      mode: "view",
+      primary: "spotify",
+      members: [yt!.id, sp!.id],
+    });
+    const page = groupPage(db, g.id, 0, 100);
+    expect(page.playlist).toBeNull();
+    expect(page.total).toBe(3);
+    expect(page.items.map((it) => [it.index, it.track.title])).toEqual([
+      [0, "A"],
+      [1, "B"],
+      [2, "C"],
+    ]);
+    expect(groupPage(db, g.id, 2, 5).items.map((it) => it.track.id)).toEqual([c!]);
+    expect(() => groupPage(db, 999, 0, 10)).toThrow(
+      expect.objectContaining({ code: RpcCode.NOT_FOUND }),
+    );
   });
 });
 

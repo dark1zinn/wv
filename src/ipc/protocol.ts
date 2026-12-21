@@ -200,6 +200,8 @@ export interface SearchHitView {
   label: string;
   score: number;
   track?: HitTrack;
+  /** The catalog track of a track hit with an `id` (services, local file, likes). */
+  info?: TrackInfo;
 }
 
 export interface LibraryStatsView {
@@ -482,7 +484,8 @@ export interface Results {
   "providers.login.cancel": LoginView;
   "providers.logout": ProviderView;
   "playlists.list": { playlists: PlaylistView[]; groups: GroupView[] };
-  "playlists.get": { playlist: PlaylistView; items: PlaylistItemView[]; total: number };
+  /** `playlist` is null for a linked group (`groupId`): its items are the members' deduped union. */
+  "playlists.get": { playlist: PlaylistView | null; items: PlaylistItemView[]; total: number };
   "playlists.sync": SyncResultView;
   "playlists.link": { group: GroupView; plan: GroupPlanView | null };
   "playlists.unlink": { ok: true };

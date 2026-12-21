@@ -1,4 +1,5 @@
 import type { Database } from "bun:sqlite";
+import { getGroup, type GroupRow } from "../db/repo/groups.ts";
 import {
   type AccountService,
   getPlaylist,
@@ -6,6 +7,7 @@ import {
   listPlaylists,
   type PlaylistRow,
   playlistItemPage,
+  playlistTrackIds,
 } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { PlaylistItemView, PlaylistView, TrackItemView } from "../ipc/protocol.ts";
@@ -51,6 +53,35 @@ export function playlistPage(
     if (track) items.push({ index: offset + i, track, addedAt: r.addedAt });
   });
   return { playlist: playlistView(p), items, total: p.itemCount };
+}
+
+/** A linked group's tracks: the deduped union of its playlists (PLAN §7.3 `view`), the primary's order first. */
+export function groupTrackIds(db: Database, g: GroupRow): number[] {
+  const members = g.members
+    .map((id) => getPlaylist(db, id))
+    .filter((p) => p !== null)
+    .sort((a, b) => Number(b.service === g.primary) - Number(a.service === g.primary));
+  return [...new Set(members.flatMap((m) => playlistTrackIds(db, m.id)))];
+}
+
+/** `playlists.get {groupId}`: a page of a linked group's union (`playlist` is null: a group is no one playlist). */
+export function groupPage(
+  db: Database,
+  groupId: number,
+  offset: number,
+  limit: number,
+): { playlist: null; items: PlaylistItemView[]; total: number } {
+  const g = getGroup(db, groupId);
+  if (!g) throw new RpcError(RpcCode.NOT_FOUND, `no playlist group with id ${groupId}`);
+  const ids = groupTrackIds(db, g);
+  const page = ids.slice(offset, offset + limit);
+  const tracks = trackInfoMap(db, page);
+  const items: PlaylistItemView[] = [];
+  page.forEach((id, i) => {
+    const track = tracks.get(id);
+    if (track) items.push({ index: offset + i, track, addedAt: null });
+  });
+  return { playlist: null, items, total: ids.length };
 }
 
 export function likedTracks(

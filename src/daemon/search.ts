@@ -8,6 +8,7 @@ import type { HitTrack, SearchHitView } from "../ipc/protocol.ts";
 import type { HitKind, ParsedParams } from "../ipc/schema.ts";
 import type { ProviderTrack } from "../providers/types.ts";
 import { formatRef } from "./catalog.ts";
+import { trackInfoMap } from "./trackinfo.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
 
 /**
@@ -56,6 +57,22 @@ function songKey(title: string, artist: string | undefined): string {
 }
 
 export async function search(
+  deps: SearchDeps,
+  p: ParsedParams<"library.search">,
+): Promise<SearchHitView[]> {
+  const hits = await merged(deps, p);
+  // Catalog track hits carry the full TrackInfo (badges, likes, the Spotify link the TUI filters by).
+  const infos = trackInfoMap(
+    deps.db,
+    hits.flatMap((h) => (h.kind === "track" && h.id !== undefined ? [h.id] : [])),
+  );
+  return hits.map((h) => {
+    const info = h.kind === "track" && h.id !== undefined ? infos.get(h.id) : undefined;
+    return info ? { ...h, info } : h;
+  });
+}
+
+async function merged(
   deps: SearchDeps,
   p: ParsedParams<"library.search">,
 ): Promise<SearchHitView[]> {

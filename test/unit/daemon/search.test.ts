@@ -132,6 +132,14 @@ describe("search", () => {
     expect(hits.map((h) => h.ref)).toContain("ytmusic:album:A1");
   });
 
+  test("catalog track hits carry their TrackInfo; provider hits don't", async () => {
+    const id = local("Song", "Artist", 100_000);
+    results.tracks = [song("y", "Song Two", "Artist", 90_000)];
+    const hits = await run("song", { types: ["track"] });
+    expect(hits.find((h) => h.id === id)?.info).toMatchObject({ id, title: "Song", local: true });
+    expect(hits.find((h) => h.ref === "ytmusic:track:y")?.info).toBeUndefined();
+  });
+
   test("local-only searches never ask YouTube Music", async () => {
     fail = new Error("must not be called");
     local("Song", "Artist", 100_000);

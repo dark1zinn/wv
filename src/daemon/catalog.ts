@@ -13,6 +13,7 @@ import {
 import { linkByExternalId, upsertLink } from "../db/repo/links.ts";
 import { getGroup } from "../db/repo/groups.ts";
 import { getPlaylist, likedTrackIds, playlistTrackIds } from "../db/repo/playlists.ts";
+import { groupTrackIds } from "./accounts.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { HitKind, ParsedParams } from "../ipc/schema.ts";
 import type { ProviderTrack } from "../providers/types.ts";
@@ -173,12 +174,7 @@ export class Catalog {
     if ("group" in target) {
       const g = getGroup(db, target.group);
       if (!g) throw new RpcError(RpcCode.NOT_FOUND, `no playlist group with id ${target.group}`);
-      // The deduped union (PLAN §7.3 `view`): the primary's order, then the others' extra tracks.
-      const members = g.members
-        .map((id) => getPlaylist(db, id))
-        .filter((p) => p !== null)
-        .sort((a, b) => Number(b.service === g.primary) - Number(a.service === g.primary));
-      const ids = [...new Set(members.flatMap((m) => playlistTrackIds(db, m.id)))];
+      const ids = groupTrackIds(db, g);
       if (ids.length === 0)
         throw new RpcError(RpcCode.NOT_FOUND, `playlist group "${g.name}" is empty`);
       return ids;
