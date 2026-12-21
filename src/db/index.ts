@@ -5,9 +5,10 @@ import type { Logger } from "../core/log.ts";
 import m0001 from "./migrations/0001_init.sql" with { type: "text" };
 import m0002 from "./migrations/0002_accounts.sql" with { type: "text" };
 import m0003 from "./migrations/0003_playlist_seen_by.sql" with { type: "text" };
+import m0004 from "./migrations/0004_sync.sql" with { type: "text" };
 
 /** Ordered migrations; index + 1 is the `user_version` each one produces. Append only. */
-export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003];
+export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 const PRAGMAS = [

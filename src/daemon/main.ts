@@ -8,15 +8,18 @@ import { openSecrets, type SecretStore } from "../core/secrets.ts";
 import { parseDuration } from "../core/time.ts";
 import { PROTOCOL, VERSION } from "../core/version.ts";
 import { openDb } from "../db/index.ts";
-import { libraryStats } from "../db/repo/library.ts";
+import { mergeTracks, pinLink, splitTrack } from "../db/repo/canonical.ts";
+import { getIssue, listGroups, resolveIssue } from "../db/repo/groups.ts";
+import { getTracks, libraryStats } from "../db/repo/library.ts";
 import { pruneCachedStreams } from "../db/repo/links.ts";
+import { listPlaylists } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import { CAPABILITIES, type ScanResultView } from "../ipc/protocol.ts";
 import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
-import { likedTracks, playlistPage, playlists } from "./accounts.ts";
+import { likedTracks, playlistPage, playlists, playlistView } from "./accounts.ts";
 import { realAuthDeps } from "./auth/deps.ts";
 import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
@@ -27,7 +30,18 @@ import { Resolver } from "./resolve.ts";
 import { search } from "./search.ts";
 import { type Handlers, RpcServer } from "./server.ts";
 import { StreamService } from "./streams.ts";
+import {
+  issues,
+  issueView,
+  linkPlaylists,
+  requireIssue,
+  suggestLinks,
+  unlinkGroup,
+} from "./sync/admin.ts";
+import { GroupSync } from "./sync/groups.ts";
+import { LinkResolver } from "./sync/links.ts";
 import { LibraryPuller } from "./sync/pull.ts";
+import { SyncService } from "./sync/service.ts";
 import { YtMusicService } from "./ytmusic.ts";
 
 /** Managed tools are checked for updates this long after start, then daily (the check itself is weekly). */
@@ -168,7 +182,26 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     emit: (topic, params) => server.broadcast(topic, params),
     onAuthError: (p, e) => auth.authFailed(p.id, e),
   });
-  const pull = (services?: ("spotify" | "ytmusic")[]) => puller.pull(auth.activeAll(services));
+  const links = new LinkResolver({ db, log: log.child({ mod: "links" }) });
+  const groupSync = new GroupSync({
+    db,
+    log: log.child({ mod: "groups" }),
+    links,
+    provider: (service) => auth.active(service),
+    refresh: (p, row) => puller.refreshPlaylist(p, row),
+    confirmFirstRun: config.sync.mirror_confirm_first_run,
+  });
+  const sync = new SyncService({
+    db,
+    log: log.child({ mod: "sync" }),
+    config,
+    puller,
+    groups: groupSync,
+    links,
+    providers: (services) => auth.activeAll(services),
+    provider: (service) => auth.active(service),
+    emit: (topic, params) => server.broadcast(topic, params),
+  });
   const auth = new AuthManager({
     db,
     log: log.child({ mod: "auth" }),
@@ -201,7 +234,9 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     }),
     emit: (topic, view) => server.broadcast(topic, view),
     onLogin: (service) =>
-      void pull([service]).catch((e) => log.warn("library pull after login failed", { error: e })),
+      void sync
+        .run({ services: [service] })
+        .catch((e) => log.warn("library pull after login failed", { error: e })),
     syncedAt: (service) => puller.syncedAt(service),
   });
   await auth.init();
@@ -339,9 +374,84 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     "providers.login.complete": (p) => auth.complete(p.loginId, p.url),
     "providers.login.cancel": (p) => auth.cancel(p.loginId),
     "providers.logout": (p) => auth.logout(p.provider),
-    "playlists.list": (p) => playlists(db, p.service),
+    "playlists.list": (p) => ({
+      ...playlists(db, p.service),
+      groups: listGroups(db).map((g) => groupSync.view(g)),
+    }),
     "playlists.get": (p) => playlistPage(db, p.id, p.offset, p.limit),
-    "playlists.sync": (p) => pull(p.services),
+    "playlists.sync": (p) => sync.run(p),
+    "playlists.link": (p) => linkPlaylists(db, config, groupSync, p),
+    "playlists.unlink": (p) => unlinkGroup(db, p.groupId),
+    "playlists.suggest": () => suggestLinks(db),
+    "playlists.create": async (p) => {
+      const provider = auth.creator(p.service);
+      if (!provider?.createPlaylist)
+        throw new RpcError(
+          RpcCode.UNSUPPORTED,
+          `no logged-in ${p.service} provider can create playlists`,
+        );
+      const externalId = await provider.createPlaylist(
+        p.name,
+        p.description ? { description: p.description } : {},
+      );
+      await sync.run({ services: [p.service] });
+      const row = listPlaylists(db, p.service).find((r) => r.externalId === externalId);
+      if (!row)
+        throw new RpcError(
+          RpcCode.PROVIDER_ERROR,
+          `created "${p.name}" but can't see it in the library yet`,
+        );
+      return playlistView(row);
+    },
+    "library.like": async (p) => {
+      let ids: number[];
+      if (p.trackIds) ids = p.trackIds;
+      else if (p.target) ids = await catalog.expand(p.target);
+      else {
+        const current = player.snapshot().track?.id;
+        if (current === undefined) throw new RpcError(RpcCode.NOT_FOUND, "nothing is playing");
+        ids = [current];
+      }
+      return sync.like(ids, p.on);
+    },
+    "sync.issues": () => issues(db),
+    "sync.resolve": (p) => {
+      const issue = requireIssue(db, p.issueId);
+      if (p.action === "link") {
+        if (!p.externalId)
+          throw new RpcError(RpcCode.INVALID_PARAMS, "link needs the service's track id");
+        if (issue.trackId === null || issue.service === null)
+          throw new RpcError(
+            RpcCode.INVALID_PARAMS,
+            "this issue isn't about one track on one service",
+          );
+        pinLink(db, issue.trackId, issue.service, p.externalId, Date.now());
+      }
+      resolveIssue(db, issue.id, p.action, Date.now());
+      return issueView(db, getIssue(db, issue.id) ?? { ...issue, resolvedAt: Date.now() });
+    },
+    "sync.undo": () => sync.undo(),
+    "match.pin": (p) => {
+      if (getTracks(db, [p.trackId]).length === 0)
+        throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${p.trackId}`);
+      pinLink(db, p.trackId, p.service, p.externalId, Date.now());
+      return { trackId: p.trackId };
+    },
+    "match.merge": (p) => {
+      if (getTracks(db, [p.keep, p.drop]).length !== 2)
+        throw new RpcError(RpcCode.NOT_FOUND, "both tracks must exist");
+      mergeTracks(db, p.keep, p.drop);
+      return { trackId: p.keep };
+    },
+    "match.split": (p) => {
+      const fresh = splitTrack(db, p.trackId, p.service, Date.now());
+      if (fresh === null)
+        throw new RpcError(
+          RpcCode.NOT_FOUND,
+          `track ${p.trackId} has no ${p.service} link to split off`,
+        );
+      return { trackId: fresh };
+    },
   };
 
   // Declared after the player and handlers that close over it; they only use it once it's listening.
@@ -387,9 +497,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const syncEvery = parseDuration(config.sync.interval) ?? 30 * 60_000;
   const syncTick = async () => {
     await auth.verifyAll();
-    const r = await pull();
+    const r = await sync.run();
     for (const s of r.services)
       if (!s.ok) log.warn("scheduled library pull failed", { service: s.service, error: s.error });
+    for (const g of r.groups)
+      if (g.error) log.warn("scheduled group sync failed", { group: g.groupId, error: g.error });
   };
   syncTimer = setTimeout(() => {
     void syncTick().catch((e) => log.warn("library pull failed", { error: e }));

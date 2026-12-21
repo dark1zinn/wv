@@ -1,6 +1,7 @@
 import type {
   AccountProviderName,
   AccountServiceName,
+  GroupMode,
   HitKind,
   LoginMethod,
   Method,
@@ -174,6 +175,84 @@ export interface LikedItemView {
   services: AccountServiceName[];
 }
 
+/** A linked playlist group (PLAN §7.3). */
+export interface GroupView {
+  id: number;
+  name: string;
+  mode: GroupMode;
+  /** Service whose order wins (mirror) or that is copied (push). */
+  primary: AccountServiceName | null;
+  members: PlaylistView[];
+  /** The user approved the first mirror/push run; until then scheduled syncs leave the group alone. */
+  confirmed: boolean;
+  /** Epoch ms of the last applied sync, null before the first. */
+  baseAt: number | null;
+  /** Distinct tracks across the members. */
+  trackCount: number;
+}
+
+export type UnresolvedReason = "unmatched" | "low_confidence";
+
+export interface PlanSideView {
+  service: AccountServiceName;
+  playlistId: number;
+  playlistName: string;
+  add: TrackInfo[];
+  remove: TrackInfo[];
+  /** Tracks the plan would add but that have no confident match on this service (they become sync issues). */
+  unresolved: { track: TrackInfo; reason: UnresolvedReason; score?: number }[];
+}
+
+export interface GroupPlanView {
+  groupId: number;
+  name: string;
+  mode: GroupMode;
+  sides: PlanSideView[];
+  /** Nothing to write. */
+  empty: boolean;
+}
+
+export interface GroupSyncView {
+  groupId: number;
+  name: string;
+  plan: GroupPlanView | null;
+  /** The plan was written to the providers. */
+  applied: boolean;
+  /** Why the group wasn't synced: `view` groups never write; `unconfirmed` waits for approval; `not-pulled` lacks data. */
+  skipped?: "view" | "unconfirmed" | "not-pulled" | "logged-out";
+  error?: string;
+}
+
+export interface IssueView {
+  id: number;
+  kind: "unmatched" | "low_confidence" | "write_failed" | "quota";
+  service: AccountServiceName | null;
+  track: TrackInfo | null;
+  playlist: { id: number; name: string } | null;
+  detail: string | null;
+  createdAt: number;
+}
+
+export interface LikeResultView {
+  trackIds: number[];
+  on: boolean;
+  services: {
+    service: AccountServiceName;
+    ok: boolean;
+    applied: number;
+    /** Tracks without a confident match on the service (recorded as sync issues). */
+    unresolved: number;
+    error?: string;
+  }[];
+}
+
+export interface UndoView {
+  /** The run that was reverted, null when there was nothing to undo. */
+  runId: string | null;
+  reverted: number;
+  failed: { op: string; error: string }[];
+}
+
 export interface SyncServiceResult {
   service: AccountServiceName;
   provider: AccountProviderName;
@@ -187,6 +266,9 @@ export interface SyncServiceResult {
 
 export interface SyncResultView {
   services: SyncServiceResult[];
+  groups: GroupSyncView[];
+  /** Run id in the journal when anything was written (`wv sync undo` reverts it). */
+  runId: string | null;
   durationMs: number;
 }
 
@@ -232,9 +314,20 @@ export interface Results {
   "providers.login.complete": LoginView;
   "providers.login.cancel": LoginView;
   "providers.logout": ProviderView;
-  "playlists.list": { playlists: PlaylistView[] };
+  "playlists.list": { playlists: PlaylistView[]; groups: GroupView[] };
   "playlists.get": { playlist: PlaylistView; items: PlaylistItemView[]; total: number };
   "playlists.sync": SyncResultView;
+  "playlists.link": { group: GroupView; plan: GroupPlanView | null };
+  "playlists.unlink": { ok: true };
+  "playlists.suggest": { pairs: { a: PlaylistView; b: PlaylistView }[] };
+  "playlists.create": PlaylistView;
+  "library.like": LikeResultView;
+  "sync.issues": { issues: IssueView[] };
+  "sync.resolve": IssueView;
+  "sync.undo": UndoView;
+  "match.pin": { trackId: number };
+  "match.merge": { trackId: number };
+  "match.split": { trackId: number };
 }
 
 export type Result<M extends Method> = Results[M];
@@ -251,7 +344,7 @@ export interface Notifications {
   "auth.changed": ProviderView;
   "sync.progress": {
     service: AccountServiceName;
-    phase: "playlists" | "items" | "likes" | "done" | "failed";
+    phase: "playlists" | "items" | "likes" | "groups" | "done" | "failed";
     done: number;
     total: number | null;
     message?: string;

@@ -505,6 +505,20 @@ export function insertProviderTrack(db: Database, t: ProviderTrack, now: number)
   );
 }
 
+/** A new canonical track with the same metadata as `id` (for splitting links off it). Returns the new id. */
+export function copyTrack(db: Database, id: number, now: number): number | null {
+  const t = getTracks(db, [id])[0];
+  if (!t) return null;
+  return insertTrackRows(stmts(db), t, now);
+}
+
+/** Delete a canonical track and its FTS row; links, likes and rows must have moved off it first. */
+export function deleteTrack(db: Database, id: number): void {
+  const s = stmts(db);
+  s.ftsDelete.run({ id });
+  db.query("DELETE FROM tracks WHERE id = ?").run(id);
+}
+
 /** Tracks whose title and artists share words with the given ones (merge-linking candidates, PLAN §7.1). */
 export function similarTracks(db: Database, title: string, artists: string[]): TrackView[] {
   const words = [...normTitle(title).split(" "), ...normArtist(artists[0] ?? "").split(" ")]

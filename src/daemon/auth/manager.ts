@@ -405,6 +405,25 @@ export class AuthManager {
     return null;
   }
 
+  /**
+   * A logged-in provider of the service that can create playlists: the active one, else another (spotify-web may not
+   * create playlists; spotify-api can).
+   */
+  creator(service: AccountService): AccountProvider | null {
+    const active = this.active(service);
+    if (active?.createPlaylist) return active;
+    for (const s of Object.values(this.#slots)) {
+      if (
+        s.service === service &&
+        s.enabled &&
+        s.provider?.createPlaylist &&
+        s.state !== "needs-login"
+      )
+        return s.provider;
+    }
+    return null;
+  }
+
   /** One provider per logged-in service, for a library pull. */
   activeAll(services?: AccountService[]): AccountProvider[] {
     const want = services ?? (["spotify", "ytmusic"] as AccountService[]);

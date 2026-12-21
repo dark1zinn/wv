@@ -8,7 +8,13 @@ import {
   replacePlaylistItems,
   replacePlaylists,
 } from "../../db/repo/playlists.ts";
-import type { Notifications, SyncResultView, SyncServiceResult } from "../../ipc/protocol.ts";
+import type { Notifications, SyncServiceResult } from "../../ipc/protocol.ts";
+
+/** One pull of every given provider. */
+export interface PullResult {
+  services: SyncServiceResult[];
+  durationMs: number;
+}
 import type {
   AccountProvider,
   Page,
@@ -73,7 +79,7 @@ async function rest<T>(first: Page<T>, fetch: (cursor: string) => Promise<Page<T
 export class LibraryPuller {
   readonly #o: PullOptions;
   readonly #now: () => number;
-  #running: Promise<SyncResultView> | null = null;
+  #running: Promise<PullResult> | null = null;
 
   constructor(opts: PullOptions) {
     this.#o = opts;
@@ -91,7 +97,7 @@ export class LibraryPuller {
   }
 
   /** Pull every given provider (one per service). Concurrent calls share the run in progress. */
-  pull(providers: AccountProvider[]): Promise<SyncResultView> {
+  pull(providers: AccountProvider[]): Promise<PullResult> {
     if (this.#running) return this.#running;
     const run = this.#pullAll(providers).finally(() => {
       this.#running = null;
@@ -100,7 +106,7 @@ export class LibraryPuller {
     return run;
   }
 
-  async #pullAll(providers: AccountProvider[]): Promise<SyncResultView> {
+  async #pullAll(providers: AccountProvider[]): Promise<PullResult> {
     const started = this.#now();
     const services: SyncServiceResult[] = [];
     for (const p of providers) services.push(await this.#pullOne(p));
@@ -179,23 +185,41 @@ export class LibraryPuller {
     return out;
   }
 
-  /** Refetch a playlist's items when they changed; true when it did. */
+  /**
+   * Refetch one stored playlist's items now, whatever its snapshot says (after wv wrote to it). Returns false when
+   * the provider no longer has it.
+   */
+  async refreshPlaylist(p: AccountProvider, row: PlaylistRow): Promise<boolean> {
+    const remote = await p.playlist(row.externalId);
+    if (!remote) return false;
+    await this.#pullPlaylist(p, row, remote, true);
+    return true;
+  }
+
+  /** Refetch a playlist's items when they changed (or `force`); true when it did. */
   async #pullPlaylist(
     p: AccountProvider,
     row: PlaylistRow,
     remote: ProviderPlaylist,
+    force = false,
   ): Promise<boolean> {
-    if (remote.snapshot !== undefined && row.syncedAt !== null && remote.snapshot === row.snapshot)
+    if (
+      !force &&
+      remote.snapshot !== undefined &&
+      row.syncedAt !== null &&
+      remote.snapshot === row.snapshot
+    )
       return false;
     const first = await p.playlistItems(remote.id);
     // Without a provider snapshot, the item count plus the first page stands in for one.
     const snapshot = remote.snapshot ?? signature(first);
     const fresh = row.syncedAt !== null && this.#now() - row.syncedAt < FULL_REFETCH_MS;
-    if (fresh && snapshot === row.snapshot) return false;
+    if (!force && fresh && snapshot === row.snapshot) return false;
     const items = await rest(first, (c) => p.playlistItems(remote.id, c));
     const { db, importTrack } = this.#o;
     const rowsIn = await this.#importAll(items, (it) => ({
       trackId: importTrack(it.track),
+      externalId: it.track.id,
       itemId: it.itemId ?? null,
       addedAt: it.addedAt ?? null,
     }));

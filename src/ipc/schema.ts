@@ -39,8 +39,12 @@ const target = v.union([
   v.object({ kind: HitKindSchema, id }),
   v.object({ ref: v.pipe(v.string(), v.regex(/^ytmusic:(track|album|artist):.+$/)) }),
   v.object({ playlist: id }),
+  /** A linked playlist group: the deduped union of its playlists (PLAN §7.3 `view`). */
+  v.object({ group: id }),
   v.object({ liked: v.literal(true), service: v.optional(AccountServiceSchema) }),
 ]);
+export const GroupModeSchema = v.picklist(["view", "mirror", "push"]);
+export const IssueActionSchema = v.picklist(["skip", "retry", "link"]);
 /**
  * Environment of the client that asked for a login: the daemon may run detached (or under systemd) without a display,
  * but the login browser has to open on the user's screen and reach their keyring.
@@ -154,11 +158,67 @@ export const ParamSchemas = {
     offset: v.optional(index, 0),
     limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(500)), 100),
   }),
-  /** Pull playlists and likes from the logged-in accounts now. */
+  /**
+   * Pull playlists and likes from the logged-in accounts, then sync linked groups (PLAN §7.3, §7.4). `dryRun` pulls
+   * and plans without writing. `groupId` limits the group step to one group; `confirm` approves its first mirror run.
+   */
   "playlists.sync": v.optional(
-    v.object({ services: v.optional(v.array(AccountServiceSchema)) }),
+    v.object({
+      services: v.optional(v.array(AccountServiceSchema)),
+      groupId: v.optional(id),
+      dryRun: v.optional(v.boolean()),
+      confirm: v.optional(v.boolean()),
+    }),
     {},
   ),
+  /**
+   * Link playlists of different services into a group (one per service). `primary` is the service whose order wins
+   * (mirror) or that is copied (push); default: the first in providers.metadata. Nothing is written: a mirror/push
+   * group returns its first plan, applied by playlists.sync with `confirm`.
+   */
+  "playlists.link": v.object({
+    ids: v.pipe(v.array(id), v.minLength(2)),
+    mode: GroupModeSchema,
+    primary: v.optional(AccountServiceSchema),
+    name: v.optional(v.pipe(v.string(), v.minLength(1))),
+  }),
+  "playlists.unlink": v.object({ groupId: id }),
+  /** Pairs of unlinked playlists on different services whose names match (case-insensitive). */
+  "playlists.suggest": v.optional(v.object({}), {}),
+  "playlists.create": v.object({
+    name: v.pipe(v.string(), v.minLength(1)),
+    service: AccountServiceSchema,
+    description: v.optional(v.string()),
+  }),
+  /**
+   * Like/unlike on every service in likes.write_to (PLAN §7.2). Exactly one of: `trackIds`, a `target` (a search hit
+   * or ref; provider items are imported), or `current` (the playing track).
+   */
+  "library.like": v.object({
+    trackIds: v.optional(v.pipe(v.array(id), v.minLength(1))),
+    target: v.optional(target),
+    current: v.optional(v.boolean()),
+    on: v.boolean(),
+  }),
+  "sync.issues": v.optional(v.object({}), {}),
+  "sync.resolve": v.object({
+    issueId: id,
+    action: IssueActionSchema,
+    /** For `link`: the target service's id of the right track. */
+    externalId: v.optional(v.pipe(v.string(), v.minLength(1))),
+  }),
+  /** Revert the writes of the last sync/like run (PLAN §7.3 `wv sync undo`). */
+  "sync.undo": v.optional(v.object({}), {}),
+  /** Pin a canonical track to a service item (manual link, never changed automatically). */
+  "match.pin": v.object({
+    trackId: id,
+    service: AccountServiceSchema,
+    externalId: v.pipe(v.string(), v.minLength(1)),
+  }),
+  /** Merge two canonical tracks that are the same song (`wv link A B`): `drop`'s links, likes and rows move to `keep`. */
+  "match.merge": v.object({ keep: id, drop: id }),
+  /** Detach a service's links from a canonical track into a new one (`wv unlink`). */
+  "match.split": v.object({ trackId: id, service: AccountServiceSchema }),
 } as const;
 
 export type Method = keyof typeof ParamSchemas;
@@ -171,6 +231,8 @@ export type AccountServiceName = v.InferOutput<typeof AccountServiceSchema>;
 export type AccountProviderName = v.InferOutput<typeof AccountProviderSchema>;
 export type LoginMethod = v.InferOutput<typeof LoginMethodSchema>;
 export type BrowserName = v.InferOutput<typeof BrowserNameSchema>;
+export type GroupMode = v.InferOutput<typeof GroupModeSchema>;
+export type IssueAction = v.InferOutput<typeof IssueActionSchema>;
 
 export function isMethod(m: string): m is Method {
   return Object.hasOwn(ParamSchemas, m);

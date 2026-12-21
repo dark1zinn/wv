@@ -28,8 +28,14 @@ export interface PlaylistRow {
 
 export interface PlaylistItemInput {
   trackId: number;
+  /** The provider's id of the track in this row. */
+  externalId: string;
   itemId: string | null;
   addedAt: number | null;
+}
+
+export interface PlaylistItemRow extends PlaylistItemInput {
+  position: number;
 }
 
 export interface LikeInput {
@@ -122,10 +128,32 @@ function prepareAll(db: Database) {
     ),
     insertItem: db.prepare<
       unknown,
-      [{ id: number; pos: number; trackId: number; itemId: string | null; addedAt: number | null }]
+      [
+        {
+          id: number;
+          pos: number;
+          trackId: number;
+          externalId: string;
+          itemId: string | null;
+          addedAt: number | null;
+        },
+      ]
     >(
-      `INSERT INTO playlist_items (playlist_id, position, track_id, provider_item_id, added_at)
-       VALUES ($id, $pos, $trackId, $itemId, $addedAt)`,
+      `INSERT INTO playlist_items (playlist_id, position, track_id, external_id, provider_item_id, added_at)
+       VALUES ($id, $pos, $trackId, $externalId, $itemId, $addedAt)`,
+    ),
+    itemRows: db.prepare<
+      {
+        position: number;
+        track_id: number;
+        external_id: string | null;
+        provider_item_id: string | null;
+        added_at: number | null;
+      },
+      [{ id: number }]
+    >(
+      `SELECT position, track_id, external_id, provider_item_id, added_at FROM playlist_items
+       WHERE playlist_id = $id ORDER BY position`,
     ),
     markSynced: db.prepare<unknown, [{ id: number; snapshot: string | null; at: number }]>(
       "UPDATE playlists SET snapshot = $snapshot, synced_at = $at WHERE id = $id",
@@ -231,6 +259,7 @@ export function replacePlaylistItems(
         id: playlistId,
         pos,
         trackId: it.trackId,
+        externalId: it.externalId,
         itemId: it.itemId,
         addedAt: it.addedAt,
       }),
@@ -264,6 +293,19 @@ export function listPlaylists(db: Database, service?: AccountService): PlaylistR
 export function getPlaylist(db: Database, id: number): PlaylistRow | null {
   const r = stmts(db).byId.get({ id });
   return r ? toRow(r) : null;
+}
+
+/** Every stored row of a playlist, in playlist order. */
+export function playlistItemRows(db: Database, id: number): PlaylistItemRow[] {
+  return stmts(db)
+    .itemRows.all({ id })
+    .map((r) => ({
+      position: r.position,
+      trackId: r.track_id,
+      externalId: r.external_id ?? "",
+      itemId: r.provider_item_id,
+      addedAt: r.added_at,
+    }));
 }
 
 export function playlistTrackIds(db: Database, id: number): number[] {
