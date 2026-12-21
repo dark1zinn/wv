@@ -1,4 +1,4 @@
-import { chmod, mkdir, rename, writeFile } from "node:fs/promises";
+import { chmod, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import * as v from "valibot";
 import type { Logger } from "./log.ts";
@@ -55,7 +55,12 @@ export function fileStore(file: string): SecretStore {
   };
 }
 
-/** Pick the keyring when it answers a probe read, else the file store (with a warning). */
+/**
+ * Pick the keyring when it answers a probe read, else the file store (with a warning).
+ *
+ * Secrets written to the file while the keyring was unreachable (locked at login, D-Bus not up yet) move into the
+ * keyring the next time it answers, so the two never hold different logins.
+ */
 export async function openSecrets(opts: {
   file: string;
   log: Logger;
@@ -64,7 +69,6 @@ export async function openSecrets(opts: {
   const keyring = opts.keyring ?? keyringStore();
   try {
     await keyring.get("__probe__");
-    return keyring;
   } catch (e) {
     opts.log.warn("OS keyring unavailable; storing secrets in a 0600 file", {
       file: opts.file,
@@ -72,4 +76,14 @@ export async function openSecrets(opts: {
     });
     return fileStore(opts.file);
   }
+  if (await Bun.file(opts.file).exists()) {
+    const entries = v.parse(SecretsFile, await Bun.file(opts.file).json());
+    // The file only gets written while the keyring is down, so its entries are the newer ones.
+    for (const [name, value] of Object.entries(entries)) await keyring.set(name, value);
+    await rm(opts.file, { force: true });
+    opts.log.info("moved secrets from the fallback file into the OS keyring", {
+      count: Object.keys(entries).length,
+    });
+  }
+  return keyring;
 }

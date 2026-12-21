@@ -34,6 +34,21 @@ test("openSecrets falls back to the file store when the keyring throws, and warn
   expect(warnings.join("")).toContain("libsecret not available");
 });
 
+test("secrets saved to the file while the keyring was down move into the keyring", async () => {
+  const file = tmpFile();
+  await fileStore(file).set("ytmusic:cookies", "new");
+  const mem = new Map<string, string>([["ytmusic:cookies", "old"]]);
+  const keyring: SecretStore = {
+    backend: "keyring",
+    get: async (n) => mem.get(n) ?? null,
+    set: async (n, v) => void mem.set(n, v),
+    delete: async (n) => mem.delete(n),
+  };
+  const s = await openSecrets({ file, log: createLogger({ sinks: [] }), keyring });
+  expect(await s.get("ytmusic:cookies")).toBe("new");
+  expect(await Bun.file(file).exists()).toBe(false);
+});
+
 test("openSecrets keeps a working keyring", async () => {
   const mem = new Map<string, string>();
   const keyring: SecretStore = {
