@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
 import type { Config } from "../core/config/schema.ts";
 import type { Logger } from "../core/log.ts";
+import { kvGet, kvSet } from "../db/repo/kv.ts";
 import { getTracks, type TrackView } from "../db/repo/library.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type {
@@ -126,10 +127,7 @@ export class Player {
   // ── persistence ────────────────────────────────────────────────────────────
 
   #kvGet(key: string): string | null {
-    return (
-      this.#o.db.query<{ value: string }, [string]>("SELECT value FROM kv WHERE key = ?").get(key)
-        ?.value ?? null
-    );
+    return kvGet(this.#o.db, key);
   }
 
   /** Restore queue, cursor, position, volume and modes from the database. Playback stays paused (PLAN §8.2). */
@@ -166,19 +164,16 @@ export class Player {
   save() {
     const db = this.#o.db;
     const s = this.#queue.serialize();
-    const put = db.query(
-      "INSERT INTO kv(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-    );
     const insert = db.query("INSERT INTO queue(position, track_id) VALUES (?, ?)");
     db.transaction(() => {
       db.run("DELETE FROM queue");
       s.trackIds.forEach((id, i) => insert.run(i, id));
-      put.run(KV.index, String(s.index));
-      put.run(KV.position, String(Math.round(this.positionMs())));
-      put.run(KV.volume, String(this.#volume));
-      put.run(KV.muted, this.#muted ? "1" : "0");
-      put.run(KV.repeat, this.#queue.repeat);
-      put.run(KV.original, JSON.stringify(s.original));
+      kvSet(db, KV.index, String(s.index));
+      kvSet(db, KV.position, String(Math.round(this.positionMs())));
+      kvSet(db, KV.volume, String(this.#volume));
+      kvSet(db, KV.muted, this.#muted ? "1" : "0");
+      kvSet(db, KV.repeat, this.#queue.repeat);
+      kvSet(db, KV.original, JSON.stringify(s.original));
     })();
     this.#dirty = false;
   }
