@@ -26,6 +26,13 @@ import { isAuthFailure, isProviderWideFailure } from "../auth/errors.ts";
 
 /** A runaway cursor chain (provider bug) must not page forever. */
 const MAX_PAGES = 2000;
+/** Imports run in transactions of this many items, yielding between them so IPC and playback stay responsive. */
+const IMPORT_CHUNK = 200;
+/**
+ * A count-plus-first-page signature misses changes further down a list (an old like removed and a new one added
+ * elsewhere), so lists without a provider snapshot are refetched in full at least this often.
+ */
+const FULL_REFETCH_MS = 24 * 60 * 60 * 1000;
 const KV_PREFIX = "sync.";
 
 export type Emit = <T extends keyof Notifications>(topic: T, params: Notifications[T]) => void;
@@ -117,7 +124,7 @@ export class LibraryPuller {
       emit("sync.progress", { service, phase: "playlists", done: 0, total: null });
       const first = await p.myPlaylists();
       const lists = await rest(first, (c) => p.myPlaylists(c));
-      const rows = replacePlaylists(db, service, lists);
+      const rows = replacePlaylists(db, service, p.id, lists);
       result.playlists = rows.length;
       const remote = new Map(lists.map((l) => [l.id, l]));
       let done = 0;
@@ -160,6 +167,18 @@ export class LibraryPuller {
     return result;
   }
 
+  /** Map items to canonical tracks in chunked transactions, yielding to the event loop between chunks. */
+  async #importAll<T, R>(items: T[], map: (item: T, index: number) => R): Promise<R[]> {
+    const { db } = this.#o;
+    const out: R[] = [];
+    for (let at = 0; at < items.length; at += IMPORT_CHUNK) {
+      const chunk = items.slice(at, at + IMPORT_CHUNK);
+      out.push(...db.transaction(() => chunk.map((it, i) => map(it, at + i)))());
+      if (at + IMPORT_CHUNK < items.length) await Bun.sleep(0);
+    }
+    return out;
+  }
+
   /** Refetch a playlist's items when they changed; true when it did. */
   async #pullPlaylist(
     p: AccountProvider,
@@ -171,16 +190,15 @@ export class LibraryPuller {
     const first = await p.playlistItems(remote.id);
     // Without a provider snapshot, the item count plus the first page stands in for one.
     const snapshot = remote.snapshot ?? signature(first);
-    if (row.syncedAt !== null && snapshot === row.snapshot) return false;
+    const fresh = row.syncedAt !== null && this.#now() - row.syncedAt < FULL_REFETCH_MS;
+    if (fresh && snapshot === row.snapshot) return false;
     const items = await rest(first, (c) => p.playlistItems(remote.id, c));
     const { db, importTrack } = this.#o;
-    const rowsIn = db.transaction(() =>
-      items.map((it) => ({
-        trackId: importTrack(it.track),
-        itemId: it.itemId ?? null,
-        addedAt: it.addedAt ?? null,
-      })),
-    )();
+    const rowsIn = await this.#importAll(items, (it) => ({
+      trackId: importTrack(it.track),
+      itemId: it.itemId ?? null,
+      addedAt: it.addedAt ?? null,
+    }));
     replacePlaylistItems(db, row.id, rowsIn, snapshot, this.#now());
     return true;
   }
@@ -188,10 +206,12 @@ export class LibraryPuller {
   async #pullLikes(p: AccountProvider): Promise<number> {
     const { db, importTrack } = this.#o;
     const key = `${syncKvPrefix(p.service)}liked`;
+    const fullKey = `${syncKvPrefix(p.service)}liked_full_at`;
     const first = await p.likedTracks();
     const sig = signature(first);
-    const stored = kvGet(db, key);
-    if (stored === sig) {
+    const now = this.#now();
+    const fullAt = Number(kvGet(db, fullKey) ?? 0);
+    if (kvGet(db, key) === sig && now - fullAt < FULL_REFETCH_MS) {
       return (
         db
           .query<{ n: number }, [string]>("SELECT count(*) AS n FROM likes WHERE provider = ?")
@@ -199,13 +219,14 @@ export class LibraryPuller {
       );
     }
     const items = await rest(first, (c) => p.likedTracks(c));
-    const now = this.#now();
     // Providers without like times (YouTube Music) list newest first; descending fake times keep that order.
-    const likes = db.transaction(() =>
-      items.map((it, i) => ({ trackId: importTrack(it.track), likedAt: it.likedAt ?? now - i })),
-    )();
+    const likes = await this.#importAll(items, (it, i) => ({
+      trackId: importTrack(it.track),
+      likedAt: it.likedAt ?? now - i,
+    }));
     replaceLikes(db, p.service, likes);
     kvSet(db, key, sig);
+    kvSet(db, fullKey, String(now));
     return items.length;
   }
 }

@@ -371,7 +371,7 @@ describe("AuthManager state", () => {
     h.secrets.data["spotify-web:cookies"] = JSON.stringify([SP_DC]);
     h.secrets.data["spotify-api:tokens"] = JSON.stringify(tokens());
     await h.auth.init();
-    replacePlaylists(h.db, "spotify", [
+    replacePlaylists(h.db, "spotify", "spotify-web", [
       { provider: "spotify", id: "p", name: "P", writable: true },
     ]);
     await h.auth.logout("spotify-web");

@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { ProviderPlaylist, ServiceId } from "../../providers/types.ts";
+import type { AccountProviderId, ProviderPlaylist, ServiceId } from "../../providers/types.ts";
 
 /**
  * Provider playlists and likes as pulled from accounts (PLAN §7.2, §7.3, §14). Rows are keyed by service, so Spotify
@@ -94,14 +94,17 @@ function prepareAll(db: Database) {
           trackCount: number | null;
           artUrl: string | null;
           pos: number;
+          seenBy: string;
         },
       ]
     >(
-      `INSERT INTO playlists (provider, external_id, name, description, owner, writable, track_count, art_url, lib_pos)
-       VALUES ($service, $externalId, $name, $description, $owner, $writable, $trackCount, $artUrl, $pos)
+      `INSERT INTO playlists (provider, external_id, name, description, owner, writable, track_count, art_url, lib_pos,
+         seen_by)
+       VALUES ($service, $externalId, $name, $description, $owner, $writable, $trackCount, $artUrl, $pos, $seenBy)
        ON CONFLICT(provider, external_id) DO UPDATE SET name = excluded.name, description = excluded.description,
-         owner = excluded.owner, writable = excluded.writable, track_count = excluded.track_count,
-         art_url = excluded.art_url, lib_pos = excluded.lib_pos
+         owner = excluded.owner, writable = excluded.writable,
+         track_count = coalesce(excluded.track_count, track_count), art_url = excluded.art_url,
+         lib_pos = excluded.lib_pos, seen_by = excluded.seen_by
        RETURNING id`,
     ),
     byService: db.prepare<PlaylistDbRow, [{ service: string }]>(
@@ -175,12 +178,15 @@ function stmts(db: Database): Stmts {
 }
 
 /**
- * Store an account's playlist list in library order and drop the service's playlists that left it (their items go
- * with them). Returns the stored rows, including the snapshot/sync state from before this call.
+ * Store an account's playlist list as `provider` sees it, in library order, and drop the playlists that left it
+ * (their items go with them). Only rows this provider listed last are dropped: another provider of the same service
+ * may see playlists this one can't (spotify-api hides Spotify-owned ones). Returns the service's stored rows,
+ * including the snapshot/sync state from before this call.
  */
 export function replacePlaylists(
   db: Database,
   service: AccountService,
+  provider: AccountProviderId,
   playlists: ProviderPlaylist[],
 ): PlaylistRow[] {
   const s = stmts(db);
@@ -197,12 +203,14 @@ export function replacePlaylists(
         trackCount: p.trackCount ?? null,
         artUrl: p.artUrl ?? null,
         pos,
+        seenBy: provider,
       });
       keep.push(p.id);
     });
     db.query(
-      "DELETE FROM playlists WHERE provider = ? AND external_id NOT IN (SELECT value FROM json_each(?))",
-    ).run(service, JSON.stringify(keep));
+      `DELETE FROM playlists WHERE provider = ? AND (seen_by = ? OR seen_by IS NULL)
+         AND external_id NOT IN (SELECT value FROM json_each(?))`,
+    ).run(service, provider, JSON.stringify(keep));
     return s.byService.all({ service }).map(toRow);
   })();
 }

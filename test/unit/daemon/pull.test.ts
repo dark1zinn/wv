@@ -236,6 +236,72 @@ describe("LibraryPuller", () => {
     expect(events).not.toContain("library.changed");
   });
 
+  test("a provider only drops the playlists it listed itself", async () => {
+    const { db, puller } = setup();
+    const web = new FakeProvider("spotify-web");
+    const api = new FakeProvider("spotify-api");
+    const mine = {
+      provider: "spotify",
+      id: "mine",
+      name: "Mine",
+      writable: true,
+      snapshot: "1",
+    } as const;
+    const editorial = {
+      provider: "spotify",
+      id: "top",
+      name: "Your Top Songs",
+      writable: false,
+      snapshot: "1",
+    } as const;
+    web.playlists = [mine, editorial];
+    // The Web API hides Spotify-owned playlists from development-mode apps.
+    api.playlists = [mine];
+    await puller.pull([web]);
+    await puller.pull([api]);
+    expect(listPlaylists(db, "spotify").map((p) => p.name)).toEqual(["Mine", "Your Top Songs"]);
+    web.playlists = [mine];
+    await puller.pull([web]);
+    expect(listPlaylists(db, "spotify").map((p) => p.name)).toEqual(["Mine"]);
+  });
+
+  test("lists without a provider snapshot are refetched in full once a day", async () => {
+    let now = 1_000_000;
+    const { db, puller } = setup(() => now);
+    const p = new FakeProvider("ytmusic", "ytmusic");
+    p.likes = [1, 2, 3, 4, 5].map((n) => ({ track: track(String(n)) }));
+    await puller.pull([p]);
+    // An old like (page 2) is replaced; the count and the first page stay the same.
+    p.likes[4] = { track: track("6") };
+    await puller.pull([p]);
+    expect(
+      titles(
+        db,
+        likedPage(db, "ytmusic", 0, 10).rows.map((r) => r.trackId),
+      ),
+    ).toContain("Song 5");
+    now += 25 * 60 * 60 * 1000;
+    await puller.pull([p]);
+    const after = titles(
+      db,
+      likedPage(db, "ytmusic", 0, 10).rows.map((r) => r.trackId),
+    );
+    expect(after).toContain("Song 6");
+    expect(after).not.toContain("Song 5");
+  });
+
+  test("large lists import across several transactions", async () => {
+    const { db, puller } = setup();
+    const p = new FakeProvider();
+    p.likes = Array.from({ length: 450 }, (_, n) => ({
+      track: track(`t${n}`),
+      likedAt: 10_000 - n,
+    }));
+    const r = await puller.pull([p]);
+    expect(r.services[0]?.likes).toBe(450);
+    expect(likedPage(db, "spotify", 0, 1).total).toBe(450);
+  });
+
   test("concurrent pulls share one run", async () => {
     const { puller } = setup();
     const p = new FakeProvider();
