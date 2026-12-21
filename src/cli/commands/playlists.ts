@@ -99,8 +99,8 @@ function findGroup(ctx: CliContext, groups: GroupView[], name: string): Promise<
   return chooseOne(ctx, name, "group", matchGroups(groups, name), groupChoice, describeGroup);
 }
 
-/** `wv playlist NAME`: a group or a playlist (a group wins over its own members). */
-function findPlaylistOrGroup(
+/** `wv playlist NAME` and `wv download --playlist NAME`: a group or a playlist (a group wins over its own members). */
+export function findPlaylistOrGroup(
   ctx: CliContext,
   playlists: PlaylistView[],
   groups: GroupView[],

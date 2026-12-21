@@ -35,6 +35,8 @@ function rootCommand(ctx: CliContext): AnyCommand {
       sync: () => import("./commands/playlists.ts").then((m) => m.sync(ctx)),
       like: () => import("./commands/tracks.ts").then((m) => m.like(ctx, true)),
       unlike: () => import("./commands/tracks.ts").then((m) => m.like(ctx, false)),
+      download: () => import("./commands/downloads.ts").then((m) => m.download(ctx)),
+      downloads: () => import("./commands/downloads.ts").then((m) => m.downloads(ctx)),
       link: () => import("./commands/tracks.ts").then((m) => m.link(ctx)),
       unlink: () => import("./commands/tracks.ts").then((m) => m.unlink(ctx)),
       login: () => import("./commands/accounts.ts").then((m) => m.login(ctx)),
