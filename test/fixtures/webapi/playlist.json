@@ -1,0 +1,10 @@
+{
+  "collaborative": false,
+  "description": "",
+  "id": "0aaaaaaaaaaaaaaaaaaaa1",
+  "images": [{ "height": 640, "url": "https://mosaic.scdn.co/640/fake-large", "width": 640 }],
+  "name": "Test Playlist One",
+  "owner": { "display_name": "Test User", "id": "testuser123" },
+  "snapshot_id": "AAAAAfakesnapshot0001",
+  "items": { "total": 42 }
+}

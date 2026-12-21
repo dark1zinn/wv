@@ -1,0 +1,171 @@
+{
+  "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa1/items?offset=0&limit=100&additional_types=track,episode",
+  "limit": 100,
+  "next": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa1/items?offset=100&limit=100&additional_types=track,episode",
+  "offset": 0,
+  "previous": null,
+  "total": 142,
+  "items": [
+    {
+      "added_at": "2024-05-01T12:00:00Z",
+      "added_by": { "id": "testuser123", "type": "user", "uri": "spotify:user:testuser123" },
+      "is_local": false,
+      "primary_color": null,
+      "video_thumbnail": { "url": null },
+      "item": {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4tZwfgrHOc3mvqYlEYSvVi"
+              },
+              "href": "https://api.spotify.com/v1/artists/4tZwfgrHOc3mvqYlEYSvVi",
+              "id": "4tZwfgrHOc3mvqYlEYSvVi",
+              "name": "Daft Punk",
+              "type": "artist",
+              "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi"
+            }
+          ],
+          "external_urls": { "spotify": "https://open.spotify.com/album/2noRn2Aes5aoNVsU6iWThc" },
+          "href": "https://api.spotify.com/v1/albums/2noRn2Aes5aoNVsU6iWThc",
+          "id": "2noRn2Aes5aoNVsU6iWThc",
+          "images": [
+            {
+              "height": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273fakediscovery640",
+              "width": 640
+            },
+            {
+              "height": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02fakediscovery300",
+              "width": 300
+            },
+            {
+              "height": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851fakediscovery64",
+              "width": 64
+            }
+          ],
+          "is_playable": true,
+          "name": "Discovery",
+          "release_date": "2001-03-12",
+          "release_date_precision": "day",
+          "total_tracks": 14,
+          "type": "album",
+          "uri": "spotify:album:2noRn2Aes5aoNVsU6iWThc"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/4tZwfgrHOc3mvqYlEYSvVi"
+            },
+            "href": "https://api.spotify.com/v1/artists/4tZwfgrHOc3mvqYlEYSvVi",
+            "id": "4tZwfgrHOc3mvqYlEYSvVi",
+            "name": "Daft Punk",
+            "type": "artist",
+            "uri": "spotify:artist:4tZwfgrHOc3mvqYlEYSvVi"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 320357,
+        "explicit": false,
+        "external_ids": { "isrc": "GBDUW0000053" },
+        "external_urls": { "spotify": "https://open.spotify.com/track/0DiWol3AO6WpXZgp0goxAV" },
+        "href": "https://api.spotify.com/v1/tracks/0DiWol3AO6WpXZgp0goxAV",
+        "id": "0DiWol3AO6WpXZgp0goxAV",
+        "is_local": false,
+        "is_playable": true,
+        "name": "One More Time",
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV"
+      }
+    },
+    {
+      "added_at": "2024-05-02T08:30:00Z",
+      "added_by": { "id": "testuser123", "type": "user" },
+      "is_local": false,
+      "item": {
+        "type": "episode",
+        "id": "512ojhOuo1ktJprKbVcKyQ",
+        "name": "Fake Podcast Episode",
+        "duration_ms": 3600000,
+        "uri": "spotify:episode:512ojhOuo1ktJprKbVcKyQ"
+      }
+    },
+    {
+      "added_at": "2024-05-03T08:30:00Z",
+      "added_by": { "id": "testuser123", "type": "user" },
+      "is_local": true,
+      "item": {
+        "album": {
+          "album_type": null,
+          "artists": [],
+          "id": null,
+          "images": [],
+          "name": "Home Recordings",
+          "type": "album",
+          "uri": null
+        },
+        "artists": [{ "id": null, "name": "Some Band", "type": "artist", "uri": null }],
+        "disc_number": 0,
+        "duration_ms": 180000,
+        "explicit": false,
+        "external_ids": {},
+        "href": null,
+        "id": null,
+        "is_local": true,
+        "name": "Local Demo",
+        "track_number": 0,
+        "type": "track",
+        "uri": "spotify:local:Some+Band:Home+Recordings:Local+Demo:180"
+      }
+    },
+    {
+      "added_at": "2024-05-04T08:30:00Z",
+      "added_by": { "id": "testuser123", "type": "user" },
+      "is_local": false,
+      "item": null
+    },
+    {
+      "added_at": "1970-01-01T00:00:00Z",
+      "added_by": null,
+      "is_local": false,
+      "track": {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            { "id": "7CajNmpbOovFoOoasH2HaY", "name": "Calvin Harris", "type": "artist" }
+          ],
+          "id": "2Hqc6U3nf5UpLz4lpY4aZ8",
+          "images": [
+            {
+              "height": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273fakeoutside640",
+              "width": 640
+            }
+          ],
+          "name": "Outside (feat. Ellie Goulding)",
+          "release_date": "2014",
+          "release_date_precision": "year",
+          "type": "album"
+        },
+        "artists": [
+          { "id": "7CajNmpbOovFoOoasH2HaY", "name": "Calvin Harris", "type": "artist" },
+          { "id": "0X2BH1fck6amBIoJhDVmmJ", "name": "Ellie Goulding", "type": "artist" }
+        ],
+        "disc_number": 1,
+        "duration_ms": 227266,
+        "explicit": true,
+        "external_ids": { "isrc": "gbars1400329" },
+        "id": "6E9Q6wgmTMhDgSbN8HZSnv",
+        "is_local": false,
+        "name": "Outside (feat. Ellie Goulding)",
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:6E9Q6wgmTMhDgSbN8HZSnv"
+      }
+    }
+  ]
+}

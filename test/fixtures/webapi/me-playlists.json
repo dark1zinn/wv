@@ -1,0 +1,96 @@
+{
+  "href": "https://api.spotify.com/v1/me/playlists?offset=0&limit=50",
+  "limit": 50,
+  "next": "https://api.spotify.com/v1/me/playlists?offset=50&limit=50",
+  "offset": 0,
+  "previous": null,
+  "total": 53,
+  "items": [
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": { "spotify": "https://open.spotify.com/playlist/0aaaaaaaaaaaaaaaaaaaa1" },
+      "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa1",
+      "id": "0aaaaaaaaaaaaaaaaaaaa1",
+      "images": [
+        { "height": 60, "url": "https://mosaic.scdn.co/60/fake-small", "width": 60 },
+        { "height": 640, "url": "https://mosaic.scdn.co/640/fake-large", "width": 640 },
+        { "height": 300, "url": "https://mosaic.scdn.co/300/fake-medium", "width": 300 }
+      ],
+      "name": "Test Playlist One",
+      "owner": {
+        "display_name": "Test User",
+        "external_urls": { "spotify": "https://open.spotify.com/user/testuser123" },
+        "href": "https://api.spotify.com/v1/users/testuser123",
+        "id": "testuser123",
+        "type": "user",
+        "uri": "spotify:user:testuser123"
+      },
+      "primary_color": null,
+      "public": false,
+      "snapshot_id": "AAAAAfakesnapshot0001",
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa1/items",
+        "total": 42
+      },
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa1/tracks",
+        "total": 42
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0aaaaaaaaaaaaaaaaaaaa1"
+    },
+    {
+      "collaborative": false,
+      "description": "Some friend&#x27;s mix",
+      "external_urls": { "spotify": "https://open.spotify.com/playlist/0aaaaaaaaaaaaaaaaaaaa2" },
+      "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa2",
+      "id": "0aaaaaaaaaaaaaaaaaaaa2",
+      "images": null,
+      "name": "Followed Playlist",
+      "owner": {
+        "display_name": "Other User",
+        "external_urls": { "spotify": "https://open.spotify.com/user/otheruser456" },
+        "href": "https://api.spotify.com/v1/users/otheruser456",
+        "id": "otheruser456",
+        "type": "user",
+        "uri": "spotify:user:otheruser456"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAAfakesnapshot0002",
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa2/items",
+        "total": 7
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0aaaaaaaaaaaaaaaaaaaa2"
+    },
+    {
+      "collaborative": true,
+      "description": null,
+      "external_urls": { "spotify": "https://open.spotify.com/playlist/0aaaaaaaaaaaaaaaaaaaa3" },
+      "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa3",
+      "id": "0aaaaaaaaaaaaaaaaaaaa3",
+      "images": [],
+      "name": "Shared Playlist",
+      "owner": {
+        "display_name": null,
+        "external_urls": { "spotify": "https://open.spotify.com/user/otheruser456" },
+        "href": "https://api.spotify.com/v1/users/otheruser456",
+        "id": "otheruser456",
+        "type": "user",
+        "uri": "spotify:user:otheruser456"
+      },
+      "primary_color": null,
+      "public": false,
+      "snapshot_id": "AAAAAfakesnapshot0003",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0aaaaaaaaaaaaaaaaaaaa3/tracks",
+        "total": 3
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0aaaaaaaaaaaaaaaaaaaa3"
+    }
+  ]
+}

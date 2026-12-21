@@ -1,0 +1,10 @@
+{
+  "account_id": "aB3dE5fG7h",
+  "display_name": "Test User",
+  "external_urls": { "spotify": "https://open.spotify.com/user/testuser123" },
+  "href": "https://api.spotify.com/v1/users/testuser123",
+  "id": "testuser123",
+  "images": [],
+  "type": "user",
+  "uri": "spotify:user:testuser123"
+}
