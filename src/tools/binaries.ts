@@ -71,13 +71,32 @@ export function systemToolEnv(binDir: string): ToolEnv {
 /** Locate a tool (managed copy first for managed tools) and read its version. */
 export async function detectTool(name: ToolName, env: ToolEnv): Promise<ToolInfo> {
   const managedPath = join(env.binDir, name);
-  const managed = MANAGED_TOOLS.includes(name) && env.exists(managedPath);
-  const path = managed ? managedPath : env.which(name);
+  if (MANAGED_TOOLS.includes(name) && env.exists(managedPath)) {
+    const info = await probe(name, managedPath, true, env);
+    // A managed copy that doesn't run (e.g. a glibc build on a system without it) must not hide a working one.
+    if (!info.error) return info;
+    const system = env.which(name);
+    if (system && system !== managedPath) {
+      const fallback = await probe(name, system, false, env);
+      if (!fallback.error) return fallback;
+    }
+    return info;
+  }
+  const path = env.which(name);
   if (!path) return { name, path: null, version: null, managed: false };
-  const probe = PROBES[name];
+  return probe(name, path, false, env);
+}
+
+async function probe(
+  name: ToolName,
+  path: string,
+  managed: boolean,
+  env: ToolEnv,
+): Promise<ToolInfo> {
+  const { args, version: versionRe } = PROBES[name];
   try {
-    const r = await env.exec([path, ...probe.args]);
-    const version = probe.version.exec(`${r.stdout}\n${r.stderr}`)?.[1] ?? null;
+    const r = await env.exec([path, ...args]);
+    const version = versionRe.exec(`${r.stdout}\n${r.stderr}`)?.[1] ?? null;
     return version
       ? { name, path, version, managed }
       : { name, path, version: null, managed, error: `couldn't read version (exit ${r.code})` };

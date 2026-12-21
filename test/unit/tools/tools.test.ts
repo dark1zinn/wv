@@ -40,6 +40,20 @@ describe("detectTool", () => {
     });
   });
 
+  test("a managed copy that doesn't run falls back to the system one", async () => {
+    const env = fakeEnv({ "/usr/bin/yt-dlp": "2026.12.12\n", "/data/bin/yt-dlp": "garbage" });
+    expect(await detectTool("yt-dlp", env)).toEqual({
+      name: "yt-dlp",
+      path: "/usr/bin/yt-dlp",
+      version: "2026.12.12",
+      managed: false,
+    });
+    // Without a working system copy the managed error is what gets reported.
+    const only = await detectTool("yt-dlp", fakeEnv({ "/data/bin/yt-dlp": "garbage" }));
+    expect(only).toMatchObject({ path: "/data/bin/yt-dlp", managed: true });
+    expect(only.error).toContain("couldn't read version");
+  });
+
   test("reports binaries whose version can't be read", async () => {
     const t = await detectTool("mpv", fakeEnv({ "/usr/bin/mpv": "garbage" }));
     expect(t.path).toBe("/usr/bin/mpv");
