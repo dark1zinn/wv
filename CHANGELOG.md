@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Songs from YouTube that keep failing to load are reported as such, with what usually helps (`wv update-tools`), and
+  marked in the TUI's title bar until they load again.
+
 ## [0.1.0] - 2026-12-22
 
 The first release.

@@ -50,9 +50,11 @@ export function discordChip(s: Store): { text: string; fg: Color } {
   }
 }
 
-/** `⊘ offline` while wvd can't reach the internet (PLAN §23), else null. */
-export function offlineBadge(s: Store): { text: string; fg: Color } | null {
-  return s.d.network?.online === false ? { text: `${s.glyphs.offline} offline`, fg: "warn" } : null;
+/** `⊘ offline` without internet, `⚠ YouTube failing` while its songs don't load (PLAN §23), else null. */
+export function networkBadge(s: Store): { text: string; fg: Color } | null {
+  const n = s.d.network;
+  if (n?.online === false) return { text: `${s.glyphs.offline} offline`, fg: "warn" };
+  return n?.youtubeFailing ? { text: `${s.glyphs.warn} YouTube failing`, fg: "warn" } : null;
 }
 
 /** Where the title bar's text starts after the ` wv ` label. */
@@ -70,9 +72,9 @@ export function drawTitleBar(c: Canvas, s: Store): void {
     discordChip(s),
   ];
   const shown = g.allChips ? chips : chips.slice(-2);
-  const badge = offlineBadge(s);
+  const badge = networkBadge(s);
   if (badge) shown.unshift(badge);
-  // Chips give way from the left (the offline badge last) so they never run into the ` wv ` label.
+  // Chips give way from the left (the badge last) so they never run into the ` wv ` label.
   const width = () => shown.reduce((n, it) => n + Bun.stringWidth(it.text) + 2, -2);
   while (shown.length && width() > g.W - 1 - TITLE_TEXT_X)
     shown.splice(badge && shown.length > 1 ? 1 : 0, 1);
@@ -299,8 +301,8 @@ export function drawStatus(c: Canvas, s: Store): void {
   if (pending) x += 1 + c.text(x + 1, y, pending, "accent2", { bold: true });
   const right = `${ENGINE_NAME[s.d.player?.engine ?? "mpv"]} · none`;
   let rx = c.textR(g.W - 1, y, right, "text_dim");
-  // Without a title bar the offline badge moves here.
-  const badge = g.titleY === null ? offlineBadge(s) : null;
+  // Without a title bar the badge moves here.
+  const badge = g.titleY === null ? networkBadge(s) : null;
   if (badge) rx = c.textR(rx - 2, y, badge.text, badge.fg);
   c.text(x + 1, y, hintText(s), "text_dim", {
     max: Math.max(0, Math.min(g.W - x - 30, rx - x - 3)),

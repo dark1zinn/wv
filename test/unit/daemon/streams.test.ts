@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defaultConfig } from "../../../src/core/config/load.ts";
 import { nullLogger } from "../../../src/core/log.ts";
-import { StreamService } from "../../../src/daemon/streams.ts";
+import { StreamService, type StreamServiceOptions } from "../../../src/daemon/streams.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { RpcCode } from "../../../src/ipc/errors.ts";
 import { type Cookie, formatNetscapeJar, parseNetscapeJar } from "../../../src/tools/cookies.ts";
 import { DirectStreamError } from "../../../src/providers/ytmusic/stream.ts";
-import type { ResolveOptions, ResolvedStream } from "../../../src/tools/ytdlp.ts";
+import { type ResolveOptions, type ResolvedStream, YtdlpError } from "../../../src/tools/ytdlp.ts";
 import { fakeToolEnv } from "../../fakes/tools.ts";
 
 const NOW = 1_800_000_000_000;
@@ -38,6 +38,9 @@ function service(
     account?: "premium" | "free" | "signed-out";
     onSignedOut?: () => void;
     now?: () => number;
+    network?: StreamServiceOptions["network"];
+    health?: StreamServiceOptions["health"];
+    error?: Error;
   } = {},
 ) {
   const sleeps: number[] = [];
@@ -60,6 +63,8 @@ function service(
     direct: o.direct ? { resolve: o.direct } : null,
     accountCheckDelayMs: 0,
     ...(o.onSignedOut ? { onSignedOut: o.onSignedOut } : {}),
+    network: o.network ?? null,
+    ...(o.health ? { health: o.health } : {}),
     onCookiesRotated: (c) => void o.rotated?.push(c),
     now: o.now ?? (() => NOW),
     sleep: async (ms) => void sleeps.push(ms),
@@ -79,6 +84,7 @@ function service(
           writeFileSync(r.cookiesFile, formatNetscapeJar(jar));
         }
       }
+      if (o.error) throw o.error;
       if (o.fail) throw new Error("yt-dlp failed");
       return {
         url: "https://gv/x",
@@ -330,6 +336,32 @@ describe("direct streams", () => {
     expect((await s.resolve("c")).url).toBe("https://direct/x");
     expect(await lookups(2)).toBe(2);
     s.close();
+  });
+
+  test("a video yt-dlp breaks on counts against YouTube; a missing video, throttling or an outage doesn't", async () => {
+    const seen: string[] = [];
+    const health = {
+      success: () => void seen.push("ok"),
+      failure: (id: string) => void seen.push(id),
+    };
+    const run = (id: string, o: Parameters<typeof service>[2]) =>
+      service(BINS, [], { health, ...o })
+        .s.resolve(id)
+        .catch(() => {});
+    const net = (online: boolean) => ({
+      online,
+      suspect: async () => online,
+      onChange: () => () => {},
+    });
+    await run("extractor", { error: new YtdlpError("extractor", "Unable to extract") });
+    await run("format", { error: new YtdlpError("format", "x"), network: net(true) });
+    expect(seen).toEqual(["extractor", "format"]);
+    await run("outage", { error: new YtdlpError("extractor", "resolve"), network: net(false) });
+    for (const kind of ["unavailable", "rate-limited", "bot-check", "timeout"] as const)
+      await run(kind, { error: new YtdlpError(kind, "x") });
+    expect(seen).toHaveLength(2);
+    await run("fine", {});
+    expect(seen.at(-1)).toBe("ok");
   });
 
   test("a signed-out login is reported once and its leftover cookies aren't kept", async () => {

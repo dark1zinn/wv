@@ -80,6 +80,23 @@ describe("network", () => {
     expect(lines(s)[0]).not.toContain("offline");
   });
 
+  test("YouTube failing: a badge until its songs load again; offline goes first", async () => {
+    h = await storeWithFake({ width: 120, height: 36 });
+    const s = h.store;
+    h.fake.setYoutubeFailing(true);
+    await until(() => s.d.network?.youtubeFailing === true);
+    expect(lines(s)[0]).toContain("⚠ YouTube failing");
+    h.fake.setOnline(false);
+    await until(() => s.d.network?.online === false);
+    expect(lines(s)[0]).toContain("⊘ offline");
+    expect(lines(s)[0]).not.toContain("YouTube failing");
+    h.fake.setOnline(true);
+    h.fake.setYoutubeFailing(true);
+    h.fake.setYoutubeFailing(false);
+    await until(() => s.d.network?.online === true && !s.d.network.youtubeFailing);
+    expect(lines(s)[0]).not.toContain("YouTube failing");
+  });
+
   test("offline at start: the badge, no toast; without a title bar it moves to the mode line", async () => {
     h = await storeWithFake({ width: 100, height: 18, seed: (st) => void (st.online = false) });
     const s = h.store;

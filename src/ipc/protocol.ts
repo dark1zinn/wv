@@ -457,6 +457,8 @@ export interface DownloadListView {
 /** Whether the internet can be reached (PLAN §23). Offline, only local files play. */
 export interface NetworkView {
   online: boolean;
+  /** Set while songs from YouTube keep failing to load although the internet works. */
+  youtubeFailing?: true;
 }
 
 /** Spotify as a source (PLAN §6.4). */

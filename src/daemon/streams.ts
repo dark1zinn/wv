@@ -23,6 +23,7 @@ import {
   YtdlpError,
 } from "../tools/ytdlp.ts";
 import { type Network, offlineError } from "./network.ts";
+import type { YoutubeHealth } from "./youtube-health.ts";
 
 /**
  * YouTube streams for the daemon (PLAN §9). Most come straight from YouTube (providers/ytmusic/stream.ts), which takes
@@ -71,6 +72,8 @@ export interface StreamServiceOptions {
   onSignedOut?: () => void;
   /** A direct stream that fails for lack of internet neither counts against the shortcut nor waits for yt-dlp. */
   network?: Network | null;
+  /** Told which videos load and which YouTube or yt-dlp breaks on. */
+  health?: Pick<YoutubeHealth, "success" | "failure">;
   now?: () => number;
   /** Injected for tests. */
   run?: typeof resolveStream;
@@ -207,10 +210,21 @@ export class StreamService implements StreamSource {
         // Not known yet: this track plays in normal quality while yt-dlp finds out.
         if (this.#cookies && !(account && this.#now() - account.at < ACCOUNT_CHECK_EVERY_MS))
           this.#checkAccountLater(videoId);
+        this.#o.health?.success();
         return stream;
       }
     }
-    return this.#ytdlp(videoId);
+    try {
+      const stream = await this.#ytdlp(videoId);
+      this.#o.health?.success();
+      return stream;
+    } catch (e) {
+      const broken = e instanceof YtdlpError && (e.kind === "extractor" || e.kind === "format");
+      // yt-dlp reports a lost connection as a failed extraction too.
+      if (broken && (await this.#o.network?.suspect(e)) !== false)
+        this.#o.health?.failure(videoId, e);
+      throw e;
+    }
   }
 
   async #tryDirect(videoId: string): Promise<ResolvedStream | null> {

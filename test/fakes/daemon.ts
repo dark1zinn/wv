@@ -106,6 +106,8 @@ export interface FakeDaemon {
   emitPlayer(): void;
   /** What `discord.status` answers now (`discord.enabled` from config, the rest from `state.discord`). */
   discordView(): DiscordView;
+  /** Songs from YouTube start or stop failing; broadcast `network.changed` like the daemon. */
+  setYoutubeFailing(failing: boolean): void;
   /** Go offline or back online and broadcast `network.changed` like the daemon. */
   setOnline(online: boolean): void;
   /** Change a provider's auth state and broadcast `auth.changed` like the daemon. */
@@ -925,6 +927,9 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     emit,
     emitPlayer,
     discordView,
+    setYoutubeFailing(failing) {
+      emit("network.changed", { online: s.online, ...(failing ? { youtubeFailing: true } : {}) });
+    },
     setOnline(online) {
       s.online = online;
       emit("network.changed", { online });

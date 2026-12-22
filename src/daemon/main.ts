@@ -15,7 +15,12 @@ import { getTracks, libraryStats } from "../db/repo/library.ts";
 import { pruneCachedStreams } from "../db/repo/links.ts";
 import { listPlaylists } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
-import { CAPABILITIES, type Notifications, type ScanResultView } from "../ipc/protocol.ts";
+import {
+  CAPABILITIES,
+  type NetworkView,
+  type Notifications,
+  type ScanResultView,
+} from "../ipc/protocol.ts";
 import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
@@ -39,6 +44,7 @@ import { Library } from "./library.ts";
 import { LyricsService } from "./lyrics.ts";
 import { matchCandidates } from "./match.ts";
 import { NetworkMonitor } from "./network.ts";
+import { YoutubeHealth } from "./youtube-health.ts";
 import { Player } from "./player.ts";
 import { DownloadService, WorkerDownloadRunner } from "./downloads.ts";
 import { Resolver } from "./resolve.ts";
@@ -175,13 +181,29 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     : null;
   const network = new NetworkMonitor({
     log: log.child({ mod: "network" }),
-    emit: (view) => publish("network.changed", view),
+    emit: () => publish("network.changed", networkView()),
+  });
+  const youtube = new YoutubeHealth({
+    log: log.child({ mod: "yt-dlp" }),
+    onChange: (failing) => {
+      publish("network.changed", networkView());
+      if (failing)
+        publish("toast", {
+          level: "error",
+          text: "Songs from YouTube keep failing to load. Updating yt-dlp usually helps: wv update-tools",
+        });
+    },
+  });
+  const networkView = (): NetworkView => ({
+    ...network.status(),
+    ...(youtube.failing ? { youtubeFailing: true as const } : {}),
   });
   const streams = ytmusic
     ? new StreamService({
         db,
         log: log.child({ mod: "yt-dlp" }),
         network,
+        health: youtube,
         ytdlp: config.ytdlp,
         toolEnv: systemToolEnv(paths.binDir),
         managed: systemManagedDeps(paths.binDir),
@@ -669,7 +691,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       p.key === LISTENBRAINZ_TOKEN_KEY
         ? integrations.setListenBrainzToken(p.value)
         : configService.set(p.key, p.value),
-    "network.status": () => network.status(),
+    "network.status": networkView,
     "spotify.devices": () => spotifySource.view(),
     "librespot.event": (p) => {
       librespot.onEvent(p.event, p.vars);
