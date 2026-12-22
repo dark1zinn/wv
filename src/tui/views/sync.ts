@@ -320,6 +320,7 @@ export const syncView: ViewDef = {
   kind: "list",
   title: () => "Sync review",
   crumb: () => ["Sync review"],
+  follow: true,
   rows({ store }) {
     const st = state(store);
     const w = store.geo().iw;

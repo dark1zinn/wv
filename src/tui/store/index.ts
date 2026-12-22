@@ -49,7 +49,7 @@ import {
   viewKey,
 } from "../views/types.ts";
 import { runAction } from "./actions.ts";
-import { type Cursor, newCursor, selection, snap } from "./cursor.ts";
+import { type Cursor, follow, newCursor, selection, snap } from "./cursor.ts";
 import { handleKey } from "./input.ts";
 import { PagedList } from "./paged.ts";
 
@@ -613,6 +613,7 @@ export class Store {
     // Item rows lay out their segments for the list width, so a resize or the info pane rebuilds them.
     const key = `${viewKey(this.ui.view)}@${this.geo().iw}`;
     let c = this.#rowsCache;
+    const before = c?.key === key && c.filter === this.ui.filter ? c.rows : null;
     if (c && c.key === key && c.version === this.dataVersion && c.filter === this.ui.filter) return;
     if (!c || c.key !== key || c.version !== this.dataVersion) {
       const all = this.view().rows?.(this.ctx()) ?? [];
@@ -634,6 +635,7 @@ export class Store {
     }
     c.filter = this.ui.filter;
     c.rows = c.filter ? filterRows(c, c.filter.toLowerCase()) : c.all;
+    if (before && before !== c.rows && this.view().follow) follow(this.cursor(), before, c.rows);
   }
 
   cursor(ref: ViewRef = this.ui.view): Cursor {

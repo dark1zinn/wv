@@ -49,6 +49,18 @@ export function snap(rows: readonly Row[], cur: number): number {
   return c;
 }
 
+/** Keep the cursor and the anchor on the rows they were on, by id; one whose row is gone keeps its place. */
+export function follow(c: Cursor, before: readonly Row[], after: readonly Row[]): void {
+  const moved = (at: number): number => {
+    const r = before[snap(before, at)];
+    if (!r || r.type === "header") return at;
+    const i = after.findIndex((x) => x.type !== "header" && x.id === r.id);
+    return i < 0 ? at : i;
+  };
+  c.cur = moved(c.cur);
+  if (c.anchor !== null) c.anchor = moved(c.anchor);
+}
+
 /** Selected row indices: the anchor range, or just the cursor row. Headers are left out. */
 export function selection(rows: readonly Row[], c: Cursor): number[] {
   const lo = c.anchor === null ? c.cur : Math.min(c.anchor, c.cur);

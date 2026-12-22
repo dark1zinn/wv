@@ -104,6 +104,11 @@ export interface ViewDef {
    * arrays freely; never fetch from here (use `enter`/`visible`).
    */
   rows?(ctx: ViewCtx): Row[];
+  /**
+   * Rows come and go above the cursor by themselves: keep the cursor on its row (by id), so that a key never acts on
+   * another one than the user saw.
+   */
+  follow?: boolean;
   /** Foot text on the bottom border. */
   foot?(ctx: ViewCtx): string;
   /** Detail footer lines for the cursor row (Downloads, Sync, Accounts, Settings). */

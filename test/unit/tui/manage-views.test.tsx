@@ -81,6 +81,17 @@ describe("Downloads", () => {
     );
   });
 
+  test("the cursor stays on its download when the list reorders", async () => {
+    const s = await open("downloads");
+    s.key("Down");
+    const id = (s.currentRow() as { id: string }).id;
+    const d = s.d.downloads!;
+    s.d.downloads = { ...d, jobs: [...d.jobs.slice(1), d.jobs[0]!] };
+    s.invalidate();
+    expect((s.currentRow() as { id: string }).id).toBe(id);
+    expect(s.cursor().cur).toBe(0);
+  });
+
   test("download.progress patches the row live", async () => {
     const s = await open("downloads");
     const job = h!.fake.state.lib.downloads[0]!;
@@ -195,6 +206,27 @@ describe("Sync review", () => {
       "Enter: retry · s: skip",
     ]);
     expect(s.view().foot?.(s.ctx())).toBe("Enter resolves the selected item");
+  });
+
+  test("the cursor stays on its issue when the check's line goes and plans appear above", async () => {
+    h = await storeWithFake();
+    const s = h.store;
+    const on = () => (s.currentRow() as { id: string }).id;
+    s.goView({ id: "sync", arg: "" });
+    expect(on()).toBe("i1");
+    await s.idle();
+    expect(s.rows()[0]?.type).toBe("item");
+    expect(on()).toBe("i1");
+
+    s.key("Down");
+    expect(on()).toBe("i2");
+    s.d.issues.unshift({ ...s.d.issues[0]!, id: 99 });
+    s.invalidate();
+    expect(on()).toBe("i2");
+    // The row itself goes: the next one takes its place.
+    s.d.issues = s.d.issues.filter((i) => i.id !== 2);
+    s.invalidate();
+    expect(on()).toBe("i3");
   });
 
   test("Enter on a Spotify match retries it and points to wv link", async () => {

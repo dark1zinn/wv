@@ -176,6 +176,7 @@ export const downloadsView: ViewDef = {
   kind: "list",
   title: () => "Downloads",
   crumb: () => ["Downloads"],
+  follow: true,
   rows({ store }) {
     const w = store.geo().iw;
     tickCountdown(store);
