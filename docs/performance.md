@@ -30,6 +30,16 @@ bun scripts/bench.ts --idle 10           # shorter idle sampling (default 60 s)
 bun scripts/bench.ts --binary dist/wv-linux-arm64
 ```
 
+### In CI
+
+Every push builds and benches its commit and the one before it on the same machine, in turns, and compares the best
+results (`scripts/bench-ci.ts`; the table is in the run's summary). It fails when a result is 1.5× slower than before
+and by more than 2 ms (memory: 15 MiB), or takes more than twice its budget: CI machines are slower than the one the
+budgets are for. Worst cases ("max") and idle use are left out, they are mostly noise there. To run it yourself:
+`bun scripts/build.ts && bun scripts/bench-ci.ts --base HEAD~1`.
+
+### On your machine
+
 Run it from the dev shell on an otherwise idle machine: builds, tests or a browser running alongside show up as noise,
 mostly in the max values and in daemon start.
 
