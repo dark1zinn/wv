@@ -7,7 +7,7 @@ import { expandHome, type Paths } from "../core/paths.ts";
 import { openSecrets, type SecretStore } from "../core/secrets.ts";
 import { parseDuration } from "../core/time.ts";
 import { selfArgv } from "../core/self.ts";
-import { PROTOCOL, VERSION } from "../core/version.ts";
+import { isNewer, PROTOCOL, VERSION } from "../core/version.ts";
 import { openDb } from "../db/index.ts";
 import { mergeTracks, pinLink, splitTrack } from "../db/repo/canonical.ts";
 import { getIssue, listGroups, resolveIssue } from "../db/repo/groups.ts";
@@ -523,13 +523,17 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
 
   const handlers: Handlers = {
     "system.hello": (p) => {
-      const restarting = p.protocol > PROTOCOL;
+      // After an update the old daemon would keep running its old code. A release that still speaks this protocol can
+      // wait until nothing plays; librespot's event hook ("ext") can't start a daemon.
+      const updated = p.client !== "ext" && isNewer(p.version, VERSION);
+      const restarting =
+        p.protocol > PROTOCOL || (updated && player.snapshot().status !== "playing");
       if (restarting) {
         log.info("newer client connected; restarting into it", {
           client: p.version,
           protocol: p.protocol,
         });
-        setTimeout(() => void shutdown("protocol upgrade"), 50);
+        setTimeout(() => void shutdown("update"), 50);
       }
       return {
         daemonVersion: VERSION,

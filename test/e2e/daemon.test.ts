@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { PROTOCOL, VERSION } from "../../src/core/version.ts";
 
 /**
  * M1 acceptance (PLAN §25): the real CLI auto-starts a real daemon that drives a real mpv (null audio output).
@@ -151,6 +152,44 @@ test.skipIf(!haveTools)(
     // Ambiguous queries fail with exit 4 when nobody can pick.
     const amb = await wv("play", "song");
     expect(amb.code).toBe(4);
+  },
+  30_000,
+);
+
+/** Introduce ourselves to the running daemon as a client of another version. */
+async function helloAs(version: string): Promise<{ pid: number; restarting?: boolean }> {
+  const { promise, resolve } = Promise.withResolvers<string>();
+  const s = await Bun.connect({
+    unix: join(home, "run", "wv", "wvd.sock"),
+    socket: { data: (_s, d) => resolve(d.toString()) },
+  });
+  const params = { client: "cli", version, protocol: PROTOCOL };
+  s.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "system.hello", params })}\n`);
+  const { result } = JSON.parse(await promise);
+  s.end();
+  return result;
+}
+
+test.skipIf(!haveTools)(
+  "after an update the old daemon makes way for the new version, but not while music plays",
+  async () => {
+    expect((await wv("play", "--album", "tones")).code).toBe(0);
+    await until(status, (x) => x.status === "playing", 3000);
+    const { pid, restarting } = await helloAs("999.0.0");
+    expect(restarting).toBeUndefined();
+    expect((await status()).status).toBe("playing");
+
+    expect((await wv("pause")).code).toBe(0);
+    expect((await helloAs("0.0.1")).restarting).toBeUndefined();
+    expect(await helloAs("999.0.0")).toMatchObject({ pid, restarting: true });
+    await until(
+      async () => existsSync(join(home, "run", "wv", "wvd.sock")),
+      (up) => !up,
+      3000,
+    );
+    // The next command starts the new one, with the queue still there.
+    expect((await status()).track?.title).toBe("Song One");
+    expect((await helloAs(VERSION)).pid).not.toBe(pid);
   },
   30_000,
 );

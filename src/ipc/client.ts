@@ -63,7 +63,7 @@ export class ProtocolMismatchError extends Error {
 /** The daemon is older than this client and is exiting so a new one can start (PLAN §11 handshake). */
 export class DaemonRestartingError extends Error {
   constructor(readonly hello: HelloResult) {
-    super(`daemon v${hello.daemonVersion} is restarting for protocol ${PROTOCOL}`);
+    super(`daemon v${hello.daemonVersion} is restarting for wv ${VERSION}`);
     this.name = "DaemonRestartingError";
   }
 }

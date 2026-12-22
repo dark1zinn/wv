@@ -1,6 +1,13 @@
 import { selfArgv } from "../core/self.ts";
-import { ConnectError, connect, ProtocolMismatchError, type RpcClient } from "../ipc/client.ts";
-import { connectOrStart, DaemonUnavailableError } from "../ipc/autostart.ts";
+import { outdatedDaemon } from "../core/version.ts";
+import {
+  ConnectError,
+  connect,
+  DaemonRestartingError,
+  ProtocolMismatchError,
+  type RpcClient,
+} from "../ipc/client.ts";
+import { connectOrStart, DaemonUnavailableError, waitSocketGone } from "../ipc/autostart.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit, type ExitCode } from "./exit.ts";
@@ -56,6 +63,8 @@ export async function withDaemon<T>(
   fn: (client: RpcClient) => Promise<T>,
 ): Promise<T> {
   const client = await openDaemon(ctx, "cli");
+  const outdated = outdatedDaemon(client.hello.daemonVersion);
+  if (outdated && !ctx.out.json) ctx.out.error(`wv: ${outdated}`);
   try {
     return await fn(client);
   } catch (e) {
@@ -71,6 +80,11 @@ export async function connectIfRunning(ctx: CliContext): Promise<RpcClient | nul
     return await connect({ socket: socketPath(ctx), client: "cli" });
   } catch (e) {
     if (e instanceof ConnectError) return null;
+    // An older daemon that exits because this client is newer.
+    if (e instanceof DaemonRestartingError) {
+      await waitSocketGone(socketPath(ctx), 5000);
+      return null;
+    }
     throw e;
   }
 }

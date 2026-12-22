@@ -3,6 +3,7 @@ import { render } from "@opentui/solid";
 import { Exit, type ExitCode } from "../cli/exit.ts";
 import type { Config } from "../core/config/schema.ts";
 import type { Paths } from "../core/paths.ts";
+import { outdatedDaemon } from "../core/version.ts";
 import type { RpcClient } from "../ipc/client.ts";
 import { App } from "./app.tsx";
 import { detectImages } from "./images/detect.ts";
@@ -84,6 +85,8 @@ export async function runTui(opts: RunTuiOptions): Promise<ExitCode> {
 
   // Connection failures surface as CLI errors on the normal screen, before the alternate screen is entered.
   const client = await opts.connect();
+  const outdated = outdatedDaemon(client.hello.daemonVersion);
+  if (outdated) warnings.push(outdated);
   const { promise: done, resolve: finish } = Promise.withResolvers<void>();
   const renderer = await createCliRenderer({
     stdin,

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { CliContext } from "../../../src/cli/context.ts";
+import { connectIfRunning } from "../../../src/cli/daemon-client.ts";
 import { createLogger, nullLogger } from "../../../src/core/log.ts";
 import { PROTOCOL } from "../../../src/core/version.ts";
 import { type Handlers, RpcServer } from "../../../src/daemon/server.ts";
@@ -152,6 +154,26 @@ describe("RpcServer + client", () => {
       }),
     );
     await expect(connect({ socket, client: "cli" })).rejects.toBeInstanceOf(ProtocolMismatchError);
+  });
+
+  test("a daemon leaving for this newer client counts as not running, for daemon status, stop and restart", async () => {
+    const { socket, server } = serve(
+      handlers({
+        "system.hello": () => {
+          setTimeout(() => server.close(), 50);
+          return {
+            daemonVersion: "0.0.1",
+            protocol: PROTOCOL - 1,
+            pid: 1,
+            capabilities: [],
+            restarting: true,
+          };
+        },
+      }),
+    );
+    const ctx = { globals: { socket }, paths: { socket } } as unknown as CliContext;
+    expect(await connectIfRunning(ctx)).toBeNull();
+    expect(existsSync(socket)).toBe(false);
   });
 
   test("large multibyte results survive partial socket writes", async () => {
