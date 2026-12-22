@@ -301,6 +301,7 @@ export class Player {
     this.#loaded = pre.res;
     this.#preload = null;
     this.#positionMs = 0;
+    this.#sampledAt = this.#now();
     this.#dirty = true;
   }
 

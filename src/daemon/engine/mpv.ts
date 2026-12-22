@@ -188,6 +188,8 @@ export class MpvEngine implements PlaybackEngine {
    * tells us the entry id, so `started` is emitted once both sides are known.
    */
   private loading: { id: number; loaded: boolean } | null = null;
+  /** A `load` is on its way: until its `start-file`, position reports are about the file it replaces. */
+  private replacing = false;
   /** An `end-file` error for an entry we don't know yet (its `loadfile` reply is still in flight). */
   private earlyFailure: { id: number; error: string } | null = null;
   /** Entry reloaded by crash recovery: its start is not announced as `started`. */
@@ -247,8 +249,17 @@ export class MpvEngine implements PlaybackEngine {
 
   async load(item: Playable, opts: LoadOptions = {}): Promise<void> {
     const c = await this.connection();
-    if (opts.paused) await this.setPaused(c, true);
-    const id = await this.loadfile(c, item, "replace", opts.startMs);
+    // From here on the state is the new item's; the previous file plays on for a moment and still reports its position.
+    this.st.positionMs = opts.startMs ?? 0;
+    this.replacing = true;
+    let id: number;
+    try {
+      if (opts.paused) await this.setPaused(c, true);
+      id = await this.loadfile(c, item, "replace", opts.startMs);
+    } catch (err) {
+      this.replacing = false;
+      throw err;
+    }
     this.preloaded = null;
     this.endedPending = false;
     this.becameCurrent({ id, item, gapless: false });
@@ -528,7 +539,9 @@ export class MpvEngine implements PlaybackEngine {
 
   private onStartFile(id: number): void {
     this.loading = { id, loaded: false };
+    this.replacing = false;
     if (this.preloaded?.id === id) {
+      this.st.positionMs = 0;
       // mpv moved on to the preload by itself (EOF or a failed current item).
       this.current = { ...this.preloaded, gapless: true };
       this.preloaded = null;
@@ -635,7 +648,7 @@ export class MpvEngine implements PlaybackEngine {
   }
 
   private onTimePos(ms: number): void {
-    if (this.recovery) return;
+    if (this.recovery || this.replacing) return;
     this.st.positionMs = ms;
     const since = performance.now() - this.lastPositionAt;
     if (since >= POSITION_INTERVAL_MS) {

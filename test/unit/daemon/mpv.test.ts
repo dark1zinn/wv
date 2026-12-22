@@ -276,6 +276,31 @@ describe("MpvEngine (fake mpv)", () => {
     expect(ofType("position").at(-1)).toEqual({ type: "position", positionMs: 30_000 });
   });
 
+  test("a new file never reports the previous file's position", async () => {
+    await engine.start();
+    await engine.load({ kind: "file", path: "/a.flac" });
+    fake.startFile(lastId());
+    fake.setProperty("time-pos", 90);
+    await fake.until(() => engine.state().positionMs === 90_000);
+    await engine.pause();
+    events.length = 0;
+    // The old file still reports while mpv switches.
+    await engine.load({ kind: "file", path: "/b.flac" }, { startMs: 5_000 });
+    fake.setProperty("time-pos", 90.2);
+    fake.setProperty("duration", 60);
+    await fake.until(() => engine.state().durationMs === 60_000);
+    expect(ofType("state").map((e) => e.state.positionMs)).toEqual([5_000, 5_000]);
+    expect(ofType("position").every((e) => e.positionMs === 5_000)).toBe(true);
+    fake.startFile(lastId());
+    fake.setProperty("time-pos", 5.1);
+    await fake.until(() => engine.state().positionMs === 5_100);
+    // mpv moving on to the preload by itself starts from 0 too.
+    await engine.preload({ kind: "file", path: "/c.flac" });
+    fake.startFile(lastId());
+    await fake.until(() => ofType("started").some((e) => e.gapless));
+    expect(engine.state().positionMs).toBe(0);
+  });
+
   test("crash → respawn → reload at last position, paused, preload re-appended → recovered", async () => {
     await engine.start();
     await engine.load(A);
