@@ -19,7 +19,8 @@
   },
   "scripts": {
     "dev": "bun src/bin/wv.ts",
-    "build": "bun scripts/build.ts"
+    "build": "bun scripts/build.ts",
+    "release": "bun scripts/release-publish.ts"
   },
   "dependencies": {
     "@opentui/core": "0.9.19",

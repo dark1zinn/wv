@@ -57,11 +57,11 @@ Download an archive from the draft and try it, if you like: `gh release download
 From the tagged commit:
 
 ```sh
-bun scripts/release-publish.ts --dry-run     # everything but uploading and publishing
-bun scripts/release-publish.ts               # for real
+bun run release --dry-run     # everything but uploading and publishing
+bun run release               # for real
 ```
 
-The script:
+This runs `scripts/release-publish.ts`, which:
 
 1. downloads the draft's assets into `dist/publish/vX.Y.Z/`,
 2. checks every archive against `SHA256SUMS`,
