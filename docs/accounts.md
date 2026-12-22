@@ -4,9 +4,10 @@ wv needs no account: songs that aren't in your library stream from YouTube Music
 playlists and likes.
 
 ```sh
-wv login spotify                     # web player session: import sp_dc from your browser (log in to open.spotify.com there first)
+wv login spotify                     # web player session, read from your browser (log in to open.spotify.com there first)
 wv login spotify --api               # official Web API: OAuth with your own Client ID (Premium)
-wv login ytmusic                     # import YouTube Music cookies from your browser (--browser helium|chrome|firefox|…)
+wv login ytmusic                     # read from your browser too (log in to music.youtube.com there first)
+wv login ytmusic --browser firefox   # another browser than your default one
 wv login ytmusic --method paste      # or browser | import; pasted values are read hidden, never from argv
 wv accounts                          # login state, roles, last sync
 wv sync                              # pull playlists and likes now, then sync linked groups (also every sync.interval)
@@ -27,6 +28,10 @@ wv library liked [--source spotify|ytmusic] [--play [--shuffle]]
 wv logout spotify | spotify-web | spotify-api | ytmusic
 wv update-manifests                  # signed spotify-web manifest update (secrets and query hashes)
 ```
+
+wv reads the login from your default browser. If you aren't logged in there, or wv can't use it, it lists the browsers
+it found and you pick one. It knows Chrome, Chromium, Brave, Edge, Vivaldi, Firefox, Zen, LibreWolf and Helium, also
+from Snap and Flatpak. With any other browser (Safari, Opera, …), use `--method paste`.
 
 For `--api`, create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with the
 redirect URI `http://127.0.0.1:8000/callback`, then set `providers.spotify_api.enabled = true` and

@@ -11,7 +11,7 @@ import {
 } from "../../providers/spotify-web/manifest-store.ts";
 import { createSpotifyWebProvider } from "../../providers/spotify-web/provider.ts";
 import { browserLogin } from "../../tools/browser-login.ts";
-import { detectBrowsers } from "../../tools/browsers.ts";
+import { defaultBrowser, importBrowsers } from "../../tools/browsers.ts";
 import { importBrowserCookies } from "../../tools/cookie-import.ts";
 import type { AuthDeps } from "./manager.ts";
 
@@ -64,10 +64,10 @@ export function realAuthDeps(o: RealAuthDepsOptions): AuthDeps {
     spotifyApi: (tokens, onTokens) =>
       createSpotifyApiProvider({ tokens, onTokens, log: log.child({ mod: "spotify-api" }) }),
     startPkce: ({ clientId, port }) => startPkceLogin({ clientId, port }),
-    browserLogin: ({ target, browser, env, signal }) =>
+    browserLogin: async ({ target, browser, env, signal }) =>
       browserLogin({
         target,
-        ...(browser ? { browser } : {}),
+        ...(browser ? { browser } : { prefer: await defaultBrowser({ env, home: paths.home }) }),
         env,
         signal,
         log: log.child({ mod: "login" }),
@@ -82,8 +82,6 @@ export function realAuthDeps(o: RealAuthDepsOptions): AuthDeps {
         env,
         log: log.child({ mod: "login" }),
       }),
-    defaultImportBrowser: () =>
-      detectBrowsers({ env: process.env, home: paths.home }).find((b) => b.profileRoot !== null)
-        ?.name ?? null,
+    importBrowsers: (env) => importBrowsers({ env, home: paths.home }),
   };
 }

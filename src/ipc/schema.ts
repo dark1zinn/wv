@@ -27,7 +27,6 @@ export const AccountServiceSchema = v.picklist(["spotify", "ytmusic"]);
 export const AccountProviderSchema = v.picklist(["spotify-web", "spotify-api", "ytmusic"]);
 export const LoginMethodSchema = v.picklist(["browser", "import", "paste", "oauth"]);
 export const BrowserNameSchema = v.picklist([
-  "helium",
   "chrome",
   "chromium",
   "brave",
@@ -36,6 +35,7 @@ export const BrowserNameSchema = v.picklist([
   "firefox",
   "zen",
   "librewolf",
+  "helium",
 ]);
 /**
  * A catalog item by id, a provider item by ref (`ytmusic:<kind>:<id>`) that the daemon imports on use, a stored

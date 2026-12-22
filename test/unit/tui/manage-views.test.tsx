@@ -467,6 +467,64 @@ describe("Accounts", () => {
     expect(texts(s)[2]).toBe("YouTube Music ○ not connected");
   });
 
+  test("a login missing from the default browser lets the user pick another one", async () => {
+    h = await storeWithFake({
+      seed: (st) => {
+        st.loginBrowsers = {
+          preferred: "firefox",
+          found: ["chrome", "firefox", "brave"],
+          loggedIn: "brave",
+        };
+        st.lib.providers[2]!.state = "anonymous";
+        st.lib.providers[2]!.account = null;
+      },
+    });
+    const s = h.store;
+    s.goView({ id: "accounts", arg: "" });
+    await s.idle();
+    s.key("Down");
+    s.key("Down");
+    s.key("Enter");
+    await until(() => s.ui.overlay !== null);
+    t = await renderFrame(s, 120, 36);
+    const frame = t.captureCharFrame();
+    expect(frame).toContain("firefox has no login");
+    expect(frame).toContain("> Chrome");
+    // Chrome has none either: what's left is offered.
+    s.key("Enter");
+    await until(() => calls(h!, "providers.login.begin").length === 2 && s.ui.overlay !== null);
+    s.key("Enter");
+    await until(() => texts(s)[2] === "YouTube Music ● connected");
+    expect(
+      calls(h, "providers.login.begin").map((c) => (c as { browser?: string }).browser),
+    ).toEqual([undefined, "chrome", "brave"]);
+  });
+
+  test("a login asks first when the default browser is unknown; Esc drops it", async () => {
+    h = await storeWithFake({
+      seed: (st) => {
+        st.loginBrowsers = { preferred: null, found: ["chrome", "firefox"], loggedIn: "firefox" };
+        st.lib.providers[2]!.state = "anonymous";
+        st.lib.providers[2]!.account = null;
+      },
+    });
+    const s = h.store;
+    s.goView({ id: "accounts", arg: "" });
+    await s.idle();
+    s.key("Down");
+    s.key("Down");
+    s.key("Enter");
+    await until(() => s.ui.overlay !== null);
+    s.key("Esc");
+    expect(s.ui.overlay).toBeNull();
+    expect(texts(s)[2]).toBe("YouTube Music ○ not connected");
+    s.key("Enter");
+    await until(() => s.ui.overlay !== null);
+    s.key("Down");
+    s.key("Enter");
+    await until(() => texts(s)[2] === "YouTube Music ● connected");
+  });
+
   test("Enter on the local library rescans; on Discord it turns presence off and on", async () => {
     const s = await open("accounts");
     for (let i = 0; i < 3; i++) s.key("Down");

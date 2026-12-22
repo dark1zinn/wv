@@ -47,8 +47,10 @@ export type SpawnBrowser = (
 
 export interface BrowserLoginOptions {
   target: CookieTarget;
-  /** Must be a chromium-family browser; default: the first installed one in preference order. */
+  /** Must be a chromium-family browser; default: `prefer` if it can do it, else the most recently used one that can. */
   browser?: BrowserName;
+  /** The user's default browser. */
+  prefer?: BrowserName | null;
   /** Passed to the browser as is, so DISPLAY / WAYLAND_DISPLAY / DBUS_SESSION_BUS_ADDRESS reach it. */
   env: Record<string, string | undefined>;
   /** Default 5 minutes. */
@@ -136,13 +138,13 @@ function pickBrowser(o: BrowserLoginOptions): InstalledBrowser & { executable: s
     (b): b is InstalledBrowser & { executable: string } =>
       b.family === "chromium" && b.executable !== null && (!o.browser || b.name === o.browser),
   );
-  const pick = found[0];
+  const pick = found.find((b) => b.name === o.prefer) ?? found[0];
   if (!pick)
     throw new LoginError(
       "no-browser",
       o.browser
         ? `${o.browser} isn't installed (not found on PATH)`
-        : "no Chromium-based browser found (helium, chromium, chrome, brave, vivaldi, edge); use --method import or paste",
+        : "no Chromium-based browser found (Chrome, Chromium, Brave, Edge, Vivaldi, Helium); use --method import or paste",
     );
   return pick;
 }

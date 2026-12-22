@@ -28,6 +28,7 @@ import {
   parseCookieHeader,
   selectCookies,
 } from "../../tools/cookies.ts";
+import { BROWSER_LABEL, type ImportBrowsers } from "../../tools/browsers.ts";
 import { parseCookies, parseTokens } from "./credentials.ts";
 import { isAuthFailure } from "./errors.ts";
 
@@ -103,8 +104,8 @@ export interface AuthDeps {
     profile?: string;
     env: Record<string, string | undefined>;
   }): Promise<Cookie[]>;
-  /** The browser an import reads when the user didn't name one. */
-  defaultImportBrowser(): BrowserName | null;
+  /** The browsers an import can read when the user didn't name one. */
+  importBrowsers(env: Record<string, string | undefined>): Promise<ImportBrowsers>;
 }
 
 export type Emit = (topic: "auth.changed", view: ProviderView) => void;
@@ -481,6 +482,8 @@ export class AuthManager {
     }
     if (method === "paste" && !p.secret)
       throw new RpcError(RpcCode.INVALID_PARAMS, "paste needs the cookie value");
+    const env = { ...process.env, ...p.env };
+    const from = method === "import" ? await this.#importFrom(p, env) : null;
     // One login per provider: a new one replaces any still running.
     for (const l of this.#logins.values()) {
       if (l.view.provider === p.provider && l.view.state === "pending") this.#cancel(l);
@@ -497,7 +500,6 @@ export class AuthManager {
     const login: Login = { view, abort, finished: Promise.resolve() };
     this.#logins.set(loginId, login);
 
-    const env = { ...process.env, ...p.env };
     let capture: Promise<{ cookies?: Cookie[]; tokens?: SpotifyApiTokens }>;
     switch (method) {
       case "oauth": {
@@ -542,16 +544,10 @@ export class AuthManager {
       }
       case "import": {
         const target = COOKIE_TARGETS[p.provider as "spotify-web" | "ytmusic"];
-        const browser = p.browser ?? this.#o.deps.defaultImportBrowser();
-        if (!browser) {
-          this.#logins.delete(loginId);
-          throw new RpcError(
-            RpcCode.DEPENDENCY_MISSING,
-            "no supported browser profile found to import cookies from; use --browser or --method paste",
-            { name: "browser" },
-          );
-        }
-        view.message = `Reading ${target.domains.join(", ")} cookies from ${browser}…`;
+        const { browser, others } = from!;
+        view.browser = browser;
+        if (others.length > 0) view.otherBrowsers = others;
+        view.message = `Reading ${target.domains.join(", ")} cookies from ${BROWSER_LABEL[browser]}…`;
         login.importSource = {
           browser,
           ...(p.profile ? { profile: p.profile } : {}),
@@ -578,6 +574,32 @@ export class AuthManager {
         login.doneAt = this.#now();
       });
     return { ...view };
+  }
+
+  /**
+   * The browser to read a login from: the one the user named, the one the last login came from, or their default
+   * browser. With several and no telling which, the client has to ask (AMBIGUOUS).
+   */
+  async #importFrom(
+    p: ParsedParams<"providers.login.begin">,
+    env: Record<string, string | undefined>,
+  ): Promise<{ browser: BrowserName; others: BrowserName[] }> {
+    if (p.browser) return { browser: p.browser, others: [] };
+    const { preferred, found } = await this.#o.deps.importBrowsers(env);
+    const last = this.#importSource(p.provider)?.browser;
+    const browser = last && found.includes(last) ? last : preferred;
+    if (browser) return { browser, others: found.filter((b) => b !== browser) };
+    if (found.length === 0)
+      throw new RpcError(
+        RpcCode.DEPENDENCY_MISSING,
+        `found no browser to read a login from (${Object.values(BROWSER_LABEL).join(", ")})`,
+        { name: "browser", hint: `${loginCommand(p.provider)} --method paste` },
+      );
+    throw new RpcError(
+      RpcCode.AMBIGUOUS,
+      `several browsers here could have your login; pick one with --browser ${found.join("|")}`,
+      { choices: found },
+    );
   }
 
   /** Verify captured credentials, store them, and switch the provider over. */

@@ -23,7 +23,12 @@ import type {
   SpotifySourceView,
   TrackInfo,
 } from "../../src/ipc/protocol.ts";
-import { type Method, ParamSchemas, type ParsedParams } from "../../src/ipc/schema.ts";
+import {
+  type BrowserName,
+  type Method,
+  ParamSchemas,
+  type ParsedParams,
+} from "../../src/ipc/schema.ts";
 import { fuzzy } from "../../src/tui/text.ts";
 import {
   createLibrary,
@@ -66,6 +71,12 @@ export interface FakeState {
   /** Polls a login stays `pending` before it ends with `loginResult`. */
   loginPolls: number;
   loginResult: "done" | "failed";
+  /** Browsers an import finds: `preferred` is tried unasked, `loggedIn` has the login; null imports from no one in particular. */
+  loginBrowsers: {
+    preferred: BrowserName | null;
+    found: BrowserName[];
+    loggedIn: BrowserName;
+  } | null;
   /** config.set answers `restart: true` for these keys. */
   restartKeys: string[];
   /** Methods that fail with this message (scripted errors). */
@@ -179,6 +190,7 @@ export function createFakeState(): FakeState {
     logins: new Map(),
     loginPolls: 1,
     loginResult: "done",
+    loginBrowsers: null,
     restartKeys: [],
     failures: new Map(),
     discord: { private: false, running: false },
@@ -806,7 +818,17 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     "providers.login.begin": (p) => {
       const loginId = `login-${s.logins.size + 1}`;
       const method = p.method ?? (p.provider === "spotify-api" ? "oauth" : "import");
+      const b = method === "import" ? s.loginBrowsers : null;
+      const browser = p.browser ?? b?.preferred;
+      if (b && !browser)
+        throw new RpcError(RpcCode.AMBIGUOUS, "several browsers", { choices: b.found });
       const view: LoginView = {
+        ...(b && browser
+          ? {
+              browser,
+              ...(p.browser ? {} : { otherBrowsers: b.found.filter((x) => x !== browser) }),
+            }
+          : {}),
         loginId,
         provider: p.provider,
         method,
@@ -823,6 +845,10 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       if (!l) throw notFound(`login ${p.loginId}`);
       if (l.view.state !== "pending") return l.view;
       if (++l.polls <= s.loginPolls) return l.view;
+      if (s.loginBrowsers && l.view.browser !== s.loginBrowsers.loggedIn) {
+        l.view = { ...l.view, state: "failed", error: `${l.view.browser} has no login` };
+        return l.view;
+      }
       if (s.loginResult === "failed") {
         l.view = { ...l.view, state: "failed", error: "the browser has no cookies for this site" };
         return l.view;

@@ -13,6 +13,9 @@ import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 import { STATUS_GLYPHS, type StatusKind } from "../glyphs.ts";
+import { pick } from "../picker.ts";
+import { BROWSER_LABEL } from "../../tools/browsers.ts";
+import { RpcCode, RpcError } from "../../ipc/errors.ts";
 import { loginLibrespot } from "../librespot.ts";
 import { readSecret, watchLines } from "../prompt.ts";
 import { findLibrespot, librespotDirs } from "../../tools/librespot.ts";
@@ -142,6 +145,33 @@ async function waitForLogin(
   }
 }
 
+const SITE: Record<AccountProviderName, string> = {
+  "spotify-web": "open.spotify.com",
+  "spotify-api": "",
+  ytmusic: "music.youtube.com",
+};
+
+/** Ask which browser to read the login from; null when there's nobody to ask. */
+async function askBrowser(
+  ctx: CliContext,
+  provider: AccountProviderName,
+  browsers: BrowserName[],
+): Promise<BrowserName | null> {
+  if (ctx.out.json || !process.stdin.isTTY || !process.stderr.isTTY) return null;
+  const chosen = await pick(
+    `Which browser are you logged in to ${SITE[provider]} with?`,
+    browsers.map((b) => ({ label: BROWSER_LABEL[b], value: b })),
+  );
+  if (!chosen) throw new CliError("login canceled", Exit.error);
+  return chosen;
+}
+
+/** The browsers the daemon found when it couldn't tell which one to use. */
+function ambiguousBrowsers(e: unknown): BrowserName[] | null {
+  if (!(e instanceof RpcError) || e.code !== RpcCode.AMBIGUOUS) return null;
+  return (e.data as { choices: BrowserName[] }).choices;
+}
+
 export const login = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "login", description: "Log in to Spotify or YouTube Music" },
@@ -159,7 +189,7 @@ export const login = (ctx: CliContext) =>
       method: { type: "string", description: "browser, import or paste" },
       browser: {
         type: "string",
-        description: "browser to open or import from (helium, chrome, firefox, …)",
+        description: "browser to use instead of your default one (chrome, firefox, …)",
       },
       profile: { type: "string", description: "browser profile name or path (import)" },
       open: { type: "boolean", default: true, description: "open the OAuth page in a browser" },
@@ -216,17 +246,47 @@ export const login = (ctx: CliContext) =>
       }
 
       await withDaemon(ctx, async (client) => {
-        const first = await client.call("providers.login.begin", params);
-        if (first.warning && !ctx.out.json)
-          ctx.out.error(`${ctx.out.style("yellow", "warning:")} ${first.warning}`);
-        if (!ctx.out.json && first.state === "pending") {
-          if (first.method === "oauth" && first.url) {
-            ctx.out.info(`Open this page to approve wv:\n  ${first.url}`);
-            if (args.open) openUrl(first.url);
+        /** One try; `others` are the browsers left to offer when it fails. */
+        const attempt = async (): Promise<{ view: LoginView; others: BrowserName[] }> => {
+          const first = await client.call("providers.login.begin", params);
+          if (first.warning && !ctx.out.json)
+            ctx.out.error(`${ctx.out.style("yellow", "warning:")} ${first.warning}`);
+          if (!ctx.out.json && first.state === "pending") {
+            if (first.method === "oauth" && first.url) {
+              ctx.out.info(`Open this page to approve wv:\n  ${first.url}`);
+              if (args.open) openUrl(first.url);
+            }
+            if (first.message) ctx.out.info(first.message);
           }
-          if (first.message) ctx.out.info(first.message);
+          return {
+            view: await waitForLogin(ctx, client, first),
+            others: first.otherBrowsers ?? [],
+          };
+        };
+        let r = await attempt().catch(async (e: unknown) => {
+          const found = ambiguousBrowsers(e);
+          const chosen = found && (await askBrowser(ctx, provider, found));
+          if (!found || !chosen) throw e;
+          params.browser = chosen;
+          return { ...(await attempt()), others: found.filter((b) => b !== chosen) };
+        });
+        while (r.view.state === "failed" && r.others.length > 0) {
+          const chosen = await (async () => {
+            if (!ctx.out.json) ctx.out.error(`wv: ${r.view.error ?? "the login failed"}`);
+            return askBrowser(ctx, provider, r.others);
+          })();
+          if (!chosen) {
+            throw new CliError(
+              `login failed; other browsers here: ${r.others.join(", ")} (--browser NAME)`,
+              Exit.authRequired,
+              { provider, error: r.view.error, otherBrowsers: r.others },
+            );
+          }
+          params.browser = chosen;
+          const others = r.others.filter((b) => b !== chosen);
+          r = { ...(await attempt()), others };
         }
-        const view = await waitForLogin(ctx, client, first);
+        const { view } = r;
         if (view.state !== "done") {
           throw new CliError(
             view.state === "canceled"

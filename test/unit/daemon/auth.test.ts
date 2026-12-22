@@ -11,10 +11,12 @@ import {
 } from "../../../src/daemon/auth/manager.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { listPlaylists, replacePlaylists } from "../../../src/db/repo/playlists.ts";
+import { RpcCode } from "../../../src/ipc/errors.ts";
 import type { ProviderView } from "../../../src/ipc/protocol.ts";
 import { ProviderError } from "../../../src/providers/errors.ts";
 import type { PkceLogin, SpotifyApiTokens } from "../../../src/providers/spotify-api/pkce.ts";
 import type { AccountProvider, AccountProviderId } from "../../../src/providers/types.ts";
+import type { ImportBrowsers } from "../../../src/tools/browsers.ts";
 import type { Cookie } from "../../../src/tools/cookies.ts";
 
 const DAY = 86_400_000;
@@ -85,6 +87,7 @@ function harness(
     webAccount?: () => Promise<{ name: string }>;
     ytAccount?: () => Promise<{ name: string }>;
     browserCookies?: Cookie[];
+    browsers?: ImportBrowsers;
     now?: () => number;
   } = {},
 ): Harness {
@@ -134,7 +137,7 @@ function harness(
     },
     browserLogin: async () => opts.browserCookies ?? [],
     importCookies: async () => opts.browserCookies ?? [],
-    defaultImportBrowser: () => "helium",
+    importBrowsers: async () => opts.browsers ?? { preferred: "helium", found: ["helium"] },
   };
   const db = openDb(":memory:", { log: nullLogger });
   const auth = new AuthManager({
@@ -229,6 +232,41 @@ describe("AuthManager logins", () => {
     expect(h.ytCookies).toEqual([yt]);
     expect(h.streamCookies).toEqual([yt]);
     expect(h.auth.view("ytmusic").roles).toEqual(["metadata", "source", "library"]);
+  });
+
+  test("imports from the default browser and offers the others; asks when it can't tell; keeps to the last one", async () => {
+    const yt: Cookie[] = [{ ...SP_DC, name: "SAPISID", domain: ".youtube.com" }];
+    const browsers: ImportBrowsers = {
+      preferred: "firefox",
+      found: ["chrome", "firefox", "brave"],
+    };
+    const h = harness({ browserCookies: yt, browsers });
+    const begin = (browser?: "chrome") =>
+      h.auth.begin({ provider: "ytmusic", env: {}, ...(browser ? { browser } : {}) });
+
+    const usual = await begin();
+    expect(usual).toMatchObject({ browser: "firefox", otherBrowsers: ["chrome", "brave"] });
+    await h.auth.poll(usual.loginId, 1000);
+    await h.auth.logout("ytmusic");
+
+    browsers.preferred = null;
+    await expect(begin()).rejects.toMatchObject({
+      code: RpcCode.AMBIGUOUS,
+      data: { choices: ["chrome", "firefox", "brave"] },
+    });
+    // The user's pick stands without offering others, and the next login starts with it.
+    const picked = await begin("chrome");
+    expect(picked.otherBrowsers).toBeUndefined();
+    await h.auth.poll(picked.loginId, 1000);
+    expect(await begin()).toMatchObject({ browser: "chrome", otherBrowsers: ["firefox", "brave"] });
+  });
+
+  test("without any browser the login says so and how to go on", async () => {
+    const h = harness({ browsers: { preferred: null, found: [] } });
+    await expect(h.auth.begin({ provider: "ytmusic", env: {} })).rejects.toMatchObject({
+      code: RpcCode.DEPENDENCY_MISSING,
+      data: { hint: "wv login ytmusic --method paste" },
+    });
   });
 
   test("an expired imported login is imported again once, then asks for a login", async () => {

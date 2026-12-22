@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { Logger } from "../core/log.ts";
 import { LoginError, shredFile } from "./browser-login.ts";
-import { browserFamily, type BrowserName, profileRootPath } from "./browsers.ts";
+import { BROWSER_LABEL, browserFamily, type BrowserName, profileRootPath } from "./browsers.ts";
 import {
   type Cookie,
   type CookieTarget,
@@ -88,7 +88,7 @@ export function ytdlpBrowserSpecs(o: {
   platform?: NodeJS.Platform;
 }): string[] {
   const platform = o.platform ?? process.platform;
-  const root = profileRootPath(o.browser, { env: o.env, home: o.home, platform });
+  const { root, usual } = profileRootPath(o.browser, { env: o.env, home: o.home, platform });
   const underRoot = (p: string) => (isAbsolute(p) ? p : join(root, p));
   let name: string;
   let profile: string | undefined;
@@ -104,9 +104,14 @@ export function ytdlpBrowserSpecs(o: {
       name = "firefox";
       profile = o.profile ? underRoot(o.profile) : root;
       break;
-    default:
+    case "firefox":
       name = o.browser;
       profile = o.profile;
+      break;
+    default:
+      name = o.browser;
+      // yt-dlp only knows the usual place, not where Flatpak and Snap put it.
+      profile = usual ? o.profile : underRoot(o.profile ?? "");
   }
   const keyrings =
     platform === "linux" && browserFamily(o.browser) === "chromium" ? LINUX_KEYRINGS : [""];
@@ -193,11 +198,12 @@ export async function importBrowserCookies(o: ImportOptions): Promise<Cookie[]> 
     await shredFile(jar);
     await rm(dir, { recursive: true, force: true });
   }
+  const label = BROWSER_LABEL[o.browser];
   if (best)
     throw new LoginError(
       "missing-cookies",
-      `${o.browser} has no ${best.join(", ")} cookie${best.length > 1 ? "s" : ""} for ${o.target.domains.join(", ")}; ` +
-        `log into ${o.target.siteUrl} in ${o.browser}${o.profile ? ` (profile ${o.profile})` : ""} and try again`,
+      `you aren't logged in to ${o.target.siteUrl} in ${label}${o.profile ? ` (profile ${o.profile})` : ""}; ` +
+        `log in there and try again (missing cookies: ${best.join(", ")})`,
     );
-  throw new LoginError("import-failed", `couldn't read ${o.browser} cookies: ${failure}`);
+  throw new LoginError("import-failed", `couldn't read ${label}'s cookies: ${failure}`);
 }

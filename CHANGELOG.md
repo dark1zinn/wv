@@ -11,6 +11,16 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   marked in the TUI's title bar until they load again. Playback stops at the current song then, instead of skipping
   through the whole queue.
 
+### Changed
+
+- `wv login` and the TUI's Accounts view read a login from your default browser. When it has none, or wv can't use it,
+  they list the browsers found and let you choose.
+
+### Fixed
+
+- `wv login` preferred the Helium browser wherever it was installed, whatever browser you use.
+- Browsers installed with Snap or Flatpak, and Firefox profiles in `~/.config`, are found.
+
 ### Security
 
 - The daemon refuses connections from other users even if its socket's permissions are loosened.

@@ -1,7 +1,10 @@
 import type { LibraryStatsView, LoginView, ProviderView } from "../../ipc/protocol.ts";
-import type { AccountProviderName, Params } from "../../ipc/schema.ts";
+import type { AccountProviderName, BrowserName, Params } from "../../ipc/schema.ts";
 import type { Color } from "../components/canvas.ts";
+import { chooseDialog } from "../components/choose.ts";
 import { confirmDialog } from "../components/confirm.ts";
+import { RpcCode, RpcError } from "../../ipc/errors.ts";
+import { BROWSER_LABEL } from "../../tools/browsers.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
 import { errorText, type Store } from "../store/index.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
@@ -247,8 +250,35 @@ function clientEnv(s: Store): NonNullable<Params<"providers.login.begin">["env"]
   return out;
 }
 
-/** Start a login with the provider's default method and follow it without blocking the UI. */
-function login(s: Store, e: Extract<Entry, { kind: "provider" }>): void {
+/** Ask which browser to read the login from; `why` says what went wrong with the last one. */
+function askBrowser(
+  s: Store,
+  e: Extract<Entry, { kind: "provider" }>,
+  browsers: BrowserName[],
+  why = "",
+): void {
+  s.openDialog(
+    chooseDialog({
+      title: `Log in to ${e.name}`,
+      text: `${why ? `${why}\n\n` : ""}Which browser are you logged in with?`,
+      options: browsers.map((b) => BROWSER_LABEL[b]),
+      onPick(st, i) {
+        const browser = browsers[i]!;
+        login(st, e, { browser, others: browsers.filter((b) => b !== browser) });
+      },
+    }),
+  );
+}
+
+/**
+ * Start a login with the provider's default method and follow it without blocking the UI. The daemon reads it from the
+ * user's default browser; when that has none, or it can't tell which browser that is, the user picks one.
+ */
+function login(
+  s: Store,
+  e: Extract<Entry, { kind: "provider" }>,
+  from?: { browser: BrowserName; others: BrowserName[] },
+): void {
   const active = logins(s);
   if (active.has(e.id)) {
     s.toast(`Waiting for the ${e.name} login — Del cancels it`);
@@ -261,11 +291,23 @@ function login(s: Store, e: Extract<Entry, { kind: "provider" }>): void {
     s.invalidate();
   };
   void (async () => {
-    let view: LoginView | undefined = await s.call("providers.login.begin", {
-      provider: e.id,
-      env: clientEnv(s),
-    });
-    if (!view) return finish();
+    let view: LoginView | undefined;
+    try {
+      view = await s.request("providers.login.begin", {
+        provider: e.id,
+        env: clientEnv(s),
+        ...(from ? { browser: from.browser } : {}),
+      });
+    } catch (err) {
+      const canceled = !active.has(e.id);
+      finish();
+      if (canceled) return;
+      if (err instanceof RpcError && err.code === RpcCode.AMBIGUOUS)
+        askBrowser(s, e, (err.data as { choices: BrowserName[] }).choices);
+      else s.toast(errorText(err), "error");
+      return;
+    }
+    const others = from?.others ?? view.otherBrowsers ?? [];
     // Canceled while begin was in flight.
     if (!active.has(e.id)) {
       void s.call("providers.login.cancel", { loginId: view.loginId }, { quiet: true });
@@ -288,6 +330,8 @@ function login(s: Store, e: Extract<Entry, { kind: "provider" }>): void {
       s.toast(
         `Logged in to ${e.name}${view.account?.name ? ` as ${view.account.name}` : ""} · pulling the library in the background`,
       );
+    else if (view.state === "failed" && others.length > 0 && !s.ui.overlay)
+      askBrowser(s, e, others, view.error);
     else if (view.state === "failed")
       s.toast(`${e.name} login failed: ${view.error ?? "unknown error"}`, "error");
     else if (view.state === "canceled") s.toast(`${e.name} login canceled`);

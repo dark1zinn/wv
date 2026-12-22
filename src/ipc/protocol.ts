@@ -1,6 +1,7 @@
 import type {
   AccountProviderName,
   AccountServiceName,
+  BrowserName,
   GroupMode,
   HitKind,
   LoginMethod,
@@ -275,6 +276,10 @@ export interface LoginView {
   warning?: string;
   account?: { name: string; id?: string; premium?: boolean };
   error?: string;
+  /** Import: the browser the login is read from. */
+  browser?: BrowserName;
+  /** Import from a browser wv picked itself: others to offer when that one has no login, most recently used first. */
+  otherBrowsers?: BrowserName[];
 }
 
 export interface PlaylistView {
