@@ -22,7 +22,7 @@ export interface RpcRequest {
 
 export type RepeatMode = "off" | "one" | "all";
 /** Where a track's audio comes from. */
-export type TrackSource = "local" | "ytmusic";
+export type TrackSource = "local" | "ytmusic" | "spotify";
 export type PlayerStatus = "playing" | "paused" | "stopped";
 
 export interface TrackInfo {
@@ -454,6 +454,24 @@ export interface DownloadListView {
   counts: Record<DownloadStatus, number>;
 }
 
+/** Spotify as a source (PLAN §6.4). */
+export interface SpotifySourceView {
+  /** `sources.spotify.enabled`. */
+  enabled: boolean;
+  engine: "spotify-connect" | "librespot";
+  /** Why Spotify can't play right now ("log in with …", "no device online", …); null when it can, or is off. */
+  problem: string | null;
+  devices: {
+    name: string;
+    type: string;
+    active: boolean;
+    /** Refuses remote control. */
+    restricted: boolean;
+    /** The one wv would play on. */
+    selected: boolean;
+  }[];
+}
+
 /** Discord Rich Presence (PLAN §19). */
 export interface DiscordView {
   enabled: boolean;
@@ -503,6 +521,8 @@ export interface Results {
   "config.set": ConfigSetView;
   "ui.get": { values: Record<string, unknown> };
   "ui.set": { ok: true };
+  "spotify.devices": SpotifySourceView;
+  "librespot.event": { ok: true };
   "discord.status": DiscordView;
   "discord.set": DiscordView;
   "providers.list": { providers: ProviderView[] };
@@ -572,4 +592,5 @@ export const CAPABILITIES = [
   "lyrics",
   "config",
   "discord",
+  "source.spotify",
 ] as const;

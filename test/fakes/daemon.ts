@@ -9,6 +9,7 @@ import { type Handler, type Handlers, RpcServer } from "../../src/daemon/server.
 import { RpcCode, RpcError } from "../../src/ipc/errors.ts";
 import type {
   DiscordView,
+  EngineKind,
   GroupSyncView,
   LoginView,
   Notifications,
@@ -19,6 +20,7 @@ import type {
   QueueView,
   RepeatMode,
   SearchHitView,
+  SpotifySourceView,
   TrackInfo,
 } from "../../src/ipc/protocol.ts";
 import { type Method, ParamSchemas, type ParsedParams } from "../../src/ipc/schema.ts";
@@ -70,6 +72,16 @@ export interface FakeState {
   failures: Map<Method, string>;
   /** Discord presence: private mode (kept by the daemon, not config) and whether Discord answers on its socket. */
   discord: { private: boolean; running: boolean };
+  /** What plays the current track; Spotify engines have no codec or bitrate. */
+  engine: EngineKind;
+  /**
+   * `spotify.devices`: why Spotify can't play and the account's devices (`enabled` and `engine` come from config;
+   * `selected` is the configured device, else the active one).
+   */
+  spotify: {
+    problem: string | null;
+    devices: Omit<SpotifySourceView["devices"][number], "selected">[];
+  };
   /** Delay (ms) before `library.search` answers, per call: tests reorder replies to check stale ones are dropped. */
   searchDelay?: (p: ParsedParams<"library.search">) => number;
 }
@@ -120,6 +132,7 @@ export const READ_METHODS: Partial<Record<Method, true>> = {
   "sync.issues": true,
   "downloads.list": true,
   "discord.status": true,
+  "spotify.devices": true,
 };
 
 export interface FakeDaemonOptions {
@@ -160,6 +173,8 @@ export function createFakeState(): FakeState {
     restartKeys: [],
     failures: new Map(),
     discord: { private: false, running: false },
+    engine: "mpv",
+    spotify: { problem: null, devices: [] },
   };
 }
 
@@ -202,9 +217,13 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       repeat: s.repeat,
       index: s.index,
       queueLength: s.queue.length,
-      engine: "mpv",
+      engine: s.engine,
       sampledAt: s.status === "playing" ? Date.now() : s.sampledAt,
-      stream: t ? { codec: "opus", bitrateKbps: t.local ? 160 : 128 } : null,
+      stream: !t
+        ? null
+        : s.engine === "mpv"
+          ? { codec: "opus", bitrateKbps: t.local ? 160 : 128 }
+          : { codec: null, bitrateKbps: null },
     };
   };
   const queueView = (): QueueView => ({
@@ -652,6 +671,16 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       return { key: p.key, value: p.value, restart: s.restartKeys.includes(p.key) };
     },
     "discord.status": () => discordView(),
+    "spotify.devices": () => {
+      const { enabled, engine, device } = s.config.sources.spotify;
+      const chosen = device || s.spotify.devices.find((d) => d.active)?.name;
+      return {
+        enabled,
+        engine,
+        problem: s.spotify.problem,
+        devices: s.spotify.devices.map((d) => ({ ...d, selected: d.name === chosen })),
+      };
+    },
     "discord.set": (p) => {
       if (p.enabled !== undefined && p.enabled !== s.config.discord.enabled) {
         s.config.discord.enabled = p.enabled;

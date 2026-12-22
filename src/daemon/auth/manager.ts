@@ -6,6 +6,7 @@ import { kvDelete, kvDeletePrefix, kvGet, kvSet } from "../../db/repo/kv.ts";
 import { type AccountService, forgetService } from "../../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../../ipc/errors.ts";
 import type { AuthState, LoginView, ProviderView } from "../../ipc/protocol.ts";
+import type { SpotifyPlayerApi } from "../engine/spotify.ts";
 import type { BrowserName, LoginMethod, ParsedParams } from "../../ipc/schema.ts";
 import {
   type PkceLogin,
@@ -77,6 +78,8 @@ export interface CookieSink {
 }
 
 export interface SpotifyApiProvider extends AccountProvider {
+  /** Remote control of the account's Spotify devices (Spotify as a source). */
+  player?: SpotifyPlayerApi;
   tokens(): SpotifyApiTokens;
 }
 
@@ -422,6 +425,13 @@ export class AuthManager {
         return s.provider;
     }
     return null;
+  }
+
+  /** Remote control of the account's Spotify devices; null without a working spotify-api login. */
+  spotifyPlayer(): SpotifyPlayerApi | null {
+    const s = this.#slots["spotify-api"];
+    if (!s.enabled || !s.provider || s.state === "needs-login") return null;
+    return (s.provider as SpotifyApiProvider).player ?? null;
   }
 
   /** One provider per logged-in service, for a library pull. */

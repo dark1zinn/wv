@@ -1,5 +1,7 @@
+import type { SpotifyEngine } from "../../src/daemon/engine/spotify.ts";
 import type {
   EngineEvent,
+  EngineKind,
   EngineState,
   LoadOptions,
   PlaybackEngine,
@@ -8,8 +10,10 @@ import type { Playable } from "../../src/providers/types.ts";
 
 /** In-memory engine: records calls and lets tests drive engine events. */
 export class FakeEngine implements PlaybackEngine {
-  readonly kind = "mpv" as const;
   calls: string[] = [];
+  /** Set: the next `load` / `play` throws it (once). */
+  failLoad: Error | null = null;
+  failPlay: Error | null = null;
   loaded: Playable | null = null;
   preloaded: Playable | null = null;
   #state: EngineState = {
@@ -21,6 +25,8 @@ export class FakeEngine implements PlaybackEngine {
     muted: false,
   };
   #listeners = new Set<(e: EngineEvent) => void>();
+
+  constructor(readonly kind: EngineKind = "mpv") {}
 
   #path(p: Playable) {
     return p.kind === "file" ? p.path : p.kind === "url" ? p.url : p.uri;
@@ -53,6 +59,9 @@ export class FakeEngine implements PlaybackEngine {
     this.calls.push(
       `load ${this.#path(item)}${opts?.startMs ? ` @${opts.startMs}` : ""}${opts?.paused ? " paused" : ""}`,
     );
+    const err = this.failLoad;
+    this.failLoad = null;
+    if (err) throw err;
     this.loaded = item;
     this.preloaded = null;
     this.#state = {
@@ -79,6 +88,9 @@ export class FakeEngine implements PlaybackEngine {
   }
   async play() {
     this.calls.push("play");
+    const err = this.failPlay;
+    this.failPlay = null;
+    if (err) throw err;
     this.#state = { ...this.#state, paused: false };
   }
   async pause() {
@@ -104,4 +116,9 @@ export class FakeEngine implements PlaybackEngine {
     this.#listeners.add(listener);
     return () => void this.#listeners.delete(listener);
   }
+}
+
+/** A FakeEngine standing in for a Spotify engine. */
+export function fakeSpotifyEngine(kind: SpotifyEngine["kind"] = "spotify-connect") {
+  return new FakeEngine(kind) as FakeEngine & SpotifyEngine;
 }

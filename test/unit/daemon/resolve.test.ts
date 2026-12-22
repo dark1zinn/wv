@@ -119,7 +119,7 @@ function resolver(sources: string[] = ["local", "ytmusic"]) {
   return new Resolver({
     db,
     log: nullLogger,
-    sources,
+    sources: () => sources,
     ytmusic: yt,
     streams,
     now: () => NOW,
@@ -337,7 +337,7 @@ describe("Resolver", () => {
     const r = new Resolver({
       db,
       log: nullLogger,
-      sources: ["local", "ytmusic"],
+      sources: () => ["local", "ytmusic"],
       ytmusic: yt,
       streams,
       now: () => now,

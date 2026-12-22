@@ -18,6 +18,7 @@ import type { TrackSource } from "../ipc/protocol.ts";
 import type { Playable } from "../providers/types.ts";
 import { YtdlpError } from "../tools/ytdlp.ts";
 import { matchTarget } from "./catalog.ts";
+import { SpotifyPlaybackError, type SpotifyFailure, type SpotifySource } from "./engine/spotify.ts";
 import type { StreamSource } from "./streams.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
 
@@ -34,6 +35,17 @@ const MIN_URL_LIFE_MS = 10 * 60_000;
  * prolongs the flag. Cached URLs keep working.
  */
 const THROTTLE_COOLDOWN_MS = 2 * 60_000;
+/** After Spotify couldn't play, tracks go to the next source for this long before it is asked again. */
+const SPOTIFY_COOLDOWN_MS: Record<Exclude<SpotifyFailure, "track">, number> = {
+  "no-device": 30_000,
+  restricted: 60_000,
+  unavailable: 60_000,
+  "rate-limited": 60_000,
+  premium: 60 * 60_000,
+  auth: 10 * 60_000,
+};
+/** A track Spotify refused (region, removed). */
+const SPOTIFY_TRACK_COOLDOWN_MS = 24 * 60 * 60_000;
 
 /**
  * An error that isn't about one track: every track from the provider would fail the same way (throttling, a missing
@@ -71,8 +83,12 @@ export interface Resolution {
 export interface ResolverOptions {
   db: Database;
   log: Logger;
-  /** `sources.order`; unknown or not-yet-supported sources are skipped. */
-  sources: readonly string[];
+  /** `sources.order` now; unknown sources are skipped. */
+  sources: () => readonly string[];
+  /** Spotify as a source; tried just before YouTube Music unless `sources.order` places it. */
+  spotify?: SpotifySource | null;
+  /** Spotify stopped being usable: say so once; tracks play from the next source meanwhile. */
+  onSpotifyDown?: (message: string) => void;
   ytmusic: Pick<YtMusicApi, "candidates"> | null;
   streams: StreamSource | null;
   now?: () => number;
@@ -86,6 +102,12 @@ export class Resolver {
   /** No new streams are resolved before this (epoch ms); see THROTTLE_COOLDOWN_MS. */
   #cooldownUntil = 0;
   #cooldownError: RpcError | null = null;
+  /** Spotify isn't asked before this (epoch ms). */
+  #spotifyDownUntil = 0;
+  /** The outage the user was told about; null once Spotify played again. */
+  #spotifyReported: SpotifyFailure | null = null;
+  /** Tracks Spotify can't play → until when. */
+  readonly #notOnSpotify = new Map<number, number>();
 
   constructor(opts: ResolverOptions) {
     this.#o = opts;
@@ -212,6 +234,45 @@ export class Resolver {
     deleteLink(this.#o.db, "ytmusic", videoId);
   }
 
+  /**
+   * Spotify couldn't play `trackId`: resolving it again gives the next source. An outage is reported once; a single
+   * track that isn't available there only falls through.
+   */
+  spotifyFailed(trackId: number, e: unknown): void {
+    const err =
+      e instanceof SpotifyPlaybackError
+        ? e
+        : new SpotifyPlaybackError("unavailable", e instanceof Error ? e.message : String(e));
+    this.#o.log.info("Spotify can't play; using the next source", {
+      track: trackId,
+      reason: err.reason,
+      error: err.message,
+    });
+    if (err.reason === "track") {
+      this.#notOnSpotify.set(trackId, this.#now() + SPOTIFY_TRACK_COOLDOWN_MS);
+      return;
+    }
+    this.#o.spotify?.report(err);
+    this.#spotifyDownUntil =
+      this.#now() + Math.max(err.retryAfterMs ?? 0, SPOTIFY_COOLDOWN_MS[err.reason]);
+    if (this.#spotifyReported === err.reason) return;
+    this.#spotifyReported = err.reason;
+    this.#o.onSpotifyDown?.(err.message);
+  }
+
+  /** Spotify started a track: the next outage is news again. */
+  spotifyPlays(): void {
+    this.#spotifyReported = null;
+    this.#o.spotify?.report(null);
+  }
+
+  /** The Spotify settings or login changed: ask it again right away. */
+  resetSpotify(): void {
+    this.#spotifyDownUntil = 0;
+    this.#spotifyReported = null;
+    this.#notOnSpotify.clear();
+  }
+
   /** Forget cached stream URLs of a track (its URL got a 403 or failed to load). */
   invalidate(trackId: number): void {
     for (const l of linksForTrack(this.#o.db, trackId, "ytmusic"))
@@ -222,7 +283,7 @@ export class Resolver {
     const track = getTracks(this.#o.db, [trackId])[0];
     if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
     let lastError: RpcError | null = null;
-    for (const source of this.#o.sources) {
+    for (const source of this.#order()) {
       if (source === "local") {
         const exists = this.#o.fileExists ?? existsSync;
         if (track.path && exists(track.path)) {
@@ -233,6 +294,9 @@ export class Resolver {
             flagged: false,
           };
         }
+      } else if (source === "spotify") {
+        const r = await this.#spotify(track);
+        if (r) return r;
       } else if (source === "ytmusic" && this.#o.streams) {
         try {
           return await this.#ytmusic(track, this.#o.streams, fresh);
@@ -251,6 +315,37 @@ export class Resolver {
         `nothing can play "${track.title}" (no local file or stream source)`,
       )
     );
+  }
+
+  /** `sources.order`, with Spotify in it exactly when it's turned on. */
+  #order(): readonly string[] {
+    const order = this.#o.sources();
+    if (!this.#o.spotify?.enabled()) return order.filter((s) => s !== "spotify");
+    if (order.includes("spotify")) return order;
+    const at = order.indexOf("ytmusic");
+    return at < 0 ? [...order, "spotify"] : order.toSpliced(at, 0, "spotify");
+  }
+
+  /** The track on Spotify; null when it isn't linked there or Spotify can't play now (the next source does). */
+  async #spotify(track: TrackView): Promise<Resolution | null> {
+    const now = this.#now();
+    if (now < this.#spotifyDownUntil || now < (this.#notOnSpotify.get(track.id) ?? 0)) return null;
+    const link = linksForTrack(this.#o.db, track.id, "spotify").find(
+      (l) => l.method !== "matcher" || l.confidence >= THRESHOLDS.play,
+    );
+    if (!link) return null;
+    try {
+      const item = await this.#o.spotify!.playable(link.externalId);
+      return {
+        item,
+        source: "spotify",
+        confidence: link.method === "matcher" ? link.confidence : null,
+        flagged: false,
+      };
+    } catch (e) {
+      this.spotifyFailed(track.id, e);
+      return null;
+    }
   }
 
   async #ytmusic(track: TrackView, streams: StreamSource, fresh: boolean): Promise<Resolution> {

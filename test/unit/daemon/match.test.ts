@@ -47,7 +47,7 @@ function resolver(withYt = true) {
   return new Resolver({
     db,
     log: nullLogger,
-    sources: ["local", "ytmusic"],
+    sources: () => ["local", "ytmusic"],
     ytmusic: withYt
       ? {
           candidates: async (t) => {

@@ -6,6 +6,7 @@ import { createLogger, type Logger, type LogSink, rotatingFileSink } from "../co
 import { expandHome, type Paths } from "../core/paths.ts";
 import { openSecrets, type SecretStore } from "../core/secrets.ts";
 import { parseDuration } from "../core/time.ts";
+import { selfArgv } from "../core/self.ts";
 import { PROTOCOL, VERSION } from "../core/version.ts";
 import { openDb } from "../db/index.ts";
 import { mergeTracks, pinLink, splitTrack } from "../db/repo/canonical.ts";
@@ -18,6 +19,7 @@ import { CAPABILITIES, type Notifications, type ScanResultView } from "../ipc/pr
 import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
+import { findLibrespot, LIBRESPOT_HOOK, librespotDirs } from "../tools/librespot.ts";
 import { systemManagedDeps } from "../tools/managed.ts";
 import { groupPage, playlistPage, playlists, playlistView } from "./accounts.ts";
 import { ArtService } from "./art.ts";
@@ -25,7 +27,12 @@ import { realAuthDeps } from "./auth/deps.ts";
 import { AuthManager } from "./auth/manager.ts";
 import { Catalog } from "./catalog.ts";
 import { ConfigService } from "./config.ts";
+import { createLibrespotEngine, LibrespotProcess } from "./engine/librespot.ts";
 import { MpvEngine } from "./engine/mpv.ts";
+import { SpotifyPlaybackError } from "./engine/spotify.ts";
+import { SpotifyConnectEngine } from "./engine/spotify-connect.ts";
+import { EngineSwitch } from "./engine/switch.ts";
+import { SpotifySourceService } from "./spotify-source.ts";
 import { libraryAlbums, libraryArtists, libraryTracks, uiGet, uiSet } from "./browse.ts";
 import { Integrations, LISTENBRAINZ_TOKEN_KEY } from "./integrations/index.ts";
 import { Library } from "./library.ts";
@@ -179,12 +186,31 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         onCookiesRotated: (cookies) => void auth.cookiesRotated("ytmusic", cookies),
       })
     : null;
+  const librespotLog = log.child({ mod: "librespot" });
+  const librespot = new LibrespotProcess({
+    binary: () => findLibrespot(systemToolEnv(paths.binDir)),
+    ...librespotDirs(paths),
+    runtimeDir: paths.runtimeDir,
+    hook: [...selfArgv(), LIBRESPOT_HOOK],
+    socket: paths.socket,
+    log: librespotLog,
+  });
+  const spotifySource = new SpotifySourceService({
+    config: config.sources.spotify,
+    // Declared below; first asked when a track is resolved.
+    api: () => auth.spotifyPlayer(),
+    librespot,
+    log: log.child({ mod: "spotify-source" }),
+  });
   const resolver = new Resolver({
     db,
     log: log.child({ mod: "resolve" }),
-    sources: config.sources.order,
+    sources: () => config.sources.order,
     ytmusic,
     streams,
+    spotify: spotifySource,
+    onSpotifyDown: (message) =>
+      publish("toast", { level: "warn", text: `Spotify can't play: ${message}` }),
   });
   const catalog = new Catalog({
     db,
@@ -292,31 +318,25 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       },
     }),
     emit: (topic, view) => server.broadcast(topic, view),
-    onLogin: (service) =>
+    onLogin: (service) => {
+      if (service === "spotify")
+        void spotifyChanged().catch((e) =>
+          log.warn("switching to the new Spotify login failed", { error: e }),
+        );
       void sync
         .run({ services: [service] })
         .then(() => downloads.enqueueLiked())
-        .catch((e) => log.warn("library pull after login failed", { error: e })),
+        .catch((e) => log.warn("library pull after login failed", { error: e }));
+    },
     syncedAt: (service) => puller.syncedAt(service),
   });
   await auth.init();
 
   // Kept so `config.set` can push audio settings to a running mpv.
   let mpv: MpvEngine | null = null;
-  const player = new Player({
-    db,
-    log: log.child({ mod: "player" }),
-    playback: config.playback,
-    resolver,
-    catalog,
-    autoplay: ytmusic && {
-      enabled: () => config.playback.autoplay,
-      radio: ytmusic,
-      // The track's YouTube Music link, else a fresh confident match; local-only tracks without one throw.
-      videoFor: async (trackId) => (await resolver.videoCandidates(trackId))[0]?.videoId ?? null,
-      importTrack: (t) => catalog.importTrack(t),
-    },
-    engineFactory: () => {
+  const engines = new EngineSwitch({
+    log: log.child({ mod: "engine" }),
+    mpv: () => {
       const mpvPath = Bun.which("mpv");
       if (!mpvPath)
         throw new RpcError(RpcCode.DEPENDENCY_MISSING, "mpv not found; needed for playback", {
@@ -334,9 +354,45 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       });
       return mpv;
     },
+    spotify: () => {
+      const api = auth.spotifyPlayer();
+      if (!api) throw new SpotifyPlaybackError("auth", "not logged in to spotify-api");
+      const opts = {
+        api,
+        log: log.child({ mod: "spotify" }),
+        watching: () => server.hasSubscriber("player.position"),
+      };
+      return config.sources.spotify.engine === "librespot"
+        ? createLibrespotEngine({ ...opts, process: librespot })
+        : new SpotifyConnectEngine({ ...opts, deviceVolume: true });
+    },
+  });
+  const player = new Player({
+    db,
+    log: log.child({ mod: "player" }),
+    playback: config.playback,
+    resolver,
+    catalog,
+    autoplay: ytmusic && {
+      enabled: () => config.playback.autoplay,
+      radio: ytmusic,
+      // The track's YouTube Music link, else a fresh confident match; local-only tracks without one throw.
+      videoFor: async (trackId) => (await resolver.videoCandidates(trackId))[0]?.videoId ?? null,
+      importTrack: (t) => catalog.importTrack(t),
+    },
+    engineFactory: () => engines,
     emit: (topic, params) => publish(topic, params),
   });
   player.restore();
+  /** The Spotify settings, the source order or the Spotify login changed: a fresh start for the source. */
+  async function spotifyChanged() {
+    spotifySource.reset();
+    resolver.resetSpotify();
+    await engines.resetSpotify();
+    const { enabled, engine } = config.sources.spotify;
+    if (!enabled || engine !== "librespot") await librespot.stop();
+    await player.sourcesChanged();
+  }
 
   const integrations = new Integrations({
     db,
@@ -366,6 +422,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       else if (key === "library.auto_download_liked") downloads.enqueueLiked();
       else if (/^playback\.(normalize|gapless|eq\.)/.test(key))
         await mpv?.configure(config.playback);
+      else if (key.startsWith("sources.")) await spotifyChanged();
       else await integrations.configChanged(key);
     },
   });
@@ -400,6 +457,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       await step("auth", () => auth.close());
       await step("downloads", () => downloads.close());
       await step("player", () => player.shutdown());
+      await step("librespot", () => librespot.stop());
       await step("library", () => library?.close());
       await step("ytmusic", () => ytmusic?.close());
       await step("server", () => server.close());
@@ -598,6 +656,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       p.key === LISTENBRAINZ_TOKEN_KEY
         ? integrations.setListenBrainzToken(p.value)
         : configService.set(p.key, p.value),
+    "spotify.devices": () => spotifySource.view(),
+    "librespot.event": (p) => {
+      librespot.onEvent(p.event, p.vars);
+      return { ok: true };
+    },
     "discord.status": () => integrations.discord.status(),
     "discord.set": (p) => integrations.discord.set(p),
   };

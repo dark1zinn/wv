@@ -27,6 +27,7 @@ export const LIVE_KEYS = [
   "library.auto_download_liked",
   "discord.",
   "integrations.",
+  "sources.",
 ] as const;
 
 /** Whether the running daemon applies `key` without a restart. */

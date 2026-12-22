@@ -23,7 +23,7 @@ export interface DiscordActivity {
   assets: {
     large_image: string;
     large_text?: string;
-    small_image: "ytmusic" | "local" | "paused";
+    small_image: "ytmusic" | "spotify" | "local" | "paused";
     small_text: string;
   };
   buttons?: DiscordButton[];
@@ -72,7 +72,9 @@ export function buildActivity(
     ? { small_image: "paused", small_text: "Paused" }
     : t.source === "local"
       ? { small_image: "local", small_text: "Local file" }
-      : { small_image: "ytmusic", small_text: "via YouTube Music" };
+      : t.source === "spotify"
+        ? { small_image: "spotify", small_text: "via Spotify" }
+        : { small_image: "ytmusic", small_text: "via YouTube Music" };
   const activity: DiscordActivity = {
     type: 2,
     status_display_type: 2,

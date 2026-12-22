@@ -10,6 +10,7 @@ import {
 } from "../../../src/daemon/integrations/listenbrainz.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { upsertScannedFile } from "../../../src/db/repo/library.ts";
+import { upsertLink } from "../../../src/db/repo/links.ts";
 import { countQueuedListens } from "../../../src/db/repo/listenbrainz.ts";
 import { RpcCode, RpcError } from "../../../src/ipc/errors.ts";
 import type { PlayerSnapshot, PlayerStatus, TrackInfo } from "../../../src/ipc/protocol.ts";
@@ -270,6 +271,44 @@ describe("ListenBrainzService: when a listen counts", () => {
     await advance(100_001);
     expect(listens()).toHaveLength(1);
     expect(listens()[0]!.payload[0]!.listened_at).toBe(Math.floor(started / 1000));
+  });
+});
+
+describe("ListenBrainzService: where it played", () => {
+  test("the service and link follow the source the track played from, not just what it is linked to", async () => {
+    const base = { kind: "track", method: "exact", confidence: 1 } as const;
+    upsertLink(
+      db,
+      { ...base, trackId: ids[0]!, provider: "spotify", externalId: "4uLU6hMCjMI75M1A2tKUQC" },
+      0,
+    );
+    upsertLink(
+      db,
+      { ...base, trackId: ids[0]!, provider: "ytmusic", externalId: "dQw4w9WgXcQ" },
+      0,
+    );
+    await service();
+    const as = async (source: TrackInfo["source"]) => {
+      emit({ ...track(0), source }, "playing", 0);
+      await advance(1000);
+      const info = sent.at(-1)!.payload[0]!.track_metadata.additional_info;
+      emit(null, "stopped", 0);
+      await advance(1000);
+      return info;
+    };
+
+    expect(await as("spotify")).toMatchObject({
+      music_service: "spotify.com",
+      origin_url: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+      spotify_id: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+    });
+    expect(await as("ytmusic")).toMatchObject({
+      music_service: "music.youtube.com",
+      origin_url: "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+    });
+    const local = await as("local");
+    expect(local.music_service).toBeUndefined();
+    expect(local.origin_url).toBeUndefined();
   });
 });
 

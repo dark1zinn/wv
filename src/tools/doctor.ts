@@ -16,6 +16,13 @@ import type { QueryInput, QueryOutput } from "../tui/theme/detect.ts";
 import { compareVersions, detectTool, type ToolEnv, type ToolInfo } from "./binaries.ts";
 import { type Distro, installHint, type SystemPackage } from "./install-hints.ts";
 import { MIN_NODE, resolveJsRuntime } from "./jsruntime.ts";
+import {
+  LIBRESPOT_LOGIN_HINT,
+  librespotDirs,
+  librespotTooOld,
+  librespotUser,
+  MIN_LIBRESPOT,
+} from "./librespot.ts";
 import type { ManagedName } from "./managed.ts";
 
 /** `wv doctor` (PLAN §25 M0): environment checks, each with a concrete fix. */
@@ -462,13 +469,38 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
     config.sources.spotify.enabled && config.sources.spotify.engine === "librespot";
   if (wantsLibrespot) {
     checks.push(
-      requiredTool(
-        librespot,
-        "librespot",
-        "librespot",
-        d,
-        "sources.spotify.engine = librespot needs it",
-      ),
+      librespot.path && librespot.version && librespotTooOld(librespot.version)
+        ? {
+            id: "librespot",
+            title: "librespot",
+            status: "error",
+            summary: `${where(librespot)} is older than ${MIN_LIBRESPOT}, which Spotify's current backends need`,
+            fix: installHint("librespot", d),
+          }
+        : requiredTool(
+            librespot,
+            "librespot",
+            "librespot",
+            d,
+            "sources.spotify.engine = librespot needs it",
+          ),
+    );
+    const user = librespotUser(librespotDirs(deps.paths).systemCacheDir);
+    checks.push(
+      user === null
+        ? {
+            id: "librespot-login",
+            title: "librespot login",
+            status: "error",
+            summary: "librespot isn't logged in to Spotify",
+            fix: LIBRESPOT_LOGIN_HINT,
+          }
+        : {
+            id: "librespot-login",
+            title: "librespot login",
+            status: "ok",
+            summary: user ? `logged in as ${user}` : "logged in",
+          },
     );
   } else if (librespot.path) {
     checks.push({

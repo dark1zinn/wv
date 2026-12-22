@@ -345,6 +345,30 @@ describe("buildActivity", () => {
     );
   });
 
+  test("a track played through Spotify shows the Spotify image and button", () => {
+    const a = buildActivity(
+      snap({
+        engine: "spotify-connect",
+        track: track({ source: "spotify", services: ["spotify", "ytmusic"] }),
+      }),
+      facts({ spotifyId: "4uLU6hMCjMI75M1A2tKUQC" }),
+      config(),
+      NOW,
+    );
+    expect(a?.assets).toMatchObject({ small_image: "spotify", small_text: "via Spotify" });
+    expect(a?.buttons?.[0]).toEqual({
+      label: "Open in Spotify",
+      url: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+    });
+    const paused = buildActivity(
+      snap({ status: "paused", track: track({ source: "spotify" }) }),
+      facts(),
+      config({ show_when_paused: true }),
+      NOW,
+    );
+    expect(paused?.assets.small_image).toBe("paused");
+  });
+
   test("a local file: no buttons, no path, the wv image; hidden with hide_local_files", () => {
     const t = track({
       source: "local",

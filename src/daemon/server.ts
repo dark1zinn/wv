@@ -170,6 +170,12 @@ export class RpcServer {
     }
   }
 
+  /** Whether any client listens to `topic` (work only worth doing for an audience). */
+  hasSubscriber(topic: Topic): boolean {
+    for (const c of this.#conns) if (c.topics.has(topic)) return true;
+    return false;
+  }
+
   get connections(): number {
     return this.#conns.size;
   }

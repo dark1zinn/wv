@@ -202,6 +202,10 @@ export const ParamSchemas = {
     keys: v.pipe(v.array(v.pipe(v.string(), v.startsWith("ui."))), v.minLength(1)),
   }),
   "ui.set": v.object({ key: v.pipe(v.string(), v.startsWith("ui.")), value: v.unknown() }),
+  /** Spotify devices the account can play on now (`sources.spotify.device` picks one by name). */
+  "spotify.devices": v.optional(v.object({}), {}),
+  /** librespot's `--onevent` hook reports what it plays: the event name and its environment variables. */
+  "librespot.event": v.object({ event: v.string(), vars: v.record(v.string(), v.string()) }),
   "discord.status": v.optional(v.object({}), {}),
   /** `enabled` is the config key `discord.enabled`; `private` hides presence until turned off (kept across restarts). */
   "discord.set": v.object({ enabled: v.optional(v.boolean()), private: v.optional(v.boolean()) }),

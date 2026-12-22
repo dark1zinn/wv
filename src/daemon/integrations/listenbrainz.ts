@@ -271,6 +271,9 @@ export class ListenBrainzService {
     if (t.source === "ytmusic" && f?.videoId) {
       info.music_service = "music.youtube.com";
       info.origin_url = `https://music.youtube.com/watch?v=${f.videoId}`;
+    } else if (t.source === "spotify" && f?.spotifyId) {
+      info.music_service = "spotify.com";
+      info.origin_url = `https://open.spotify.com/track/${f.spotifyId}`;
     }
     if (f?.spotifyId) info.spotify_id = `https://open.spotify.com/track/${f.spotifyId}`;
     const listen: Listen = {

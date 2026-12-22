@@ -74,6 +74,8 @@ function makePlayer(autoplay = true) {
       }),
       prefetch: () => {},
       invalidate: () => {},
+      spotifyFailed: () => {},
+      spotifyPlays: () => {},
       stream: () => Promise.reject(new Error("no previews here")),
     },
     catalog,

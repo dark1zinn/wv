@@ -15,6 +15,7 @@ import type { ParsedParams } from "../ipc/schema.ts";
 import type { Playable } from "../providers/types.ts";
 import { AUTOPLAY_SOURCE, Autoplay, type AutoplayOptions } from "./autoplay.ts";
 import type { Catalog, Target } from "./catalog.ts";
+import { SpotifyPlaybackError } from "./engine/spotify.ts";
 import type { EngineEvent, EngineState, PlaybackEngine } from "./engine/types.ts";
 import { Queue, type Rng } from "./queue.ts";
 import { isProviderWide, type Resolution, type Resolver } from "./resolve.ts";
@@ -31,7 +32,10 @@ export interface PlayerOptions {
   /** Creates (not starts) the engine; called on first playback. Throw RpcError when a dependency is missing. */
   engineFactory: () => PlaybackEngine;
   /** Turns queue items into something the engine can play (local file or stream). */
-  resolver: Pick<Resolver, "resolve" | "prefetch" | "invalidate" | "stream">;
+  resolver: Pick<
+    Resolver,
+    "resolve" | "prefetch" | "invalidate" | "stream" | "spotifyFailed" | "spotifyPlays"
+  >;
   /** Expands play/queue targets (catalog ids and provider refs) into track ids. */
   catalog: Pick<Catalog, "expand">;
   emit: Emit;
@@ -59,11 +63,6 @@ const KV = {
   original: "queue.original",
 } as const;
 
-/** User volume 0–100 → engine volume with a perceptual curve (PLAN §8.2). */
-export function perceptualVolume(user: number): number {
-  return Math.round(100 * (Math.min(Math.max(user, 0), 100) / 100) ** 1.6 * 100) / 100;
-}
-
 /** Identity of a playable for matching engine events (engines may hand back equal copies). */
 function playableKey(p: Playable): string {
   return p.kind === "file"
@@ -74,9 +73,10 @@ function playableKey(p: Playable): string {
 }
 
 function rpcError(e: unknown): RpcError {
-  return e instanceof RpcError
-    ? e
-    : new RpcError(RpcCode.INTERNAL, e instanceof Error ? e.message : String(e));
+  if (e instanceof RpcError) return e;
+  if (e instanceof SpotifyPlaybackError)
+    return new RpcError(RpcCode.PROVIDER_ERROR, e.message, { provider: "spotify" });
+  return new RpcError(RpcCode.INTERNAL, e instanceof Error ? e.message : String(e));
 }
 
 export class Player {
@@ -210,20 +210,11 @@ export class Player {
       engine.on((e) => this.#onEngine(e));
       try {
         await engine.start();
-        await engine.setVolume(perceptualVolume(this.#volume));
+        await engine.setVolume(this.#volume);
         await engine.setMuted(this.#muted);
       } catch (e) {
         await engine.stop().catch(() => {});
-        throw e instanceof RpcError
-          ? e
-          : new RpcError(
-              RpcCode.DEPENDENCY_MISSING,
-              `couldn't start mpv: ${(e as Error).message}`,
-              {
-                name: "mpv",
-                hint: "wv doctor",
-              },
-            );
+        throw rpcError(e);
       }
       this.#engine = engine;
       this.#engineState = engine.state();
@@ -268,12 +259,13 @@ export class Player {
         break;
       case "started":
         if (e.gapless && this.#preload) this.#adoptPreload();
+        if (e.item.kind === "connect") this.#o.resolver.spotifyPlays();
         this.#emitTrack();
         this.#prefetch();
         void this.#maybePreload();
         break;
       case "failed":
-        this.#onFailed(e.item, e.error);
+        this.#onFailed(e.item, e.error, e.cause);
         break;
       case "ended":
         // A load in progress already decided what plays next.
@@ -283,7 +275,7 @@ export class Player {
         );
         break;
       case "crashed":
-        this.#o.emit("toast", { level: "warn", text: "mpv crashed; restarting" });
+        this.#o.emit("toast", { level: "warn", text: `${this.#engineName()} crashed; restarting` });
         this.#o.log.warn("engine crashed", { error: e.error });
         break;
       case "recovered":
@@ -310,7 +302,12 @@ export class Player {
     return t ? `"${t.title}"` : "track";
   }
 
-  #onFailed(item: Playable, error: string) {
+  #engineName(): string {
+    const kind = this.#engine?.kind ?? "mpv";
+    return kind === "spotify-connect" ? "Spotify" : kind;
+  }
+
+  #onFailed(item: Playable, error: string, cause?: Error) {
     const key = playableKey(item);
     const pre = this.#preload;
     const isCurrent = this.#loaded !== null && playableKey(this.#loaded.item) === key;
@@ -323,6 +320,21 @@ export class Player {
     this.#o.log.warn("playback failed", { item: item.kind, track: trackId, error });
     // Expired or rejected stream URLs (HTTP 403): never reuse them.
     if (item.kind === "url" && trackId !== undefined) this.#o.resolver.invalidate(trackId);
+
+    if (item.kind === "connect" && trackId !== undefined && (isCurrent || isPreload)) {
+      // The track isn't the problem: it goes on from the next source where Spotify left it.
+      this.#o.resolver.spotifyFailed(trackId, cause ?? error);
+      const at = isCurrent
+        ? { startMs: this.positionMs(), paused: this.status() === "paused" }
+        : {};
+      if (isPreload) this.#adoptPreload();
+      void this.#loadCurrent({ paused: false, ...at })
+        .then((errors) => this.#reportSkips(errors))
+        .catch((e: unknown) =>
+          this.#o.log.error("switching to another source failed", { error: String(e) }),
+        );
+      return;
+    }
 
     if (isPreload) {
       // The engine moves on to a preload by itself; when the preload is what failed, it becomes current so the
@@ -428,10 +440,24 @@ export class Player {
               ...(opts.startMs !== undefined ? { startMs: opts.startMs } : {}),
               ...(opts.paused !== undefined ? { paused: opts.paused } : {}),
             });
+            // Another engine may have taken over; one whose own state didn't change reports nothing.
+            if (seq === this.#loadSeq && this.#engineState) {
+              const { paused, deviceVolume } = engine.state();
+              const { deviceVolume: _, ...rest } = this.#engineState;
+              this.#engineState = {
+                ...rest,
+                paused,
+                ...(deviceVolume !== undefined ? { deviceVolume } : {}),
+              };
+            }
           } catch (e) {
             this.#loadedUid = previous.uid;
             this.#loaded = previous.loaded;
-            throw e;
+            if (res.item.kind !== "connect" || seq !== this.#loadSeq) throw e;
+            // Same track again: the resolver now gives the source after Spotify.
+            this.#o.resolver.spotifyFailed(cur.trackId, e);
+            tries++;
+            continue;
           }
           return errors;
         }
@@ -633,13 +659,13 @@ export class Player {
       durationMs: this.#cursorOnLoaded()
         ? (this.#engineState?.durationMs ?? track?.durationMs ?? null)
         : (track?.durationMs ?? null),
-      volume: this.#volume,
+      volume: this.#shownVolume(),
       muted: this.#muted,
       shuffle: this.#queue.shuffle,
       repeat: this.#queue.repeat,
       index: this.#queue.index,
       queueLength: this.#queue.items.length,
-      engine: "mpv",
+      engine: this.#engine?.kind ?? "mpv",
       sampledAt: this.#sampledAt,
       stream: this.#streamInfo(track),
     };
@@ -736,15 +762,25 @@ export class Player {
         }),
       );
     } else {
-      if (p.atMs !== undefined) await this.#engine!.seek(p.atMs);
-      await this.#engine!.play();
+      if (p.atMs !== undefined) await this.#command((e) => e.seek(p.atMs!));
+      try {
+        await this.#engine!.play();
+      } catch (e) {
+        const current = this.#queue.current;
+        if (this.#loaded?.item.kind !== "connect" || !current) throw rpcError(e);
+        // The device is gone since: go on from the next source.
+        this.#o.resolver.spotifyFailed(current.trackId, e);
+        this.#throwIfNothingPlays(
+          await this.#loadCurrent({ startMs: this.positionMs(), paused: false }),
+        );
+      }
     }
     return this.snapshot();
   }
 
   async pause(): Promise<PlayerSnapshot> {
     await this.#endPreview();
-    if (this.#engine && this.#loadedUid !== null) await this.#engine.pause();
+    if (this.#loadedUid !== null) await this.#command((e) => e.pause());
     return this.snapshot();
   }
 
@@ -784,7 +820,7 @@ export class Player {
     else if (duration !== null) ms = p.fraction * duration;
     else throw new RpcError(RpcCode.UNSUPPORTED, "the current track has no known duration");
     ms = Math.max(0, duration !== null ? Math.min(ms, duration) : ms);
-    if (this.#engine && this.#loadedUid !== null) await this.#engine.seek(ms);
+    if (this.#loadedUid !== null) await this.#command((e) => e.seek(ms));
     this.#positionMs = ms;
     this.#sampledAt = this.#now();
     this.#dirty = true;
@@ -793,10 +829,15 @@ export class Player {
   }
 
   async volume(p: ParsedParams<"player.volume">): Promise<PlayerSnapshot> {
-    this.#volume = Math.round(
-      Math.min(Math.max("value" in p ? p.value : this.#volume + p.delta, 0), 100),
+    const value = Math.round(
+      Math.min(Math.max("value" in p ? p.value : this.#shownVolume() + p.delta, 0), 100),
     );
-    await this.#engine?.setVolume(perceptualVolume(this.#volume));
+    const device = this.#engineState?.deviceVolume;
+    if (device === null)
+      throw new RpcError(RpcCode.UNSUPPORTED, "this Spotify device has no remote volume");
+    // On a Connect device it's the device's volume that changes; wv's own waits for mpv.
+    if (device === undefined) this.#volume = value;
+    await this.#command((e) => e.setVolume(value));
     this.#dirty = true;
     this.#emitState();
     return this.snapshot();
@@ -804,10 +845,42 @@ export class Player {
 
   async mute(p: ParsedParams<"player.mute">): Promise<PlayerSnapshot> {
     this.#muted = p.on ?? !this.#muted;
-    await this.#engine?.setMuted(this.#muted);
+    await this.#command((e) => e.setMuted(this.#muted));
     this.#dirty = true;
     this.#emitState();
     return this.snapshot();
+  }
+
+  /** The volume clients see: the Connect device's while one plays, else wv's. */
+  #shownVolume(): number {
+    return this.#engineState?.deviceVolume ?? this.#volume;
+  }
+
+  async #command(run: (e: PlaybackEngine) => Promise<void>): Promise<void> {
+    if (!this.#engine) return;
+    try {
+      await run(this.#engine);
+    } catch (e) {
+      throw rpcError(e);
+    }
+  }
+
+  /**
+   * The Spotify source was reconfigured. A track playing on it moves to what the settings say now, at its position;
+   * anything else keeps playing and the change counts from the next track.
+   */
+  async sourcesChanged(): Promise<void> {
+    if (this.#loaded?.item.kind === "connect" && this.#loadedUid !== null) {
+      this.#reportSkips(
+        await this.#loadCurrent({
+          startMs: this.positionMs(),
+          paused: this.status() === "paused",
+        }),
+      );
+      return;
+    }
+    await this.#dropPreload();
+    void this.#maybePreload();
   }
 
   async shuffle(p: ParsedParams<"player.shuffle">): Promise<PlayerSnapshot> {

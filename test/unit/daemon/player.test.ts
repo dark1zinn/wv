@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { defaultConfig } from "../../../src/core/config/load.ts";
 import { nullLogger } from "../../../src/core/log.ts";
 import { Catalog } from "../../../src/daemon/catalog.ts";
-import { perceptualVolume, Player, type PlayerOptions } from "../../../src/daemon/player.ts";
+import { Player, type PlayerOptions } from "../../../src/daemon/player.ts";
 import { type Resolution, Resolver } from "../../../src/daemon/resolve.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { upsertScannedFile } from "../../../src/db/repo/library.ts";
@@ -53,7 +53,7 @@ function makePlayer(playback = defaultConfig.playback, resolver?: PlayerOptions[
       new Resolver({
         db,
         log: nullLogger,
-        sources: ["local"],
+        sources: () => ["local"],
         ytmusic: null,
         streams: null,
         fileExists: () => true,
@@ -84,12 +84,7 @@ describe("Player", () => {
     const s = await p.play({ trackIds: ids });
     expect(s.status).toBe("playing");
     expect(s.track?.title).toBe("Song 1");
-    expect(engine.calls).toEqual([
-      "start",
-      `volume ${perceptualVolume(70)}`,
-      "muted false",
-      "load /music/1.opus",
-    ]);
+    expect(engine.calls).toEqual(["start", "volume 70", "muted false", "load /music/1.opus"]);
     await p.next();
     expect(engine.calls.filter((c) => c === "start")).toHaveLength(1);
   });
@@ -179,14 +174,13 @@ describe("Player", () => {
     expect(engine.calls.at(-1)).toBe("seek 200000");
   });
 
-  test("volume uses the perceptual curve and clamps", async () => {
+  test("volume clamps", async () => {
     const p = makePlayer();
     await p.play({ trackIds: ids });
     expect((await p.volume({ delta: 50 })).volume).toBe(100);
     expect(engine.calls.at(-1)).toBe("volume 100");
     await p.volume({ value: 50 });
-    expect(engine.calls.at(-1)).toBe(`volume ${perceptualVolume(50)}`);
-    expect(perceptualVolume(50)).toBeCloseTo(32.99, 1);
+    expect(engine.calls.at(-1)).toBe("volume 50");
   });
 
   test("state survives a restart and resumes paused at the saved position", async () => {
@@ -279,6 +273,8 @@ class FakeResolver {
   invalidate(trackId: number) {
     this.invalidated.push(trackId);
   }
+  spotifyFailed() {}
+  spotifyPlays() {}
   async stream(videoId: string): Promise<Playable> {
     return { kind: "url", url: `https://p/${videoId}` };
   }

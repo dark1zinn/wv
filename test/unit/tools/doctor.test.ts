@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { resolvePaths } from "../../../src/core/paths.ts";
 import type { SecretStore } from "../../../src/core/secrets.ts";
 import { type Check, type DoctorDeps, runDoctor } from "../../../src/tools/doctor.ts";
+import { librespotDirs } from "../../../src/tools/librespot.ts";
 import type { TmuxResult } from "../../../src/tui/images/tmux.ts";
 import { fakeToolEnv } from "../../fakes/tools.ts";
 
@@ -114,6 +115,39 @@ test("deno on PATH is reported as never used", async () => {
 test("librespot is required only when configured as the engine", async () => {
   const { by } = await doctor(HEALTHY, '[sources.spotify]\nenabled = true\nengine = "librespot"\n');
   expect(by.librespot?.status).toBe("error");
+});
+
+test("the librespot engine needs librespot >= 0.8 and its login", async () => {
+  const config = '[sources.spotify]\nenabled = true\nengine = "librespot"\n';
+  const old = await doctor({ ...HEALTHY, "/usr/bin/librespot": "librespot 0.7.1 abc\n" }, config);
+  expect(old.by.librespot).toMatchObject({ status: "error", fix: "sudo pacman -S librespot" });
+  expect(old.by["librespot-login"]).toMatchObject({
+    status: "error",
+    fix: "run wv login spotify --librespot",
+  });
+
+  const paths = setup(config);
+  const systemCacheDir = librespotDirs(paths).systemCacheDir;
+  mkdirSync(systemCacheDir, { recursive: true });
+  writeFileSync(
+    join(systemCacheDir, "credentials.json"),
+    JSON.stringify({ username: "alice", auth_type: 1, auth_data: "ZmFrZQ==" }),
+  );
+  const report = await runDoctor({
+    paths,
+    toolEnv: fakeToolEnv(
+      { ...HEALTHY, "/usr/bin/librespot": "librespot 0.8.0 abc\n" },
+      paths.binDir,
+    ),
+    distro: "arch",
+    keyring,
+    selfPath: "/opt/wv",
+    uid: 1000,
+    terminal: NO_TERMINAL,
+  });
+  const by = Object.fromEntries(report.checks.map((c) => [c.id, c]));
+  expect(by.librespot?.status).toBe("ok");
+  expect(by["librespot-login"]).toMatchObject({ status: "ok", summary: "logged in as alice" });
 });
 
 test("invalid config is an error, unknown keys a warning", async () => {
