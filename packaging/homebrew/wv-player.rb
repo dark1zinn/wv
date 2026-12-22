@@ -7,30 +7,30 @@ class WvPlayer < Formula
   version "0.1.0"
   license "Apache-2.0"
 
+  depends_on "ffmpeg"
+  depends_on "mpv"
+
   on_macos do
     on_arm do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-darwin-arm64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "abe8f1bc657e6b946f04a9599ad4f67118db96acb03af07eba6d44010f82b8cb"
     end
     on_intel do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-darwin-x64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "8b74fb607ee8cd35c4c45d6afcef37a82d1afca26b49cd7e1b16ccf33b4f7aa2"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-linux-arm64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "9df0dff4afd4a1ab6fde3bf8f44c65ee944ccc4744bc5cac4f423e35f35edc13"
     end
     on_intel do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-linux-x64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "efd64a7df777b44f21e4e165e0020b34e4eed4a522d96ef6babbb50d9bebbbff"
     end
   end
-
-  depends_on "ffmpeg"
-  depends_on "mpv"
 
   def install
     bin.install "wv"

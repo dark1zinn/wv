@@ -18,8 +18,8 @@ pkgbase = wv-player-bin
 	options = !strip
 	options = !debug
 	source_x86_64 = https://github.com/dark1zinn/wv/releases/download/v0.1.0/wv-player-0.1.0-linux-x64.tar.gz
-	sha256sums_x86_64 = SKIP
+	sha256sums_x86_64 = efd64a7df777b44f21e4e165e0020b34e4eed4a522d96ef6babbb50d9bebbbff
 	source_aarch64 = https://github.com/dark1zinn/wv/releases/download/v0.1.0/wv-player-0.1.0-linux-arm64.tar.gz
-	sha256sums_aarch64 = SKIP
+	sha256sums_aarch64 = 9df0dff4afd4a1ab6fde3bf8f44c65ee944ccc4744bc5cac4f423e35f35edc13
 
 pkgname = wv-player-bin

@@ -19,8 +19,8 @@ conflicts=('wv-player')
 options=('!strip' '!debug')
 source_x86_64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-x64.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-arm64.tar.gz")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums_x86_64=('efd64a7df777b44f21e4e165e0020b34e4eed4a522d96ef6babbb50d9bebbbff')
+sha256sums_aarch64=('9df0dff4afd4a1ab6fde3bf8f44c65ee944ccc4744bc5cac4f423e35f35edc13')
 
 package() {
   local target=x64
