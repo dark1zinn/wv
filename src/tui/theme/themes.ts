@@ -36,7 +36,14 @@ export const THEME_TOKENS = [
 
 export type ThemeToken = (typeof THEME_TOKENS)[number];
 
-export const BUILTIN_THEMES = ["wave", "wave-light", "high-contrast", "mono"] as const;
+export const BUILTIN_THEMES = [
+  "wave",
+  "wave-light",
+  "gruvbox-dark",
+  "gruvbox-light",
+  "high-contrast",
+  "mono",
+] as const;
 export type BuiltinThemeName = (typeof BUILTIN_THEMES)[number];
 
 export type ThemeColors = Readonly<Record<ThemeToken, string>>;
@@ -92,6 +99,52 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
     bar_todo: "#808899",
     tmux: "#2f6f4f",
     tmux_text: "#ffffff",
+  },
+  // The colours of https://github.com/morhetz/gruvbox. Too faint there for text, so a little stronger here: red in the
+  // dark one, green and yellow in the light one.
+  "gruvbox-dark": {
+    bg: "#282828",
+    surface: "#1d2021",
+    border: "#7c6f64",
+    text: "#ebdbb2",
+    text_dim: "#a89984",
+    accent: "#fe8019",
+    accent_text: "#282828",
+    ok: "#b8bb26",
+    warn: "#fabd2f",
+    err: "#fb5642",
+    sel_bg: "#504945",
+    sel_text: "#fbf1c7",
+    accent2: "#d3869b",
+    spot: "#b8bb26",
+    ytm: "#fb5642",
+    disc: "#83a598",
+    bar_done: "#fe8019",
+    bar_todo: "#7c6f64",
+    tmux: "#98971a",
+    tmux_text: "#282828",
+  },
+  "gruvbox-light": {
+    bg: "#fbf1c7",
+    surface: "#f9f5d7",
+    border: "#7c6f64",
+    text: "#3c3836",
+    text_dim: "#665c54",
+    accent: "#af3a03",
+    accent_text: "#fbf1c7",
+    ok: "#746f0d",
+    warn: "#966211",
+    err: "#9d0006",
+    sel_bg: "#d5c4a1",
+    sel_text: "#282828",
+    accent2: "#8f3f71",
+    spot: "#746f0d",
+    ytm: "#9d0006",
+    disc: "#076678",
+    bar_done: "#af3a03",
+    bar_todo: "#7c6f64",
+    tmux: "#746f0d",
+    tmux_text: "#fbf1c7",
   },
   "high-contrast": {
     bg: "#000000",

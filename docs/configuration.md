@@ -75,17 +75,17 @@ the command line. Settings marked **restart** take effect after `wv daemon resta
 
 ## Full-screen interface
 
-| Key                          | Default   |                                                                                       |
-| ---------------------------- | --------- | ------------------------------------------------------------------------------------- |
-| `ui.keymap`                  | `default` | `default`, `vim` or `helix`                                                           |
-| `ui.theme`                   | `auto`    | `auto`, `wave`, `wave-light`, `high-contrast`, `mono`, or your own ([tui.md](tui.md)) |
-| `ui.icons`                   | `nerd`    | `nerd` (needs a Nerd Font), `unicode` or `ascii`                                      |
-| `ui.layout`                  | `auto`    | `auto`, `compact` or `wide`                                                           |
-| `ui.reduce_motion`           | `false`   | No scrolling titles or animations                                                     |
-| `ui.mouse`                   | `true`    | Mouse support                                                                         |
-| `ui.show_art`                | `true`    | Album art                                                                             |
-| `ui.images.protocol`         | `auto`    | `auto`, `kitty`, `sixel`, `iterm`, `halfblock` or `none`; from the next start         |
-| `ui.images.tmux_passthrough` | `auto`    | `auto`, `force` or `off`; from the next start                                         |
+| Key                          | Default   |                                                                               |
+| ---------------------------- | --------- | ----------------------------------------------------------------------------- |
+| `ui.keymap`                  | `default` | `default`, `vim` or `helix`                                                   |
+| `ui.theme`                   | `auto`    | `auto`, a [built-in theme](tui.md#look) or your own                           |
+| `ui.icons`                   | `nerd`    | `nerd` (needs a Nerd Font), `unicode` or `ascii`                              |
+| `ui.layout`                  | `auto`    | `auto`, `compact` or `wide`                                                   |
+| `ui.reduce_motion`           | `false`   | No scrolling titles or animations                                             |
+| `ui.mouse`                   | `true`    | Mouse support                                                                 |
+| `ui.show_art`                | `true`    | Album art                                                                     |
+| `ui.images.protocol`         | `auto`    | `auto`, `kitty`, `sixel`, `iterm`, `halfblock` or `none`; from the next start |
+| `ui.images.tmux_passthrough` | `auto`    | `auto`, `force` or `off`; from the next start                                 |
 
 ## Integrations
 

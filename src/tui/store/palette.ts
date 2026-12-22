@@ -20,6 +20,8 @@ export interface PaletteItem {
 const THEME_LABEL: Record<string, string> = {
   wave: "wave",
   "wave-light": "wave light",
+  "gruvbox-dark": "gruvbox dark",
+  "gruvbox-light": "gruvbox light",
   "high-contrast": "high contrast",
   mono: "mono",
 };

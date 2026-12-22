@@ -23,7 +23,8 @@ unbind = ["F3"]         # drop keys (a prefix drops its whole group)
 - **Icons:** `ui.icons = "nerd"` (the default) needs a [Nerd Font](https://www.nerdfonts.com). If you see boxes or
   question marks, use `unicode`, or `ascii` for the simplest terminals.
 - **Themes:** `auto` follows the terminal's light or dark background. The built-in ones are `wave`, `wave-light`,
-  `high-contrast` and `mono`. Your own go to `~/.config/wv/themes/<name>.toml`: a `base` theme and the colours to change.
+  `gruvbox-dark`, `gruvbox-light`, `high-contrast` and `mono`. Your own go to `~/.config/wv/themes/<name>.toml`: a
+  `base` theme and the colours to change.
 
   ```toml
   base = "wave"
