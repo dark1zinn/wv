@@ -8,6 +8,7 @@ import { PROTOCOL, VERSION } from "../../src/core/version.ts";
 import { type Handler, type Handlers, RpcServer } from "../../src/daemon/server.ts";
 import { RpcCode, RpcError } from "../../src/ipc/errors.ts";
 import type {
+  DiscordView,
   GroupSyncView,
   LoginView,
   Notifications,
@@ -67,6 +68,8 @@ export interface FakeState {
   restartKeys: string[];
   /** Methods that fail with this message (scripted errors). */
   failures: Map<Method, string>;
+  /** Discord presence: private mode (kept by the daemon, not config) and whether Discord answers on its socket. */
+  discord: { private: boolean; running: boolean };
   /** Delay (ms) before `library.search` answers, per call: tests reorder replies to check stale ones are dropped. */
   searchDelay?: (p: ParsedParams<"library.search">) => number;
 }
@@ -87,6 +90,8 @@ export interface FakeDaemon {
   emit<T extends keyof Notifications>(topic: T, data: Notifications[T]): void;
   /** Broadcast `player.state` with the current state (after a test changed `state`). */
   emitPlayer(): void;
+  /** What `discord.status` answers now (`discord.enabled` from config, the rest from `state.discord`). */
+  discordView(): DiscordView;
   snapshot(): PlayerSnapshot;
   queueView(): QueueView;
   readonly connections: number;
@@ -114,6 +119,7 @@ export const READ_METHODS: Partial<Record<Method, true>> = {
   "playlists.get": true,
   "sync.issues": true,
   "downloads.list": true,
+  "discord.status": true,
 };
 
 export interface FakeDaemonOptions {
@@ -153,6 +159,7 @@ export function createFakeState(): FakeState {
     loginResult: "done",
     restartKeys: [],
     failures: new Map(),
+    discord: { private: false, running: false },
   };
 }
 
@@ -236,6 +243,24 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
   const queueChanged = () => {
     emit("queue.changed", { length: s.queue.length, index: s.index });
     return queueView();
+  };
+  const discordView = (): DiscordView => {
+    const { enabled } = s.config.discord;
+    const state = !enabled
+      ? "off"
+      : s.discord.private
+        ? "private"
+        : s.discord.running
+          ? "connected"
+          : "searching";
+    const t = current();
+    const shown = state === "connected" && t && s.status === "playing";
+    return {
+      enabled,
+      private: s.discord.private,
+      state,
+      activity: shown ? { details: t.title, state: t.artists.join(", ") } : null,
+    };
   };
   /** Change a provider's auth state and broadcast `auth.changed` like the daemon. */
   const setProvider = (id: ProviderView["id"], patch: Partial<ProviderView>): ProviderView => {
@@ -623,7 +648,19 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       if (!(last in node)) throw new RpcError(RpcCode.INVALID_PARAMS, `unknown key ${p.key}`);
       node[last] = p.value;
       emit("config.changed", { key: p.key, value: p.value });
+      if (keys[0] === "discord") emit("discord.changed", discordView());
       return { key: p.key, value: p.value, restart: s.restartKeys.includes(p.key) };
+    },
+    "discord.status": () => discordView(),
+    "discord.set": (p) => {
+      if (p.enabled !== undefined && p.enabled !== s.config.discord.enabled) {
+        s.config.discord.enabled = p.enabled;
+        emit("config.changed", { key: "discord.enabled", value: p.enabled });
+      }
+      if (p.private !== undefined) s.discord.private = p.private;
+      const v = discordView();
+      emit("discord.changed", v);
+      return v;
     },
     "ui.get": (p) => ({
       values: Object.fromEntries(p.keys.filter((k) => s.ui.has(k)).map((k) => [k, s.ui.get(k)])),
@@ -849,6 +886,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     mutations: () => calls.filter((c) => !READ_METHODS[c.method]),
     emit,
     emitPlayer,
+    discordView,
     snapshot,
     queueView,
     get connections() {

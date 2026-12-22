@@ -16,6 +16,7 @@ export const TopicSchema = v.picklist([
   "sync.progress",
   "download.progress",
   "config.changed",
+  "discord.changed",
 ]);
 export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
 export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
@@ -201,6 +202,9 @@ export const ParamSchemas = {
     keys: v.pipe(v.array(v.pipe(v.string(), v.startsWith("ui."))), v.minLength(1)),
   }),
   "ui.set": v.object({ key: v.pipe(v.string(), v.startsWith("ui.")), value: v.unknown() }),
+  "discord.status": v.optional(v.object({}), {}),
+  /** `enabled` is the config key `discord.enabled`; `private` hides presence until turned off (kept across restarts). */
+  "discord.set": v.object({ enabled: v.optional(v.boolean()), private: v.optional(v.boolean()) }),
   "providers.list": v.optional(v.object({}), {}),
   "providers.login.begin": v.object({
     provider: AccountProviderSchema,

@@ -144,6 +144,7 @@ export interface LyricsView {
   lines: LyricLineView[] | null;
   plain: string | null;
   instrumental: boolean;
+  /** LRCLIB (synced or plain), or YouTube Music's plain lyrics of the linked video when LRCLIB has none. */
   source: "lrclib" | "ytmusic" | null;
   /** The user's per-track offset; add it to the playback position before picking the current line. */
   offsetMs: number;
@@ -453,6 +454,16 @@ export interface DownloadListView {
   counts: Record<DownloadStatus, number>;
 }
 
+/** Discord Rich Presence (PLAN §19). */
+export interface DiscordView {
+  enabled: boolean;
+  private: boolean;
+  /** `searching`: on, but Discord isn't running (or doesn't answer); it is picked up when it starts. */
+  state: "off" | "private" | "searching" | "connected";
+  /** What Discord shows now, null when nothing (paused, blocked, private, not connected). */
+  activity: { details: string; state: string } | null;
+}
+
 export interface Results {
   "system.hello": HelloResult;
   "system.shutdown": { ok: true };
@@ -492,6 +503,8 @@ export interface Results {
   "config.set": ConfigSetView;
   "ui.get": { values: Record<string, unknown> };
   "ui.set": { ok: true };
+  "discord.status": DiscordView;
+  "discord.set": DiscordView;
   "providers.list": { providers: ProviderView[] };
   "providers.login.begin": LoginView;
   "providers.login.poll": LoginView;
@@ -543,6 +556,7 @@ export interface Notifications {
   "download.progress": Omit<DownloadView, "track">;
   /** A config key was set (by `wv config set`, the TUI's Settings view, or another client). */
   "config.changed": { key: string; value: unknown };
+  "discord.changed": DiscordView;
 }
 
 export const CAPABILITIES = [
@@ -557,4 +571,5 @@ export const CAPABILITIES = [
   "downloads",
   "lyrics",
   "config",
+  "discord",
 ] as const;

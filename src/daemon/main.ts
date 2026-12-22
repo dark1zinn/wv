@@ -14,7 +14,7 @@ import { getTracks, libraryStats } from "../db/repo/library.ts";
 import { pruneCachedStreams } from "../db/repo/links.ts";
 import { listPlaylists } from "../db/repo/playlists.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
-import { CAPABILITIES, type ScanResultView } from "../ipc/protocol.ts";
+import { CAPABILITIES, type Notifications, type ScanResultView } from "../ipc/protocol.ts";
 import { openManifestStore } from "../providers/spotify-web/manifest-store.ts";
 import { detectTool, systemToolEnv } from "../tools/binaries.ts";
 import { detectDistro, installHint, readOsRelease } from "../tools/install-hints.ts";
@@ -27,6 +27,7 @@ import { Catalog } from "./catalog.ts";
 import { ConfigService } from "./config.ts";
 import { MpvEngine } from "./engine/mpv.ts";
 import { libraryAlbums, libraryArtists, libraryTracks, uiGet, uiSet } from "./browse.ts";
+import { Integrations, LISTENBRAINZ_TOKEN_KEY } from "./integrations/index.ts";
 import { Library } from "./library.ts";
 import { LyricsService } from "./lyrics.ts";
 import { matchCandidates } from "./match.ts";
@@ -215,7 +216,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       return { ytdlp: await streams.binary(), ffmpeg: ffmpeg.path, ffprobe };
     },
     runner: new WorkerDownloadRunner({ log: log.child({ mod: "downloads" }) }),
-    emit: (topic, params) => server.broadcast(topic, params),
+    emit: (topic, params) => publish(topic, params),
   });
 
   const art = new ArtService({
@@ -333,9 +334,25 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       });
       return mpv;
     },
-    emit: (topic, params) => server.broadcast(topic, params),
+    emit: (topic, params) => publish(topic, params),
   });
   player.restore();
+
+  const integrations = new Integrations({
+    db,
+    log,
+    config,
+    secrets,
+    player,
+    art,
+    emit: (topic, view) => server.broadcast(topic, view),
+    setConfig: (key, value) => configService.set(key, value),
+  });
+  /** To the clients and to what shows playback outside wv. */
+  function publish<T extends keyof Notifications>(topic: T, params: Notifications[T]) {
+    server.broadcast(topic, params);
+    integrations.notify(topic, params);
+  }
 
   const configService = new ConfigService({
     file: paths.configFile,
@@ -349,6 +366,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       else if (key === "library.auto_download_liked") downloads.enqueueLiked();
       else if (/^playback\.(normalize|gapless|eq\.)/.test(key))
         await mpv?.configure(config.playback);
+      else await integrations.configChanged(key);
     },
   });
 
@@ -377,6 +395,8 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       clearInterval(toolUpdates);
       clearTimeout(syncTimer);
       clearInterval(syncTimer);
+      // First: stopping the player below would otherwise be announced as a change.
+      await step("integrations", () => integrations.close());
       await step("auth", () => auth.close());
       await step("downloads", () => downloads.close());
       await step("player", () => player.shutdown());
@@ -574,7 +594,12 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     "downloads.cancel": (p) => downloads.cancel(p.ids ?? null),
     "downloads.retry": (p) => downloads.retry(p.ids ?? null),
     "config.get": () => configService.get(),
-    "config.set": (p) => configService.set(p.key, p.value),
+    "config.set": (p) =>
+      p.key === LISTENBRAINZ_TOKEN_KEY
+        ? integrations.setListenBrainzToken(p.value)
+        : configService.set(p.key, p.value),
+    "discord.status": () => integrations.discord.status(),
+    "discord.set": (p) => integrations.discord.set(p),
   };
 
   // Declared after the player and handlers that close over it; they only use it once it's listening.
@@ -587,6 +612,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     return 1;
   }
   player.startAutosave();
+  integrations.start();
   art.start();
   void downloads.start().catch((e) => log.warn("starting downloads failed", { error: e }));
   log.info("daemon started", {

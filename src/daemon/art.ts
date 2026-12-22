@@ -51,7 +51,7 @@ const COLOR_SAMPLE = 16;
 const COLOR_KEYWORD = "wv-color";
 const HEADER_BYTES = 64;
 /** 320×180, the largest thumbnail every video has without black bars. */
-const videoThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+export const videoThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const FOLDER_IMAGE = /^(cover|folder|front)\.(jpe?g|png)$/i;
 const FOLDER_ORDER = ["cover", "folder", "front"];
 

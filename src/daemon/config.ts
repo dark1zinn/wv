@@ -8,7 +8,7 @@ import type { ConfigSetView, ConfigView, Notifications } from "../ipc/protocol.t
 /**
  * Keys (exact, or a prefix ending in ".") the running daemon applies without a restart: they are read where they're
  * used (downloads, likes, autoplay), pushed to the engine (`onApply`), only matter at the next start
- * (`playback.resume_on_start`), or are only read by clients (`ui.*`, `playback.volume_step`).
+ * (`playback.resume_on_start`), are handled by the integrations (`discord.*`, `integrations.*`), or are only read by clients (`ui.*`, `playback.volume_step`).
  */
 export const LIVE_KEYS = [
   "playback.normalize",
@@ -25,6 +25,8 @@ export const LIVE_KEYS = [
   "library.template",
   "library.embed_lyrics",
   "library.auto_download_liked",
+  "discord.",
+  "integrations.",
 ] as const;
 
 /** Whether the running daemon applies `key` without a restart. */

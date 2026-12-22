@@ -19,6 +19,8 @@ const env: Record<string, string> = {
   XDG_CACHE_HOME: join(home, "cache"),
   XDG_STATE_HOME: join(home, "state"),
   XDG_RUNTIME_DIR: join(home, "run"),
+  // Never the developer's keyring, desktop, or ListenBrainz account.
+  DBUS_SESSION_BUS_ADDRESS: "",
   WV_MPV_ARGS: "--ao=null",
   NO_COLOR: "1",
 };
