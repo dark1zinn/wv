@@ -36,7 +36,7 @@ test("search: type, provider results arrive, Enter plays a hit; the query become
   await tui.waitForText(" INSERT ");
   tui.write("neon");
   await tui.waitForText("Kenji Arashi — Neon Monsoon (Deluxe) · YT Music");
-  expect(tui.snapshot()).toContain("Search › “neon”");
+  await tui.waitForText("Search › “neon”");
   tui.press("Enter"); // results
   await tui.waitForText(" NORMAL ");
   tui.press("Enter"); // the first hit
@@ -70,6 +70,6 @@ test("albums → album → play in context; playlists → linked group", async (
 test("lyrics full screen follows the playing track", async () => {
   tui.write("l");
   await tui.waitForText("synced via LRCLIB · [ ] seek");
-  expect(tui.snapshot()).toContain("synced lyrics · LRCLIB · offset +0 ms");
+  await tui.waitForText("synced lyrics · LRCLIB · offset +0 ms");
   expect(tui.snapshot()).toMatch(/› I kept your number on the back of my hand/);
 }, 30_000);

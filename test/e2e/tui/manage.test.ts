@@ -31,7 +31,7 @@ async function waitForCall(method: string, timeoutMs = 5000): Promise<unknown[]>
 test("Downloads retries and cancels; Sync review skips an issue", async () => {
   tui.write("5");
   await tui.waitForText("2 active · ~/Music");
-  expect(tui.snapshot()).toContain("✗ failed · ↵ retry");
+  await tui.waitForText("✗ failed · ↵ retry");
   tui.press("Down", "Down", "Enter");
   await tui.waitForText("Retrying “Mirror Factory”");
   expect(await waitForCall("downloads.retry")).toEqual([{ ids: [3] }]);

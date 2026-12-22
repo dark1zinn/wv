@@ -34,7 +34,7 @@ test("sidebar → Queue → Liked, then Enter plays a row, > skips, L likes", as
   for (let i = 0; i < 11; i++) tui.press("Down");
   tui.press("Enter");
   await tui.waitForText("6 in queue · repeat all");
-  expect(tui.snapshot()).toContain("Autoplay · from YT Music radio");
+  await tui.waitForText("Autoplay · from YT Music radio");
 
   tui.write("2");
   await tui.waitForText("29 tracks · merged");
@@ -58,7 +58,7 @@ test("sidebar → Queue → Liked, then Enter plays a row, > skips, L likes", as
 test("the palette runs a command; help opens and closes", async () => {
   tui.write(":");
   await tui.waitForText("Command palette");
-  expect(tui.snapshot()).toContain(" COMMAND ");
+  await tui.waitForText(" COMMAND ");
   tui.write("downloads");
   await tui.waitForText("Go to Downloads");
   tui.press("Enter");

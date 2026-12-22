@@ -161,7 +161,7 @@ test("views: g s/l/p/q/d/a/c/r, which-key, Esc and expiry clear the prefix, unbo
   expect(tui.snapshot()).not.toMatch(/ NORMAL {2}g… /);
   tui.write("s");
   await tui.waitForText("Shuffle off");
-  expect(tui.snapshot()).toContain("━ Queue ━");
+  await tui.waitForText("━ Queue ━");
 
   tui.write("z");
   await tui.waitForText("z isn’t bound in the vim keymap — press ? for help");
@@ -245,7 +245,7 @@ test("V + j + a queues the selection and returns to NORMAL", async () => {
 test("overlays: palette runs a command, help searches, the / filter, Esc cancels in order", async () => {
   tui.write(":");
   await tui.waitForText("━ Command ━");
-  expect(tui.snapshot()).toContain(" COMMAND ");
+  await tui.waitForText(" COMMAND ");
   tui.write("queue");
   await tui.waitForText("Go to Queue");
   await tui.waitForText(/┃ : queue▏/);
@@ -292,12 +292,12 @@ test("overlays: palette runs a command, help searches, the / filter, Esc cancels
   expect(tui.snapshot()).not.toContain("Saltwater Lines");
   tui.press("Enter"); // keeps the filter
   await tui.waitForText(" NORMAL ");
-  expect(tui.snapshot()).toContain("/ shinjuku");
+  await tui.waitForText("/ shinjuku");
   tui.write("V");
   await tui.waitForText(" VISUAL ");
   tui.press("Esc");
   await tui.waitForText(" NORMAL ");
-  expect(tui.snapshot()).toContain("1 match");
+  await tui.waitForText("1 match");
   expect(tui.snapshot()).toContain("error · Esc to dismiss");
   tui.press("Esc");
   await tui.waitForGone("1 match");

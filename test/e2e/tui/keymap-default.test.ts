@@ -192,7 +192,7 @@ test("Shift-↓ extends the selection; a queues it", async () => {
 test("overlays: palette, help search, the / filter, Esc cancels selection → filter → errors", async () => {
   tui.write(":");
   await tui.waitForText("━ Command palette ━");
-  expect(tui.snapshot()).toContain(" COMMAND ");
+  await tui.waitForText(" COMMAND ");
   tui.write("queue");
   await tui.waitForText("Go to Queue");
   await tui.waitForText(/┃ > queue▏/);
