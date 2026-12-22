@@ -1,6 +1,6 @@
 pkgbase = wv-player-bin
 	pkgdesc = Terminal music player: Spotify and YouTube Music metadata, mpv playback, local library
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://github.com/dark1zinn/wv
 	arch = x86_64
@@ -17,9 +17,9 @@ pkgbase = wv-player-bin
 	conflicts = wv-player
 	options = !strip
 	options = !debug
-	source_x86_64 = https://github.com/dark1zinn/wv/releases/download/v0.1.0/wv-player-0.1.0-linux-x64.tar.gz
-	sha256sums_x86_64 = efd64a7df777b44f21e4e165e0020b34e4eed4a522d96ef6babbb50d9bebbbff
-	source_aarch64 = https://github.com/dark1zinn/wv/releases/download/v0.1.0/wv-player-0.1.0-linux-arm64.tar.gz
-	sha256sums_aarch64 = 9df0dff4afd4a1ab6fde3bf8f44c65ee944ccc4744bc5cac4f423e35f35edc13
+	source_x86_64 = https://github.com/dark1zinn/wv/releases/download/v0.1.1/wv-player-0.1.1-linux-x64.tar.gz
+	sha256sums_x86_64 = 050acc93e0c7cfc11abde081d2345f5439413480973c0eae2a03efa69fa22fc7
+	source_aarch64 = https://github.com/dark1zinn/wv/releases/download/v0.1.1/wv-player-0.1.1-linux-arm64.tar.gz
+	sha256sums_aarch64 = c54689eb5ef4278d3eb9150de618237845e42d86d9e6f96c691dd003e0c1da12
 
 pkgname = wv-player-bin
