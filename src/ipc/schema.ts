@@ -17,6 +17,7 @@ export const TopicSchema = v.picklist([
   "download.progress",
   "config.changed",
   "discord.changed",
+  "network.changed",
 ]);
 export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
 export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
@@ -81,6 +82,7 @@ export const ParamSchemas = {
   }),
   "system.shutdown": v.optional(v.object({}), {}),
   "events.subscribe": v.object({ topics: v.array(TopicSchema) }),
+  "network.status": v.optional(v.object({}), {}),
   "player.state": v.optional(v.object({}), {}),
   "player.play": v.optional(
     v.object({

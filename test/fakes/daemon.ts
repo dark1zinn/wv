@@ -74,6 +74,8 @@ export interface FakeState {
   discord: { private: boolean; running: boolean };
   /** What plays the current track; Spotify engines have no codec or bitrate. */
   engine: EngineKind;
+  /** `network.status`: whether wvd reaches the internet (`setOnline` changes it and notifies). */
+  online: boolean;
   /**
    * `spotify.devices`: why Spotify can't play and the account's devices (`enabled` and `engine` come from config;
    * `selected` is the configured device, else the active one).
@@ -104,6 +106,10 @@ export interface FakeDaemon {
   emitPlayer(): void;
   /** What `discord.status` answers now (`discord.enabled` from config, the rest from `state.discord`). */
   discordView(): DiscordView;
+  /** Go offline or back online and broadcast `network.changed` like the daemon. */
+  setOnline(online: boolean): void;
+  /** Change a provider's auth state and broadcast `auth.changed` like the daemon. */
+  setProvider(id: ProviderView["id"], patch: Partial<ProviderView>): ProviderView;
   snapshot(): PlayerSnapshot;
   queueView(): QueueView;
   readonly connections: number;
@@ -133,6 +139,7 @@ export const READ_METHODS: Partial<Record<Method, true>> = {
   "downloads.list": true,
   "discord.status": true,
   "spotify.devices": true,
+  "network.status": true,
 };
 
 export interface FakeDaemonOptions {
@@ -174,6 +181,7 @@ export function createFakeState(): FakeState {
     failures: new Map(),
     discord: { private: false, running: false },
     engine: "mpv",
+    online: true,
     spotify: { problem: null, devices: [] },
   };
 }
@@ -671,6 +679,7 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       return { key: p.key, value: p.value, restart: s.restartKeys.includes(p.key) };
     },
     "discord.status": () => discordView(),
+    "network.status": () => ({ online: s.online }),
     "spotify.devices": () => {
       const { enabled, engine, device } = s.config.sources.spotify;
       const chosen = device || s.spotify.devices.find((d) => d.active)?.name;
@@ -916,6 +925,11 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     emit,
     emitPlayer,
     discordView,
+    setOnline(online) {
+      s.online = online;
+      emit("network.changed", { online });
+    },
+    setProvider,
     snapshot,
     queueView,
     get connections() {

@@ -18,6 +18,7 @@ import type { TrackSource } from "../ipc/protocol.ts";
 import type { Playable } from "../providers/types.ts";
 import { YtdlpError } from "../tools/ytdlp.ts";
 import { matchTarget } from "./catalog.ts";
+import { isOfflineError, type Network, offlineError } from "./network.ts";
 import { SpotifyPlaybackError, type SpotifyFailure, type SpotifySource } from "./engine/spotify.ts";
 import type { StreamSource } from "./streams.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
@@ -91,6 +92,8 @@ export interface ResolverOptions {
   onSpotifyDown?: (message: string) => void;
   ytmusic: Pick<YtMusicApi, "candidates"> | null;
   streams: StreamSource | null;
+  /** Offline, only local files resolve; failures that turn out to be the outage teach nothing. */
+  network?: Network | null;
   now?: () => number;
   fileExists?: (path: string) => boolean;
 }
@@ -102,8 +105,10 @@ export class Resolver {
   /** No new streams are resolved before this (epoch ms); see THROTTLE_COOLDOWN_MS. */
   #cooldownUntil = 0;
   #cooldownError: RpcError | null = null;
+  #cooldownSetAt = 0;
   /** Spotify isn't asked before this (epoch ms). */
   #spotifyDownUntil = 0;
+  #spotifyDownSetAt = 0;
   /** The outage the user was told about; null once Spotify played again. */
   #spotifyReported: SpotifyFailure | null = null;
   /** Tracks Spotify can't play → until when. */
@@ -112,6 +117,42 @@ export class Resolver {
   constructor(opts: ResolverOptions) {
     this.#o = opts;
     this.#now = opts.now ?? Date.now;
+    opts.network?.onChange((online, since) => {
+      if (online) this.#networkBack(since);
+    });
+  }
+
+  #offline(): boolean {
+    return this.#o.network?.online === false;
+  }
+
+  /**
+   * After a failure that could be the network: true when the probe says it is (the failure says nothing about the
+   * track, video or provider then).
+   */
+  async #isOutage(e: unknown): Promise<boolean> {
+    if (isOfflineError(e)) return true;
+    const net = this.#o.network;
+    if (!net) return false;
+    if (e instanceof RpcError) {
+      const scope = (e.data as { scope?: unknown } | undefined)?.scope;
+      const maybe =
+        e.code === RpcCode.INTERNAL || (e.code === RpcCode.PROVIDER_ERROR && scope !== "provider");
+      if (!maybe) return false;
+    }
+    return !(await net.suspect(e));
+  }
+
+  /** The internet is back: cooldowns started during the outage were its doing. */
+  #networkBack(since: number): void {
+    if (this.#cooldownSetAt >= since) {
+      this.#cooldownUntil = 0;
+      this.#cooldownError = null;
+    }
+    if (this.#spotifyDownSetAt >= since) {
+      this.#spotifyDownUntil = 0;
+      this.#spotifyReported = null;
+    }
   }
 
   /** Something the engine can play for `trackId`. `fresh` skips cached stream URLs. */
@@ -127,7 +168,7 @@ export class Resolver {
 
   /** Warm the stream cache for upcoming tracks (PLAN §8.2 prefetch). Failures only get logged. */
   prefetch(trackIds: number[]): void {
-    if (this.#now() < this.#cooldownUntil) return;
+    if (this.#now() < this.#cooldownUntil || this.#offline()) return;
     for (const id of trackIds) {
       this.resolve(id).catch((e: unknown) =>
         this.#o.log.debug("prefetch failed", { track: id, error: String(e) }),
@@ -155,8 +196,15 @@ export class Resolver {
     const yt = this.#o.ytmusic;
     if (!yt)
       throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    if (this.#offline()) throw offlineError();
     this.#checkCooldown();
-    const scored = await yt.candidates(matchTarget(track));
+    let scored: ScoredCandidate[];
+    try {
+      scored = await yt.candidates(matchTarget(track));
+    } catch (e) {
+      if (await this.#isOutage(asRpcError(e))) throw offlineError();
+      throw e;
+    }
     const now = this.#now();
     saveCandidates(db, trackId, "ytmusic", scored.map(candidateRow), now);
     const good = scored.filter((c) => {
@@ -200,10 +248,12 @@ export class Resolver {
     const streams = this.#o.streams;
     if (!streams)
       throw new RpcError(RpcCode.UNSUPPORTED, "YouTube Music is disabled (providers.ytmusic)");
+    if (this.#offline()) throw offlineError();
     try {
       return await this.#stream(videoId, streams, false);
     } catch (e) {
-      throw asRpcError(e);
+      const err = asRpcError(e);
+      throw (await this.#isOutage(err)) ? offlineError() : err;
     }
   }
 
@@ -253,8 +303,9 @@ export class Resolver {
       return;
     }
     this.#o.spotify?.report(err);
+    this.#spotifyDownSetAt = this.#now();
     this.#spotifyDownUntil =
-      this.#now() + Math.max(err.retryAfterMs ?? 0, SPOTIFY_COOLDOWN_MS[err.reason]);
+      this.#spotifyDownSetAt + Math.max(err.retryAfterMs ?? 0, SPOTIFY_COOLDOWN_MS[err.reason]);
     if (this.#spotifyReported === err.reason) return;
     this.#spotifyReported = err.reason;
     this.#o.onSpotifyDown?.(err.message);
@@ -283,7 +334,10 @@ export class Resolver {
     const track = getTracks(this.#o.db, [trackId])[0];
     if (!track) throw new RpcError(RpcCode.NOT_FOUND, `no track with id ${trackId}`);
     let lastError: RpcError | null = null;
+    // Sources that need the internet are passed over without asking them.
+    let offline = this.#offline();
     for (const source of this.#order()) {
+      if (source !== "local" && offline) continue;
       if (source === "local") {
         const exists = this.#o.fileExists ?? existsSync;
         if (track.path && exists(track.path)) {
@@ -297,17 +351,24 @@ export class Resolver {
       } else if (source === "spotify") {
         const r = await this.#spotify(track);
         if (r) return r;
+        offline = this.#offline();
       } else if (source === "ytmusic" && this.#o.streams) {
         try {
           return await this.#ytmusic(track, this.#o.streams, fresh);
         } catch (e) {
-          lastError = asRpcError(e);
+          const err = asRpcError(e);
+          if (await this.#isOutage(err)) {
+            offline = true;
+            continue;
+          }
+          lastError = err;
           this.#o.log.debug("ytmusic source failed", { track: trackId, error: lastError.message });
           const throttled = isProviderWide(lastError) && lastError.code === RpcCode.PROVIDER_ERROR;
           if (throttled && this.#now() >= this.#cooldownUntil) this.#startCooldown(lastError);
         }
       }
     }
+    if (offline) throw offlineError(track.title);
     throw (
       lastError ??
       new RpcError(
@@ -343,6 +404,9 @@ export class Resolver {
         flagged: false,
       };
     } catch (e) {
+      // Spotify being unreachable may be the whole internet: then nothing is held against Spotify.
+      const maybeNetwork = !(e instanceof SpotifyPlaybackError) || e.reason === "unavailable";
+      if (maybeNetwork && this.#o.network && !(await this.#o.network.suspect(e))) return null;
       this.spotifyFailed(track.id, e);
       return null;
     }
@@ -433,6 +497,7 @@ export class Resolver {
     // Keep the longest one when several requests fail together.
     this.#cooldownUntil = Math.max(this.#cooldownUntil, this.#now() + ms);
     this.#cooldownError = e;
+    this.#cooldownSetAt = this.#now();
     this.#o.log.warn("YouTube is throttling; pausing new stream lookups", {
       seconds: Math.round(ms / 1000),
       error: e.message,

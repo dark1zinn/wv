@@ -17,7 +17,6 @@ describe("parseConfigValue (wv config set <key> <value>)", () => {
   test("booleans and numbers for keys of that type", () => {
     expect(parseConfigValue("playback.gapless", "false")).toBe(false);
     expect(parseConfigValue("playback.volume_step", "10")).toBe(10);
-    expect(parseConfigValue("playback.crossfade", "1.5")).toBe(1.5);
   });
 
   test("text keys keep text that looks like a number, a boolean or a list", () => {

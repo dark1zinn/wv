@@ -18,6 +18,7 @@ import type { Catalog, Target } from "./catalog.ts";
 import { SpotifyPlaybackError } from "./engine/spotify.ts";
 import type { EngineEvent, EngineState, PlaybackEngine } from "./engine/types.ts";
 import { Queue, type Rng } from "./queue.ts";
+import { isOfflineError, type Network } from "./network.ts";
 import { isProviderWide, type Resolution, type Resolver } from "./resolve.ts";
 import { trackInfo, trackInfoMap } from "./trackinfo.ts";
 
@@ -43,6 +44,8 @@ export interface PlayerOptions {
   rng?: Rng;
   /** Autoplay (PLAN §6.5) from YouTube Music radio; without it the queue just stops at its end. */
   autoplay?: Omit<AutoplayOptions, "db" | "log" | "onChange"> | null;
+  /** Offline (PLAN §23), tracks without a local file are passed over and a stream that drops pauses. */
+  network?: Pick<Network, "online" | "suspect"> | null;
 }
 
 /** Upcoming tracks whose streams get resolved ahead of time (PLAN §8.2). */
@@ -53,6 +56,8 @@ const PRELOAD_WINDOW_MS = 30_000;
 /** `prev` restarts the current track instead of going back when past this point. */
 const PREV_RESTART_MS = 3000;
 const SAVE_INTERVAL_MS = 5000;
+/** A stream that ends this far before its duration may have lost the internet rather than reached its end. */
+const EARLY_END_MS = 10_000;
 
 const KV = {
   index: "player.index",
@@ -116,6 +121,8 @@ export class Player {
     timer: ReturnType<typeof setTimeout> | undefined;
   } | null = null;
   readonly #autoplay: Autoplay | null;
+  /** The user was told that tracks are passed over for lack of internet; once per outage. */
+  #offlineToasted = false;
 
   constructor(opts: PlayerOptions) {
     this.#o = opts;
@@ -267,13 +274,36 @@ export class Player {
       case "failed":
         this.#onFailed(e.item, e.error, e.cause);
         break;
-      case "ended":
+      case "ended": {
         // A load in progress already decided what plays next.
         if (this.#loadPending) break;
+        const net = this.#o.network;
+        const duration = this.#engineState?.durationMs ?? null;
+        if (
+          net &&
+          this.#loaded?.item.kind === "url" &&
+          duration !== null &&
+          this.#positionMs < duration - EARLY_END_MS
+        ) {
+          // mpv ends a stream whose connection broke as if it were over.
+          const seq = this.#loadSeq;
+          const uid = this.#loadedUid;
+          const at = this.#positionMs;
+          void net
+            .suspect(new Error("the stream ended early"))
+            .then(async (online) => {
+              if (seq !== this.#loadSeq) return;
+              if (online) await this.#advance(true);
+              else await this.#lostNetwork(uid, at);
+            })
+            .catch((err: Error) => this.#o.log.error("advance failed", { error: err.message }));
+          break;
+        }
         void this.#advance(true).catch((err: Error) =>
           this.#o.log.error("advance failed", { error: err.message }),
         );
         break;
+      }
       case "crashed":
         this.#o.emit("toast", { level: "warn", text: `${this.#engineName()} crashed; restarting` });
         this.#o.log.warn("engine crashed", { error: e.error });
@@ -309,6 +339,36 @@ export class Player {
 
   #onFailed(item: Playable, error: string, cause?: Error) {
     const key = playableKey(item);
+    const isCurrent = this.#loaded !== null && playableKey(this.#loaded.item) === key;
+    const pre = this.#preload;
+    const isPreload = !isCurrent && pre !== null && playableKey(pre.res.item) === key;
+    const net = this.#o.network;
+    if (!net || item.kind === "file" || !(isCurrent || isPreload)) {
+      this.#failed(item, error, cause, isCurrent);
+      return;
+    }
+    // A stream that fails may be the internet going away: ask before holding it against the track or its source.
+    const seq = this.#loadSeq;
+    const uid = this.#loadedUid;
+    const at = this.#positionMs;
+    void net
+      .suspect(cause ?? new Error(error))
+      .then(async (online) => {
+        // A newer load replaced what failed.
+        if (seq !== this.#loadSeq) return;
+        if (online) this.#failed(item, error, cause, isCurrent);
+        else if (isCurrent) await this.#lostNetwork(uid, at);
+        // The current item still plays from its buffer; what follows is decided when it ends.
+        else await this.#dropPreload();
+      })
+      .catch((e: unknown) =>
+        this.#o.log.error("handling a failed stream failed", { error: String(e) }),
+      );
+  }
+
+  /** `wasCurrent`: the item was the loaded one when it failed (the engine may have moved on to the preload since). */
+  #failed(item: Playable, error: string, cause: Error | undefined, wasCurrent: boolean) {
+    const key = playableKey(item);
     const pre = this.#preload;
     const isCurrent = this.#loaded !== null && playableKey(this.#loaded.item) === key;
     const isPreload = !isCurrent && pre !== null && playableKey(pre.res.item) === key;
@@ -318,6 +378,11 @@ export class Player {
         ? this.#queue.current?.trackId
         : undefined;
     this.#o.log.warn("playback failed", { item: item.kind, track: trackId, error });
+    if (wasCurrent && !isCurrent && !isPreload) {
+      // The engine went on to the preload by itself meanwhile.
+      this.#o.emit("toast", { level: "warn", text: "Couldn't play the track — skipped" });
+      return;
+    }
     // Expired or rejected stream URLs (HTTP 403): never reuse them.
     if (item.kind === "url" && trackId !== undefined) this.#o.resolver.invalidate(trackId);
 
@@ -374,6 +439,37 @@ export class Player {
     }
   }
 
+  /** Spotify couldn't play: held against it unless the internet is what's gone. */
+  async #spotifyFailed(trackId: number, e: unknown) {
+    const net = this.#o.network;
+    const maybeNetwork = !(e instanceof SpotifyPlaybackError) || e.reason === "unavailable";
+    if (net && maybeNetwork && !(await net.suspect(e))) return;
+    this.#o.resolver.spotifyFailed(trackId, e);
+  }
+
+  /** The internet went away under the loaded item: it stays current, paused where it stopped, until `play`. */
+  async #lostNetwork(uid: number | null, positionMs: number) {
+    const index = this.#queue.items.findIndex((x) => x.uid === uid);
+    if (index < 0) return;
+    this.#o.log.info("the stream stopped for lack of internet; pausing", { positionMs });
+    await this.#park(index, positionMs);
+    this.#o.emit("toast", { level: "warn", text: "Lost the internet connection: paused" });
+  }
+
+  /** Unload and point at `index` paused at `positionMs`, so `play` continues there. */
+  async #park(index: number, positionMs: number) {
+    await this.#dropPreload();
+    if (this.#engine && this.#loadedUid !== null) await this.#engine.unload();
+    this.#queue.jump(index);
+    this.#loadedUid = null;
+    this.#loaded = null;
+    this.#stopped = false;
+    this.#positionMs = positionMs;
+    this.#sampledAt = this.#now();
+    this.#dirty = true;
+    this.#emitTrack();
+  }
+
   #reportSkips(errors: RpcError[]) {
     for (const e of errors) this.#o.log.warn("track skipped", { error: e.message });
   }
@@ -396,12 +492,17 @@ export class Player {
     fresh?: boolean;
   }): Promise<RpcError[]> {
     const seq = ++this.#loadSeq;
+    // Where to stay when nothing plays for lack of internet.
+    const start = { index: this.#queue.index, ms: opts.startMs ?? 0 };
     // The cursor already moved: report the new item from its start position while its source resolves.
     this.#positionMs = opts.startMs ?? 0;
     this.#sampledAt = this.#now();
+    if (this.#o.network?.online) this.#offlineToasted = false;
     const engine = await this.#ensureEngine();
     await this.#dropPreload();
     const errors: RpcError[] = [];
+    /** Items passed over because they need the internet. */
+    let offline = 0;
     this.#loadPending = true;
     try {
       for (let tries = this.#queue.items.length; tries > 0; tries--) {
@@ -416,7 +517,8 @@ export class Player {
           errors.push(error);
         }
         if (seq !== this.#loadSeq) return errors;
-        if (error && isProviderWide(error)) {
+        if (error && isOfflineError(error)) offline++;
+        else if (error && isProviderWide(error)) {
           // Skipping would fail the same way for every track (and keep hammering the provider): stop here, with
           // the cursor still on this item so `play` retries it.
           this.#o.emit("toast", { level: "error", text: `Can't play: ${error.message}` });
@@ -450,24 +552,41 @@ export class Player {
                 ...(deviceVolume !== undefined ? { deviceVolume } : {}),
               };
             }
+            if (offline > 0 && !this.#offlineToasted) {
+              this.#offlineToasted = true;
+              this.#o.emit("toast", {
+                level: "warn",
+                text: `No internet connection: playing local files only (${offline} track${offline === 1 ? "" : "s"} skipped)`,
+              });
+            }
           } catch (e) {
             this.#loadedUid = previous.uid;
             this.#loaded = previous.loaded;
             if (res.item.kind !== "connect" || seq !== this.#loadSeq) throw e;
-            // Same track again: the resolver now gives the source after Spotify.
-            this.#o.resolver.spotifyFailed(cur.trackId, e);
+            // Same track again: the resolver now gives the source after Spotify (or finds the outage).
+            await this.#spotifyFailed(cur.trackId, e);
             tries++;
             continue;
           }
           return errors;
         }
-        this.#o.emit("toast", {
-          level: "warn",
-          text: `Couldn't play ${this.#trackTitle(cur.trackId)} — skipped (${errors.at(-1)?.message})`,
-        });
+        if (!error || !isOfflineError(error))
+          this.#o.emit("toast", {
+            level: "warn",
+            text: `Couldn't play ${this.#trackTitle(cur.trackId)} — skipped (${errors.at(-1)?.message})`,
+          });
         const next = this.#queue.peekNext(false);
         if (next === null || next === this.#queue.index) break;
         this.#queue.jump(next);
+      }
+      if (offline > 0) {
+        // Back online, `play` continues where this load started.
+        await this.#park(start.index, start.ms);
+        this.#o.emit("toast", {
+          level: "warn",
+          text: "No internet connection: nothing to play offline",
+        });
+        return errors;
       }
       await this.#stopEngine();
       return errors;
@@ -769,7 +888,7 @@ export class Player {
         const current = this.#queue.current;
         if (this.#loaded?.item.kind !== "connect" || !current) throw rpcError(e);
         // The device is gone since: go on from the next source.
-        this.#o.resolver.spotifyFailed(current.trackId, e);
+        await this.#spotifyFailed(current.trackId, e);
         this.#throwIfNothingPlays(
           await this.#loadCurrent({ startMs: this.positionMs(), paused: false }),
         );

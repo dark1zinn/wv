@@ -28,6 +28,7 @@ import {
 import { getTracks, type TrackView } from "../db/repo/library.ts";
 import { getLyrics, lyricsStale, putLyrics } from "../db/repo/lyrics.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
+import { isOfflineError, type Network } from "./network.ts";
 import type { Resolver } from "./resolve.ts";
 import { trackInfoMap } from "./trackinfo.ts";
 import type {
@@ -108,6 +109,8 @@ export interface DownloadServiceOptions {
   /** yt-dlp and ffmpeg; throws `DEPENDENCY_MISSING` when one is absent. */
   tools: () => Promise<DownloadTools>;
   runner: DownloadRunner;
+  /** Offline, queued jobs wait (without using up attempts) and go on once the internet is back. */
+  network?: Network | null;
   emit: <T extends "download.progress" | "toast" | "library.changed">(
     topic: T,
     params: Notifications[T],
@@ -140,10 +143,14 @@ export class DownloadService {
   #started = false;
   /** Settles when every running job settled (for close and tests). */
   #running = new Set<Promise<void>>();
+  readonly #unsubscribe: (() => void) | undefined;
 
   constructor(opts: DownloadServiceOptions) {
     this.#o = opts;
     this.#now = opts.now ?? Date.now;
+    this.#unsubscribe = opts.network?.onChange((online) => {
+      if (online) this.#pump();
+    });
   }
 
   /** Requeue what a previous daemon left running, then start working through the queue. */
@@ -215,6 +222,7 @@ export class DownloadService {
   /** Stop: running jobs go back to the queue (their `.part` stays for the next start). */
   async close(): Promise<void> {
     this.#closed = true;
+    this.#unsubscribe?.();
     clearTimeout(this.#timer);
     for (const id of this.#live.keys()) this.#o.runner.cancel(id);
     await Promise.allSettled([...this.#running]);
@@ -232,6 +240,8 @@ export class DownloadService {
     if (this.#closed || !this.#started) return;
     clearTimeout(this.#timer);
     this.#timer = undefined;
+    // The network listener pumps again once it's back.
+    if (this.#o.network?.online === false) return;
     const now = this.#now();
     if (now < this.#pausedUntil) {
       this.#wake(this.#pausedUntil);
@@ -427,10 +437,12 @@ export class DownloadService {
     this.#o.emit("library.changed", { kind: "download", ids: [t.id] });
   }
 
-  #failed(live: Live, e: unknown): void {
+  async #failed(live: Live, e: unknown): Promise<void> {
     const { db, log } = this.#o;
     const id = live.row.id;
-    const now = this.#now();
+    const kind = kindOf(e);
+    // Asked first: the job may be canceled or the daemon closing while the probe runs.
+    const outage = this.#status(id) === "running" && !this.#closed && (await this.#outage(e, kind));
     const status = this.#status(id);
     if (status !== "running") {
       // Canceled by the user: drop what it downloaded so far.
@@ -438,10 +450,22 @@ export class DownloadService {
       return;
     }
     if (this.#closed) {
-      requeueDownload(db, id, { nextAt: null, refund: true }, now);
+      requeueDownload(db, id, { nextAt: null, refund: true }, this.#now());
       return;
     }
-    const kind = kindOf(e);
+    if (outage) {
+      // The job isn't at fault: it waits for the internet with its attempt given back.
+      requeueDownload(
+        db,
+        id,
+        { nextAt: null, error: "waiting for the internet connection", refund: true },
+        this.#now(),
+      );
+      log.info("no internet connection; the download waits", { job: id });
+      this.#notify(id);
+      return;
+    }
+    const now = this.#now();
     const message = e instanceof Error ? e.message : String(e);
     if (kind === "rate-limited" || kind === "bot-check") {
       const retryAfter = e instanceof WorkerError ? e.retryAfterMs : undefined;
@@ -475,6 +499,15 @@ export class DownloadService {
       });
     }
     this.#notify(id);
+  }
+
+  /** The failure was the internet going away (asks the network monitor when it could be). */
+  async #outage(e: unknown, kind: string | undefined): Promise<boolean> {
+    if (isOfflineError(e)) return true;
+    const net = this.#o.network;
+    if (!net || permanent(e, kind)) return false;
+    if (kind === "rate-limited" || kind === "bot-check" || kind === "no-space") return false;
+    return !(await net.suspect(e));
   }
 
   /** Exponential backoff with full jitter (PLAN §23). */

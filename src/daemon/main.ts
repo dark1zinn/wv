@@ -38,6 +38,7 @@ import { Integrations, LISTENBRAINZ_TOKEN_KEY } from "./integrations/index.ts";
 import { Library } from "./library.ts";
 import { LyricsService } from "./lyrics.ts";
 import { matchCandidates } from "./match.ts";
+import { NetworkMonitor } from "./network.ts";
 import { Player } from "./player.ts";
 import { DownloadService, WorkerDownloadRunner } from "./downloads.ts";
 import { Resolver } from "./resolve.ts";
@@ -172,10 +173,15 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const ytmusic = config.providers.ytmusic.enabled
     ? new YtMusicService({ log: log.child({ mod: "ytmusic" }) })
     : null;
+  const network = new NetworkMonitor({
+    log: log.child({ mod: "network" }),
+    emit: (view) => publish("network.changed", view),
+  });
   const streams = ytmusic
     ? new StreamService({
         db,
         log: log.child({ mod: "yt-dlp" }),
+        network,
         ytdlp: config.ytdlp,
         toolEnv: systemToolEnv(paths.binDir),
         managed: systemManagedDeps(paths.binDir),
@@ -207,6 +213,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const resolver = new Resolver({
     db,
     log: log.child({ mod: "resolve" }),
+    network,
     sources: () => config.sources.order,
     ytmusic,
     streams,
@@ -222,6 +229,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   const toolEnv = systemToolEnv(paths.binDir);
   const downloads = new DownloadService({
     db,
+    network,
     log: log.child({ mod: "downloads" }),
     config,
     libraryRoot: root,
@@ -371,6 +379,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   });
   const player = new Player({
     db,
+    network,
     log: log.child({ mod: "player" }),
     playback: config.playback,
     resolver,
@@ -456,6 +465,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       clearInterval(syncTimer);
       // First: stopping the player below would otherwise be announced as a change.
       await step("integrations", () => integrations.close());
+      await step("network", () => network.close());
       await step("auth", () => auth.close());
       await step("downloads", () => downloads.close());
       await step("player", () => player.shutdown());
@@ -659,6 +669,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       p.key === LISTENBRAINZ_TOKEN_KEY
         ? integrations.setListenBrainzToken(p.value)
         : configService.set(p.key, p.value),
+    "network.status": () => network.status(),
     "spotify.devices": () => spotifySource.view(),
     "librespot.event": (p) => {
       librespot.onEvent(p.event, p.vars);
@@ -677,6 +688,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     db.close();
     return 1;
   }
+  network.start();
   player.startAutosave();
   integrations.start();
   art.start();
@@ -715,7 +727,12 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   // Check stored logins now (so `wv accounts` names the accounts), then pull account libraries after a delay and
   // every sync.interval (PLAN §7.4).
   void auth.verifyAll().catch((e) => log.warn("login check failed", { error: e }));
+  let syncMissed = false;
   const syncTick = async () => {
+    if (!network.online) {
+      syncMissed = true;
+      return;
+    }
     await auth.verifyAll();
     const r = await sync.run();
     downloads.enqueueLiked();
@@ -732,6 +749,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
           error: g.error,
         });
   };
+  network.onChange((online) => {
+    if (!online || !syncMissed) return;
+    syncMissed = false;
+    void syncTick().catch((e) => log.warn("library pull failed", { error: e }));
+  });
   let syncRepeating = false;
   const repeatSync = () => {
     syncRepeating = true;

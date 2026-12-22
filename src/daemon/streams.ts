@@ -22,6 +22,7 @@ import {
   type YtdlpBinary,
   YtdlpError,
 } from "../tools/ytdlp.ts";
+import { type Network, offlineError } from "./network.ts";
 
 /**
  * YouTube streams for the daemon (PLAN §9). Most come straight from YouTube (providers/ytmusic/stream.ts), which takes
@@ -68,6 +69,8 @@ export interface StreamServiceOptions {
   onCookiesRotated?: (cookies: Cookie[]) => void;
   /** YouTube signed the login out (told once per login). */
   onSignedOut?: () => void;
+  /** A direct stream that fails for lack of internet neither counts against the shortcut nor waits for yt-dlp. */
+  network?: Network | null;
   now?: () => number;
   /** Injected for tests. */
   run?: typeof resolveStream;
@@ -86,6 +89,7 @@ export class StreamService implements StreamSource {
   readonly #direct: Pick<DirectStreams, "resolve"> | null;
   #directFailures = 0;
   #directPausedUntil = 0;
+  #directPausedAt = 0;
   #accountCheck: Timer | undefined;
   /** The login already reported as signed out. */
   #deadLogin: Cookie[] | null = null;
@@ -102,6 +106,12 @@ export class StreamService implements StreamSource {
               set: (id) => (id === null ? kvDelete(db, VISITOR_KV) : kvSet(db, VISITOR_KV, id)),
             },
           });
+    opts.network?.onChange((online, since) => {
+      if (!online) return;
+      // Failures during the outage were its doing.
+      this.#directFailures = 0;
+      if (this.#directPausedAt >= since) this.#directPausedUntil = 0;
+    });
   }
 
   #now(): number {
@@ -211,11 +221,14 @@ export class StreamService implements StreamSource {
       return stream;
     } catch (e) {
       const kind = e instanceof DirectStreamError ? e.kind : "broken";
+      if (kind === "broken" && this.#o.network && !(await this.#o.network.suspect(e)))
+        throw offlineError();
       this.#o.log.debug("no direct stream; asking yt-dlp", { video: videoId, kind, error: e });
       if (kind === "video") return null;
       if (kind === "bot-check" || ++this.#directFailures >= DIRECT_MAX_FAILURES) {
         this.#directFailures = 0;
-        this.#directPausedUntil = this.#now() + DIRECT_PAUSE_MS;
+        this.#directPausedAt = this.#now();
+        this.#directPausedUntil = this.#directPausedAt + DIRECT_PAUSE_MS;
         this.#o.log.warn("direct YouTube streams don't work now; tracks start slower via yt-dlp", {
           minutes: DIRECT_PAUSE_MS / 60_000,
           error: e,

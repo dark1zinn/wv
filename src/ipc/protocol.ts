@@ -454,6 +454,11 @@ export interface DownloadListView {
   counts: Record<DownloadStatus, number>;
 }
 
+/** Whether the internet can be reached (PLAN §23). Offline, only local files play. */
+export interface NetworkView {
+  online: boolean;
+}
+
 /** Spotify as a source (PLAN §6.4). */
 export interface SpotifySourceView {
   /** `sources.spotify.enabled`. */
@@ -521,6 +526,7 @@ export interface Results {
   "config.set": ConfigSetView;
   "ui.get": { values: Record<string, unknown> };
   "ui.set": { ok: true };
+  "network.status": NetworkView;
   "spotify.devices": SpotifySourceView;
   "librespot.event": { ok: true };
   "discord.status": DiscordView;
@@ -577,6 +583,7 @@ export interface Notifications {
   /** A config key was set (by `wv config set`, the TUI's Settings view, or another client). */
   "config.changed": { key: string; value: unknown };
   "discord.changed": DiscordView;
+  "network.changed": NetworkView;
 }
 
 export const CAPABILITIES = [

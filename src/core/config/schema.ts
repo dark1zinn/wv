@@ -35,7 +35,6 @@ const providers = v.object({
       enabled: v.optional(v.boolean(), true),
       manifest_url: v.optional(v.string(), ""),
       allow_unsigned_manifest: v.optional(v.boolean(), false),
-      report_plays: v.optional(v.boolean(), false),
     }),
     {},
   ),
@@ -87,7 +86,6 @@ const playback = v.object({
   gapless: v.optional(v.boolean(), true),
   normalize: v.optional(v.picklist(["off", "replaygain", "loudnorm"]), "replaygain"),
   autoplay: v.optional(v.boolean(), true),
-  crossfade: v.optional(v.pipe(v.number(), v.minValue(0)), 0),
   resume_on_start: v.optional(v.boolean(), false),
   eq: v.optional(
     v.object({
@@ -130,7 +128,6 @@ const ui = v.object({
   icons: v.optional(v.picklist(["nerd", "unicode", "ascii"]), "nerd"),
   reduce_motion: v.optional(v.boolean(), false),
   mouse: v.optional(v.boolean(), true),
-  time_format: v.optional(v.string(), "m:ss"),
   show_art: v.optional(v.boolean(), true),
   layout: v.optional(v.picklist(["auto", "compact", "wide"]), "auto"),
   images: v.optional(
