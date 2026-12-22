@@ -26,14 +26,16 @@ export class YoutubeHealth {
     return this.#failing;
   }
 
-  failure(videoId: string, error: Error): void {
+  /** Returns whether YouTube as a whole is failing, not only this video. */
+  failure(videoId: string, error: Error): boolean {
     const now = (this.#o.now ?? Date.now)();
     this.#failed.set(videoId, now);
     for (const [id, at] of this.#failed) if (now - at > WINDOW_MS) this.#failed.delete(id);
-    if (this.#failing || this.#failed.size < LIMIT) return;
+    if (this.#failing || this.#failed.size < LIMIT) return this.#failing;
     this.#failing = true;
     this.#o.log.warn("songs from YouTube keep failing to load", { error: error.message });
     this.#o.onChange(true);
+    return true;
   }
 
   /** A song loaded. */

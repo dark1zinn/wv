@@ -39,6 +39,8 @@ export type YtdlpErrorKind =
   | "bot-check"
   | "format"
   | "extractor"
+  /** Extraction fails for one video after another: it's YouTube or yt-dlp, not the video. */
+  | "broken"
   | "timeout"
   | "spawn"
   | "canceled";

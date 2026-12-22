@@ -342,19 +342,28 @@ describe("direct streams", () => {
     const seen: string[] = [];
     const health = {
       success: () => void seen.push("ok"),
-      failure: (id: string) => void seen.push(id),
+      failure: (id: string) => {
+        seen.push(id);
+        return seen.length > 1;
+      },
     };
     const run = (id: string, o: Parameters<typeof service>[2]) =>
       service(BINS, [], { health, ...o })
         .s.resolve(id)
-        .catch(() => {});
+        .then(() => null)
+        .catch((e: YtdlpError) => e.kind);
     const net = (online: boolean) => ({
       online,
       suspect: async () => online,
       onChange: () => () => {},
     });
-    await run("extractor", { error: new YtdlpError("extractor", "Unable to extract") });
-    await run("format", { error: new YtdlpError("format", "x"), network: net(true) });
+    expect(await run("extractor", { error: new YtdlpError("extractor", "Unable") })).toBe(
+      "extractor",
+    );
+    // This one tells that it isn't about the video.
+    expect(await run("format", { error: new YtdlpError("format", "x"), network: net(true) })).toBe(
+      "broken",
+    );
     expect(seen).toEqual(["extractor", "format"]);
     await run("outage", { error: new YtdlpError("extractor", "resolve"), network: net(false) });
     for (const kind of ["unavailable", "rate-limited", "bot-check", "timeout"] as const)

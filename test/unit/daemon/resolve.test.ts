@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { nullLogger } from "../../../src/core/log.ts";
 import type { MatchTarget, ScoredCandidate } from "../../../src/core/match/score.ts";
 import { Catalog } from "../../../src/daemon/catalog.ts";
-import { Resolver } from "../../../src/daemon/resolve.ts";
+import { isProviderWide, Resolver } from "../../../src/daemon/resolve.ts";
 import type { StreamSource } from "../../../src/daemon/streams.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { getTracks, upsertScannedFile } from "../../../src/db/repo/library.ts";
@@ -366,6 +366,17 @@ describe("Resolver", () => {
 
     now += 2 * 60_000 + 1;
     expect((await r.resolve(b)).item).toMatchObject({ url: "https://gv/vb?n=2" });
+  });
+
+  test("YouTube failing as a whole stops the queue, but the next try asks again at once", async () => {
+    const id = catalog().importTrack(song("v1", "Song", "Artist", 200_000));
+    const r = resolver();
+    streams.fail.v1 = new YtdlpError("broken", "Unable to extract");
+    const e = (await r.resolve(id).catch((x: unknown) => x)) as RpcError;
+    expect(isProviderWide(e)).toBe(true);
+    expect(e.message).toContain("wv update-tools");
+    delete streams.fail.v1;
+    expect((await r.resolve(id)).source).toBe("ytmusic");
   });
 
   test("concurrent resolutions of one track share a single yt-dlp run", async () => {

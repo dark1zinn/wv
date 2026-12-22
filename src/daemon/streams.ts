@@ -221,8 +221,12 @@ export class StreamService implements StreamSource {
     } catch (e) {
       const broken = e instanceof YtdlpError && (e.kind === "extractor" || e.kind === "format");
       // yt-dlp reports a lost connection as a failed extraction too.
-      if (broken && (await this.#o.network?.suspect(e)) !== false)
-        this.#o.health?.failure(videoId, e);
+      if (
+        broken &&
+        (await this.#o.network?.suspect(e)) !== false &&
+        this.#o.health?.failure(videoId, e)
+      )
+        throw new YtdlpError("broken", e.message);
       throw e;
     }
   }

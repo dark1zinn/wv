@@ -20,10 +20,10 @@ describe("YoutubeHealth", () => {
   test("three videos failing within ten minutes is reported once, and so is the first that loads", () => {
     const { health, changes, fail } = setup();
     fail("a");
-    fail("b");
+    expect(fail("b")).toBe(false);
     expect(health.failing).toBe(false);
-    fail("c");
-    fail("d");
+    expect(fail("c")).toBe(true);
+    expect(fail("d")).toBe(true);
     expect(changes).toEqual([true]);
     health.success();
     health.success();

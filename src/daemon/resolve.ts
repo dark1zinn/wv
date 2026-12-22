@@ -363,7 +363,10 @@ export class Resolver {
           }
           lastError = err;
           this.#o.log.debug("ytmusic source failed", { track: trackId, error: lastError.message });
-          const throttled = isProviderWide(lastError) && lastError.code === RpcCode.PROVIDER_ERROR;
+          // A broken yt-dlp may be updated any moment: the next try asks again at once.
+          const broken = e instanceof YtdlpError && e.kind === "broken";
+          const throttled =
+            !broken && isProviderWide(lastError) && lastError.code === RpcCode.PROVIDER_ERROR;
           if (throttled && this.#now() >= this.#cooldownUntil) this.#startCooldown(lastError);
         }
       }
@@ -583,9 +586,12 @@ function asRpcError(e: unknown): RpcError {
         name: "yt-dlp",
         hint: "wv doctor --fix",
       });
-    const hint = e.kind === "extractor" || e.kind === "format" ? " (try: wv update-tools)" : "";
+    const broken = e.kind === "broken";
+    const hint =
+      broken || e.kind === "extractor" || e.kind === "format" ? " (try: wv update-tools)" : "";
     return new RpcError(RpcCode.PROVIDER_ERROR, `yt-dlp: ${e.message}${hint}`, {
       provider: "ytmusic",
+      ...(broken ? { scope: "provider" } : {}),
     });
   }
   return new RpcError(RpcCode.INTERNAL, e instanceof Error ? e.message : String(e));
