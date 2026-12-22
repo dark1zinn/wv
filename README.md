@@ -10,8 +10,9 @@ through mpv, keeps a local library in `~/Music`, and keeps playing in the backgr
 - Linux (macOS later)
 - [Bun](https://bun.com) 1.5.0 or newer to build
 - `mpv` and `ffmpeg`/`ffprobe`
-- `yt-dlp` and a JavaScript runtime for it: Node.js 22+ if installed, otherwise wv downloads quickjs-ng on first
-  use. Deno is never used. `wv doctor --fix` installs a managed yt-dlp (and quickjs-ng) into `~/.local/share/wv/bin`.
+- `yt-dlp`: for downloads, YouTube Premium quality, and streams YouTube doesn't hand out directly. It needs a
+  JavaScript runtime: Node.js 22+ if installed, otherwise wv downloads quickjs-ng on first use. Deno is never used.
+  `wv doctor --fix` installs a managed yt-dlp (and quickjs-ng) into `~/.local/share/wv/bin`.
 
 With Nix, `nix develop` (or direnv) provides all of them.
 

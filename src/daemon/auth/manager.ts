@@ -187,6 +187,8 @@ export class AuthManager {
   readonly #slots: Record<AccountProviderId, Slot>;
   readonly #logins = new Map<string, Login>();
   readonly #reimportedAt: Partial<Record<AccountProviderId, number>> = {};
+  /** Imports under way. */
+  readonly #reimporting = new Set<AccountProviderId>();
 
   constructor(opts: AuthManagerOptions) {
     this.#o = opts;
@@ -297,10 +299,12 @@ export class AuthManager {
   /**
    * A provider reported dead credentials (PLAN §23): needs-login, no retries. An imported cookie login is first
    * imported again from the same browser profile (rate-limited): browsers rotate Google's session cookies, which
-   * kills wv's copy within hours while the browser itself stays logged in.
+   * kills wv's copy (after 15–18 minutes when measured) while the browser itself stays logged in.
    */
   authFailed(id: AccountProviderId, e: Error): void {
     const s = this.#slots[id];
+    // Library calls and yt-dlp may both notice; one import is enough.
+    if (this.#reimporting.has(id)) return;
     this.#o.log.warn("login expired", { provider: id, error: e.message });
     // An `invalid_grant` refresh token can never work again (PLAN §6.4): discard it.
     if (id === "spotify-api") {
@@ -312,7 +316,9 @@ export class AuthManager {
     if (source && now - (this.#reimportedAt[id] ?? Number.NEGATIVE_INFINITY) >= REIMPORT_EVERY_MS) {
       this.#reimportedAt[id] = now;
       this.#set(s, "error", `the login expired; importing it again from ${source.browser}`);
+      this.#reimporting.add(id);
       void this.#reimport(s, source).then((ok) => {
+        this.#reimporting.delete(id);
         if (!ok) this.#set(s, "needs-login", expiredMessage(id, e));
       });
       return;

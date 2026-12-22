@@ -248,7 +248,10 @@ describe("AuthManager logins", () => {
     await h.auth.poll(v.loginId, 1000);
     expect(h.logins).toEqual(["ytmusic"]);
 
+    // A library call and yt-dlp notice at the same time: one import, and nobody is asked to log in.
     h.auth.authFailed("ytmusic", new ProviderError("ytmusic", "auth", "signed out"));
+    h.auth.authFailed("ytmusic", new Error("YouTube signed the stored login out"));
+    expect(h.auth.view("ytmusic").state).toBe("error");
     await Bun.sleep(10);
     expect(h.auth.view("ytmusic").state).toBe("ok");
     expect(h.ytCookies).toHaveLength(2);

@@ -8,6 +8,7 @@ import { StreamService } from "../../../src/daemon/streams.ts";
 import { openDb } from "../../../src/db/index.ts";
 import { RpcCode } from "../../../src/ipc/errors.ts";
 import { type Cookie, formatNetscapeJar, parseNetscapeJar } from "../../../src/tools/cookies.ts";
+import { DirectStreamError } from "../../../src/providers/ytmusic/stream.ts";
 import type { ResolveOptions, ResolvedStream } from "../../../src/tools/ytdlp.ts";
 import { fakeToolEnv } from "../../fakes/tools.ts";
 
@@ -32,6 +33,11 @@ function service(
     /** yt-dlp "saves" the jar with this cookie value changed, as when YouTube rotates a session cookie. */
     rotate?: { name: string; value: string };
     rotated?: Cookie[][];
+    /** The direct way; off unless a test is about it. */
+    direct?: (videoId: string) => Promise<ResolvedStream>;
+    account?: "premium" | "free" | "signed-out";
+    onSignedOut?: () => void;
+    now?: () => number;
   } = {},
 ) {
   const sleeps: number[] = [];
@@ -51,8 +57,11 @@ function service(
     },
     selfPath: "/usr/bin/wv",
     runtimeDir,
+    direct: o.direct ? { resolve: o.direct } : null,
+    accountCheckDelayMs: 0,
+    ...(o.onSignedOut ? { onSignedOut: o.onSignedOut } : {}),
     onCookiesRotated: (c) => void o.rotated?.push(c),
-    now: () => NOW,
+    now: o.now ?? (() => NOW),
     sleep: async (ms) => void sleeps.push(ms),
     run: async (r): Promise<ResolvedStream> => {
       runs.push(r);
@@ -79,6 +88,7 @@ function service(
         formatId: "251",
         durationMs: null,
         availableAt: NOW + (o.availableIn ?? 0),
+        ...(r.cookiesFile ? { account: o.account ?? "free" } : {}),
       };
     },
   });
@@ -197,5 +207,149 @@ describe("StreamService", () => {
       code: RpcCode.DEPENDENCY_MISSING,
       data: { name: "yt-dlp", hint: "wv doctor --fix" },
     });
+  });
+});
+
+describe("direct streams", () => {
+  const BINS = { ...YTDLP, "/usr/bin/node": "v24.1.0" };
+  const DIRECT: ResolvedStream = {
+    url: "https://direct/x",
+    headers: {},
+    expiresAt: NOW + 3_600_000,
+    format: { codec: "opus" },
+    formatId: "251",
+    durationMs: null,
+    availableAt: NOW,
+  };
+  const COOKIES: Cookie[] = [
+    {
+      name: "SAPISID",
+      value: "fake-sapisid",
+      domain: ".youtube.com",
+      path: "/",
+      expires: 0,
+      secure: true,
+      httpOnly: false,
+    },
+  ];
+
+  test("yt-dlp isn't run when the direct way works, and is when it doesn't or must not be used", async () => {
+    const runs: ResolveOptions[] = [];
+    let fail: DirectStreamError | null = null;
+    const { s } = service(BINS, runs, {
+      direct: async () => {
+        if (fail) throw fail;
+        return DIRECT;
+      },
+    });
+    expect((await s.resolve("a")).url).toBe("https://direct/x");
+    expect(runs).toHaveLength(0);
+    // After a URL that failed to play.
+    expect((await s.resolve("a", { thorough: true })).url).toBe("https://gv/x");
+    fail = new DirectStreamError("video", "age limit");
+    expect((await s.resolve("b")).url).toBe("https://gv/x");
+    expect(runs.map((r) => r.videoId)).toEqual(["a", "b"]);
+  });
+
+  test("it is left alone for an hour after a bot check or three failures in a row, not for single videos", async () => {
+    let now = NOW;
+    let kind: "video" | "broken" | "bot-check" = "video";
+    const asked: string[] = [];
+    const { s } = service(BINS, [], {
+      now: () => now,
+      direct: async (id) => {
+        asked.push(id);
+        throw new DirectStreamError(kind, "no");
+      },
+    });
+    for (let i = 0; i < 5; i++) await s.resolve("v");
+    expect(asked).toHaveLength(5);
+    kind = "broken";
+    for (let i = 0; i < 5; i++) await s.resolve("v");
+    expect(asked).toHaveLength(8);
+    now += 61 * 60_000;
+    kind = "bot-check";
+    await s.resolve("v");
+    await s.resolve("v");
+    expect(asked).toHaveLength(9);
+  });
+
+  test("a Premium account is noticed in the background, then gets its better formats through yt-dlp", async () => {
+    let now = NOW;
+    const runs: ResolveOptions[] = [];
+    let direct = 0;
+    const { s } = service(BINS, runs, {
+      account: "premium",
+      now: () => now,
+      direct: async () => {
+        direct++;
+        return DIRECT;
+      },
+    });
+    s.setCookies(COOKIES);
+    await s.resolve("a");
+    await s.resolve("b");
+    expect(direct).toBe(2);
+    for (let i = 0; i < 100 && runs.length === 0; i++) await Bun.sleep(1);
+    await Bun.sleep(5);
+    // One lookup for both.
+    expect(runs.map((r) => r.videoId)).toEqual(["a"]);
+    await s.resolve("c");
+    expect(direct).toBe(2);
+    expect(runs.at(-1)).toMatchObject({ videoId: "c", cookiesFile: expect.any(String) });
+    // Known for good, not just until the next check is due.
+    now += 5 * 60 * 60_000;
+    await s.resolve("d");
+    expect(direct).toBe(2);
+    // Another login: not known to have Premium.
+    s.setCookies(COOKIES);
+    await s.resolve("e");
+    expect(direct).toBe(3);
+    // Logged out: nothing to gain from yt-dlp any more.
+    s.setCookies(null);
+    await s.resolve("f");
+    expect(direct).toBe(4);
+    s.close();
+  });
+
+  test("an account without Premium keeps the direct way and is looked up once a day", async () => {
+    let now = NOW;
+    const runs: ResolveOptions[] = [];
+    const { s } = service(BINS, runs, { now: () => now, direct: async () => DIRECT });
+    s.setCookies(COOKIES);
+    const lookups = async (n: number) => {
+      for (let i = 0; i < 100 && runs.length < n; i++) await Bun.sleep(1);
+      await Bun.sleep(5);
+      return runs.length;
+    };
+    await s.resolve("a");
+    expect(await lookups(1)).toBe(1);
+    await s.resolve("b");
+    expect(await lookups(2)).toBe(1);
+    now += 25 * 60 * 60_000;
+    expect((await s.resolve("c")).url).toBe("https://direct/x");
+    expect(await lookups(2)).toBe(2);
+    s.close();
+  });
+
+  test("a signed-out login is reported once and its leftover cookies aren't kept", async () => {
+    let reports = 0;
+    const rotated: Cookie[][] = [];
+    const runs: ResolveOptions[] = [];
+    const { s } = service(BINS, runs, {
+      account: "signed-out",
+      onSignedOut: () => reports++,
+      rotate: { name: "SAPISID", value: "leftover" },
+      rotated,
+    });
+    s.setCookies(COOKIES);
+    await Promise.all([s.resolve("a"), s.resolve("b")]);
+    await s.resolve("c");
+    expect(reports).toBe(1);
+    expect(rotated).toEqual([]);
+    // The login imported again gets its own report if it dies too.
+    s.setCookies(structuredClone(COOKIES));
+    await s.resolve("d");
+    expect(reports).toBe(2);
   });
 });

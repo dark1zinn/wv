@@ -29,6 +29,8 @@ export interface ResolvedStream {
    * activate their URLs a few seconds after extraction).
    */
   availableAt: number;
+  /** Logged-in resolves: what yt-dlp saw of the account. */
+  account?: "premium" | "free" | "signed-out";
 }
 
 export type YtdlpErrorKind =
@@ -69,9 +71,9 @@ export function streamArgs(o: {
     o.format,
     "-J",
     "--no-playlist",
-    "--no-warnings",
     "--no-progress",
-    ...(o.cookiesFile ? ["--cookies", o.cookiesFile] : []),
+    // With a login, a warning says that it's dead and only the debug output says that the account has Premium.
+    ...(o.cookiesFile ? ["--cookies", o.cookiesFile, "-v"] : ["--no-warnings"]),
     ...(o.cacheDir ? ["--cache-dir", o.cacheDir] : []),
     "--",
     watchUrl(o.videoId),
@@ -126,10 +128,16 @@ export function ytdlpErrorFromStderr(stderr: string, code: number): YtdlpError {
   const lines = stderr.split("\n").filter((l) => l.startsWith("ERROR:"));
   const line = (lines.at(-1) ?? stderr.trim().split("\n").at(-1) ?? "").replace(/^ERROR:\s*/, "");
   const message = line || `yt-dlp exited with code ${code}`;
-  for (const [re, kind] of ERROR_PATTERNS)
-    if (re.test(stderr)) return new YtdlpError(kind, message);
+  // Debug output may mention any of these without it being the error.
+  const text = lines.length > 0 ? lines.join("\n") : stderr;
+  for (const [re, kind] of ERROR_PATTERNS) if (re.test(text)) return new YtdlpError(kind, message);
   return new YtdlpError("extractor", message);
 }
+
+/** yt-dlp's debug line for a logged-in Premium account (extractor/youtube/_video.py). */
+const PREMIUM_ACCOUNT = /Detected YouTube Premium subscription/;
+/** Its warning when YouTube signed the cookies out (extractor/youtube/_base.py). */
+const DEAD_LOGIN = /account cookies are no longer valid/;
 
 export interface ResolveOptions extends YtdlpBinary {
   videoId: string;
@@ -180,5 +188,12 @@ export async function resolveStream(o: ResolveOptions): Promise<ResolvedStream> 
   } catch {
     throw new YtdlpError("extractor", "yt-dlp printed invalid JSON");
   }
-  return parseStreamJson(json, now());
+  const stream = parseStreamJson(json, now());
+  if (!o.cookiesFile) return stream;
+  const account = DEAD_LOGIN.test(stderr)
+    ? "signed-out"
+    : PREMIUM_ACCOUNT.test(stderr)
+      ? "premium"
+      : "free";
+  return { ...stream, account };
 }

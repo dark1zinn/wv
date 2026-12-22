@@ -184,6 +184,8 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         runtimeDir: paths.runtimeDir,
         // Declared below; rotations only happen once a logged-in resolve runs.
         onCookiesRotated: (cookies) => void auth.cookiesRotated("ytmusic", cookies),
+        onSignedOut: () =>
+          auth.authFailed("ytmusic", new Error("YouTube signed the stored login out")),
       })
     : null;
   const librespotLog = log.child({ mod: "librespot" });
@@ -460,6 +462,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
       await step("librespot", () => librespot.stop());
       await step("library", () => library?.close());
       await step("ytmusic", () => ytmusic?.close());
+      await step("streams", () => streams?.close());
       await step("server", () => server.close());
       await step("database", () => db.close());
       exit(code);

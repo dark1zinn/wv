@@ -465,7 +465,8 @@ export class Resolver {
         };
     }
     this.#checkCooldown();
-    const s = await streams.resolve(videoId);
+    // `fresh` follows a URL that failed: take the thorough way.
+    const s = await streams.resolve(videoId, { thorough: fresh });
     putCachedStream(db, "ytmusic", videoId, streams.format, {
       url: s.url,
       headers: s.headers,
