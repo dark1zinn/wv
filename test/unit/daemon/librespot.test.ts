@@ -198,7 +198,7 @@ describe("LibrespotProcess", () => {
   test("a crash is reported, restarted, and given up on after repeated quick failures", async () => {
     const log = recordingLog();
     const s = setup(
-      { crashAfterMs: 150, crashRuns: 3 },
+      { crashAfterMs: 300, crashRuns: 3 },
       { log, backoff: { minMs: 1, maxMs: 2 }, maxQuickFailures: 3 },
     );
     await s.proc.ensure();
@@ -217,7 +217,8 @@ describe("LibrespotProcess", () => {
   });
 
   test("a crash followed by a healthy start recovers", async () => {
-    const s = setup({ crashAfterMs: 100, crashRuns: 1 }, { backoff: { minMs: 1, maxMs: 2 } });
+    // Well past settleMs: a crash before that is a failed start.
+    const s = setup({ crashAfterMs: 300, crashRuns: 1 }, { backoff: { minMs: 1, maxMs: 2 } });
     await s.proc.ensure();
     const first = s.proc.pid;
     await until(
