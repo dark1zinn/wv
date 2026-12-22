@@ -14,7 +14,7 @@ import {
   type RateLimit,
   realClock,
 } from "../../core/net/ratelimit.ts";
-import { ProviderError } from "../errors.ts";
+import { ProviderError, type ProviderErrorKind } from "../errors.ts";
 import { postToken, type SpotifyApiTokens, type TokenResponse } from "./pkce.ts";
 
 export const API_BASE = "https://api.spotify.com/v1/";
@@ -23,6 +23,11 @@ export const API_BASE = "https://api.spotify.com/v1/";
 export const DEFAULT_RATE_LIMIT: RateLimit = { requests: 5, windowMs: 1000, jitterMs: 100 };
 /** Writes are additionally paced to ≤ 1 req/s: bursts of library edits are what Spotify's abuse checks look at. */
 export const DEFAULT_WRITE_RATE_LIMIT: RateLimit = { requests: 1, windowMs: 1000, jitterMs: 250 };
+/**
+ * `me/player/*` has its own budget instead of the two above: a key press mustn't queue behind a library sync, and
+ * position polling plus a burst of key presses stays far below Spotify's limits.
+ */
+export const DEFAULT_PLAYER_RATE_LIMIT: RateLimit = { requests: 5, windowMs: 1000, jitterMs: 0 };
 
 /** Refresh when the access token has less than this left. */
 const REFRESH_MARGIN_MS = 60_000;
@@ -33,6 +38,11 @@ const MAX_RETRY_AFTER_MS = 30_000;
 const MAX_SERVER_RETRIES = 3;
 const BACKOFF_BASE_MS = 500;
 const BACKOFF_MAX_MS = 8_000;
+/** Player commands answer a key press: short waits only, the caller decides what a failure means. */
+const PLAYER_MAX_RETRY_AFTER_MS = 2_000;
+const PLAYER_MAX_RATE_RETRIES = 1;
+const PLAYER_MAX_SERVER_RETRIES = 1;
+const PLAYER_BACKOFF_MAX_MS = 500;
 
 export interface SpotifyApiClientOptions {
   tokens: SpotifyApiTokens;
@@ -44,6 +54,22 @@ export interface SpotifyApiClientOptions {
   rateLimit?: RateLimit;
   /** Extra pacing for non-GET requests, on top of `rateLimit`. */
   writeRateLimit?: RateLimit;
+  /** Pacing for `me/player/*` requests, instead of `rateLimit` and `writeRateLimit`. */
+  playerRateLimit?: RateLimit;
+}
+
+/** A non-2xx Web API answer, with the body's `error.reason` (player endpoints: `PREMIUM_REQUIRED`, …) when given. */
+export class SpotifyApiError extends ProviderError {
+  readonly reason?: string;
+
+  constructor(
+    kind: ProviderErrorKind,
+    message: string,
+    opts: { retryAfterMs?: number; status: number; reason?: string | undefined },
+  ) {
+    super("spotify-api", kind, message, opts);
+    if (opts.reason !== undefined) this.reason = opts.reason;
+  }
 }
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
@@ -58,8 +84,9 @@ export interface SpotifyApiClient {
    */
   get(path: string, query?: Query): Promise<unknown>;
   /**
-   * Any Web API request; `body` is sent as JSON. Returns the JSON body, or undefined when a write answers with an
-   * empty one. Errors as for `get`; 5xx is only retried for idempotent methods (a failed POST may have been applied).
+   * Any Web API request; `body` is sent as JSON. Returns the JSON body, or undefined for an empty one (writes, `204`
+   * from `me/player`). Errors as for `get`, as `SpotifyApiError`; 5xx is only retried for idempotent methods (a failed
+   * POST may have been applied).
    */
   request(
     method: HttpMethod,
@@ -80,6 +107,7 @@ export function createSpotifyApiClient(opts: SpotifyApiClientOptions): SpotifyAp
   const transport = opts.fetch ?? fetch;
   const acquire = createRateLimiter(opts.rateLimit ?? DEFAULT_RATE_LIMIT, clock);
   const acquireWrite = createRateLimiter(opts.writeRateLimit ?? DEFAULT_WRITE_RATE_LIMIT, clock);
+  const acquirePlayer = createRateLimiter(opts.playerRateLimit ?? DEFAULT_PLAYER_RATE_LIMIT, clock);
   let current = opts.tokens;
   let refreshing: Promise<void> | undefined;
   /** Set once the refresh token is rejected; no request is made after that. */
@@ -146,14 +174,21 @@ export function createSpotifyApiClient(opts: SpotifyApiClientOptions): SpotifyAp
     const url = resolveUrl(path, query);
     const op = url.pathname.replace(/^\/v1\//, "");
     const write = method !== "GET";
+    const player = op === "me/player" || op.startsWith("me/player/");
+    const maxRetryAfterMs = player ? PLAYER_MAX_RETRY_AFTER_MS : MAX_RETRY_AFTER_MS;
+    const maxServerRetries = player ? PLAYER_MAX_SERVER_RETRIES : MAX_SERVER_RETRIES;
+    const maxRateRetries = player ? PLAYER_MAX_RATE_RETRIES : MAX_RATE_RETRIES;
     const payload = body === undefined ? undefined : JSON.stringify(body);
     let refreshed = false;
     let rateRetries = 0;
     let serverRetries = 0;
     for (;;) {
       const token = await accessToken();
-      if (write) await acquireWrite();
-      await acquire();
+      if (player) await acquirePlayer();
+      else {
+        if (write) await acquireWrite();
+        await acquire();
+      }
       let res: Response;
       try {
         res = await transport(url, {
@@ -178,8 +213,8 @@ export function createSpotifyApiClient(opts: SpotifyApiClientOptions): SpotifyAp
       if (res.ok) {
         try {
           const text = await res.text();
-          // Library writes answer 200 with an empty body.
-          if (write && text.trim() === "") return undefined;
+          // Library writes answer 200, player commands and an idle `me/player` 204, all with an empty body.
+          if (text.trim() === "") return undefined;
           return JSON.parse(text);
         } catch (e) {
           throw new ProviderError("spotify-api", "parse", `Spotify ${op}: invalid JSON`, {
@@ -206,6 +241,7 @@ export function createSpotifyApiClient(opts: SpotifyApiClientOptions): SpotifyAp
           : undefined;
       const detail = message ? `: ${message}` : "";
       const status = res.status;
+      const reason = body.success ? body.output.error.reason : undefined;
 
       if (status === 401) {
         if (!refreshed) {
@@ -214,49 +250,47 @@ export function createSpotifyApiClient(opts: SpotifyApiClientOptions): SpotifyAp
           if (current.accessToken === token) await refresh();
           continue;
         }
-        throw new ProviderError(
-          "spotify-api",
-          "auth",
-          `Spotify rejected the access token${detail}`,
-          { status },
-        );
+        throw new SpotifyApiError("auth", `Spotify rejected the access token${detail}`, {
+          status,
+          reason,
+        });
       }
       if (status === 403) {
-        throw new ProviderError("spotify-api", "forbidden", `Spotify ${op}: forbidden${detail}`, {
+        throw new SpotifyApiError("forbidden", `Spotify ${op}: forbidden${detail}`, {
           status,
+          reason,
         });
       }
       if (status === 429) {
         const retryAfterMs = parseRetryAfter(res.headers.get("retry-after"), clock.now());
-        const quota = body.success && body.output.error.reason === "QUOTA_EXCEEDED";
+        const quota = reason === "QUOTA_EXCEEDED";
         const wait = retryAfterMs ?? 1000;
-        if (!quota && rateRetries < MAX_RATE_RETRIES && wait <= MAX_RETRY_AFTER_MS) {
+        if (!quota && rateRetries < maxRateRetries && wait <= maxRetryAfterMs) {
           rateRetries++;
           log.debug("spotify-api: rate limited, retrying", { op, waitMs: wait });
           await clock.sleep(wait);
           continue;
         }
-        throw new ProviderError(
-          "spotify-api",
+        throw new SpotifyApiError(
           "rate-limited",
           quota ? "Spotify Web API quota exceeded" : "Spotify Web API rate limit (HTTP 429)",
-          { status, ...(retryAfterMs !== undefined && { retryAfterMs }) },
+          { status, reason, ...(retryAfterMs !== undefined && { retryAfterMs }) },
         );
       }
-      if (status >= 500 && method !== "POST" && serverRetries < MAX_SERVER_RETRIES) {
-        const wait = backoffDelay(serverRetries++, BACKOFF_BASE_MS, BACKOFF_MAX_MS);
+      if (status >= 500 && method !== "POST" && serverRetries < maxServerRetries) {
+        const wait = backoffDelay(
+          serverRetries++,
+          BACKOFF_BASE_MS,
+          player ? PLAYER_BACKOFF_MAX_MS : BACKOFF_MAX_MS,
+        );
         log.debug("spotify-api: server error, retrying", { op, status, waitMs: Math.round(wait) });
         await clock.sleep(wait);
         continue;
       }
-      throw new ProviderError(
-        "spotify-api",
-        "unavailable",
-        `Spotify ${method} ${op}: HTTP ${status}${detail}`,
-        {
-          status,
-        },
-      );
+      throw new SpotifyApiError("unavailable", `Spotify ${method} ${op}: HTTP ${status}${detail}`, {
+        status,
+        reason,
+      });
     }
   }
 

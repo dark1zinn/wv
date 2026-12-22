@@ -11,9 +11,14 @@ export interface EngineState {
   paused: boolean;
   positionMs: number;
   durationMs: number | null;
-  /** Engine-native volume 0–100 (the controller applies the perceptual curve). */
+  /** Engine-native volume 0–100. */
   volume: number;
   muted: boolean;
+  /**
+   * The volume belongs to a device the user also controls elsewhere (Spotify Connect), 0–100 as shown there: wv shows
+   * this one instead of its own. Null when that device has no remote volume. Absent for engines that follow wv's.
+   */
+  deviceVolume?: number | null;
 }
 
 export type EngineEvent =
@@ -23,8 +28,9 @@ export type EngineEvent =
   | { type: "position"; positionMs: number }
   /** An item started playing. `gapless` = it was the preloaded item and playback moved on by itself. */
   | { type: "started"; item: Playable; gapless: boolean }
-  /** An item couldn't be played. If a preloaded item exists the engine moves on to it (→ `started`). */
-  | { type: "failed"; item: Playable; error: string }
+  /** An item couldn't be played. If a preloaded item exists the engine moves on to it (→ `started`), except after a
+   * Spotify item (engine/spotify.ts). */
+  | { type: "failed"; item: Playable; error: string; cause?: Error }
   /** Playback reached the end of the last item (nothing preloaded) and the engine is idle. */
   | { type: "ended" }
   /** The engine process died; it is being restarted. */

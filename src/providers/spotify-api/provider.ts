@@ -6,6 +6,7 @@ import { errorText, type FetchLike } from "../../core/net/http.ts";
 import type { Clock, RateLimit } from "../../core/net/ratelimit.ts";
 import { ProviderError } from "../errors.ts";
 import type { AccountInfo, AccountProvider, ProviderTrack } from "../types.ts";
+import type { SpotifyPlayerApi } from "../../daemon/engine/spotify.ts";
 import { createSpotifyApiClient } from "./client.ts";
 import {
   mapPage,
@@ -17,6 +18,7 @@ import {
   type SkipFn,
 } from "./map.ts";
 import type { SpotifyApiTokens } from "./pkce.ts";
+import { createSpotifyPlayer } from "./player.ts";
 
 export interface SpotifyApiProviderOptions {
   tokens: SpotifyApiTokens;
@@ -27,6 +29,7 @@ export interface SpotifyApiProviderOptions {
   clock?: Clock;
   rateLimit?: RateLimit;
   writeRateLimit?: RateLimit;
+  playerRateLimit?: RateLimit;
 }
 
 export type SpotifyApiProvider = AccountProvider & {
@@ -34,6 +37,8 @@ export type SpotifyApiProvider = AccountProvider & {
   track(id: string): Promise<ProviderTrack | null>;
   /** The current token set (after any refresh). */
   tokens(): SpotifyApiTokens;
+  /** Remote control of the account's Spotify devices, sharing this login. */
+  player: SpotifyPlayerApi;
 };
 
 /** Metadata-only fields for `GET /playlists/{id}` (snapshot checks shouldn't download the first item page). */
@@ -218,5 +223,6 @@ export function createSpotifyApiProvider(opts: SpotifyApiProviderOptions): Spoti
       }),
 
     tokens: client.tokens,
+    player: createSpotifyPlayer(client),
   };
 }
