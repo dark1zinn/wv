@@ -2,6 +2,7 @@ import type { LibraryStatsView, LoginView, ProviderView } from "../../ipc/protoc
 import type { AccountProviderName, Params } from "../../ipc/schema.ts";
 import type { Color } from "../components/canvas.ts";
 import { confirmDialog } from "../components/confirm.ts";
+import { ENGINE_NAME } from "../../cli/format.ts";
 import { errorText, type Store } from "../store/index.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
@@ -110,10 +111,24 @@ function localWord(s: Store): string {
   return `${st.root} · ${st.files.toLocaleString("en-US")} files${st.scanning ? " · scanning…" : ""}`;
 }
 
+/** spotify-api plays the audio (`sources.spotify.enabled` on): the line saying so, and why it can't play if it can't. */
+function spotifySourceLine(s: Store): Seg {
+  const sp = s.config.sources.spotify;
+  const problem = s.spotifySource().data?.problem;
+  const via = `Audio source: Spotify via ${ENGINE_NAME[sp.engine]}`;
+  return problem
+    ? { text: `${via} — ${problem} · YT Music plays meanwhile`, fg: "warn" }
+    : { text: via, fg: "text_dim" };
+}
+
 function status(s: Store, e: Entry): Status {
   if (e.kind === "provider") {
     if (logins(s).has(e.id)) return { glyph: s.glyphs.half, word: "logging in…", fg: "accent" };
-    return providerStatus(s, providerOf(s, e.id));
+    const st = providerStatus(s, providerOf(s, e.id));
+    if (e.id !== "spotify-api" || !s.config.sources.spotify.enabled) return st;
+    if (s.spotifySource().data?.problem)
+      return { glyph: s.glyphs.warn, word: `${st.word} · source can’t play`, fg: "warn" };
+    return { ...st, word: `${st.word} · audio source` };
   }
   if (e.kind === "local") return { glyph: s.glyphs.on, word: localWord(s), fg: "ok" };
   return discordStatus(s);
@@ -205,6 +220,7 @@ function detail(s: Store, e: Entry): Seg[][] {
     [name, ...account],
     [{ text: `Method: ${e.method}`, fg: "text_dim" }],
     [{ text: `Roles: ${roles}`, fg: "text_dim" }],
+    ...(e.id === "spotify-api" && s.config.sources.spotify.enabled ? [[spotifySourceLine(s)]] : []),
     [action],
   ];
 }
@@ -333,6 +349,7 @@ export const accountsView: ViewDef = {
     void store.refetchNow("providers");
     void store.refetchNow("discord");
     stats(store);
+    if (store.config.sources.spotify.enabled) store.spotifySource(true);
   },
   open(r, { store }) {
     const e = entryOf(r);

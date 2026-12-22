@@ -14,7 +14,9 @@ import type {
   ProviderView,
   QueueView,
   Result,
+  SpotifySourceView,
   TrackInfo,
+  TrackSource,
 } from "../../ipc/protocol.ts";
 import type { AccountServiceName, Method, Params, Topic } from "../../ipc/schema.ts";
 import {
@@ -163,9 +165,10 @@ export interface UiState {
 }
 
 /** What a resource depends on: a notification about it refetches the resource in the background. */
-export type Tag = "library" | "playlists" | "downloads" | "issues" | "queue" | "providers";
+export type Tag =
+  "library" | "playlists" | "downloads" | "issues" | "queue" | "providers" | "spotify";
 
-interface Resource<T> {
+export interface Resource<T> {
   data: T | undefined;
   error: unknown;
   loading: boolean;
@@ -190,6 +193,13 @@ const ALL_TOPICS: Topic[] = [
 export const SERVICE_LABEL: Record<AccountServiceName, string> = {
   spotify: "Spotify",
   ytmusic: "YT Music",
+};
+
+/** Where a track's audio comes from. */
+export const SOURCE_LABEL: Record<TrackSource, string> = {
+  local: "local",
+  ytmusic: "YT Music",
+  spotify: "Spotify",
 };
 
 /** A track's artists for display. */
@@ -473,6 +483,16 @@ export class Store {
       this.#resources.set(key, r as Resource<unknown>);
       this.#loadResource(r);
     }
+    return r;
+  }
+
+  /**
+   * Spotify as a source (`spotify.devices`, Settings and Accounts): loaded on first use, refetched on a login change or
+   * a `sources.*` change. `fresh` refetches it now (entering a view: devices come and go).
+   */
+  spotifySource(fresh = false): Resource<SpotifySourceView> {
+    const r = this.resource("spotify", () => this.request("spotify.devices", {}), ["spotify"]);
+    if (fresh && !r.loading) this.#loadResource(r);
     return r;
   }
 
@@ -800,6 +820,7 @@ export class Store {
         if (i >= 0) this.d.providers[i] = p;
         else this.d.providers.push(p);
         this.refresh("providers");
+        this.refresh("spotify");
         this.invalidate();
         return;
       }
@@ -848,6 +869,7 @@ export class Store {
 
   #configChanged(key: string, value: unknown): void {
     setPath(this.d.config, key, value);
+    if (key.startsWith("sources.")) this.refresh("spotify");
     switch (key) {
       case "ui.theme":
         void this.deps.loadTheme(String(value)).then(

@@ -1,5 +1,6 @@
 import type { LyricsView } from "../../ipc/protocol.ts";
-import { artistsOf, type Store } from "../store/index.ts";
+import { ENGINE_NAME } from "../../cli/format.ts";
+import { artistsOf, SOURCE_LABEL, type Store } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { isLowConfidence } from "../views/tracks.ts";
 import type { Canvas, Color } from "./canvas.ts";
@@ -101,15 +102,19 @@ export function drawRight(c: Canvas, s: Store): void {
   line(t.title, "text", { bold: true });
   line(artistsOf(t), "accent");
   line([t.album, t.year].filter((v) => v !== null && v !== "").join(" · "), "text_dim");
-  const src = t.source === "local" ? "local" : "YT Music";
-  const conf = t.local
-    ? "local file"
-    : t.confidence !== null
-      ? `match ${t.confidence.toFixed(2)}`
-      : "linked";
+  const src = SOURCE_LABEL[t.source];
+  // A YouTube match confidence says nothing about what Spotify plays: show the engine instead.
+  const conf =
+    t.source === "spotify"
+      ? ENGINE_NAME[s.d.player?.engine ?? "spotify-connect"]
+      : t.local
+        ? "local file"
+        : t.confidence !== null
+          ? `match ${t.confidence.toFixed(2)}`
+          : "linked";
   if (y < bottom) {
     const w = c.text(x, y, `${src} · ${conf}`, "text_dim", { max: iw });
-    if (isLowConfidence(t)) c.text(x + w + 1, y, s.glyphs.warn, "warn");
+    if (t.source !== "spotify" && isLowConfidence(t)) c.text(x + w + 1, y, s.glyphs.warn, "warn");
   }
   y += 2;
   if (y >= bottom) return;

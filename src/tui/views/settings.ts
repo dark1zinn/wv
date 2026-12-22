@@ -18,11 +18,39 @@ interface Setting {
   options(s: Store): readonly unknown[];
   /** For rows that aren't config keys: the current value and how to change it (instead of `config.set`). */
   own?: { get(s: Store): unknown; set(s: Store, value: unknown): void };
+  /** How a value reads (default `showValue`). */
+  show?(s: Store, value: unknown): string;
 }
 
 const fixed = (text: string) => () => text;
 const ON_OFF = () => [true, false];
 const OFF_ON = () => [false, true];
+
+/** Why Spotify can't play now, after a row's own description. */
+function withProblem(s: Store, text: string): string {
+  const problem = s.spotifySource().data?.problem;
+  return problem ? `${text} · now: ${problem}` : text;
+}
+
+/**
+ * `sources.spotify.device`: "" (automatic) and the devices Spotify knows now. A device configured this session that
+ * is offline stays a choice after the end, so cycling past it doesn't lose it.
+ */
+function deviceOptions(s: Store): string[] {
+  const names = (s.spotifySource().data?.devices ?? []).map((d) => d.name);
+  const seen = s.viewState("settings:devices", () => new Set<string>());
+  const set = s.config.sources.spotify.device;
+  if (set) seen.add(set);
+  return ["", ...names, ...[...seen].filter((n) => !names.includes(n))];
+}
+
+function showDevice(s: Store, v: unknown): string {
+  if (v === "") return "automatic";
+  const name = String(v);
+  const devices = s.spotifySource().data?.devices;
+  // Unknown until spotify.devices answers: no "offline" guess meanwhile.
+  return devices && !devices.some((d) => d.name === name) ? `${name} (offline)` : name;
+}
 
 /** Custom theme names: `<themesDir>/*.toml` (loaded once per session). */
 function customThemes(s: Store): string[] {
@@ -130,12 +158,47 @@ export const SETTINGS: readonly Setting[] = [
   {
     key: "sources.order",
     label: "Audio sources",
-    desc: fixed("Spotify source needs Premium (Connect)"),
+    desc: fixed(
+      "Tried in this order · Spotify plays only with Play from Spotify on, before YT Music when not listed",
+    ),
     options: () => [
       ["local", "ytmusic"],
       ["local", "spotify", "ytmusic"],
       ["local", "ytmusic", "spotify"],
     ],
+  },
+  {
+    key: "sources.spotify.enabled",
+    label: "Play from Spotify",
+    desc: (s) =>
+      withProblem(
+        s,
+        "Spotify plays the tracks it has (needs Premium) · YouTube Music fills in for the rest and when Spotify can’t play",
+      ),
+    options: OFF_ON,
+  },
+  {
+    key: "sources.spotify.engine",
+    label: "Spotify engine",
+    desc: (s) =>
+      withProblem(
+        s,
+        s.config.sources.spotify.engine === "librespot"
+          ? "librespot: an unofficial private device named wv · install librespot ≥ 0.8, then wv login spotify --librespot"
+          : "Spotify Connect: wv remote-controls your Spotify app or speaker · it must be running",
+      ),
+    options: () => ["spotify-connect", "librespot"],
+  },
+  {
+    key: "sources.spotify.device",
+    label: "Spotify device",
+    desc: (s) =>
+      withProblem(
+        s,
+        "Which Spotify Connect device plays · automatic: the active one, else the first that can · librespot always plays on wv",
+      ),
+    options: deviceOptions,
+    show: showDevice,
   },
   {
     key: "playback.normalize",
@@ -178,13 +241,15 @@ export function settingValue(s: Store, st: Setting): unknown {
   return p.has(st.key) ? p.get(st.key) : getPath(s.config, st.key);
 }
 
+const show = (s: Store, st: Setting, v: unknown) => (st.show ? st.show(s, v) : showValue(v));
+
 function row(s: Store, st: Setting, w: number): Row {
   const lw = Math.min(24, Math.floor(w * 0.42));
   const vw = Math.max(6, w - lw - 4);
   const segs: Seg[] = [
     { text: st.label, w: lw, bold: true },
     {
-      text: `${s.glyphs.lt} ${pad(showValue(settingValue(s, st)), vw)}${s.glyphs.gt}`,
+      text: `${s.glyphs.lt} ${pad(show(s, st, settingValue(s, st)), vw)}${s.glyphs.gt}`,
       fg: "accent",
       bold: true,
     },
@@ -214,7 +279,7 @@ export function cycle(s: Store, st: Setting, dir: 1 | -1): void {
     s.invalidate();
     if (r)
       s.toast(
-        `${st.label}: ${showValue(value)}${r.restart ? " · restart the daemon to apply" : ""}`,
+        `${st.label}: ${show(s, st, value)}${r.restart ? " · restart the daemon to apply" : ""}`,
       );
   });
 }
@@ -236,11 +301,21 @@ export const settingsView: ViewDef = {
     return [
       [{ text: st.label, bold: true }],
       [{ text: st.desc(store), fg: "text_dim" }],
-      [{ text: `Options: ${st.options(store).map(showValue).join(" · ")}`, fg: "text_dim" }],
+      [
+        {
+          text: `Options: ${st
+            .options(store)
+            .map((v) => show(store, st, v))
+            .join(" · ")}`,
+          fg: "text_dim",
+        },
+      ],
     ];
   },
   enter({ store }) {
     customThemes(store);
+    // Devices come and go: the device row cycles through the ones online now.
+    store.spotifySource(true);
   },
   open(r, { store }) {
     const st = settingOf(r);

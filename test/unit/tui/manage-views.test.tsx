@@ -334,6 +334,25 @@ describe("Accounts", () => {
     );
   });
 
+  test("with Spotify as the source, the official API row says so and why it can't play", async () => {
+    const s = await open("accounts", {
+      seed: (st: Harness["fake"]["state"]) => {
+        st.config.sources.spotify.enabled = true;
+        st.spotify.problem = "Spotify Premium required";
+      },
+    });
+    expect(texts(s)[1]).toBe("Spotify · official API ⚠ expires in 12 days · source can’t play");
+    s.key("Down");
+    expect(detail(s)[3]).toBe(
+      "Audio source: Spotify via Spotify Connect — Spotify Premium required · YT Music plays meanwhile",
+    );
+    h!.fake.state.spotify.problem = null;
+    h!.fake.emit("auth.changed", s.d.providers[1]!);
+    await until(() => !s.spotifySource().data?.problem);
+    expect(texts(s)[1]).toBe("Spotify · official API ◐ expires in 12 days · audio source");
+    expect(detail(s)[3]).toBe("Audio source: Spotify via Spotify Connect");
+  });
+
   test("log out asks first; Esc keeps the login", async () => {
     const s = await open("accounts");
     s.key("Enter");
@@ -538,6 +557,63 @@ describe("Settings", () => {
     s.key("Enter");
     await s.idle();
     expect(calls(h!, "config.set").at(-1)).toEqual({ key: "likes.write_to", value: "primary" });
+  });
+
+  test("Spotify rows apply live; the device cycles automatic, the devices online and an offline configured one", async () => {
+    const s = await open("settings", {
+      seed: (st: Harness["fake"]["state"]) => {
+        st.config.sources.spotify.device = "Old Speaker";
+        st.spotify.devices = [
+          { name: "Kitchen", type: "Speaker", active: true, restricted: false },
+          { name: "Work PC", type: "Computer", active: false, restricted: true },
+        ];
+      },
+    });
+    expect(texts(s).slice(14, 17)).toEqual([
+      "Play from Spotify ‹ off ›",
+      "Spotify engine ‹ spotify-connect ›",
+      "Spotify device ‹ Old Speaker (offline) ›",
+    ]);
+    for (let i = 0; i < 16; i++) s.key("Down");
+    expect(detail(s)[2]).toBe("Options: automatic · Kitchen · Work PC · Old Speaker (offline)");
+    s.key("Left");
+    expect(texts(s)[16]).toBe("Spotify device ‹ Work PC ›");
+    s.key("Right");
+    s.key("Right");
+    expect(texts(s)[16]).toBe("Spotify device ‹ automatic ›");
+    s.key("Right");
+    await s.idle();
+    expect(calls(h!, "config.set")).toEqual([
+      { key: "sources.spotify.device", value: "Work PC" },
+      { key: "sources.spotify.device", value: "Old Speaker" },
+      { key: "sources.spotify.device", value: "" },
+      { key: "sources.spotify.device", value: "Kitchen" },
+    ]);
+    expect(texts(s)[16]).toBe("Spotify device ‹ Kitchen ›");
+    // The offline one stays a choice after another is set.
+    expect(detail(s)[2]).toBe("Options: automatic · Kitchen · Work PC · Old Speaker (offline)");
+
+    // Turning it on refetches spotify.devices: the rows show the problem it has now.
+    h!.fake.state.spotify.problem = "no Spotify device online";
+    const before = calls(h!, "spotify.devices").length;
+    s.key("Up");
+    s.key("Up");
+    s.key("Enter");
+    await s.idle();
+    expect(h!.fake.state.config.sources.spotify.enabled).toBe(true);
+    await until(() => s.spotifySource().data?.problem === "no Spotify device online");
+    expect(calls(h!, "spotify.devices").length).toBeGreaterThan(before);
+    expect(texts(s)[14]).toBe("Play from Spotify ‹ on ›");
+    expect(detail(s)[1]).toEndWith("· now: no Spotify device online");
+    expect(detail(s)[1]).toContain("needs Premium");
+    s.key("Down");
+    s.key("Right");
+    await s.idle();
+    expect(calls(h!, "config.set").at(-1)).toEqual({
+      key: "sources.spotify.engine",
+      value: "librespot",
+    });
+    expect(detail(s)[1]).toContain("wv login spotify --librespot");
   });
 
   test("a refused value goes back", async () => {

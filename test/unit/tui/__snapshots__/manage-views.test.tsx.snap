@@ -95,11 +95,11 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1
 │ · Road Trip 2026   S │┃ Likes write to         ‹ all                          ›  ┃│                                  │
 │ · Discover Mix     Y │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
 │ ──────────────────── │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
-│ ≡ Queue            4 │┃ Normalize              ‹ replaygain                   ›  ┃│                                  │
-│ ⤓ Downloads        2 │┃ Autoplay radio         ‹ on                           ›  ┃│                                  │
-│ ⇅ Sync review      3 │┃                                                          ┃│                                  │
-│ ◈ Accounts           │┃                                                          ┃│ Harbor Lights at 4AM             │
-│›⚙ Settings           │┃                                                          ┃│ Lumen Harbor                     │
+│ ≡ Queue            4 │┃ Play from Spotify      ‹ off                          ›  ┃│                                  │
+│ ⤓ Downloads        2 │┃ Spotify engine         ‹ spotify-connect              ›  ┃│                                  │
+│ ⇅ Sync review      3 │┃ Spotify device         ‹ automatic                    ›  ┃│                                  │
+│ ◈ Accounts           │┃ Normalize              ‹ replaygain                   ›  ┃│ Harbor Lights at 4AM             │
+│›⚙ Settings           │┃ Autoplay radio         ‹ on                           ›  ┃│ Lumen Harbor                     │
 │                      │┃                                                          ┃│ Tidal Memory · 2024              │
 │                      │┃                                                          ┃│ local · local file               │
 │                      │┃                                                          ┃│                                  │

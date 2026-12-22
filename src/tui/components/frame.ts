@@ -3,7 +3,8 @@ import type { AccountServiceName } from "../../ipc/schema.ts";
 import { displaySeq } from "../keymap/index.ts";
 import { fitSidebar } from "../layout.ts";
 import { seekFraction } from "../store/actions.ts";
-import { artistsOf, type Store, sidebarEntries } from "../store/index.ts";
+import { ENGINE_NAME } from "../../cli/format.ts";
+import { artistsOf, SOURCE_LABEL, type Store, sidebarEntries } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { fmtTime, pad } from "../text.ts";
 import { viewKey } from "../views/types.ts";
@@ -133,12 +134,14 @@ export function drawSidebar(c: Canvas, s: Store): void {
   });
 }
 
-/** `YT Music · opus 160k`, `local · opus 160k`, `Spotify Connect · Premium` (DemoSpec §2.3). */
+/** `YT Music · opus 160k`, `local · opus 160k`, `Spotify Connect`, `Spotify · librespot` (DemoSpec §2.3). */
 export function sourceText(s: Store): string {
   const p = s.d.player;
   if (!p?.track) return "";
-  if (p.engine === "spotify-connect") return "Spotify Connect · Premium";
-  const src = p.track.source === "local" ? "local" : "YT Music";
+  // A Spotify device decodes the audio: wv knows no codec, only which engine plays it.
+  if (p.engine === "spotify-connect") return ENGINE_NAME[p.engine];
+  const src = SOURCE_LABEL[p.track.source];
+  if (p.engine === "librespot") return `${src} · ${ENGINE_NAME[p.engine]}`;
   const st = p.stream;
   const fmt = st
     ? [st.codec, st.bitrateKbps ? `${st.bitrateKbps}k` : null].filter(Boolean).join(" ")
@@ -274,8 +277,7 @@ export function drawStatus(c: Canvas, s: Store): void {
   const es = s.engineState;
   const pending = es.count + (es.pending.length ? `${displaySeq(es.pending)}…` : "");
   if (pending) x += 1 + c.text(x + 1, y, pending, "accent2", { bold: true });
-  const engine = s.d.player?.engine === "spotify-connect" ? "Spotify Connect" : "mpv";
-  const right = `${engine} · none`;
+  const right = `${ENGINE_NAME[s.d.player?.engine ?? "mpv"]} · none`;
   c.textR(g.W - 1, y, right, "text_dim");
   c.text(x + 1, y, hintText(s), "text_dim", { max: Math.max(0, g.W - x - 30) });
 }

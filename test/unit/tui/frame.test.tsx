@@ -40,6 +40,31 @@ for (const [W, H] of [
   });
 }
 
+test("a Spotify track: source and engine in the now-playing bar, right pane and mode line, no codec", async () => {
+  for (const [engine, bar] of [
+    ["spotify-connect", "Spotify Connect"],
+    ["librespot", "Spotify · librespot"],
+  ] as const) {
+    h = await storeWithFake({
+      seed: (s) => {
+        s.engine = engine;
+        for (const t of s.lib.tracks) t.source = "spotify";
+      },
+    });
+    t = await renderFrame(h.store, 120, 36);
+    const lines = trimmed(t.captureCharFrame()).split("\n");
+    const label = engine === "librespot" ? "librespot" : "Spotify Connect";
+    expect(lines[35]).toEndWith(`${label} · none`);
+    expect(lines[34]).toEndWith(bar);
+    expect(lines.join("\n")).toContain(`Spotify · ${label}`);
+    expect(lines.join("\n")).not.toContain("opus");
+    t.renderer.destroy();
+    t = undefined;
+    h.close();
+    h = undefined;
+  }
+});
+
 test("below 20 rows the title bar goes away", async () => {
   h = await storeWithFake({ width: 100, height: 18 });
   t = await renderFrame(h.store, 100, 18);
