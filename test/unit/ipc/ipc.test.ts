@@ -262,3 +262,25 @@ test("a failing request is logged by its method, never with what it carried", as
   expect(JSON.parse(failed[0]!)).toMatchObject({ method: "providers.login.begin" });
   expect(lines.join("")).not.toContain("canary");
 });
+
+test("a connection from another user is closed before it can ask anything", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "wv-ipc-uid-"));
+  const lines: string[] = [];
+  let calls = 0;
+  const server = new RpcServer(
+    join(dir, "wvd.sock"),
+    handlers({
+      "system.hello": () => {
+        calls++;
+        return { daemonVersion: "t", protocol: PROTOCOL, pid: 1, capabilities: [] };
+      },
+    }),
+    createLogger({ sinks: [{ write: (l) => void lines.push(l) }] }),
+    process.getuid!() + 1,
+  );
+  servers.push(server);
+  server.listen();
+  await expect(connect({ socket: server.socketPath, client: "cli" })).rejects.toThrow();
+  expect(calls).toBe(0);
+  expect(JSON.parse(lines[0]!)).toMatchObject({ level: "warn", uid: process.getuid!() });
+});

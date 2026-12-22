@@ -5,6 +5,7 @@ import type { Logger } from "../core/log.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
 import { encodeFrame, FrameTooLargeError, LineDecoder, Outbox } from "../ipc/framing.ts";
 import type { Notifications, Result } from "../ipc/protocol.ts";
+import { peerUidReader } from "./peer.ts";
 import {
   isMethod,
   type Method,
@@ -46,12 +47,25 @@ export class RpcServer {
   #listener: UnixSocketListener<ConnState> | null = null;
   #conns = new Set<ConnState>();
   #nextId = 1;
+  readonly #peerUid = peerUidReader();
 
   constructor(
     readonly socketPath: string,
     readonly handlers: Handlers,
     readonly log: Logger,
+    /** The only user who may connect; undefined where the system has no user ids. */
+    readonly uid: number | undefined = process.getuid?.(),
   ) {}
+
+  /** Whether another user is connecting. The socket's mode already keeps others out; this holds if that is loosened. */
+  #isStranger(socket: Socket<ConnState>): boolean {
+    // `fd` is missing from Bun's types.
+    const { fd } = socket as unknown as { fd: number };
+    const uid = this.#peerUid?.(fd) ?? null;
+    if (uid === null || this.uid === undefined || uid === this.uid) return false;
+    this.log.warn("refused a connection from another user", { uid });
+    return true;
+  }
 
   listen() {
     // Bind with a private umask so the socket is never briefly world-accessible, then make 0600 explicit.
@@ -61,6 +75,10 @@ export class RpcServer {
         unix: this.socketPath,
         socket: {
           open: (socket) => {
+            if (this.#isStranger(socket)) {
+              socket.terminate();
+              return;
+            }
             const conn: ConnState = {
               id: this.#nextId++,
               client: null,
