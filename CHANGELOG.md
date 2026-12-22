@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-22
+
+### Changed
+
+- `wv login` finds every browser based on Chromium or Firefox, not only those it knows by name.
+- After an update, the daemon restarts into the new version by itself as soon as no music plays. Until then `wv` says
+  that the old version is still running.
+
+### Fixed
+
+- After updating to 0.1.1 the 0.1.0 daemon kept running, so logging in still looked for Helium only.
+- A login made in Firefox, Zen or another browser based on Firefox wasn't found while that browser was still open.
+- `wv daemon status`, `stop` and `restart` failed when the running daemon was too old for the installed `wv`.
+
 ## [0.1.1] - 2026-12-22
 
 ### Added
@@ -55,6 +69,7 @@ The first release.
 - Release builds for Linux (x64, arm64) and, experimentally, macOS (Apple silicon, Intel); packages for Arch (AUR),
   Homebrew and Nix.
 
-[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/dark1zinn/wv/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/dark1zinn/wv/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/dark1zinn/wv/releases/tag/v0.1.0
