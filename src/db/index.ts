@@ -9,9 +9,19 @@ import m0004 from "./migrations/0004_sync.sql" with { type: "text" };
 import m0005 from "./migrations/0005_downloads.sql" with { type: "text" };
 import m0006 from "./migrations/0006_tui.sql" with { type: "text" };
 import m0007 from "./migrations/0007_listenbrainz.sql" with { type: "text" };
+import m0008 from "./migrations/0008_indexes.sql" with { type: "text" };
 
 /** Ordered migrations; index + 1 is the `user_version` each one produces. Append only. */
-export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004, m0005, m0006, m0007];
+export const MIGRATIONS: readonly string[] = [
+  m0001,
+  m0002,
+  m0003,
+  m0004,
+  m0005,
+  m0006,
+  m0007,
+  m0008,
+];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 const PRAGMAS = [

@@ -238,6 +238,9 @@ function prepareAll(db: Database) {
     ftsSearch: db.prepare<Id, [{ q: string; limit: number }]>(
       "SELECT rowid AS id FROM tracks_fts WHERE tracks_fts MATCH $q ORDER BY rank LIMIT $limit",
     ),
+    ftsCount: db.prepare<{ n: number }, [{ q: string; cap: number }]>(
+      "SELECT count(*) AS n FROM (SELECT 1 FROM tracks_fts WHERE tracks_fts MATCH $q LIMIT $cap)",
+    ),
     albumCandidates: db.prepare<
       {
         id: number;
@@ -249,10 +252,12 @@ function prepareAll(db: Database) {
       [{ tok: string; limit: number }]
     >(
       // Albums and artists only count as "in the library" with local files: streamed tracks make partial albums.
+      // CASE makes the cheap name test run first; with AND, SQLite runs the EXISTS for every album.
       `SELECT al.id, al.title, al.norm, ar.name AS artist, ar.norm AS artist_norm
        FROM albums al LEFT JOIN artists ar ON ar.id = al.album_artist_id
-       WHERE (instr(al.norm, $tok) > 0 OR instr(ar.norm, $tok) > 0)
-         AND EXISTS (SELECT 1 FROM tracks t JOIN local_files lf ON lf.track_id = t.id WHERE t.album_id = al.id)
+       WHERE CASE WHEN instr(al.norm, $tok) > 0 OR instr(ar.norm, $tok) > 0
+         THEN EXISTS (SELECT 1 FROM tracks t JOIN local_files lf ON lf.track_id = t.id WHERE t.album_id = al.id)
+         ELSE 0 END
        LIMIT $limit`,
     ),
     artistCandidates: db.prepare<
@@ -538,16 +543,25 @@ export function libraryStats(db: Database): LibraryStats {
 // ── search ──────────────────────────────────────────────────────────────────────────────────────
 
 const FTS_CANDIDATES = 100;
+/**
+ * Ranking (bm25) costs about 1 µs per matching track, so an OR with a word that matches tens of thousands of tracks
+ * ("the") takes 50 ms on a 100k-track library. Such words are left out of the fallback while a rarer one remains.
+ */
+const COMMON_MATCHES = 2000;
 const NAME_CANDIDATES = 200;
 const KIND_ORDER: Record<HitKind, number> = { track: 0, album: 1, artist: 2 };
 
 function trackCandidates(db: Database, tokens: string[]): number[] {
-  const { ftsSearch } = stmts(db);
+  const { ftsSearch, ftsCount } = stmts(db);
   const terms = tokens.map((t) => `"${t.replaceAll('"', '""')}"*`);
   const all = ftsSearch.all({ q: terms.join(" "), limit: FTS_CANDIDATES });
   if (all.length > 0 || terms.length === 1) return all.map((r) => r.id);
   // No track has every word (typo, extra word): fall back to any word and let scoring sort it out.
-  return ftsSearch.all({ q: terms.join(" OR "), limit: FTS_CANDIDATES }).map((r) => r.id);
+  const rare = terms.filter(
+    (q) => ftsCount.get({ q, cap: COMMON_MATCHES + 1 })!.n <= COMMON_MATCHES,
+  );
+  const any = rare.length > 0 ? rare : terms;
+  return ftsSearch.all({ q: any.join(" OR "), limit: FTS_CANDIDATES }).map((r) => r.id);
 }
 
 /** Fuzzy search over local tracks, albums and artists; best first. */
