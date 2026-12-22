@@ -13,7 +13,11 @@ import { createFakeState, type FakeDaemon, type FakeState } from "../../fakes/da
  * remembers the foreground colour of kitty placeholder cells.
  */
 
+/** Set: the end-to-end tests drive this executable instead of the sources. */
+const BIN = process.env.WV_E2E_BIN;
 export const WV = resolve(import.meta.dir, "../../../src/bin/wv.ts");
+
+export const WV_COMMAND = BIN ? [resolve(BIN)] : [process.execPath, WV];
 
 /** Key names → the bytes a terminal sends for them (xterm, normal cursor-key mode). */
 export const KEYS = {
@@ -557,13 +561,7 @@ export async function startTui(opts: TuiOptions): Promise<TuiSession> {
   const raw: Uint8Array[] = [];
   const { NO_COLOR: _n, COLORFGBG: _c, TMUX: _t, ...inherited } = process.env;
   const proc = Bun.spawn(
-    [
-      ...(opts.command ?? [process.execPath, WV]),
-      ...(opts.args ?? []),
-      "--no-daemon",
-      "--socket",
-      opts.socket,
-    ],
+    [...(opts.command ?? WV_COMMAND), ...(opts.args ?? []), "--no-daemon", "--socket", opts.socket],
     {
       env: {
         ...inherited,

@@ -9,7 +9,10 @@ import { join, resolve } from "node:path";
  */
 
 const enabled = process.env.WV_NET_TESTS === "1" && !!Bun.which("mpv") && !!Bun.which("yt-dlp");
-const WV = resolve(import.meta.dir, "../../src/bin/wv.ts");
+/** The executable named by WV_E2E_BIN, else the sources. */
+const WV = process.env.WV_E2E_BIN
+  ? [resolve(process.env.WV_E2E_BIN)]
+  : [process.execPath, resolve(import.meta.dir, "../../src/bin/wv.ts")];
 const home = mkdtempSync(join(tmpdir(), "wv-e2e-net-"));
 const env: Record<string, string> = {
   ...(process.env as Record<string, string>),
@@ -26,7 +29,7 @@ const env: Record<string, string> = {
 };
 
 async function wv(...args: string[]): Promise<{ code: number; out: string; err: string }> {
-  const p = Bun.spawn([process.execPath, WV, ...args], { env, stdout: "pipe", stderr: "pipe" });
+  const p = Bun.spawn([...WV, ...args], { env, stdout: "pipe", stderr: "pipe" });
   const [out, err, code] = await Promise.all([
     new Response(p.stdout).text(),
     new Response(p.stderr).text(),

@@ -48,5 +48,11 @@ jobs:
       - name: Build
         run: bun scripts/build.ts
 
+      # The executable leaves out parts of Bun (scripts/build.ts): using one of them would end wv.
+      - name: End-to-end tests against the executable
+        run: bun test test/e2e
+        env:
+          WV_E2E_BIN: dist/wv-linux-x64
+
       - name: Smoke test
         run: bun scripts/release-smoke.ts dist/wv-linux-x64

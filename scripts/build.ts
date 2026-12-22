@@ -68,6 +68,46 @@ function bundledPackages(inputs: string[]): string[] {
   return [...dirs].sort();
 }
 
+/**
+ * Parts of Bun that neither wv nor a dependency calls. `aot` finds most unused parts by itself, but OpenTUI's `eval` and
+ * dynamic `require` make it keep all of these, 18 MiB of them with the locales. Reaching a removed part ends the
+ * process, so the end-to-end tests run against the built executable too (WV_E2E_BIN, .github/workflows). Not here on
+ * purpose: `temporal` (TOML dates need it) and `brotli` (web servers may answer with it).
+ */
+const UNUSED: Bun.Build.TrimFeature[] = [
+  "archive",
+  "bundler",
+  "check",
+  "create",
+  "cron",
+  "csrf",
+  "dialogs",
+  "fmt",
+  "fs-router",
+  "html-rewriter",
+  "http3",
+  "inspector",
+  "install",
+  "json5",
+  "lint",
+  "macros",
+  "markdown",
+  "mmap",
+  "password",
+  "profiler",
+  "redis",
+  "repl",
+  "s3",
+  "shadow-realm",
+  "sql",
+  "test",
+  "upgrade",
+  "url-pattern",
+  "webview",
+  "xml",
+  "yaml",
+];
+
 let failed = false;
 for (const target of targets) {
   const outfile = `dist/wv-${target}`;
@@ -95,6 +135,10 @@ for (const target of targets) {
       target: `bun-${target}`,
       outfile,
       aot,
+      // Without `aot` only Bun's command-line tools can go. Bun formats and compares text as in English whatever the
+      // system's language, so the other locales' data is never read.
+      trim: aot ? { remove: UNUSED, locales: ["en"] } : true,
+      ...(aot ? { functionSource: false } : {}),
       // The executable must behave the same whatever directory it runs from.
       autoloadBunfig: false,
       autoloadDotenv: false,

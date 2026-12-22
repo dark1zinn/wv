@@ -103,3 +103,18 @@ Fixed while measuring:
 
 **Daemon start** has no budget, but about 150 ms of its 170–220 ms is `PRAGMA quick_check` over the 40 MB database
 (the corruption check of PLAN §23). The first command after the daemon starts waits for it.
+
+## Size of the executable
+
+Linux x64, built with Bun's own 1.5.0:
+
+| Build                                                       | Executable | Download |
+| ----------------------------------------------------------- | ---------- | -------- |
+| `aot` only                                                  | 111.6 MiB  | 51 MB    |
+| and `trim` with nothing else                                | 111.6 MiB  | 51 MB    |
+| and English locale data only, no embedded function source   | 101.6 MiB  | 45 MB    |
+| and a list of unused parts to remove (what `build.ts` does) | 93.2 MiB   | 40 MB    |
+
+`trim` alone finds nothing: OpenTUI uses `eval` and dynamic `require`, so Bun can't tell what is unused and keeps it.
+Trimming doesn't make wv faster or slower. A part that is removed and used after all ends the process, so the
+end-to-end tests also run against the executable: `WV_E2E_BIN=dist/wv-linux-x64 bun test test/e2e`.

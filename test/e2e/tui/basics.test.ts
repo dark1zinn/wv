@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { type FakeDaemon, startFakeDaemon } from "../../fakes/daemon.ts";
-import { startTui, type TuiSession, WV } from "./harness.ts";
+import { startTui, type TuiSession, WV_COMMAND } from "./harness.ts";
 
 /** Default-keymap basics in a real terminal: sidebar navigation, playing, `>`, `L`, palette, help, quitting. */
 
@@ -100,7 +100,7 @@ test("closing the terminal window ends the process and its daemon connection", a
   // stderr elsewhere (`wv 2>log`): writing to a dead terminal would end the process by itself.
   tui = await startTui({
     socket: fake.socket,
-    command: ["sh", "-c", 'exec "$@" 2>/dev/null', "sh", process.execPath, WV],
+    command: ["sh", "-c", 'exec "$@" 2>/dev/null', "sh", ...WV_COMMAND],
   });
   await tui.waitForText("29 tracks · merged", 10_000);
   tui.proc.terminal!.close();
