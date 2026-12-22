@@ -144,7 +144,7 @@ export interface LyricsView {
   lines: LyricLineView[] | null;
   plain: string | null;
   instrumental: boolean;
-  source: "lrclib" | null;
+  source: "lrclib" | "ytmusic" | null;
   /** The user's per-track offset; add it to the playback position before picking the current line. */
   offsetMs: number;
 }

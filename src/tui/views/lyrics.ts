@@ -10,7 +10,10 @@ import type { ViewCtx, ViewDef } from "./types.ts";
  * static centred text (↑/↓ scroll them). The offset (palette or the right pane's ↑/↓) shows in the header.
  */
 
-const SOURCE: Record<NonNullable<LyricsView["source"]>, string> = { lrclib: "LRCLIB" };
+const SOURCE: Record<NonNullable<LyricsView["source"]>, string> = {
+  lrclib: "LRCLIB",
+  ytmusic: "YouTube Music",
+};
 
 /** One synced row: what row `row` of the window shows when line `cur` is current in the middle row `mid`. */
 export function syncedRow(

@@ -257,6 +257,11 @@ export class YtMusicService implements YtMusicApi, AccountProvider {
     return tracks;
   }
 
+  /** Plain lyrics of a video (PLAN §21 step 4), null when YouTube Music has none; anonymous when not logged in. */
+  lyrics(videoId: string): Promise<string | null> {
+    return this.#call("lyrics", { videoId });
+  }
+
   setLiked(ids: string[], liked: boolean): Promise<void> {
     return this.#call("setLiked", { ids, liked }, LIBRARY_TIMEOUT_MS + ids.length * PER_LIKE_MS);
   }

@@ -88,6 +88,11 @@ export interface YtMusicClient {
   playlistRemove(playlistId: string, items: PlaylistRemoval[]): Promise<void>;
   /** Creates an empty PRIVATE playlist in the library and returns its id (without `VL`). */
   createPlaylist(name: string, opts?: { description?: string }): Promise<string>;
+  /**
+   * The video's plain (unsynced) lyrics from its Lyrics tab, or null when YTM shows none. Works anonymously. Only
+   * failures to reach or read YTM throw.
+   */
+  lyrics(videoId: string): Promise<string | null>;
 }
 
 /** PLAN §6.5: ≤ 2 req/s InnerTube. */
@@ -179,6 +184,25 @@ const EDIT_BATCH = 50;
 
 const EditResult = v.object({ status: v.optional(v.string()) });
 const CreateResult = v.object({ playlistId: v.string() });
+
+function nullOn404(e: unknown): null {
+  if (e instanceof HttpStatusError && e.status === 404) return null;
+  throw e;
+}
+
+const BrowseConfig = v.object({
+  browseEndpointContextSupportedConfigs: v.object({
+    browseEndpointContextMusicConfig: v.object({ pageType: v.string() }),
+  }),
+});
+
+/** `pageType` of a browse endpoint's payload (what a tab opens), undefined for anything else. */
+function browsePageType(payload: unknown): string | undefined {
+  const r = v.safeParse(BrowseConfig, payload);
+  return r.success
+    ? r.output.browseEndpointContextSupportedConfigs.browseEndpointContextMusicConfig.pageType
+    : undefined;
+}
 
 /** Playlist ids are stored without the browse prefix. */
 function stripVL(id: string): string {
@@ -496,6 +520,28 @@ export function createYtMusicClient(opts: YtMusicClientOptions = {}): YtMusicCli
         const videos = res.contents_memo?.getType(s.lib.YTNodes.PlaylistPanelVideo) ?? [];
         const current = videos.find((v) => v.video_id === videoId);
         return current ? mapPanelVideo(current) : null;
+      });
+    },
+
+    async lyrics(videoId) {
+      if (!VIDEO_ID_RE.test(videoId)) return null;
+      return run("lyrics", async (s) => {
+        const next = new s.lib.YTNodes.NavigationEndpoint({ watchNextEndpoint: { videoId } });
+        const res = await next
+          .call(s.yt.actions, { client: "YTMUSIC", parse: true })
+          .catch(nullOn404);
+        // The Lyrics tab opens a browse page; videos without lyrics have no such tab, or one without that endpoint.
+        const tab = res?.contents_memo
+          ?.getType(s.lib.YTNodes.Tab)
+          .find((t) => browsePageType(t.endpoint?.payload) === "MUSIC_PAGE_TYPE_TRACK_LYRICS");
+        if (!tab) return null;
+        const page = await tab.endpoint
+          .call(s.yt.actions, { client: "YTMUSIC", parse: true })
+          .catch(nullOn404);
+        // A "lyrics not available" page holds a Message instead of the description shelf.
+        const shelf = page?.contents_memo?.getType(s.lib.YTNodes.MusicDescriptionShelf)[0];
+        const text = shelf?.description.toString().trim();
+        return text ? text : null;
       });
     },
 

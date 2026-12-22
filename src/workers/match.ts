@@ -43,6 +43,8 @@ export type MatchApi = {
   playlistAdd: { params: { playlistId: string; ids: string[] }; result: void };
   playlistRemove: { params: { playlistId: string; items: PlaylistRemoval[] }; result: void };
   createPlaylist: { params: { name: string; description?: string }; result: string };
+  /** Plain lyrics of a video, null when YTM shows none; works anonymously. */
+  lyrics: { params: { videoId: string }; result: string | null };
 };
 export type MatchEvents = LogEvent;
 
@@ -69,6 +71,7 @@ if (!Bun.isMainThread) {
     playlistItems: (p) => yt().playlistItems(p.id, p.cursor),
     likedTracks: (p) => yt().likedTracks(p.cursor),
     searchTracks: (p) => yt().searchTracks(p.q, "song", p.limit),
+    lyrics: (p) => yt().lyrics(p.videoId),
     setLiked: (p) => yt().setLiked(p.ids, p.liked),
     playlistAdd: (p) => yt().playlistAdd(p.playlistId, p.ids),
     playlistRemove: (p) => yt().playlistRemove(p.playlistId, p.items),

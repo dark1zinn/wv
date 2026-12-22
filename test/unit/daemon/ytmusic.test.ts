@@ -43,6 +43,7 @@ class FakeWorker extends EventTarget implements MatchWorker {
         this.calls.push({ method: "searchTracks", params: p });
         return [TRACK];
       },
+      lyrics: () => null,
       setLiked: (p) => void this.calls.push({ method: "setLiked", params: p }),
       playlistAdd: (p) => void this.calls.push({ method: "playlistAdd", params: p }),
       playlistRemove: (p) => void this.calls.push({ method: "playlistRemove", params: p }),

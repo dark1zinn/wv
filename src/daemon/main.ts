@@ -352,7 +352,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
     },
   });
 
-  const lyrics = new LyricsService({ db, log: log.child({ mod: "lyrics" }) });
+  const lyrics = new LyricsService({
+    db,
+    log: log.child({ mod: "lyrics" }),
+    ...(ytmusic ? { ytmusicLyrics: (videoId) => ytmusic.lyrics(videoId) } : {}),
+  });
 
   const { promise: exited, resolve: exit } = Promise.withResolvers<number>();
   let shuttingDown: Promise<void> | null = null;

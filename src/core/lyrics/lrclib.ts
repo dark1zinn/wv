@@ -15,8 +15,11 @@ export interface LyricsQuery {
 export interface FoundLyrics {
   synced: string | null;
   plain: string | null;
-  source: "lrclib";
+  source: LyricsSource;
 }
+
+/** Where cached lyrics came from (PLAN §21): LRCLIB, or YouTube Music's plain lyrics when LRCLIB has none. */
+export type LyricsSource = "lrclib" | "ytmusic";
 
 export interface LrclibOptions {
   fetch?: typeof fetch;
