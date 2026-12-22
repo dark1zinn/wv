@@ -17,28 +17,34 @@ adds views on top of the shell.
   `reduce_motion`) also repaints while a track plays. The terminal only receives the cells that changed.
 - **Store** (`store/index.ts`) holds plain mutable state. `touch()` repaints; `invalidate()` also rebuilds view rows
   (they are cached per `dataVersion`).
+- **Layout.** `layout.ts` turns the size, the info toggle and `ui.layout` into pane widths: `auto` follows the
+  breakpoints, `compact` keeps the icon sidebar and no info pane at any width, `wide` keeps the full sidebar and the
+  info pane while the main pane stays 40 columns wide. Below 30×10 the screen says it is too small and how big it must
+  be (keys still work).
+- **Clipping.** The main pane draws its content inside `c.clip(inner, …)`: text and fills stop at the border, so a
+  view never draws into a neighbour on a small screen.
 
 ## Store API (what views use)
 
-| Member                                                                                                   | Use                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `store.d`                                                                                                | Daemon mirror: `player`, `queue`, `providers`, `playlists`, `groups`, `downloads`, `issues`, `lyrics` (playing track), `likedTotal`, `discord` (presence state), `config`. Read only; notifications keep it fresh. |
-| `store.position()`                                                                                       | Playback position now (interpolated from `sampledAt`).                                                                                                                                                             |
-| `store.call(method, params)`                                                                             | Daemon call. Never throws: errors become error toasts and resolve `undefined`. Never `await` it in a key handler; update state optimistically and reconcile in `.then`.                                            |
-| `store.request(method, params)`                                                                          | Same call, but it rejects on error (for loaders that report errors themselves).                                                                                                                                    |
-| `store.resource(key, load, tags)`                                                                        | Load data once and cache it (`.data`). It refetches in the background on notifications for `tags` (`library`, `playlists`, `downloads`, `issues`, `queue`, `providers`, `spotify`).                                |
-| `store.spotifySource(fresh?)`                                                                            | `spotify.devices` as a resource (Settings, Accounts): refetched on `auth.changed` and `sources.*` changes, or now with `fresh`.                                                                                    |
-| `store.paged(key, fetch, tags)`                                                                          | `PagedList`: windows of 200, `get(i)`, `ensure(from, to)`, `total`, `loaded()`.                                                                                                                                    |
-| `store.viewState(key, init)`                                                                             | Session-lived state of a view (search query, selected settings row, …).                                                                                                                                            |
-| `store.invalidate()` / `store.touch()`                                                                   | Data changed (rebuild rows) / only repaint.                                                                                                                                                                        |
-| `store.toast(text, level)`                                                                               | `info`/`warn` live 4 s; `error` stays until Esc. All go to Messages.                                                                                                                                               |
-| `store.openDialog(dialog)` / `closeOverlay()`                                                            | Modal dialog (see `Dialog` in `views/types.ts`).                                                                                                                                                                   |
-| `store.goView(ref)`                                                                                      | Open a view (clears the filter, NORMAL, focus main, persisted as the last view).                                                                                                                                   |
-| `store.rows()`, `currentRow()`, `selectedRows()`, `selectedTracks()`, `targetTracks()`, `cursor()`       | Filtered rows, cursor row, selection, the tracks an action applies to (selection or playing track).                                                                                                                |
-| `store.setPlayer(snap)` / `setQueue(view)` / `patchLiked(ids, fn)` / `refresh(tag)` / `refetchNow(part)` | Reconcile with replies.                                                                                                                                                                                            |
-| `store.setDiscord({ enabled?, private? })`                                                               | Change Discord presence through `discord.set`: optimistic, reconciled with the reply, toasts what happened, restores the old state on failure.                                                                     |
-| `store.ui`                                                                                               | `view`, `focus`, `filter`, `insert`, `showInfo`, `overlay`, `yank`, `hint`, `recentSearches`. `addRecentSearch(q)` persists searches.                                                                              |
-| `store.glyphs`, `store.theme`, `store.config`, `store.engine`                                            | Icon set, theme, effective config, keymap engine (`bindingsFor`, `keymap`).                                                                                                                                        |
+| Member                                                                                                   | Use                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store.d`                                                                                                | Daemon mirror: `player`, `queue`, `providers`, `playlists`, `groups`, `downloads`, `issues`, `lyrics` (playing track), `likedTotal`, `discord` (presence state), `network` (online or not), `config`. Read only; notifications keep it fresh. |
+| `store.position()`                                                                                       | Playback position now (interpolated from `sampledAt`).                                                                                                                                                                                        |
+| `store.call(method, params)`                                                                             | Daemon call. Never throws: errors become error toasts and resolve `undefined`. Never `await` it in a key handler; update state optimistically and reconcile in `.then`.                                                                       |
+| `store.request(method, params)`                                                                          | Same call, but it rejects on error (for loaders that report errors themselves).                                                                                                                                                               |
+| `store.resource(key, load, tags)`                                                                        | Load data once and cache it (`.data`). It refetches in the background on notifications for `tags` (`library`, `playlists`, `downloads`, `issues`, `queue`, `providers`, `spotify`).                                                           |
+| `store.spotifySource(fresh?)`                                                                            | `spotify.devices` as a resource (Settings, Accounts): refetched on `auth.changed` and `sources.*` changes, or now with `fresh`.                                                                                                               |
+| `store.paged(key, fetch, tags)`                                                                          | `PagedList`: windows of 200, `get(i)`, `ensure(from, to)`, `total`, `loaded()`.                                                                                                                                                               |
+| `store.viewState(key, init)`                                                                             | Session-lived state of a view (search query, selected settings row, …).                                                                                                                                                                       |
+| `store.invalidate()` / `store.touch()`                                                                   | Data changed (rebuild rows) / only repaint.                                                                                                                                                                                                   |
+| `store.toast(text, level, { action?, tag? })`                                                            | `info`/`warn` live 4 s; `error` stays until Esc. With `action`, Enter runs it while the toast shows and the toast stays until used or Esc. All go to Messages.                                                                                |
+| `store.openDialog(dialog)` / `closeOverlay()`                                                            | Modal dialog (see `Dialog` in `views/types.ts`).                                                                                                                                                                                              |
+| `store.goView(ref)`                                                                                      | Open a view (clears the filter, NORMAL, focus main, persisted as the last view).                                                                                                                                                              |
+| `store.rows()`, `currentRow()`, `selectedRows()`, `selectedTracks()`, `targetTracks()`, `cursor()`       | Filtered rows, cursor row, selection, the tracks an action applies to (selection or playing track).                                                                                                                                           |
+| `store.setPlayer(snap)` / `setQueue(view)` / `patchLiked(ids, fn)` / `refresh(tag)` / `refetchNow(part)` | Reconcile with replies.                                                                                                                                                                                                                       |
+| `store.setDiscord({ enabled?, private? })`                                                               | Change Discord presence through `discord.set`: optimistic, reconciled with the reply, toasts what happened, restores the old state on failure.                                                                                                |
+| `store.ui`                                                                                               | `view`, `focus`, `filter`, `insert`, `showInfo`, `overlay`, `yank`, `hint`, `recentSearches`. `addRecentSearch(q)` persists searches.                                                                                                         |
+| `store.glyphs`, `store.theme`, `store.config`, `store.engine`                                            | Icon set, theme, effective config, keymap engine (`bindingsFor`, `keymap`).                                                                                                                                                                   |
 
 Shared helpers: `actions.ts` exports `keyFor(store, action)`, `paste`, `playInContext`, `endSelection`, `moveBy`, and
 `seekFraction`. `views/tracks.ts` exports `trackRow`, `trackRows`, `trackMatch`, and `isLowConfidence`.
@@ -47,6 +53,9 @@ Shared helpers: `actions.ts` exports `keyFor(store, action)`, `paste`, `playInCo
 `components/confirm.ts` exports `confirmDialog` (a yes/no dialog for actions that write outside wv) and
 `components/fixmatch.ts` exports `openFixMatch(store, track, { pin? })` (Sync review pins through `sync.resolve`).
 Item rows that lay out columns may read `store.geo().iw`: rows are rebuilt when the list width changes.
+Paged lists (`pagedRows`, `pagedTrackRows`) keep their rows while windows land when the row builder is a module-level
+function: only the new window is converted, and the `/` filter only re-tests changed rows. Keep track-row builders
+module-level; a closure (rows that read the store) rebuilds every row on each change.
 
 ## Adding a view
 
@@ -118,6 +127,23 @@ onAction(action, _n, { store }) {
   return true;
 }
 ```
+
+## Accessibility (PLAN §17.5)
+
+- Contrast: `test/unit/tui/contrast.test.ts` paints every view and overlay per theme and checks each colour pair that
+  was drawn: text 4.5:1 (7:1 in `high-contrast`), borders, bars and icons 3:1. On a highlighted row everything is
+  `sel_text`, so marks stay legible on any selection colour.
+- Never colour-only: a state also changes a glyph or a word (`a11y.test.tsx` compares the characters of both states
+  in `mono` with every icon set). New states need the same.
+- Every action has a key in each keymap (or is part of one keymap's own selection model) and a palette entry, unless
+  it only moves the cursor, focus or selection: give new actions a `palette` label in `keymap/actions.ts`.
+- `reduce_motion`: no marquee, the progress bar moves in whole seconds, the clock ticks at 1 Hz.
+
+## Performance
+
+`bench.ts` (`wv --bench`) runs the App on the test renderer against an in-memory 100k-track library and times the first
+frame and each frame while scrolling, opening views and typing in the filter (PLAN §24: 150 ms first frame, frames
+≤ 8 ms typical and ≤ 16 ms worst).
 
 ## Testing a view
 

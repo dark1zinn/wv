@@ -23,6 +23,9 @@ const TABS: { id: ViewId; label: string; icon: keyof Store["glyphs"] }[] = [
   { id: "sync", label: "Sync", icon: "review" },
 ];
 
+/** The detail footer only shows while the list above it keeps this many rows. */
+const MIN_LIST_ROWS = 3;
+
 /** Where the list rows go this frame (also used by mouse handling and tests). */
 export interface ListLayout {
   /** Content area inside the border. */
@@ -63,7 +66,9 @@ export function listLayout(s: Store): ListLayout {
     h -= 1;
   }
   const row = def.detail ? s.currentRow() : undefined;
-  const detailLines = row && def.detail ? def.detail(row, ctx) : [];
+  let detailLines = row && def.detail ? def.detail(row, ctx) : [];
+  // On a short screen the list keeps its rows and the detail footer goes.
+  if (h - detailLines.length - 1 < MIN_LIST_ROWS) detailLines = [];
   if (detailLines.length) h -= detailLines.length + 1;
   let headerY: number | null = null;
   if (def.kind === "tracks") {
@@ -107,20 +112,22 @@ export function drawMain(c: Canvas, s: Store): void {
   if (sub) c.text(box.x + 2 + tw, box.y, `${sub} `, "text_dim", { max: box.w - 4 - tw });
 
   const L = listLayout(s);
-  if (L.tabsY !== null) drawTabs(c, s, L.inner.x, L.tabsY, L.inner.w);
-  if (L.head && def.head) def.head.draw(c, L.head, ctx);
-
-  if (def.kind === "custom") {
-    def.draw?.(c, { x: L.inner.x, y: L.list.y, w: L.inner.w, h: L.list.h }, ctx);
-  } else drawList(c, s, L);
-
-  if (L.detailY !== null) {
-    c.text(L.inner.x, L.detailY, LITERAL.hline.repeat(L.inner.w), "border");
-    L.detailLines.forEach((segs, i) =>
-      drawSegs(c, L.inner.x, L.detailY! + 1 + i, L.inner.w, segs, null),
-    );
-  }
-  if (L.filterY !== null) drawFilterLine(c, s, L.inner.x, L.filterY, L.inner.w);
+  // Nothing inside reaches the border, whatever a view draws on a small screen.
+  c.clip(L.inner, () => {
+    if (L.tabsY !== null) drawTabs(c, s, L.inner.x, L.tabsY, L.inner.w);
+    if (L.head && def.head) def.head.draw(c, L.head, ctx);
+    if (def.kind === "custom")
+      def.draw?.(c, { x: L.inner.x, y: L.list.y, w: L.inner.w, h: L.list.h }, ctx);
+    else drawList(c, s, L);
+    if (L.detailY !== null) {
+      c.text(L.inner.x, L.detailY, LITERAL.hline.repeat(L.inner.w), "border");
+      L.detailLines.forEach((segs, i) =>
+        drawSegs(c, L.inner.x, L.detailY! + 1 + i, L.inner.w, segs, null),
+      );
+    }
+    if (L.filterY !== null) drawFilterLine(c, s, L.inner.x, L.filterY, L.inner.w);
+  });
+  if (def.kind !== "custom") drawScrollbar(c, s, L.list);
 
   const foot = def.foot?.(ctx);
   if (foot) {
@@ -146,7 +153,8 @@ function drawTabs(c: Canvas, s: Store, x0: number, y: number, w: number): void {
 
 function drawFilterLine(c: Canvas, s: Store, x: number, y: number, w: number): void {
   c.text(x, y, "/", "accent", { bold: true });
-  const n = s.rows().filter(selectable).length;
+  let n = 0;
+  for (const r of s.rows()) if (selectable(r)) n++;
   const count = `${n} match${n === 1 ? "" : "es"}`;
   const tw = c.text(x + 2, y, s.ui.filter, "text", { max: Math.max(0, w - count.length - 4) });
   if (s.ui.insert === "filter") c.text(x + 2 + tw, y, LITERAL.cursor, "accent");
@@ -180,8 +188,13 @@ function drawList(c: Canvas, s: Store, L: ListLayout): void {
   }
   const end = Math.min(rows.length, cur.top + list.h);
   for (let i = cur.top; i < end; i++) drawRow(c, s, rows[i]!, i, list, cols);
+}
+
+/** Scrollbar in the main pane's right border column, beside the list rows. */
+function drawScrollbar(c: Canvas, s: Store, list: Rect): void {
+  const rows = s.rows();
+  const cur = s.cursor();
   if (rows.length > list.h && list.h > 0) {
-    // Scrollbar in the right border column.
     const x = s.geo().main.x + s.geo().main.w - 1;
     const size = Math.max(1, Math.round((list.h * list.h) / rows.length));
     const pos = Math.round(((list.h - size) * cur.top) / Math.max(1, rows.length - list.h));
@@ -205,7 +218,7 @@ function drawHeader(c: Canvas, x: number, y: number, C: TrackColumns): void {
   cx += C.artist;
   if (C.album > 0) c.text(cx, y, "Album", "text_dim", st);
   cx += C.album;
-  c.text(cx, y, "Src", "text_dim", st);
+  if (C.src) c.text(cx, y, "Src", "text_dim", st);
   cx += C.src + C.like;
   c.text(cx, y, `${padL("Time", 5)} `, "text_dim", st);
 }
@@ -227,9 +240,9 @@ function drawRow(c: Canvas, s: Store, r: Row, i: number, list: Rect, cols: Track
   const hl = (isCur && focused) || inSel;
   if (hl) c.fill(x - 1, y, list.w + 1, 1, "sel_bg");
   const bg = hl ? { bg: "sel_bg" as Color } : {};
-  if (isCur && focused) c.text(x - 1, y, s.glyphs.bar, "accent", bg);
+  if (isCur && focused) c.text(x - 1, y, s.glyphs.bar, "sel_text", bg);
   else if (isCur) c.text(x - 1, y, s.glyphs.sel, "accent");
-  else if (inSel) c.text(x - 1, y, LITERAL.thumb, "accent2", bg);
+  else if (inSel) c.text(x - 1, y, LITERAL.thumb, "sel_text", bg);
   c.hit({
     rect: { x: x - 1, y, w: list.w + 1, h: 1 },
     click: () => {
@@ -297,20 +310,22 @@ function drawTrack(
   if (isLowConfidence(t)) {
     const tt = truncEnd(t.title, Math.max(1, C.title - 3));
     const tw = c.text(cx, y, tt, titleFg, { bold: playing });
-    c.text(cx + tw + 1, y, g.warn, "warn");
+    c.text(cx + tw + 1, y, g.warn, fg("warn"));
   } else c.text(cx, y, pad(t.title, C.title - 1), titleFg, { bold: playing });
   cx += C.title;
   c.text(cx, y, pad(artistsOf(t), C.artist - 1), fg("text"));
   cx += C.artist;
   if (C.album > 0) c.text(cx, y, pad(t.album ?? "", C.album - 1), fg("text_dim"));
   cx += C.album;
-  const S = t.services.includes("spotify");
-  const Y = t.services.includes("ytmusic");
-  c.text(cx, y, S ? "S" : g.dot, S ? "spot" : "border");
-  c.text(cx + 1, y, Y ? "Y" : g.dot, Y ? "ytm" : "border");
-  c.text(cx + 2, y, t.local ? g.down : g.dot, t.local ? "ok" : "border");
+  if (C.src) {
+    const S = t.services.includes("spotify");
+    const Y = t.services.includes("ytmusic");
+    c.text(cx, y, S ? "S" : g.dot, fg(S ? "spot" : "border"));
+    c.text(cx + 1, y, Y ? "Y" : g.dot, fg(Y ? "ytm" : "border"));
+    c.text(cx + 2, y, t.local ? g.down : g.dot, fg(t.local ? "ok" : "border"));
+  }
   cx += C.src;
-  if (s.likedOn(t).length > 0) c.text(cx, y, g.heart, "err");
+  if (s.likedOn(t).length > 0) c.text(cx, y, g.heart, fg("err"));
   cx += C.like;
   c.text(cx, y, `${padL(fmtDuration(t.durationMs), 5)} `, fg("text_dim"));
 }

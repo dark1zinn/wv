@@ -490,13 +490,14 @@ describe("Accounts", () => {
 describe("Settings", () => {
   test("rows show config values; the detail lists the options", async () => {
     const s = await open("settings");
-    expect(texts(s).slice(0, 4)).toEqual([
+    expect(texts(s).slice(0, 5)).toEqual([
       "Keymap ‹ default ›",
       "Theme ‹ auto ›",
       "Icons ‹ unicode ›",
+      "Layout ‹ auto ›",
       "Reduce motion ‹ off ›",
     ]);
-    expect(texts(s).slice(6, 11)).toEqual([
+    expect(texts(s).slice(7, 12)).toEqual([
       "Discord presence ‹ on ›",
       "Discord private mode ‹ off ›",
       "Presence when paused ‹ off ›",
@@ -508,7 +509,7 @@ describe("Settings", () => {
       "Opt-in vim or helix navigation",
       "Options: default · vim · helix",
     ]);
-    for (let i = 0; i < 4; i++) s.key("Down");
+    for (let i = 0; i < 5; i++) s.key("Down");
     expect(detail(s)[1]).toBe(
       "Detected: none: images not detected · a change applies on the next start",
     );
@@ -541,8 +542,8 @@ describe("Settings", () => {
     const s = await open("settings", {
       seed: (st: Harness["fake"]["state"]) => void st.restartKeys.push("sources.order"),
     });
-    for (let i = 0; i < 13; i++) s.key("Down");
-    expect(texts(s)[13]).toBe("Audio sources ‹ local, ytmusic ›");
+    for (let i = 0; i < 14; i++) s.key("Down");
+    expect(texts(s)[14]).toBe("Audio sources ‹ local, ytmusic ›");
     s.key("Right");
     await s.idle();
     expect(calls(h!, "config.set")).toEqual([
@@ -551,7 +552,7 @@ describe("Settings", () => {
     expect(lastToast(s)).toBe(
       "Audio sources: local, spotify, ytmusic · restart the daemon to apply",
     );
-    expect(texts(s)[13]).toBe("Audio sources ‹ local, spotify, ytmusic ›");
+    expect(texts(s)[14]).toBe("Audio sources ‹ local, spotify, ytmusic ›");
     s.key("Up");
     s.key("Up");
     s.key("Enter");
@@ -569,18 +570,18 @@ describe("Settings", () => {
         ];
       },
     });
-    expect(texts(s).slice(14, 17)).toEqual([
+    expect(texts(s).slice(15, 18)).toEqual([
       "Play from Spotify ‹ off ›",
       "Spotify engine ‹ spotify-connect ›",
       "Spotify device ‹ Old Speaker (offline) ›",
     ]);
-    for (let i = 0; i < 16; i++) s.key("Down");
+    for (let i = 0; i < 17; i++) s.key("Down");
     expect(detail(s)[2]).toBe("Options: automatic · Kitchen · Work PC · Old Speaker (offline)");
     s.key("Left");
-    expect(texts(s)[16]).toBe("Spotify device ‹ Work PC ›");
+    expect(texts(s)[17]).toBe("Spotify device ‹ Work PC ›");
     s.key("Right");
     s.key("Right");
-    expect(texts(s)[16]).toBe("Spotify device ‹ automatic ›");
+    expect(texts(s)[17]).toBe("Spotify device ‹ automatic ›");
     s.key("Right");
     await s.idle();
     expect(calls(h!, "config.set")).toEqual([
@@ -589,7 +590,7 @@ describe("Settings", () => {
       { key: "sources.spotify.device", value: "" },
       { key: "sources.spotify.device", value: "Kitchen" },
     ]);
-    expect(texts(s)[16]).toBe("Spotify device ‹ Kitchen ›");
+    expect(texts(s)[17]).toBe("Spotify device ‹ Kitchen ›");
     // The offline one stays a choice after another is set.
     expect(detail(s)[2]).toBe("Options: automatic · Kitchen · Work PC · Old Speaker (offline)");
 
@@ -603,7 +604,7 @@ describe("Settings", () => {
     expect(h!.fake.state.config.sources.spotify.enabled).toBe(true);
     await until(() => s.spotifySource().data?.problem === "no Spotify device online");
     expect(calls(h!, "spotify.devices").length).toBeGreaterThan(before);
-    expect(texts(s)[14]).toBe("Play from Spotify ‹ on ›");
+    expect(texts(s)[15]).toBe("Play from Spotify ‹ on ›");
     expect(detail(s)[1]).toEndWith("· now: no Spotify device online");
     expect(detail(s)[1]).toContain("needs Premium");
     s.key("Down");
@@ -621,17 +622,17 @@ describe("Settings", () => {
       seed: (st: Harness["fake"]["state"]) =>
         void st.failures.set("config.set", "config.toml is read-only"),
     });
-    for (let i = 0; i < 3; i++) s.key("Down");
+    for (let i = 0; i < 4; i++) s.key("Down");
     s.key("Enter");
-    expect(texts(s)[3]).toBe("Reduce motion ‹ on ›");
+    expect(texts(s)[4]).toBe("Reduce motion ‹ on ›");
     await s.idle();
-    expect(texts(s)[3]).toBe("Reduce motion ‹ off ›");
+    expect(texts(s)[4]).toBe("Reduce motion ‹ off ›");
     expect(s.toasts.at(-1)).toMatchObject({ level: "error", text: "config.toml is read-only" });
   });
 
   test("Discord presence and when-paused are config keys; private mode goes through discord.set", async () => {
     const s = await open("settings");
-    for (let i = 0; i < 6; i++) s.key("Down");
+    for (let i = 0; i < 7; i++) s.key("Down");
     s.key("Enter");
     await s.idle();
     expect(calls(h!, "config.set")).toEqual([{ key: "discord.enabled", value: false }]);
@@ -642,7 +643,7 @@ describe("Settings", () => {
     s.key("Down");
     expect(detail(s)[2]).toBe("Options: off · on");
     s.key("Right");
-    expect(texts(s)[7]).toBe("Discord private mode ‹ on ›");
+    expect(texts(s)[8]).toBe("Discord private mode ‹ on ›");
     await s.idle();
     expect(calls(h!, "discord.set")).toEqual([{ private: true }]);
     expect(calls(h!, "config.set")).toHaveLength(1);
@@ -663,11 +664,11 @@ describe("Settings", () => {
       seed: (st: Harness["fake"]["state"]) =>
         void st.failures.set("discord.set", "Discord presence isn't running"),
     });
-    for (let i = 0; i < 7; i++) s.key("Down");
+    for (let i = 0; i < 8; i++) s.key("Down");
     s.key("Enter");
-    expect(texts(s)[7]).toBe("Discord private mode ‹ on ›");
+    expect(texts(s)[8]).toBe("Discord private mode ‹ on ›");
     await s.idle();
-    expect(texts(s)[7]).toBe("Discord private mode ‹ off ›");
+    expect(texts(s)[8]).toBe("Discord private mode ‹ off ›");
     expect(s.toasts.at(-1)).toMatchObject({
       level: "error",
       text: "Discord presence isn't running",
@@ -676,10 +677,10 @@ describe("Settings", () => {
 
   test("notifications and MPRIS cycle through config.set", async () => {
     const s = await open("settings");
-    for (let i = 0; i < 9; i++) s.key("Down");
+    for (let i = 0; i < 10; i++) s.key("Down");
     s.key("Right");
     s.key("Right");
-    expect(texts(s)[9]).toBe("Notifications ‹ off ›");
+    expect(texts(s)[10]).toBe("Notifications ‹ off ›");
     s.key("Down");
     expect(detail(s)[1]).toContain("applies at once");
     s.key("Enter");

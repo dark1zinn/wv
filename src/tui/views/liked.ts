@@ -1,6 +1,7 @@
 import type { TrackItemView } from "../../ipc/protocol.ts";
 import { PagedList } from "../store/paged.ts";
 import type { Store } from "../store/index.ts";
+import { loadingRow } from "./lists.ts";
 import { trackRow } from "./tracks.ts";
 import type { Row, ViewDef } from "./types.ts";
 
@@ -17,6 +18,9 @@ const pages = (s: Store): PagedList<TrackItemView> =>
     ["library"],
   );
 
+/** A liked track's row (module-level: the paged list converts each window once). */
+const likedRow = (it: TrackItemView, i: number): Row => trackRow(it.track, i + 1);
+
 export const likedView: ViewDef = {
   id: "liked",
   kind: "tracks",
@@ -24,13 +28,7 @@ export const likedView: ViewDef = {
   crumb: () => ["Library", "Liked songs"],
   rows({ store }) {
     const p = pages(store);
-    if (p.total === null) return [];
-    const rows: Row[] = [];
-    for (let i = 0; i < p.total; i++) {
-      const it = p.get(i);
-      rows.push(it ? trackRow(it.track, i + 1) : { type: "loading", id: `@${i}`, index: i });
-    }
-    return rows;
+    return p.total === null ? [] : p.rows(likedRow, loadingRow);
   },
   foot({ store }) {
     const n = pages(store).total ?? store.d.likedTotal ?? 0;

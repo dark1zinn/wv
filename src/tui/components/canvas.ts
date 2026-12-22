@@ -61,6 +61,9 @@ export class Canvas {
    */
   recordCovers = false;
   readonly covers: Rect[] = [];
+  /** Text stops before this column and row: set by `clip` while a region draws content that must stay inside. */
+  #clipRight = Number.POSITIVE_INFINITY;
+  #clipBottom = Number.POSITIVE_INFINITY;
 
   constructor(
     readonly surface: Surface,
@@ -76,8 +79,8 @@ export class Canvas {
   fill(x: number, y: number, w: number, h: number, bg: Color): void {
     const x0 = Math.max(0, x);
     const y0 = Math.max(0, y);
-    const x1 = Math.min(this.W, x + w);
-    const y1 = Math.min(this.H, y + h);
+    const x1 = Math.min(this.W, this.#clipRight, x + w);
+    const y1 = Math.min(this.H, this.#clipBottom, y + h);
     if (x1 <= x0 || y1 <= y0) return;
     this.surface.fillRect(x0, y0, x1 - x0, y1 - y0, this.color(bg));
     if (this.recordCovers) this.covers.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
@@ -88,8 +91,9 @@ export class Canvas {
    * (OpenTUI blends a transparent bg), so regions fill first and draw text after.
    */
   text(x: number, y: number, s: string, fg: Color, st: TextStyle = {}): number {
-    if (y < 0 || y >= this.H || x >= this.W || !s) return 0;
-    const max = Math.min(st.max ?? Number.POSITIVE_INFINITY, this.W - x);
+    if (y < 0 || y >= Math.min(this.H, this.#clipBottom) || x >= this.W || !s) return 0;
+    const max = Math.min(st.max ?? Number.POSITIVE_INFINITY, this.W - x, this.#clipRight - x);
+    if (max <= 0) return 0;
     const t = truncEnd(s, max);
     if (!t) return 0;
     let attr = TextAttributes.NONE;
@@ -122,6 +126,20 @@ export class Canvas {
     for (let y = r.y + 1; y < bottom; y++) {
       this.text(r.x, y, b.v, style.color, st);
       this.text(right, y, b.v, style.color, st);
+    }
+  }
+
+  /** Run `draw` with text cut at the right and bottom edges of `r` (a pane's content never reaches its border). */
+  clip(r: Rect, draw: () => void): void {
+    const right = this.#clipRight;
+    const bottom = this.#clipBottom;
+    this.#clipRight = Math.min(right, r.x + r.w);
+    this.#clipBottom = Math.min(bottom, r.y + r.h);
+    try {
+      draw();
+    } finally {
+      this.#clipRight = right;
+      this.#clipBottom = bottom;
     }
   }
 

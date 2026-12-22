@@ -5,7 +5,9 @@ import {
   type RenderableOptions,
   type RenderContext,
 } from "@opentui/core";
+import { MIN_COLS, MIN_ROWS } from "../layout.ts";
 import type { Store } from "../store/index.ts";
+import { wrapWords } from "../text.ts";
 import { Canvas, type Hit, hitAt } from "./canvas.ts";
 import { drawNowPlaying, drawSidebar, drawStatus, drawTitleBar } from "./frame.ts";
 import { drawMain } from "./main.ts";
@@ -22,8 +24,8 @@ import { drawRight } from "./right.ts";
 export function paint(c: Canvas, s: Store): void {
   c.fill(0, 0, c.W, c.H, "bg");
   const g = s.geo();
-  if (g.W < 20 || g.rows < 8) {
-    c.text(0, 0, "wv: terminal too small", "warn");
+  if (g.W < MIN_COLS || g.rows < MIN_ROWS) {
+    drawTooSmall(c, g.W, g.rows);
     s.art.finish(c);
     return;
   }
@@ -40,6 +42,21 @@ export function paint(c: Canvas, s: Store): void {
   drawDialog(c, s);
   drawPalette(c, s);
   s.art.finish(c);
+}
+
+/** What a screen below MIN_COLS×MIN_ROWS shows instead of the UI: the sizes, centred, words wrapped to fit. */
+function drawTooSmall(c: Canvas, W: number, H: number): void {
+  const lines = [
+    ...wrapWords("Terminal too small", W),
+    ...wrapWords(`${W}×${H}, needs ${MIN_COLS}×${MIN_ROWS}`, W),
+    ...wrapWords("q quits", W),
+  ].slice(0, H);
+  const y0 = Math.max(0, Math.floor((H - lines.length) / 2));
+  lines.forEach((l, i) => {
+    c.text(Math.max(0, Math.floor((W - Bun.stringWidth(l)) / 2)), y0 + i, l, i ? "text" : "warn", {
+      bold: i === 0,
+    });
+  });
 }
 
 /** Two presses on the same cell within this long make a double-click. */

@@ -2,6 +2,7 @@ import { tracks } from "../text.ts";
 import type { AlbumView, TrackItemView } from "../../ipc/protocol.ts";
 import { HUES, hslHex } from "../components/right.ts";
 import type { Color } from "../components/canvas.ts";
+import { luminance } from "../theme/themes.ts";
 import type { Store } from "../store/index.ts";
 import type { PagedList } from "../store/paged.ts";
 import { ensureFirst, pagedRows, pagedTrackRows, tracksFoot } from "./lists.ts";
@@ -26,7 +27,10 @@ const albumTracks = (s: Store, id: number): PagedList<TrackItemView> =>
 
 /** Album glyph colour: a stable hue from the album id (the demo's palette); mono themes use the text colour. */
 export function albumGlyphColor(s: Store, id: number): Color {
-  return s.theme.mono ? "text" : hslHex(HUES[(id - 1 + HUES.length) % HUES.length]!, 0.55, 0.38);
+  if (s.theme.mono) return "text";
+  // The demo's hues, lighter on dark backgrounds so the mark keeps 3:1 (PLAN §17.5).
+  const l = luminance(s.theme.bg) > 0.4 ? 0.38 : 0.62;
+  return hslHex(HUES[(id - 1 + HUES.length) % HUES.length]!, 0.55, l);
 }
 
 /** What the album view knows about album `id`: the Albums list's entry, else its first track's tags. */

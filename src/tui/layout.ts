@@ -3,9 +3,14 @@
  * recompute breakpoints themselves. Coordinates are cells, origin top-left.
  */
 
+/** `ui.layout`: `auto` follows the breakpoints, `compact` keeps the narrow layout, `wide` the full one. */
+export type LayoutMode = "auto" | "compact" | "wide";
+
 export interface GeometryOptions {
-  /** The info (Now playing) pane is toggled on (`i`); it still needs 90 columns. */
+  /** The info (Now playing) pane is toggled on (`i`); it still needs `infoMinCols(layout)` columns. */
   showInfo: boolean;
+  /** Default `auto`. */
+  layout?: LayoutMode;
   /** Reserve the bottom row for a tmux status bar (the demo's simulated tmux bar). */
   tmux?: boolean;
 }
@@ -24,7 +29,7 @@ export interface Geometry {
   rows: number;
   /** Title bar row, or null below 20 rows (PLAN §17.1 hides it). */
   titleY: number | null;
-  /** Sidebar width: 24 (≥120 cols), 22 (≥90), 5 icons-only (≥70), 0 single pane. */
+  /** Sidebar width: 24 (≥120 cols), 22 (≥90), 5 icons-only (≥70), 0 single pane; see `ui.layout` for the others. */
   SW: number;
   /** Info pane width: 36 (≥120) or 30 (≥90) when shown, else 0. */
   RW: number;
@@ -61,13 +66,44 @@ export interface Geometry {
 
 /** Below this many rows the title bar goes away (PLAN §17.1). */
 export const TITLE_MIN_ROWS = 20;
-/** The info pane needs this many columns (toggling it narrower toasts a warning). */
+/** The info pane needs this many columns in the `auto` layout (toggling it narrower toasts a warning). */
 export const INFO_MIN_COLS = 90;
+/** The `wide` layout keeps side panes while the main pane stays at least this wide. */
+export const MAIN_MIN_COLS = 40;
+/**
+ * Smallest screen wv draws: a few list rows in a single pane with the now-playing bar and mode line. Smaller
+ * terminals get a message instead.
+ */
+export const MIN_COLS = 30;
+export const MIN_ROWS = 10;
+
+/** Columns the info pane needs in `layout` (Infinity: never, in `compact`). */
+export function infoMinCols(layout: LayoutMode = "auto"): number {
+  if (layout === "compact") return Number.POSITIVE_INFINITY;
+  if (layout === "wide") return 24 + 30 + MAIN_MIN_COLS;
+  return INFO_MIN_COLS;
+}
+
+function sideWidth(W: number, layout: LayoutMode): number {
+  if (layout === "compact") return W >= 5 + MAIN_MIN_COLS ? 5 : 0;
+  if (layout === "wide" && W >= 24 + MAIN_MIN_COLS) return 24;
+  return W >= 120 ? 24 : W >= 90 ? 22 : W >= 70 ? 5 : 0;
+}
+
+function infoWidth(W: number, SW: number, layout: LayoutMode): number {
+  if (layout === "wide") {
+    const room = W - SW - MAIN_MIN_COLS;
+    return room >= 36 ? 36 : room >= 30 ? 30 : 0;
+  }
+  if (layout === "compact" || W < INFO_MIN_COLS) return 0;
+  return W >= 120 ? 36 : 30;
+}
 
 export function geometry(W: number, H: number, opts: GeometryOptions): Geometry {
   const rows = Math.max(0, H - (opts.tmux ? 1 : 0));
-  const SW = W >= 120 ? 24 : W >= 90 ? 22 : W >= 70 ? 5 : 0;
-  const RW = opts.showInfo && W >= INFO_MIN_COLS ? (W >= 120 ? 36 : 30) : 0;
+  const layout = opts.layout ?? "auto";
+  const SW = sideWidth(W, layout);
+  const RW = opts.showInfo ? infoWidth(W, SW, layout) : 0;
   const MW = Math.max(0, W - SW - RW);
   const titleY = rows >= TITLE_MIN_ROWS ? 0 : null;
   const bodyY = titleY === null ? 0 : 1;
@@ -109,14 +145,16 @@ export interface TrackColumns {
   artist: number;
   /** 0 below 64 cells: the album column is hidden. */
   album: number;
-  src: 4;
+  /** 0 below 36 cells: the source badges give way to title and artist. */
+  src: 0 | 4;
   like: 2;
   time: 6;
 }
 
 export function colsFor(iw: number): TrackColumns {
-  const fixed = { idx: 4, mark: 2, src: 4, like: 2, time: 6 } as const;
-  const rest = Math.max(10, iw - 18);
+  const src = iw < 36 ? 0 : 4;
+  const fixed = { idx: 4, mark: 2, src, like: 2, time: 6 } as const;
+  const rest = Math.max(10, iw - 14 - src);
   if (iw < 64) {
     const title = Math.floor(rest * 0.62);
     return { ...fixed, title, artist: rest - title, album: 0 };

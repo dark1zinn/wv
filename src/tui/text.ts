@@ -114,6 +114,20 @@ export function fmtLong(ms: number): string {
 const WORD_BREAK = /[\s\-_/.,:;()[\]'"&]/;
 
 /**
+ * Whether `fuzzy(query, text) > 0`, for lowercased `query` and `text`: the list filter's hot path (100k rows per key),
+ * where `indexOf` beats scoring every character.
+ */
+export function fuzzyHas(query: string, text: string): boolean {
+  let at = 0;
+  for (const ch of query) {
+    at = text.indexOf(ch, at);
+    if (at < 0) return false;
+    at += ch.length;
+  }
+  return true;
+}
+
+/**
  * Fuzzy match score of `query` in `text` (filter `/` and the command palette): a case-insensitive subsequence match
  * scores > 0, anything else 0. Each matched character scores 1, or 3 right after the previous match; a match at a
  * word start (text start or after a separator) adds 2. An empty query matches everything with 1. Same scoring as

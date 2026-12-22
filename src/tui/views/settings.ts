@@ -89,6 +89,14 @@ export const SETTINGS: readonly Setting[] = [
     options: () => ["nerd", "unicode", "ascii"],
   },
   {
+    key: "ui.layout",
+    label: "Layout",
+    desc: fixed(
+      "auto follows the width · compact: icon sidebar, no info pane · wide: full sidebar and info pane whenever they fit",
+    ),
+    options: () => ["auto", "compact", "wide"],
+  },
+  {
     key: "ui.reduce_motion",
     label: "Reduce motion",
     desc: fixed("No marquee, no spinners, 1 Hz progress"),

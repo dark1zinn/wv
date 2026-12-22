@@ -8,6 +8,7 @@ import type {
   GroupView,
   IssueView,
   LyricsView,
+  NetworkView,
   Notifications,
   PlayerSnapshot,
   PlaylistView,
@@ -32,7 +33,8 @@ import {
 import { ArtManager } from "../images/art.ts";
 import type { ImageCaps } from "../images/types.ts";
 import { type Geometry, geometry } from "../layout.ts";
-import { fuzzy } from "../text.ts";
+import { openAccount, providerName } from "../views/accounts.ts";
+import { fuzzyHas } from "../text.ts";
 import { GLYPHS, type Glyphs } from "../theme/glyphs.ts";
 import type { Theme } from "../theme/themes.ts";
 import { viewDef } from "../views/registry.ts";
@@ -66,6 +68,10 @@ export interface Toast {
   level: ToastLevel;
   text: string;
   at: number;
+  /** What Enter does while the toast shows (PLAN §23 "one-key action"); such toasts stay until used or Esc. */
+  action?: (s: Store) => void;
+  /** Names the toast so the store can take it back (`login:<provider>` once that login works again). */
+  tag?: string;
 }
 
 export interface Message {
@@ -139,6 +145,8 @@ export interface DaemonMirror {
   likedTotal: number | null;
   /** Discord presence (null until `discord.status` answers, or when the daemon can't tell). */
   discord: DiscordView | null;
+  /** Internet reachability (null until `network.status` answers). Offline, only local files play. */
+  network: NetworkView | null;
   /** Effective config from `config.get`, updated by `config.changed`. */
   config: Config;
 }
@@ -188,7 +196,15 @@ const ALL_TOPICS: Topic[] = [
   "download.progress",
   "config.changed",
   "discord.changed",
+  "network.changed",
 ];
+
+/** Toasts when the internet goes away and comes back (PLAN §23). */
+export const OFFLINE_TOAST = "No internet connection: only local files play";
+export const ONLINE_TOAST = "Back online";
+
+/** Provider states that mean a login exists: losing it from one of these is an expiry worth a toast. */
+const LOGGED_IN: Partial<Record<ProviderView["state"], true>> = { ok: true, expiring: true };
 
 export const SERVICE_LABEL: Record<AccountServiceName, string> = {
   spotify: "Spotify",
@@ -238,8 +254,7 @@ export class Store {
   readonly #paged = new Map<string, { list: PagedList<unknown>; tags: Tag[] }>();
   readonly #viewState = new Map<string, unknown>();
   readonly #likePatch = new Map<number, AccountServiceName[]>();
-  #rowsCache: { key: string; version: number; all: Row[]; filter: string; rows: Row[] } | null =
-    null;
+  #rowsCache: RowsCache | null = null;
   #geo: { key: string; geo: Geometry } | null = null;
   #toastId = 0;
   #inflight = 0;
@@ -266,6 +281,7 @@ export class Store {
       lyrics: null,
       likedTotal: null,
       discord: null,
+      network: null,
       config: deps.config,
     };
     this.ui = {
@@ -275,7 +291,7 @@ export class Store {
       sideIdx: 0,
       filter: "",
       insert: null,
-      showInfo: deps.width >= 120,
+      showInfo: deps.width >= 120 || deps.config.ui.layout === "wide",
       overlay: null,
       yank: [],
       hint: null,
@@ -369,6 +385,7 @@ export class Store {
       this.#fetch("config"),
       this.#fetch("liked"),
       this.#fetch("discord"),
+      this.#fetch("network"),
     ]);
     this.#syncSideIdx();
     this.view().enter?.(this.ctx());
@@ -555,9 +572,13 @@ export class Store {
   }
 
   geo(): Geometry {
-    const key = `${this.W}x${this.H}:${this.ui.showInfo}`;
+    const layout = this.config.ui.layout;
+    const key = `${this.W}x${this.H}:${this.ui.showInfo}:${layout}`;
     if (this.#geo?.key !== key)
-      this.#geo = { key, geo: geometry(this.W, this.H, { showInfo: this.ui.showInfo }) };
+      this.#geo = {
+        key,
+        geo: geometry(this.W, this.H, { showInfo: this.ui.showInfo, layout }),
+      };
     return this.#geo.geo;
   }
 
@@ -565,11 +586,14 @@ export class Store {
     if (W === this.W && H === this.H) return;
     this.W = W;
     this.H = H;
-    // A pane that went away can't keep the focus.
+    this.#panesChanged();
+  }
+
+  /** The panes on screen changed (size, layout): a pane that went away can't keep the focus; rows re-layout. */
+  #panesChanged(): void {
     const g = this.geo();
     if ((this.ui.focus === "side" && g.SW === 0) || (this.ui.focus === "right" && g.RW === 0))
       this.ui.focus = "main";
-    // Item rows lay out their columns for the pane width.
     this.invalidate();
   }
 
@@ -588,17 +612,28 @@ export class Store {
   #rows(): void {
     // Item rows lay out their segments for the list width, so a resize or the info pane rebuilds them.
     const key = `${viewKey(this.ui.view)}@${this.geo().iw}`;
-    const c = this.#rowsCache;
+    let c = this.#rowsCache;
     if (c && c.key === key && c.version === this.dataVersion && c.filter === this.ui.filter) return;
-    const all =
-      c && c.key === key && c.version === this.dataVersion
-        ? c.all
-        : (this.view().rows?.(this.ctx()) ?? []);
-    const f = this.ui.filter;
-    const rows = f
-      ? all.filter((r) => r.type === "header" || (r.type !== "loading" && fuzzy(f, r.match) > 0))
-      : all;
-    this.#rowsCache = { key, version: this.dataVersion, all, filter: f, rows };
+    if (!c || c.key !== key || c.version !== this.dataVersion) {
+      const all = this.view().rows?.(this.ctx()) ?? [];
+      // The same array again (a paged list filled in a window): the filter state carries over.
+      if (c && c.key === key && c.all === all) c.version = this.dataVersion;
+      else {
+        c = {
+          key,
+          version: this.dataVersion,
+          all,
+          seen: null,
+          lower: [],
+          kept: new Map(),
+          filter: "",
+          rows: all,
+        };
+        this.#rowsCache = c;
+      }
+    }
+    c.filter = this.ui.filter;
+    c.rows = c.filter ? filterRows(c, c.filter.toLowerCase()) : c.all;
   }
 
   cursor(ref: ViewRef = this.ui.view): Cursor {
@@ -709,14 +744,18 @@ export class Store {
 
   // ── toasts, dialogs, extension points ────────────────────────────────────────────────────────────────────────
 
-  /** Show a toast (DemoSpec §4.4) and log it in Messages. */
-  toast(text: string, level: ToastLevel = "info"): void {
-    const t: Toast = { id: ++this.#toastId, level, text, at: this.now() };
+  /**
+   * Show a toast (DemoSpec §4.4) and log it in Messages. With `action`, Enter runs it while the toast shows; like
+   * errors, such a toast stays until it is used or dismissed with Esc.
+   */
+  toast(text: string, level: ToastLevel = "info", extra: Pick<Toast, "action" | "tag"> = {}): void {
+    const { action } = extra;
+    const t: Toast = { id: ++this.#toastId, level, text, at: this.now(), ...extra };
     this.toasts.push(t);
     this.messages.push({ at: t.at, level, text });
     if (this.messages.length > MAX_MESSAGES)
       this.messages.splice(0, this.messages.length - MAX_MESSAGES);
-    if (level !== "error")
+    if (level !== "error" && !action)
       this.#toastTimers.set(
         t.id,
         this.setTimer(() => this.#dropToast(t.id), TOAST_MS),
@@ -729,10 +768,19 @@ export class Store {
     return this.toasts.slice(-MAX_TOASTS);
   }
 
-  /** Esc with nothing else to cancel: error toasts go away. */
+  /** Enter while a toast with an action shows: run the newest one and drop it. False when none shows. */
+  runToastAction(): boolean {
+    const t = this.visibleToasts().findLast((x) => x.action);
+    if (!t?.action) return false;
+    this.#dropToast(t.id);
+    t.action(this);
+    return true;
+  }
+
+  /** Esc with nothing else to cancel: error toasts and toasts waiting for Enter go away. */
   dismissErrors(): boolean {
     const before = this.toasts.length;
-    this.toasts = this.toasts.filter((t) => t.level !== "error");
+    this.toasts = this.toasts.filter((t) => t.level !== "error" && !t.action);
     this.touch();
     return this.toasts.length !== before;
   }
@@ -817,6 +865,7 @@ export class Store {
       case "auth.changed": {
         const p = params as Notifications["auth.changed"];
         const i = this.d.providers.findIndex((x) => x.id === p.id);
+        this.#loginExpiry(i >= 0 ? this.d.providers[i]! : null, p);
         if (i >= 0) this.d.providers[i] = p;
         else this.d.providers.push(p);
         this.refresh("providers");
@@ -849,7 +898,39 @@ export class Store {
         this.d.discord = params as Notifications["discord.changed"];
         this.invalidate();
         return;
+      case "network.changed":
+        this.#setNetwork(params as Notifications["network.changed"]);
+        return;
     }
+  }
+
+  /** Adopt the network state; a change (not the first answer) toasts once. */
+  #setNetwork(n: NetworkView): void {
+    const was = this.d.network?.online;
+    this.d.network = n;
+    if (was !== undefined && was !== n.online)
+      this.toast(n.online ? ONLINE_TOAST : OFFLINE_TOAST, n.online ? "info" : "warn");
+    this.invalidate();
+  }
+
+  /**
+   * A login that dies while the TUI runs (PLAN §23): one toast naming the account, Enter opens it in Accounts. Only
+   * the step from logged in to `needs-login` toasts, so a repeated notice of the same expiry stays quiet, and so does
+   * a provider that was never logged in. Logging in again takes the toast away.
+   */
+  #loginExpiry(prev: ProviderView | null, p: ProviderView): void {
+    const tag = `login:${p.id}`;
+    if (LOGGED_IN[p.state]) {
+      this.toasts = this.toasts.filter((t) => t.tag !== tag);
+      return;
+    }
+    if (p.state !== "needs-login" || !prev || !LOGGED_IN[prev.state]) return;
+    const who = p.account?.name ?? prev.account?.name;
+    this.toast(
+      `${providerName(p.id)}: the login${who ? ` for ${who}` : ""} expired · Enter opens Accounts`,
+      "warn",
+      { tag, action: (s) => openAccount(s, p.id) },
+    );
   }
 
   #downloadProgress(p: Notifications["download.progress"]): void {
@@ -890,6 +971,11 @@ export class Store {
           for (const p of problems) this.toast(p, "warn");
           this.touch();
         });
+        break;
+      case "ui.layout":
+        // `wide` means the info pane whenever it fits: bring it back if it was toggled off.
+        if (value === "wide") this.ui.showInfo = true;
+        this.#panesChanged();
         break;
     }
     this.invalidate();
@@ -986,7 +1072,8 @@ export class Store {
       | "issues"
       | "config"
       | "liked"
-      | "discord",
+      | "discord"
+      | "network",
   ): Promise<void> {
     return this.#fetch(what);
   }
@@ -1049,6 +1136,11 @@ export class Store {
         if (r && !this.#discordSets) this.d.discord = r;
         break;
       }
+      case "network": {
+        const r = await this.call("network.status", {}, opts);
+        if (r) this.#setNetwork(r);
+        return;
+      }
     }
     this.invalidate();
   }
@@ -1067,6 +1159,71 @@ function discordToast(patch: { enabled?: boolean; private?: boolean }, v: Discor
   return v.private
     ? "Discord presence hidden (private mode)"
     : `Discord presence visible again${waiting}`;
+}
+
+/**
+ * A view's rows for one list width, and what the `/` filter keeps of them. Paged lists hand back the same array with
+ * windows filled in as they land: only the rows that changed since are lowercased and tested again, so a window
+ * arriving in a 100k-row filtered list costs its own rows.
+ */
+interface RowsCache {
+  key: string;
+  version: number;
+  all: Row[];
+  /** `all` as last seen (to spot the rows a paged list filled in since); null until a filter runs. */
+  seen: Row[] | null;
+  /** Lowercased `match` per row ("" for headers and loading rows). */
+  lower: string[];
+  /** Per lowercased query, 1 for each row it keeps: typing tests only what the shorter query kept. */
+  kept: Map<string, Uint8Array>;
+  filter: string;
+  rows: Row[];
+}
+
+function keeps(r: Row, q: string, lower: string): number {
+  return r.type === "header" ? 1 : r.type !== "loading" && fuzzyHas(q, lower) ? 1 : 0;
+}
+
+/** Bring the filter state up to date with `c.all` (rows a paged list filled in since the last filter). */
+function syncFilter(c: RowsCache): void {
+  const { all } = c;
+  if (!c.seen || c.seen.length !== all.length) {
+    c.seen = [...all];
+    c.lower = all.map((r) =>
+      r.type === "header" || r.type === "loading" ? "" : r.match.toLowerCase(),
+    );
+    c.kept.clear();
+    return;
+  }
+  for (let i = 0; i < all.length; i++) {
+    const r = all[i]!;
+    if (r === c.seen[i]) continue;
+    c.seen[i] = r;
+    c.lower[i] = r.type === "header" || r.type === "loading" ? "" : r.match.toLowerCase();
+    for (const [q, ok] of c.kept) ok[i] = keeps(r, q, c.lower[i]!);
+  }
+}
+
+/** Rows of `c.all` the `/` filter `q` (lowercased) keeps: headers always, loading rows never. */
+function filterRows(c: RowsCache, q: string): Row[] {
+  syncFilter(c);
+  let ok = c.kept.get(q);
+  if (!ok) {
+    let base: Uint8Array | null = null;
+    let baseLen = 0;
+    for (const [k, v] of c.kept)
+      if (k.length > baseLen && q.startsWith(k)) {
+        base = v;
+        baseLen = k.length;
+      }
+    ok = new Uint8Array(c.all.length);
+    for (let i = 0; i < c.all.length; i++)
+      if (!base || base[i]) ok[i] = keeps(c.all[i]!, q, c.lower[i]!);
+    c.kept.set(q, ok);
+  }
+  const rows: Row[] = [];
+  for (let i = 0; i < c.all.length; i++) if (ok[i]) rows.push(c.all[i]!);
+  return rows;
 }
 
 /** Sidebar entry (DemoSpec §2.2). */

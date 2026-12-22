@@ -100,6 +100,18 @@ const ENTRIES: Entry[] = [
 ];
 
 const entryId = (e: Entry) => (e.kind === "provider" ? e.id : e.kind);
+
+/** `Spotify · official API` for `spotify-api` (toasts about a provider). */
+export function providerName(id: AccountProviderName): string {
+  return PROVIDERS.find((p) => p.id === id)?.name ?? id;
+}
+
+/** Open Accounts with the cursor on provider `id` (Enter there logs in). */
+export function openAccount(s: Store, id: AccountProviderName): void {
+  s.goView({ id: "accounts", arg: "" });
+  const at = s.rows().findIndex((r) => r.type === "item" && r.id === id);
+  if (at >= 0) s.cursor().cur = at;
+}
 const entryName = (e: Entry) =>
   e.kind === "provider" ? e.name : e.kind === "local" ? "Local library" : "Discord presence";
 

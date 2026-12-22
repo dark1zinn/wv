@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { colsFor, fitSidebar, geometry, type SideKind } from "../../../src/tui/layout.ts";
+import {
+  colsFor,
+  fitSidebar,
+  geometry,
+  infoMinCols,
+  MAIN_MIN_COLS,
+  type SideKind,
+} from "../../../src/tui/layout.ts";
 
 describe("geometry: DemoSpec §1 breakpoint table", () => {
   test.each([
@@ -85,9 +92,45 @@ describe("colsFor: DemoSpec §3.2", () => {
     expect(c.idx + c.mark + c.title + c.artist + c.album + c.src + c.like + c.time).toBe(iw);
   });
 
+  test("below 36 cells the source column gives way and the columns still fill the row", () => {
+    for (let iw = 26; iw < 36; iw++) {
+      const c = colsFor(iw);
+      expect(c.src).toBe(0);
+      expect(c.idx + c.mark + c.title + c.artist + c.album + c.src + c.like + c.time).toBe(iw);
+    }
+    expect(colsFor(36).src).toBe(4);
+  });
+
   test("the text columns never shrink below 10 cells together", () => {
     const c = colsFor(20);
     expect(c.title + c.artist).toBe(10);
+  });
+});
+
+describe("ui.layout", () => {
+  test.each([
+    // layout, W, showInfo, SW, RW
+    ["compact", 160, true, 5, 0],
+    ["compact", 60, true, 5, 0],
+    ["compact", 44, true, 0, 0],
+    ["wide", 100, true, 24, 36],
+    ["wide", 94, true, 24, 30],
+    ["wide", 93, true, 24, 0],
+    ["wide", 70, false, 24, 0],
+    ["wide", 63, true, 0, 0],
+    ["auto", 100, true, 22, 30],
+  ] as const)("%s at %d cols, info %p: sidebar %d, info %d", (layout, W, showInfo, SW, RW) => {
+    const g = geometry(W, 30, { showInfo, layout });
+    expect({ SW: g.SW, RW: g.RW }).toEqual({ SW, RW });
+    expect(g.SW + g.MW + g.RW).toBe(W);
+    // The main pane keeps its minimum whenever a side pane shows.
+    if (g.SW + g.RW > 0) expect(g.MW).toBeGreaterThanOrEqual(MAIN_MIN_COLS);
+  });
+
+  test("the info pane needs 90 columns in auto, 94 in wide, and never shows in compact", () => {
+    expect(infoMinCols("auto")).toBe(90);
+    expect(geometry(infoMinCols("wide"), 30, { showInfo: true, layout: "wide" }).RW).toBe(30);
+    expect(infoMinCols("compact")).toBe(Number.POSITIVE_INFINITY);
   });
 });
 

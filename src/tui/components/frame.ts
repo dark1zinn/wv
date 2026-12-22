@@ -14,6 +14,8 @@ import type { Canvas, Color } from "./canvas.ts";
 
 /** A provider counts as expiring when it says so or its login dies within this long. */
 const EXPIRY_WARN_MS = 14 * 86_400_000;
+/** Below this width the volume shows as a number only. */
+const VOLUME_BARS_COLS = 60;
 /** Marquee speed in cells per second (DemoSpec §2.3). */
 const MARQUEE_CPS = 3;
 const MARQUEE_SEP = "   ·   ";
@@ -48,24 +50,40 @@ export function discordChip(s: Store): { text: string; fg: Color } {
   }
 }
 
+/** `⊘ offline` while wvd can't reach the internet (PLAN §23), else null. */
+export function offlineBadge(s: Store): { text: string; fg: Color } | null {
+  return s.d.network?.online === false ? { text: `${s.glyphs.offline} offline`, fg: "warn" } : null;
+}
+
+/** Where the title bar's text starts after the ` wv ` label. */
+const TITLE_TEXT_X = 6;
+
 export function drawTitleBar(c: Canvas, s: Store): void {
   const g = s.geo();
   if (g.titleY === null) return;
   const y = g.titleY;
   c.fill(0, y, g.W, 1, "surface");
   c.text(1, y, " wv ", "accent_text", { bg: "accent", bold: true });
-  const crumb = s.view().crumb(s.ctx()).filter(Boolean).join(LITERAL.crumbSep);
-  c.text(6, y, crumb, "text_dim", { max: Math.max(0, g.W - 50) });
   const chips = [
     serviceChip(s, "spotify", "Spotify", "spot"),
     serviceChip(s, "ytmusic", "YT Music", "ytm"),
     discordChip(s),
   ];
   const shown = g.allChips ? chips : chips.slice(-2);
+  const badge = offlineBadge(s);
+  if (badge) shown.unshift(badge);
+  // Chips give way from the left (the offline badge last) so they never run into the ` wv ` label.
+  const width = () => shown.reduce((n, it) => n + Bun.stringWidth(it.text) + 2, -2);
+  while (shown.length && width() > g.W - 1 - TITLE_TEXT_X)
+    shown.splice(badge && shown.length > 1 ? 1 : 0, 1);
   let right = g.W - 1;
   for (let i = shown.length - 1; i >= 0; i--) {
     right = c.textR(right, y, shown[i]!.text, shown[i]!.fg) - 2;
   }
+  const crumb = s.view().crumb(s.ctx()).filter(Boolean).join(LITERAL.crumbSep);
+  c.text(TITLE_TEXT_X, y, crumb, "text_dim", {
+    max: Math.max(0, Math.min(g.W - 50, right - TITLE_TEXT_X)),
+  });
 }
 
 export function drawSidebar(c: Canvas, s: Store): void {
@@ -104,7 +122,7 @@ export function drawSidebar(c: Canvas, s: Store): void {
       });
     if (selected) {
       c.fill(1, y, g.SW - 2, 1, "sel_bg");
-      c.text(1, y, s.glyphs.bar, "accent", { bg: "sel_bg" });
+      c.text(1, y, s.glyphs.bar, "sel_text", { bg: "sel_bg" });
     } else if (isCurrent) c.text(1, y, s.glyphs.sel, "accent");
     if (e.kind === "header") {
       if (g.compactSidebar) return;
@@ -165,10 +183,11 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
   c.text(1, npY, playing ? gl.play : gl.pause, "accent", { bold: true });
   c.hit({ rect: { x: 1, y: npY, w: 2, h: 1 }, click: () => s.run("toggle") });
 
-  // Right cluster, left to right: heart, shuffle, repeat, volume (3-space gaps).
+  // Right cluster, left to right: heart, shuffle, repeat, volume (3-space gaps). Narrow screens drop the bars.
   const on = Math.round((p.volume / 100) * 10);
   const bars = p.muted ? gl.voloff.repeat(10) : gl.vol.repeat(on) + gl.voloff.repeat(10 - on);
-  const vol = `vol ${bars} ${p.muted ? "muted" : `${String(p.volume).padStart(3)}%`}`;
+  const level = p.muted ? "muted" : `${String(p.volume).padStart(3)}%`;
+  const vol = W >= VOLUME_BARS_COLS ? `vol ${bars} ${level}` : `vol ${level.trim()}`;
   const liked = s.likedOn(t).length > 0;
   const items: { text: string; fg: Color }[] = [{ text: liked ? gl.heart : " ", fg: "err" }];
   if (g.wideNowPlaying) {
@@ -205,7 +224,8 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
   // Row 2: elapsed, the bar, duration, source.
   const y = npY + 1;
   const dur = p.durationMs ?? t.durationMs;
-  const pos = s.position();
+  // Reduced motion: the bar moves in whole seconds whatever repaints it (PLAN §17.5 "1 Hz steps").
+  const pos = s.config.ui.reduce_motion ? Math.floor(s.position() / 1000) * 1000 : s.position();
   const left = ` ${fmtTime(pos)} `;
   const right = ` ${fmtTime(dur)} `;
   const src = g.wideNowPlaying ? `  ${sourceText(s)}` : "";
@@ -264,7 +284,7 @@ export function hintText(s: Store): string {
     case "helix":
       return "␣ space menu · ↵ play · x select · g… goto · : cmd · ? help";
     default:
-      return "␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help";
+      return "␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help";
   }
 }
 
@@ -278,6 +298,11 @@ export function drawStatus(c: Canvas, s: Store): void {
   const pending = es.count + (es.pending.length ? `${displaySeq(es.pending)}…` : "");
   if (pending) x += 1 + c.text(x + 1, y, pending, "accent2", { bold: true });
   const right = `${ENGINE_NAME[s.d.player?.engine ?? "mpv"]} · none`;
-  c.textR(g.W - 1, y, right, "text_dim");
-  c.text(x + 1, y, hintText(s), "text_dim", { max: Math.max(0, g.W - x - 30) });
+  let rx = c.textR(g.W - 1, y, right, "text_dim");
+  // Without a title bar the offline badge moves here.
+  const badge = g.titleY === null ? offlineBadge(s) : null;
+  if (badge) rx = c.textR(rx - 2, y, badge.text, badge.fg);
+  c.text(x + 1, y, hintText(s), "text_dim", {
+    max: Math.max(0, Math.min(g.W - x - 30, rx - x - 3)),
+  });
 }

@@ -2,6 +2,7 @@ import type { LyricsView } from "../../ipc/protocol.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
 import { artistsOf, SOURCE_LABEL, type Store } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
+import { contrastRatio } from "../theme/themes.ts";
 import { isLowConfidence } from "../views/tracks.ts";
 import type { Canvas, Color } from "./canvas.ts";
 
@@ -29,11 +30,11 @@ export function hslHex(h: number, s: number, l: number): `#${string}` {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-/** A stable album colour from its name (the art fallback and album glyphs). */
+/** A stable album colour from its name (the art fallback); dark enough for white initials at 7:1. */
 export function albumColor(album: string): `#${string}` {
   let h = 0;
   for (const ch of album) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return hslHex(HUES[h % HUES.length]!, 0.55, 0.38);
+  return hslHex(HUES[h % HUES.length]!, 0.55, 0.25);
 }
 
 /** Up to three initials of the album's words. */
@@ -82,16 +83,16 @@ export function drawRight(c: Canvas, s: Store): void {
     const top = y;
     s.art.draw(c, { x: ax, y: top, w: ac, h: ar }, t, (color) => {
       const album = t.album ?? t.title;
-      const fill: Color = s.theme.mono ? "border" : (color ?? albumColor(album));
+      const fill = s.theme.mono ? (s.theme.border as `#${string}`) : (color ?? albumColor(album));
       c.fill(ax, top, ac, ar, fill);
       const ini = initials(album);
-      c.text(
-        ax + Math.floor((ac - Bun.stringWidth(ini)) / 2),
-        top + Math.floor(ar / 2),
-        ini,
-        "#ffffff",
-        { bold: true, bg: fill },
-      );
+      // The art's own colour may be light: the initials take whichever of white and black reads better on it.
+      const ink =
+        contrastRatio("#ffffff", fill) >= contrastRatio("#000000", fill) ? "#ffffff" : "#000000";
+      c.text(ax + Math.floor((ac - Bun.stringWidth(ini)) / 2), top + Math.floor(ar / 2), ini, ink, {
+        bold: true,
+        bg: fill,
+      });
     });
     y += ar + 1;
   }

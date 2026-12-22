@@ -20,6 +20,9 @@ export function handleKey(s: Store, k: Key): void {
   if (o?.kind === "help") return helpKey(s, k);
   if (s.mode === "INSERT") return insertKey(s, k);
   s.ui.hint = null;
+  // A toast that offers Enter (an expired login) takes it while it shows.
+  if (k === "Enter" && s.mode === "NORMAL" && !s.engineState.pending.length && s.runToastAction())
+    return;
   for (const d of s.engine.feed(k)) {
     s.run(d.action, d.count);
     if (d.endsSelection) endSelection(s);
@@ -47,7 +50,8 @@ function insertKey(s: Store, k: Key): void {
     c.cur = 0;
     c.top = 0;
     c.anchor = null;
-    s.invalidate();
+    // Only the filter changed: the rows are filtered again from the cache, not rebuilt.
+    s.touch();
   };
   if (k === "Esc") {
     set("");

@@ -36,7 +36,7 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: downloads 
 ╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 active · ~/Music ━┛╰──────────────────────────────────╯
  ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
- NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
 
 exports[`snapshots of Downloads, Sync review and Settings at 120×36: sync 1`] = `
@@ -75,7 +75,7 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: sync 1`] =
 ╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━ Enter resolves the selected item ━┛╰──────────────────────────────────╯
  ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
- NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
 
 exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1`] = `
@@ -84,23 +84,23 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1
 │ ⌕ Search             │┃▌Keymap                 ‹ default                      ›  ┃│                                  │
 │ LIBRARY              │┃ Theme                  ‹ auto                         ›  ┃│                                  │
 │ ♥ Liked songs     29 │┃ Icons                  ‹ unicode                      ›  ┃│                                  │
-│ ▣ Albums             │┃ Reduce motion          ‹ off                          ›  ┃│                                  │
-│ ◎ Artists            │┃ Album art              ‹ auto                         ›  ┃│                                  │
-│ ▤ Local files        │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
-│ PLAYLISTS            │┃ Discord presence       ‹ on                           ›  ┃│                                  │
-│ · Night Drive    S+Y │┃ Discord private mode   ‹ off                          ›  ┃│                                  │
-│ · Focus Flow       S │┃ Presence when paused   ‹ off                          ›  ┃│                TM                │
-│ · Rainy Sundays  S+Y │┃ Notifications          ‹ track-change                 ›  ┃│                                  │
-│ · Gym Mix          Y │┃ Media keys (MPRIS)     ‹ on                           ›  ┃│                                  │
-│ · Road Trip 2026   S │┃ Likes write to         ‹ all                          ›  ┃│                                  │
-│ · Discover Mix     Y │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
-│ ──────────────────── │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
-│ ≡ Queue            4 │┃ Play from Spotify      ‹ off                          ›  ┃│                                  │
-│ ⤓ Downloads        2 │┃ Spotify engine         ‹ spotify-connect              ›  ┃│                                  │
-│ ⇅ Sync review      3 │┃ Spotify device         ‹ automatic                    ›  ┃│                                  │
-│ ◈ Accounts           │┃ Normalize              ‹ replaygain                   ›  ┃│ Harbor Lights at 4AM             │
-│›⚙ Settings           │┃ Autoplay radio         ‹ on                           ›  ┃│ Lumen Harbor                     │
-│                      │┃                                                          ┃│ Tidal Memory · 2024              │
+│ ▣ Albums             │┃ Layout                 ‹ auto                         ›  ┃│                                  │
+│ ◎ Artists            │┃ Reduce motion          ‹ off                          ›  ┃│                                  │
+│ ▤ Local files        │┃ Album art              ‹ auto                         ›  ┃│                                  │
+│ PLAYLISTS            │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
+│ · Night Drive    S+Y │┃ Discord presence       ‹ on                           ›  ┃│                                  │
+│ · Focus Flow       S │┃ Discord private mode   ‹ off                          ›  ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃ Presence when paused   ‹ off                          ›  ┃│                                  │
+│ · Gym Mix          Y │┃ Notifications          ‹ track-change                 ›  ┃│                                  │
+│ · Road Trip 2026   S │┃ Media keys (MPRIS)     ‹ on                           ›  ┃│                                  │
+│ · Discover Mix     Y │┃ Likes write to         ‹ all                          ›  ┃│                                  │
+│ ──────────────────── │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
+│ ≡ Queue            4 │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
+│ ⤓ Downloads        2 │┃ Play from Spotify      ‹ off                          ›  ┃│                                  │
+│ ⇅ Sync review      3 │┃ Spotify engine         ‹ spotify-connect              ›  ┃│                                  │
+│ ◈ Accounts           │┃ Spotify device         ‹ automatic                    ›  ┃│ Harbor Lights at 4AM             │
+│›⚙ Settings           │┃ Normalize              ‹ replaygain                   ›  ┃│ Lumen Harbor                     │
+│                      │┃ Autoplay radio         ‹ on                           ›  ┃│ Tidal Memory · 2024              │
 │                      │┃                                                          ┃│ local · local file               │
 │                      │┃                                                          ┃│                                  │
 │                      │┃                                                          ┃│ ── Lyrics ────────────────────── │

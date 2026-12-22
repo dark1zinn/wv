@@ -51,8 +51,13 @@ export function drawToasts(c: Canvas, s: Store): void {
     const color = t.level === "error" ? "err" : t.level === "warn" ? "warn" : "accent";
     c.fill(r.x, r.y, r.w, r.h, "surface");
     c.box(r, { heavy: false, color, bg: "surface" });
-    const tag =
-      t.level === "error" ? " error · Esc to dismiss " : t.level === "warn" ? " warning " : "";
+    const word = t.level === "error" ? "error" : t.level === "warn" ? "warning" : "";
+    // Toasts that stay (errors, ones waiting for Enter) say how they go away.
+    const tag = !word
+      ? ""
+      : t.level === "error" || t.action
+        ? ` ${word} · Esc to dismiss `
+        : ` ${word} `;
     if (tag) c.text(r.x + 2, r.y, tag, color, { bold: true, bg: "surface", max: w - 4 });
     lines.forEach((l, i) => c.text(r.x + 2, r.y + 1 + i, l, "text", { bg: "surface" }));
     c.hit({ rect: r, click: () => {} });
@@ -114,9 +119,13 @@ export function drawPalette(c: Canvas, s: Store): void {
   blockAll(c);
   const items = paletteItems(s, o.query);
   const w = Math.min(72, c.W - 6);
-  const h = Math.min(Math.max(items.length, 1), 12) + 4;
-  if (w < 20) return;
-  const r = { x: Math.floor((c.W - w) / 2), y: 3, w, h };
+  const want = Math.min(Math.max(items.length, 1), 12) + 4;
+  // Three rows down when it fits; on short screens higher up and shorter, never over the mode line.
+  const y = Math.max(0, Math.min(3, c.H - 1 - want));
+  const h = Math.min(want, c.H - 1 - y);
+  const shown = h - 4;
+  if (w < 20 || shown < 1) return;
+  const r = { x: Math.floor((c.W - w) / 2), y, w, h };
   const plain = s.engine.keymap === "default";
   overlayBox(c, r, plain ? "Command palette" : "Command");
   const surf = { bg: "surface" as const };
@@ -128,15 +137,15 @@ export function drawPalette(c: Canvas, s: Store): void {
     c.text(r.x + 4, r.y + 3, "No matching commands", "text_dim", { italic: true, ...surf });
     return;
   }
-  const top = Math.max(0, o.sel - 11);
-  items.slice(top, top + 12).forEach((it, k) => {
+  const top = Math.max(0, o.sel - shown + 1);
+  items.slice(top, top + shown).forEach((it, k) => {
     const i = top + k;
     const y = r.y + 3 + k;
     const on = i === o.sel;
     const bg = on ? "sel_bg" : "surface";
     if (on) {
       c.fill(r.x + 1, y, w - 2, 1, "sel_bg");
-      c.text(r.x + 2, y, s.glyphs.bar, "accent", { bg });
+      c.text(r.x + 2, y, s.glyphs.bar, "sel_text", { bg });
     }
     c.text(r.x + 4, y, it.cmd.label, on ? "sel_text" : "text", { bold: on, bg, max: w - 20 });
     if (it.keys) c.textR(r.x + w - 2, y, it.keys, on ? "sel_text" : "text_dim", { bg });

@@ -42,7 +42,9 @@ describe("albums", () => {
     expect(rows).toHaveLength(8);
     expect(segText(rows[0]!)).toBe("▣ |Tidal Memory|Lumen Harbor · 2024 · 6 tracks");
     expect(s.view().foot!(s.ctx())).toBe("8 albums");
-    // The demo's hue order: album 1 is 195°, album 2 28°.
+    // The demo's hue order: album 1 is 195°, album 2 28°; lighter on a dark theme, the demo's on a light one.
+    expect(albumGlyphColor(s, 1)).toBe(hslHex(195, 0.55, 0.62));
+    s.theme = builtinTheme("wave-light");
     expect(albumGlyphColor(s, 1)).toBe(hslHex(195, 0.55, 0.38));
     expect(albumGlyphColor(s, 2)).not.toBe(albumGlyphColor(s, 1));
     s.theme = builtinTheme("mono");

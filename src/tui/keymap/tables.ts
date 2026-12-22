@@ -62,6 +62,10 @@ const GOTO: readonly Binding[] = [
   bind("g a", "view:accounts"),
   bind("g c", "view:settings"),
   bind("g r", "view:sync"),
+  // Library views the PLAN table leaves out: albums, artists, local files.
+  bind("g b", "view:albums"),
+  bind("g t", "view:artists"),
+  bind("g f", "view:local"),
 ];
 
 /** Default keymap extras. `d y x u` stay unbound on purpose (they show the "isn't bound" hint). */
@@ -82,6 +86,9 @@ export const DEFAULT_EXTRAS: readonly Binding[] = [
   bind("6", "view:accounts"),
   bind("7", "view:settings"),
   bind("8", "view:sync"),
+  bind("9", "view:albums"),
+  bind("0", "view:artists"),
+  bind("F2", "view:local"),
   bind("F3", "searchNext"),
   bind("S-F3", "searchPrev"),
   bind("i", "toggleInfo"),

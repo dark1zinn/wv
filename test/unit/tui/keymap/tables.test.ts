@@ -49,6 +49,9 @@ const GOTO: [string, ActionId][] = [
   ["g a", "view:accounts"],
   ["g c", "view:settings"],
   ["g r", "view:sync"],
+  ["g b", "view:albums"],
+  ["g t", "view:artists"],
+  ["g f", "view:local"],
 ];
 
 const EXTRAS: Record<KeymapName, [string, ActionId][]> = {
@@ -69,6 +72,9 @@ const EXTRAS: Record<KeymapName, [string, ActionId][]> = {
     ["6", "view:accounts"],
     ["7", "view:settings"],
     ["8", "view:sync"],
+    ["9", "view:albums"],
+    ["0", "view:artists"],
+    ["F2", "view:local"],
     ["F3", "searchNext"],
     ["S-F3", "searchPrev"],
     ["i", "toggleInfo"],

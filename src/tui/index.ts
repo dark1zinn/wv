@@ -2,6 +2,7 @@ import { isCompiled } from "../core/self.ts";
 import type { RunTuiOptions } from "./main.tsx";
 
 export type { RunTuiOptions } from "./main.tsx";
+export { runTuiBench, type TuiBenchOptions, type TuiBenchResult } from "./bench.ts";
 
 /**
  * Load and run the TUI (`wv` without a subcommand). From source, Solid's JSX transform is registered here rather than

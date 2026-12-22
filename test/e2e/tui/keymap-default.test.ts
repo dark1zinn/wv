@@ -29,7 +29,7 @@ beforeEach(async () => {
   resetFake(fake, seed);
   tui = await startTui({ socket: fake.socket, cols: 120, rows: 36 });
   await tui.waitForText("29 tracks · merged from Spotify + YT Music", 10_000);
-  await tui.waitForText(": commands · 1-8 views · ? help");
+  await tui.waitForText(": commands · 1-9 views · ? help");
 });
 
 afterEach(async () => {

@@ -1,4 +1,5 @@
 import { BUILTIN_THEMES } from "../theme/themes.ts";
+import { ACTIONS, type ActionInfo } from "../keymap/actions.ts";
 import { type ActionId, displaySeq, KEYMAP_NAMES } from "../keymap/index.ts";
 import { COMMANDS } from "../views/registry.ts";
 import type { Command, Dialog } from "../views/types.ts";
@@ -88,6 +89,13 @@ export function paletteCommands(s: Store): Command[] {
     })),
     ...COMMANDS,
   ];
+  // Every other action with a palette label (PLAN §17.5: every action is reachable from the palette).
+  const labels = new Set(cmds.map((c) => c.label));
+  for (const [id, info] of Object.entries(ACTIONS) as [ActionId, ActionInfo][]) {
+    if (!info.palette || labels.has(info.palette)) continue;
+    labels.add(info.palette);
+    cmds.push(act(info.palette, id));
+  }
   return cmds;
 }
 
@@ -157,7 +165,9 @@ export function messagesDialog(): Dialog {
           .map((n) => String(n).padStart(2, "0"))
           .join(":");
         const fg = m.level === "error" ? "err" : m.level === "warn" ? "warn" : "text";
-        c.text(r.x + 2, r.y + 1 + i, `${hh}  ${m.text}`, fg, { max: r.w - 4 });
+        // The glyph carries the level too: colour alone isn't enough (PLAN §17.5).
+        const mark = m.level === "error" ? s.glyphs.fail : m.level === "warn" ? s.glyphs.warn : " ";
+        c.text(r.x + 2, r.y + 1 + i, `${hh} ${mark} ${m.text}`, fg, { max: r.w - 4 });
       });
     },
     key(k, s) {

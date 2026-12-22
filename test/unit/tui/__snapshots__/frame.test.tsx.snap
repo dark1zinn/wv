@@ -36,7 +36,7 @@ exports[`frame at 120×36 1`] = `
 ╰──────────────────────╯┗━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛╰──────────────────────────────────╯
  ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
- NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ? help                                  mpv · none"
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
 
 exports[`frame at 100×30 1`] = `
@@ -69,7 +69,7 @@ exports[`frame at 100×30 1`] = `
 ╰────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
  ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory           ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
- NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-8 views · ?…                  mpv · none"
+ NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ?…                  mpv · none"
 `;
 
 exports[`frame at 80×24 1`] = `

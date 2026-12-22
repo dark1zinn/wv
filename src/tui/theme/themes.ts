@@ -52,7 +52,7 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
   wave: {
     bg: "#0f1117",
     surface: "#161a23",
-    border: "#3a4357",
+    border: "#606a80",
     text: "#d8dee9",
     text_dim: "#7b8496",
     accent: "#5ad4c8",
@@ -74,10 +74,10 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
   "wave-light": {
     bg: "#f7f8fa",
     surface: "#eceff4",
-    border: "#c3cad6",
+    border: "#7d8596",
     text: "#1f2430",
     text_dim: "#5b6475",
-    accent: "#0b7f78",
+    accent: "#0a716b",
     accent_text: "#ffffff",
     ok: "#2f7d32",
     warn: "#8a6100",
@@ -88,8 +88,8 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
     spot: "#137a3a",
     ytm: "#b3261e",
     disc: "#4752c4",
-    bar_done: "#0b7f78",
-    bar_todo: "#9aa3b5",
+    bar_done: "#0a716b",
+    bar_todo: "#808899",
     tmux: "#2f6f4f",
     tmux_text: "#ffffff",
   },
@@ -118,7 +118,7 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
   mono: {
     bg: "#111111",
     surface: "#111111",
-    border: "#8a8a8a",
+    border: "#6a6a6a",
     text: "#e6e6e6",
     text_dim: "#a0a0a0",
     accent: "#e6e6e6",
@@ -133,11 +133,32 @@ const PALETTES: Record<BuiltinThemeName, ThemeColors> = {
     ytm: "#e6e6e6",
     disc: "#e6e6e6",
     bar_done: "#e6e6e6",
-    bar_todo: "#555555",
+    bar_todo: "#666666",
     tmux: "#e6e6e6",
     tmux_text: "#111111",
   },
 };
+
+/** WCAG 2 relative luminance of `#rrggbb` (0 black to 1 white). */
+export function luminance(hex: string): number {
+  let sum = 0;
+  for (const [i, k] of [
+    [1, 0.2126],
+    [3, 0.7152],
+    [5, 0.0722],
+  ] as const) {
+    const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    sum += k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  }
+  return sum;
+}
+
+/** WCAG 2 contrast ratio of two `#rrggbb` colours, 1 to 21 (PLAN §17.5 sets the minimums). */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
 
 export function isBuiltinTheme(name: string): name is BuiltinThemeName {
   return (BUILTIN_THEMES as readonly string[]).includes(name);

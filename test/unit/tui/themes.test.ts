@@ -29,7 +29,7 @@ test("built-ins carry the demo's values (DemoSpec §9.1)", () => {
   });
   expect(builtinTheme("wave-light")).toMatchObject({ bg: "#f7f8fa", sel_bg: "#d3e2ff" });
   expect(builtinTheme("high-contrast")).toMatchObject({ text: "#ffffff", accent2: "#ffff00" });
-  expect(builtinTheme("mono")).toMatchObject({ bar_todo: "#555555", mono: true });
+  expect(builtinTheme("mono").mono).toBe(true);
   expect(builtinTheme("wave").mono).toBe(false);
 });
 

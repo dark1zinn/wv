@@ -167,6 +167,7 @@ describe("validation", () => {
     expect(problems.filter((p) => p.severity === "error").map((p) => p.message)).toEqual([
       "g l is bound to both lyrics and view:liked",
       "g d is bound to both download and view:downloads",
+      "g f is bound to both fixMatch and view:local",
     ]);
   });
 

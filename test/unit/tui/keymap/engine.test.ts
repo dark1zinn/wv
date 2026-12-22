@@ -123,6 +123,9 @@ describe("prefixes and which-key", () => {
       { key: "a", label: "Accounts" },
       { key: "c", label: "Settings" },
       { key: "r", label: "Sync review" },
+      { key: "b", label: "Albums" },
+      { key: "t", label: "Artists" },
+      { key: "f", label: "Local files" },
     ]);
     expect(feed("q")).toEqual([{ action: "view:queue", count: 1 }]);
     expect(engine.state.whichKey).toBeNull();

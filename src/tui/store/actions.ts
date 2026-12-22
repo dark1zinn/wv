@@ -1,7 +1,7 @@
 import { Exit } from "../../cli/exit.ts";
 import type { RepeatMode, TrackInfo } from "../../ipc/protocol.ts";
 import { type ActionId, displaySeq } from "../keymap/index.ts";
-import { INFO_MIN_COLS } from "../layout.ts";
+import { infoMinCols } from "../layout.ts";
 import { fmtTime } from "../text.ts";
 import { ACTION_HOOKS } from "../views/registry.ts";
 import type { TrackRow, ViewId } from "../views/types.ts";
@@ -32,7 +32,9 @@ export function keyFor(s: Store, action: ActionId): string | null {
   return b ? displaySeq(b) : null;
 }
 
-export function runAction(s: Store, action: ActionId, count: number): void {
+export function runAction(s: Store, requested: ActionId, count: number): void {
+  // The Lyrics view only makes sense for a playing track: `view:lyrics` is `lyrics` under its view name.
+  const action = requested === "view:lyrics" ? "lyrics" : requested;
   const def = s.view();
   if (
     (s.ui.focus === "main" || VIEW_ANYWHERE.has(action)) &&
@@ -74,12 +76,19 @@ export function runAction(s: Store, action: ActionId, count: number): void {
         if (r) s.exit(Exit.ok, QUIT_ALL_MESSAGE);
       });
       return;
-    case "toggleInfo":
+    case "toggleInfo": {
       s.ui.showInfo = !s.ui.showInfo;
-      if (s.W < INFO_MIN_COLS)
-        s.toast("Info pane needs at least 90 columns — use the Lyrics view instead", "warn");
+      const layout = s.config.ui.layout;
+      if (s.ui.showInfo && s.geo().RW === 0)
+        s.toast(
+          layout === "compact"
+            ? "The compact layout has no info pane — use the Lyrics view, or set Layout to auto in Settings"
+            : `Info pane needs at least ${infoMinCols(layout)} columns — use the Lyrics view instead`,
+          "warn",
+        );
       if (s.ui.focus === "right" && s.geo().RW === 0) s.ui.focus = "main";
       return;
+    }
     case "lyrics":
       if (!s.d.player?.track) {
         s.toast("Nothing playing — lyrics follow the current track", "warn");
@@ -293,10 +302,8 @@ export function cancel(s: Store): void {
     s.normal();
     c.anchor = null;
   } else if (c.anchor !== null) c.anchor = null;
-  else if (s.ui.filter) {
-    s.ui.filter = "";
-    s.invalidate();
-  } else s.dismissErrors();
+  else if (s.ui.filter) s.ui.filter = "";
+  else s.dismissErrors();
 }
 
 /** Selection actions end VISUAL/SELECT and drop the anchor (the engine already left the mode for its own keys). */

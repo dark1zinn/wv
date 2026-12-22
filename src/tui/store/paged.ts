@@ -9,6 +9,7 @@ export class PagedList<T> {
   readonly #pages = new Map<number, T[]>();
   readonly #loading = new Set<number>();
   #generation = 0;
+  #rows: { make: (it: T, i: number) => unknown; rows: unknown[]; built: Set<number> } | null = null;
 
   constructor(
     private readonly fetch: (
@@ -28,6 +29,26 @@ export class PagedList<T> {
   /** Items loaded so far, in order with gaps skipped (filters, play contexts). */
   loaded(): T[] {
     return [...this.#pages.keys()].sort((a, b) => a - b).flatMap((p) => this.#pages.get(p)!);
+  }
+
+  /**
+   * A row per index: `make` for loaded items, `placeholder` for the rest. Kept between calls (pass the same `make`):
+   * only windows that landed since are converted, so a window arriving in a 100k list costs its 200 rows, not 100k.
+   */
+  rows<R>(make: (it: T, i: number) => R, placeholder: (i: number) => R): R[] {
+    const total = this.total ?? 0;
+    let c = this.#rows;
+    if (!c || c.make !== make || c.rows.length !== total) {
+      c = { make, rows: Array.from({ length: total }, (_, i) => placeholder(i)), built: new Set() };
+      this.#rows = c;
+    }
+    for (const [p, items] of this.#pages) {
+      if (c.built.has(p)) continue;
+      c.built.add(p);
+      for (let k = 0; k < items.length && p * PagedList.PAGE + k < total; k++)
+        c.rows[p * PagedList.PAGE + k] = make(items[k]!, p * PagedList.PAGE + k);
+    }
+    return c.rows as R[];
   }
 
   /** Fetch the windows overlapping [from, to) that are neither loaded nor loading. */
@@ -53,6 +74,7 @@ export class PagedList<T> {
         if (gen !== this.#generation) return;
         this.#loading.delete(0);
         this.#pages.clear();
+        this.#rows = null;
         this.#pages.set(0, r.items);
         this.total = r.total;
         this.onLoad();
