@@ -15,6 +15,28 @@ export interface Globals {
 
 const COLOR_MODES: readonly string[] = ["auto", "always", "never"];
 
+export interface GlobalFlag {
+  /** Long name without the dashes. */
+  name: string;
+  short?: string;
+  /** Placeholder of the value the flag takes; absent for switches. */
+  value?: string;
+  /** The only values it accepts. */
+  values?: readonly string[];
+  description: string;
+}
+
+/** What `parseGlobals` accepts, for `--help` and shell completions. */
+export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
+  { name: "json", description: 'Machine-readable output ({"v":1,…})' },
+  { name: "color", value: "when", values: COLOR_MODES, description: "Color output" },
+  { name: "no-color", description: "Same as --color never" },
+  { name: "quiet", short: "q", description: "Less output" },
+  { name: "verbose", short: "v", description: "More output" },
+  { name: "no-daemon", description: "Fail instead of auto-starting the daemon" },
+  { name: "socket", value: "path", description: "Daemon socket path" },
+];
+
 function colorMode(v: string | undefined): ColorMode {
   if (v === "auto" || v === "always" || v === "never") return v;
   throw new CliError(

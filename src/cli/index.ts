@@ -5,13 +5,13 @@ import { resolvePaths } from "../core/paths.ts";
 import { VERSION } from "../core/version.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
-import { createOut, parseGlobals } from "./output.ts";
+import { createOut, GLOBAL_FLAGS, type Out, parseGlobals } from "./output.ts";
 import { helpSubCommands } from "./subcommands.ts";
 
 type AnyCommand = CommandDef<ArgsDef>;
 
 /** Root command. Subcommands load lazily so `wv next` doesn't pay for `wv doctor`'s imports. */
-function rootCommand(ctx: CliContext): AnyCommand {
+export function rootCommand(ctx: CliContext): AnyCommand {
   return defineCommand({
     meta: { name: "wv", version: VERSION, description: "wv (wave): terminal music player" },
     subCommands: {
@@ -51,19 +51,26 @@ function rootCommand(ctx: CliContext): AnyCommand {
       "update-tools": () => import("./commands/tools.ts").then((m) => m.default(ctx)),
       "update-manifests": () => import("./commands/manifests.ts").then((m) => m.default(ctx)),
       config: () => import("./commands/config.ts").then((m) => m.default(ctx)),
+      completions: () => import("./commands/completions.ts").then((m) => m.completions(ctx)),
     },
   });
 }
 
-const GLOBAL_HELP = `
+/** `--socket <path>` and what it does, aligned; every global flag in the order parseGlobals knows them. */
+function globalHelp(): string {
+  const rows = GLOBAL_FLAGS.map((g) => {
+    const value = g.values ? ` ${g.values.join("|")}` : g.value ? ` <${g.value}>` : "";
+    return [`${g.short ? `-${g.short}, ` : ""}--${g.name}${value}`, g.description] as const;
+  });
+  const w = Math.max(...rows.map(([flag]) => flag.length));
+  return `
+
+Without a command, wv opens the full-screen interface.
+  ${"--plain".padEnd(w)}  Line-by-line interface for screen readers and simple terminals
 
 Global flags:
-  --json                  Machine-readable output ({"v":1,…})
-  --color auto|always|never
-  -q, --quiet             Less output
-  -v, --verbose           More output
-  --no-daemon             Fail instead of auto-starting the daemon
-  --socket <path>         Daemon socket path`;
+${rows.map(([flag, what]) => `  ${flag.padEnd(w)}  ${what}`).join("\n")}`;
+}
 
 async function resolveValue<T>(v: T | Promise<T> | (() => T | Promise<T>)): Promise<T> {
   return typeof v === "function" ? (v as () => T | Promise<T>)() : v;
@@ -85,6 +92,25 @@ async function helpTarget(
     cmd = await resolveValue(next);
   }
   return [cmd, parent];
+}
+
+/** Run a mode that owns the terminal; failures become one line and an exit code. */
+async function interactive(
+  out: Out,
+  globals: CliContext["globals"],
+  run: () => Promise<number>,
+): Promise<number> {
+  try {
+    return await run();
+  } catch (e) {
+    if (e instanceof CliError) {
+      out.error(`wv: ${e.message}`);
+      return e.exit;
+    }
+    const err = e instanceof Error ? e : new Error(String(e));
+    out.error(`wv: ${globals.verbose ? (err.stack ?? err.message) : err.message}`);
+    return Exit.error;
+  }
 }
 
 /** Run the CLI and return the process exit code. */
@@ -130,33 +156,40 @@ export async function main(
     else out.print(VERSION);
     return Exit.ok;
   }
+  // A terminal that can't move its cursor can't show the TUI either.
+  const plain =
+    (rest.length === 1 && rest[0] === "--plain") ||
+    (rest.length === 0 && !out.json && process.stdout.isTTY && env.TERM === "dumb");
+  if (plain)
+    return interactive(out, globals, async () => (await import("./plain.ts")).runPlain(ctx));
+  if (rest.length === 1 && rest[0] === "--bench")
+    return interactive(out, globals, async () => {
+      const { runTuiBench } = await import("../tui/index.ts");
+      await runTuiBench();
+      return Exit.ok;
+    });
   // Bare `wv` on a terminal opens the TUI (PLAN §17); piped or with --json it prints the help below.
-  if (rest.length === 0 && !out.json && process.stdout.isTTY && process.stdin.isTTY) {
-    try {
+  if (rest.length === 0 && !out.json && process.stdout.isTTY && process.stdin.isTTY)
+    return interactive(out, globals, async () => {
       // Lazy: CLI commands never load OpenTUI, Solid or the JSX transform.
       const [{ runTui }, { openDaemon }] = await Promise.all([
         import("../tui/index.ts"),
         import("./daemon-client.ts"),
       ]);
-      return await runTui({
+      return runTui({
         config: await ctx.config(),
         paths,
         env,
         connect: () => openDaemon(ctx, "tui"),
       });
-    } catch (e) {
-      if (e instanceof CliError) {
-        out.error(`wv: ${e.message}`);
-        return e.exit;
-      }
-      const err = e instanceof Error ? e : new Error(String(e));
-      out.error(`wv: ${globals.verbose ? (err.stack ?? err.message) : err.message}`);
-      return Exit.error;
-    }
-  }
+    });
   if (rest.length === 0 || rest.includes("--help") || rest.includes("-h")) {
     const [cmd, parent] = await helpTarget(root, rest);
-    out.print((await renderUsage(cmd, parent)) + (cmd === root ? GLOBAL_HELP : ""));
+    let extra = "";
+    if (cmd === root) extra = globalHelp();
+    else if (rest[0] === "completions")
+      extra = (await import("./commands/completions.ts")).COMPLETIONS_HELP;
+    out.print((await renderUsage(cmd, parent)) + extra);
     return Exit.ok;
   }
 
