@@ -1,5 +1,6 @@
 import { defineCommand } from "citty";
 import { open, stat } from "node:fs/promises";
+import { waitSocketGone } from "../../ipc/autostart.ts";
 import type { CliContext } from "../context.ts";
 import { connectIfRunning, withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -31,15 +32,6 @@ export function formatLogLine(line: string, out: Out): string {
   return `${out.style("dim", time)} ${out.style(LEVEL_STYLE[lvl] ?? "white", lvl.padEnd(5))} ${String(msg)}${extra ? ` ${out.style("dim", extra)}` : ""}`;
 }
 
-async function waitGone(path: string, timeoutMs: number): Promise<boolean> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (!(await Bun.file(path).exists())) return true;
-    await Bun.sleep(25);
-  }
-  return false;
-}
-
 async function stopDaemon(ctx: CliContext): Promise<boolean> {
   const client = await connectIfRunning(ctx);
   if (!client) return false;
@@ -48,7 +40,7 @@ async function stopDaemon(ctx: CliContext): Promise<boolean> {
   } finally {
     client.close();
   }
-  if (!(await waitGone(ctx.globals.socket ?? ctx.paths.socket, 5000))) {
+  if (!(await waitSocketGone(ctx.globals.socket ?? ctx.paths.socket, 5000))) {
     throw new CliError(`the daemon (pid ${client.hello.pid}) didn't exit within 5 s`);
   }
   return true;

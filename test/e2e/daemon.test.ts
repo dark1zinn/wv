@@ -99,7 +99,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (haveTools) await wv("daemon", "stop");
+  await wv("daemon", "stop");
 });
 
 test.skipIf(!haveTools)(
@@ -149,3 +149,19 @@ test.skipIf(!haveTools)(
   },
   30_000,
 );
+
+test("restart replaces the daemon and leaves the new one running", async () => {
+  const pid = async () => {
+    const r = await wv("daemon", "status", "--json");
+    return (JSON.parse(r.out) as { pid?: number }).pid;
+  };
+  expect((await wv("daemon", "start")).code).toBe(0);
+  const before = await pid();
+  const r = await wv("daemon", "restart", "--json");
+  expect(r.code).toBe(0);
+  const after = (JSON.parse(r.out) as { pid: number }).pid;
+  expect(after).not.toBe(before!);
+  // Long enough for the old daemon to have finished its shutdown.
+  await Bun.sleep(500);
+  expect(await pid()).toBe(after);
+}, 30_000);

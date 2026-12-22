@@ -1,4 +1,12 @@
-import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname } from "node:path";
 import {
   type ConnectOptions,
@@ -80,15 +88,26 @@ async function waitForSocket(opts: ConnectOptions, timeoutMs: number): Promise<R
   return null;
 }
 
+/**
+ * Wait for a daemon that is shutting down to remove its socket; false when it is still there after `timeoutMs`.
+ * Not `Bun.file().exists()`: that is false for anything but regular files.
+ */
+export async function waitSocketGone(socket: string, timeoutMs: number): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (existsSync(socket)) {
+    if (Date.now() > deadline) return false;
+    await Bun.sleep(POLL_MS);
+  }
+  return true;
+}
+
 export async function connectOrStart(opts: AutostartOptions): Promise<RpcClient> {
   try {
     return await connect(opts);
   } catch (e) {
     // An older daemon is exiting so this client's version can take over: wait for its socket to go away.
     if (e instanceof DaemonRestartingError) {
-      const deadline = Date.now() + 3000;
-      while (Date.now() < deadline && (await Bun.file(opts.socket).exists()))
-        await Bun.sleep(POLL_MS);
+      await waitSocketGone(opts.socket, 3000);
     } else if (!isDown(e)) {
       throw e;
     }
