@@ -270,7 +270,8 @@ if (latest.tag_name !== tag)
   fail(
     `published, but releases/latest is ${latest.tag_name}: wv update-manifests won't see ${tag}`,
   );
-step(`published ${draft.html_url}`);
+// Not the draft's own address: that one is temporary (`untagged-…`) and stops working here.
+step(`published ${latest.html_url}`);
 console.log(
   `next: commit packaging/, then push the AUR package and the Homebrew formula (docs/releasing.md)`,
 );
