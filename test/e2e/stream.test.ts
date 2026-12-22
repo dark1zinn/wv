@@ -62,6 +62,16 @@ async function until(ok: (s: Status) => boolean, timeoutMs: number): Promise<Sta
   return last;
 }
 
+/**
+ * YouTube answers GitHub's machines with a bot check, which says nothing about wv: such a run can't tell, so it warns
+ * instead of failing. Everywhere else a bot check fails the test like any error.
+ */
+function blockedOnCi(err: string): boolean {
+  if (process.env.GITHUB_ACTIONS !== "true" || !/not a bot/i.test(err)) return false;
+  console.log("::warning title=Streaming not checked::YouTube asked this machine for a bot check");
+  return true;
+}
+
 afterAll(async () => {
   if (enabled) await wv("daemon", "stop");
 });
@@ -71,6 +81,7 @@ test.skipIf(!enabled)(
   async () => {
     expect(Bun.which("deno", { PATH: env.PATH })).toBeNull();
     const r = await wv("play", "daft punk one more time");
+    if (blockedOnCi(r.err)) return;
     expect(r.err).toBe("");
     expect(r.code).toBe(0);
     const s = await until((x) => x.status === "playing" && x.positionMs > 2000, 30_000);
@@ -88,6 +99,7 @@ test.skipIf(!enabled)(
   "an album plays in order and next moves to its second track",
   async () => {
     const r = await wv("play", "--album", "daft punk discovery");
+    if (blockedOnCi(r.err)) return;
     expect(r.code).toBe(0);
     const first = await until((x) => x.status === "playing" && x.positionMs > 1000, 30_000);
     expect(first.queueLength).toBeGreaterThan(10);

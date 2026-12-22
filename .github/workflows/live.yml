@@ -1,7 +1,8 @@
 name: Live
 
 # Anonymous checks against the real YouTube Music (no accounts, no secrets). Failures open one issue, or comment on
-# it while it stays open.
+# it while it stays open. YouTube mostly refuses to stream to GitHub's machines; the streaming tests then only warn,
+# so run them at home too: WV_NET_TESTS=1 bun test test/e2e/stream.test.ts
 on:
   schedule:
     - cron: "23 5 * * 1"
