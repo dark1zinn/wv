@@ -3,7 +3,7 @@
  * and hash updates of the AUR and Homebrew files. Pure functions over bytes and text, so they are unit-tested.
  */
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const TARGETS = ["linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64"] as const;
@@ -129,6 +129,35 @@ export function changelogSection(changelog: string, version: string): string | n
   return body === "" ? null : `${body}\n`;
 }
 
+/** Files SHA256SUMS covers: the archives and the attached sources. */
+export const ARCHIVE_FILE = /\.tar\.(gz|xz)$/;
+
+/**
+ * Source code attached to every release. OpenTUI's native library, which the executable embeds, statically links FFmpeg
+ * (LGPL-2.1-or-later): whoever gets the executable must be offered FFmpeg's source from the same place, and what is
+ * needed to build the library with a changed one, which is OpenTUI's source. A test compares these with the installed
+ * OpenTUI, so upgrading it means updating them.
+ */
+export const BUNDLED_SOURCES = [
+  {
+    name: "FFmpeg",
+    version: "9.0.2",
+    asset: "source-ffmpeg-9.0.2.tar.xz",
+    url: "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+    sha256: "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+  },
+  {
+    name: "OpenTUI",
+    version: "0.9.19",
+    asset: "source-opentui-0.9.19.tar.gz",
+    url: "https://github.com/anomalyco/opentui/archive/refs/tags/v0.9.19.tar.gz",
+    sha256: "5f0f2d5cd4334d75a6c856454576013701f003c9b74a6bff55c65d67580899b6",
+  },
+] as const;
+
+/** License texts of packages that ship none: `packaging/licenses/<name with / as __>.txt`. */
+const LICENSE_OVERRIDES = "packaging/licenses";
+
 /** Also the source pointers and patent grants some licenses require (OpenTUI embeds FFmpeg under the LGPL). */
 const LICENSE_FILE = /^(licen[cs]e|copying|notice|patents|authors)(\.|-|$)|^ffmpeg-source\.md$/i;
 
@@ -152,8 +181,8 @@ function sourceUrl(repository: string | { url?: string } | undefined, name: stri
   return short ? `https://github.com/${short[1]}` : `https://www.npmjs.com/package/${name}`;
 }
 
-function readPackage(dir: string): PackageInfo {
-  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+function readPackage(root: string, dir: string): PackageInfo {
+  const pkg = JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8")) as {
     name: string;
     version: string;
     license?: string | { type?: string };
@@ -161,10 +190,18 @@ function readPackage(dir: string): PackageInfo {
   };
   const license =
     typeof pkg.license === "string" ? pkg.license : (pkg.license?.type ?? "unspecified");
-  const texts = readdirSync(dir)
+  const texts = readdirSync(join(root, dir))
     .filter((f) => LICENSE_FILE.test(f))
     .sort()
-    .map((f) => readFileSync(join(dir, f), "utf8").trim());
+    .map((f) => readFileSync(join(root, dir, f), "utf8").trim());
+  if (texts.length === 0) {
+    const file = join(root, LICENSE_OVERRIDES, `${pkg.name.replace("/", "__")}.txt`);
+    if (!existsSync(file))
+      throw new Error(
+        `${pkg.name} ${pkg.version} (${license}) ships no license text; put it in ${LICENSE_OVERRIDES}/`,
+      );
+    texts.push(readFileSync(file, "utf8").trim());
+  }
   return {
     name: pkg.name,
     version: pkg.version,
@@ -185,20 +222,30 @@ export function thirdPartyNotices(
 ): string {
   const seen = new Map<string, PackageInfo>();
   for (const dir of packageDirs) {
-    const info = readPackage(join(root, dir));
+    const info = readPackage(root, dir);
     seen.set(`${info.name}@${info.version}`, info);
   }
   const sections = [...seen.keys()].sort().map((key) => {
     const p = seen.get(key)!;
-    const body =
-      p.texts.length > 0
-        ? p.texts.map((t) => `\`\`\`text\n${t.replaceAll("```", "'''")}\n\`\`\``).join("\n\n")
-        : `The package ships no license file; its package.json declares ${p.license}.`;
+    const body = p.texts
+      .map((t) => `\`\`\`text\n${t.replaceAll("```", "'''")}\n\`\`\``)
+      .join("\n\n");
     return `## ${p.name} ${p.version}\n\n- License: ${p.license}\n- Source: ${p.source}\n\n${body}\n`;
   });
   return `# Third-party notices
 
 The \`wv\` executable embeds the Bun runtime and the JavaScript packages below.
+
+## Source code of the LGPL parts
+
+OpenTUI's native library contains FFmpeg under the LGPL 2.1 or later (its text is below, under \`@opentui/core-…\`).
+The source code of both is attached to the wv release this file came with, at https://github.com/dark1zinn/wv/releases:
+
+${BUNDLED_SOURCES.map((s) => `- ${s.name} ${s.version}: \`${s.asset}\``).join("\n")}
+
+To use a changed FFmpeg: build OpenTUI's native library from that source (its \`packages/native\` directory explains
+how), put the result in place of \`node_modules/@opentui/core-<platform>/\` in a checkout of wv, and build wv with
+\`bun run build\`.
 
 ## Bun ${bunVersion}
 

@@ -93,6 +93,13 @@ jobs:
       - name: Archives
         run: bun scripts/release-archive.ts --target "${{ matrix.targets }}" --completions-from "dist/wv-${{ matrix.host }}"
 
+      # The executable leaves out parts of Bun (scripts/build.ts): using one of them would end wv.
+      - name: End-to-end tests against the executable
+        if: runner.os == 'Linux'
+        run: bun test test/e2e
+        env:
+          WV_E2E_BIN: dist/wv-${{ matrix.host }}
+
       - name: Smoke test
         run: bun scripts/release-smoke.ts "dist/release/wv-player-${GITHUB_REF_NAME#v}-${{ matrix.host }}.tar.gz"
 
@@ -133,6 +140,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: notes
+      # The LGPL asks for them next to the executables (scripts/release-lib.ts).
+      - name: Source code of the bundled LGPL parts
+        run: bun scripts/release-sources.ts
       - name: Checksums and manifest
         run: |
           bun scripts/release-archive.ts --sums

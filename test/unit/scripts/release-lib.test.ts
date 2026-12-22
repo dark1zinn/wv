@@ -1,13 +1,16 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  BUNDLED_SOURCES,
   changelogSection,
   parseSha256sums,
   sha256sums,
   type TargetHashes,
   tar,
   targz,
+  thirdPartyNotices,
   updateFormula,
   updatePkgbuild,
   updateSrcinfo,
@@ -111,4 +114,32 @@ test("the AUR and Homebrew files take a new version and every architecture's has
   for (const [target, hash] of Object.entries(hashes)) {
     expect(formula).toMatch(new RegExp(`-${target}\\.tar\\.gz"\\n\\s*sha256 "${hash}"`));
   }
+});
+
+test("the attached sources are the ones inside the installed OpenTUI", () => {
+  const pin = (name: string) => BUNDLED_SOURCES.find((s) => s.name === name)!;
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  expect(pin("OpenTUI").version).toBe(pkg.dependencies["@opentui/core"]);
+  const native = join(ROOT, `node_modules/@opentui/core-${process.platform}-${process.arch}`);
+  const notes = readFileSync(join(native, "FFMPEG-SOURCE.md"), "utf8");
+  expect(notes).toContain(`- Source: ${pin("FFmpeg").url}\n`);
+  expect(notes).toContain(pin("FFmpeg").sha256);
+  for (const s of BUNDLED_SOURCES) {
+    expect(s.asset).toContain(s.version);
+    expect(s.url).toContain(s.version);
+  }
+});
+
+test("every bundled package brings its license text, and one without fails the release", () => {
+  const dirs = ["node_modules/@bufbuild/protobuf", "node_modules/valibot"];
+  const notices = thirdPartyNotices(ROOT, dirs, "1.5.0");
+  expect(notices).toContain("Copyright 2008 Google Inc.");
+  expect(notices).toContain("source-ffmpeg-");
+  const root = mkdtempSync(join(tmpdir(), "wv-notices-"));
+  mkdirSync(join(root, "p"));
+  writeFileSync(join(root, "p/package.json"), '{"name":"@x/p","version":"1.0.0","license":"MIT"}');
+  expect(() => thirdPartyNotices(root, ["p"], "1.5.0")).toThrow(
+    "@x/p 1.0.0 (MIT) ships no license text",
+  );
+  rmSync(root, { recursive: true });
 });

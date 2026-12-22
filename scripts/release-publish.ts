@@ -18,6 +18,8 @@ import { verifyMinisign } from "../src/core/minisign.ts";
 import { parseManifest } from "../src/providers/spotify-web/manifest.ts";
 import { RELEASE_PUBLIC_KEY } from "../src/providers/spotify-web/manifest-store.ts";
 import {
+  ARCHIVE_FILE,
+  BUNDLED_SOURCES,
   archiveName,
   MANIFEST_ASSET,
   parseSha256sums,
@@ -154,7 +156,7 @@ function verifyAll(files: Map<string, Uint8Array>, publicKey: string): TargetHas
   const manifest = files.get(MANIFEST_ASSET);
   if (!sumsBody || !manifest) fail(`the release lacks SHA256SUMS or ${MANIFEST_ASSET}`);
   const sums = parseSha256sums(new TextDecoder().decode(sumsBody));
-  const archives = [...files.keys()].filter((n) => n.endsWith(".tar.gz")).sort();
+  const archives = [...files.keys()].filter((n) => ARCHIVE_FILE.test(n)).sort();
   const listed = [...sums.keys()].sort();
   if (archives.join() !== listed.join())
     fail(`SHA256SUMS lists ${listed.join(", ")} but the release has ${archives.join(", ")}`);
@@ -167,6 +169,8 @@ function verifyAll(files: Map<string, Uint8Array>, publicKey: string): TargetHas
     if (!hash) fail(`the release lacks ${archiveName(tagVersion, target)}`);
     hashes[target] = hash;
   }
+  for (const s of BUNDLED_SOURCES)
+    if (sums.get(s.asset) !== s.sha256) fail(`the release lacks ${s.asset} (docs/releasing.md)`);
   parseManifest(JSON.parse(new TextDecoder().decode(manifest)));
   for (const [name, body] of [
     ["SHA256SUMS", sumsBody],

@@ -7,12 +7,13 @@
  * wv-player-<version>-<target>.tar.gz holding wv-player-<version>-<target>/{wv, LICENSE, README.md, CHANGELOG.md,
  * THIRD_PARTY_NOTICES.md, completions/, systemd/ or launchd/}. Every file has mode 0644/0755, owner 0:0 and the mtime
  * of SOURCE_DATE_EPOCH (default: the last commit's time), so a rebuild of the same commit gives the same archive.
- * `--sums` writes SHA256SUMS over every archive in the output directory.
+ * `--sums` writes SHA256SUMS over every archive in the output directory, the attached sources included.
  */
 import { mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
+  ARCHIVE_FILE,
   archiveName,
   sha256sums,
   type Target,
@@ -37,7 +38,7 @@ mkdirSync(outDir, { recursive: true });
 
 if (values.sums) {
   const archives = new Map<string, Uint8Array>();
-  for (const name of readdirSync(outDir).filter((f) => f.endsWith(".tar.gz")))
+  for (const name of readdirSync(outDir).filter((f) => ARCHIVE_FILE.test(f)))
     archives.set(name, await Bun.file(join(outDir, name)).bytes());
   if (archives.size === 0) throw new Error(`no archives in ${outDir}`);
   await Bun.write(join(outDir, "SHA256SUMS"), sha256sums(archives));

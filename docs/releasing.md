@@ -27,7 +27,9 @@ A release is two steps. Pushing a tag `vX.Y.Z` makes GitHub Actions build, test 
    without it.
 3. If `bun.lock` changed since the last release, update the Nix dependency hash: set `outputHash` in `flake.nix` to
    `lib.fakeHash`, run `nix build .#default`, and put in the hash Nix reports.
-4. Run `bun check && bun lint && bun fmt --check && bun test`, commit, and push. Wait for CI to pass.
+4. If OpenTUI was upgraded, update `BUNDLED_SOURCES` in `scripts/release-lib.ts`; a test says when it doesn't match. A
+   new dependency without a license file needs its text in `packaging/licenses/`; the build says so.
+5. Run `bun check && bun lint && bun fmt --check && bun test`, commit, and push. Wait for CI to pass.
 
 ## 2. Tag
 
@@ -42,6 +44,8 @@ x64 with upstream Bun, smoke-tests each archive (play a generated tone through m
 the draft with:
 
 - `wv-player-X.Y.Z-{linux-x64,linux-arm64,darwin-arm64,darwin-x64}.tar.gz`
+- `source-ffmpeg-*.tar.xz` and `source-opentui-*.tar.gz`: the executables contain FFmpeg under the LGPL (inside
+  OpenTUI), which asks for its source next to them
 - `SHA256SUMS`
 - `spotify-web-manifest.json`
 
