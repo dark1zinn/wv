@@ -6,20 +6,23 @@ import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 /**
  * Settings (DemoSpec §3.9, owner decision): rows for real config keys. Enter and → pick the next value, ← the previous;
  * each change goes to the daemon's `config.set`, which edits config.toml in place. The row shows the new value at once
- * and goes back to the old one if the daemon refuses it. Discord rows are laid out but arrive in M8.
+ * and goes back to the old one if the daemon refuses it. Discord private mode is daemon state, not a config key: its
+ * row reads and writes the Discord mirror (`discord.set`).
  */
 
 interface Setting {
   key: string;
   label: string;
   desc(s: Store): string;
-  /** The values Enter/←/→ cycle through, in order; empty for rows that can't be changed yet. */
+  /** The values Enter/←/→ cycle through, in order. */
   options(s: Store): readonly unknown[];
+  /** For rows that aren't config keys: the current value and how to change it (instead of `config.set`). */
+  own?: { get(s: Store): unknown; set(s: Store, value: unknown): void };
 }
 
-const M8 = "available in M8";
-
 const fixed = (text: string) => () => text;
+const ON_OFF = () => [true, false];
+const OFF_ON = () => [false, true];
 
 /** Custom theme names: `<themesDir>/*.toml` (loaded once per session). */
 function customThemes(s: Store): string[] {
@@ -61,7 +64,7 @@ export const SETTINGS: readonly Setting[] = [
     key: "ui.reduce_motion",
     label: "Reduce motion",
     desc: fixed("No marquee, no spinners, 1 Hz progress"),
-    options: () => [false, true],
+    options: OFF_ON,
   },
   {
     key: "ui.images.protocol",
@@ -82,19 +85,35 @@ export const SETTINGS: readonly Setting[] = [
     key: "discord.enabled",
     label: "Discord presence",
     desc: fixed("Listening to … with art and progress bar"),
-    options: () => [],
+    options: ON_OFF,
   },
   {
     key: "discord.private",
     label: "Discord private mode",
-    desc: fixed("Hide presence until turned off"),
-    options: () => [],
+    desc: fixed("Hide presence until turned off · kept across restarts, not in config.toml"),
+    options: OFF_ON,
+    own: {
+      get: (s) => s.d.discord?.private,
+      set: (s, value) => s.setDiscord({ private: value === true }),
+    },
   },
   {
     key: "discord.show_when_paused",
     label: "Presence when paused",
     desc: fixed("Show “Paused” instead of clearing"),
-    options: () => [],
+    options: OFF_ON,
+  },
+  {
+    key: "integrations.notifications",
+    label: "Notifications",
+    desc: fixed("Desktop notification on each track change, only on errors, or never"),
+    options: () => ["track-change", "errors", "off"],
+  },
+  {
+    key: "integrations.mpris",
+    label: "Media keys (MPRIS)",
+    desc: fixed("Media keys, desktop widgets and status bars over D-Bus · applies at once"),
+    options: ON_OFF,
   },
   {
     key: "likes.write_to",
@@ -106,7 +125,7 @@ export const SETTINGS: readonly Setting[] = [
     key: "likes.propagate",
     label: "Propagate likes",
     desc: fixed("Copy likes between Spotify and YT Music on sync"),
-    options: () => [false, true],
+    options: OFF_ON,
   },
   {
     key: "sources.order",
@@ -128,7 +147,7 @@ export const SETTINGS: readonly Setting[] = [
     key: "playback.autoplay",
     label: "Autoplay radio",
     desc: fixed("Keep playing when the queue ends"),
-    options: () => [true, false],
+    options: ON_OFF,
   },
 ];
 
@@ -154,6 +173,7 @@ function getPath(obj: unknown, key: string): unknown {
 const pending = (s: Store) => s.viewState("settings:pending", () => new Map<string, unknown>());
 
 export function settingValue(s: Store, st: Setting): unknown {
+  if (st.own) return st.own.get(s);
   const p = pending(s);
   return p.has(st.key) ? p.get(st.key) : getPath(s.config, st.key);
 }
@@ -161,15 +181,14 @@ export function settingValue(s: Store, st: Setting): unknown {
 function row(s: Store, st: Setting, w: number): Row {
   const lw = Math.min(24, Math.floor(w * 0.42));
   const vw = Math.max(6, w - lw - 4);
-  const editable = st.options(s).length > 0;
-  const segs: Seg[] = [{ text: st.label, w: lw, bold: true }];
-  if (editable)
-    segs.push({
+  const segs: Seg[] = [
+    { text: st.label, w: lw, bold: true },
+    {
       text: `${s.glyphs.lt} ${pad(showValue(settingValue(s, st)), vw)}${s.glyphs.gt}`,
       fg: "accent",
       bold: true,
-    });
-  else segs.push({ text: M8, fg: "text_dim" });
+    },
+  ];
   return { type: "item", id: st.key, segs, match: st.label };
 }
 
@@ -179,13 +198,13 @@ const settingOf = (r: SelectableRow | undefined) =>
 /** Pick the next (`dir` 1) or previous value of `st` and save it. */
 export function cycle(s: Store, st: Setting, dir: 1 | -1): void {
   const opts = st.options(s);
-  if (!opts.length) {
-    s.toast("Discord presence arrives in M8");
-    return;
-  }
   const at = opts.findIndex((o) => same(o, settingValue(s, st)));
   const next = at < 0 ? (dir > 0 ? 0 : opts.length - 1) : (at + dir + opts.length) % opts.length;
   const value = opts[next];
+  if (st.own) {
+    st.own.set(s, value);
+    return;
+  }
   const p = pending(s);
   p.set(st.key, value);
   s.invalidate();
@@ -214,11 +233,10 @@ export const settingsView: ViewDef = {
   detail(r, { store }) {
     const st = settingOf(r);
     if (!st) return [];
-    const opts = st.options(store);
     return [
       [{ text: st.label, bold: true }],
       [{ text: st.desc(store), fg: "text_dim" }],
-      [{ text: opts.length ? `Options: ${opts.map(showValue).join(" · ")}` : M8, fg: "text_dim" }],
+      [{ text: `Options: ${st.options(store).map(showValue).join(" · ")}`, fg: "text_dim" }],
     ];
   },
   enter({ store }) {

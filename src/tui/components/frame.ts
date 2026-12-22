@@ -34,6 +34,19 @@ export function serviceChip(
   return { text: `${g.off} ${label}`, fg: "text_dim" };
 }
 
+/** `◆ Discord` while presence shows, `◇ Discord: private` in private mode, else a dim `○ Discord` (PLAN §19). */
+export function discordChip(s: Store): { text: string; fg: Color } {
+  const g = s.glyphs;
+  switch (s.d.discord?.state) {
+    case "connected":
+      return { text: `${g.dia} Discord`, fg: "disc" };
+    case "private":
+      return { text: `${g.diaOff} Discord: private`, fg: "text_dim" };
+    default:
+      return { text: `${g.off} Discord`, fg: "text_dim" };
+  }
+}
+
 export function drawTitleBar(c: Canvas, s: Store): void {
   const g = s.geo();
   if (g.titleY === null) return;
@@ -45,7 +58,7 @@ export function drawTitleBar(c: Canvas, s: Store): void {
   const chips = [
     serviceChip(s, "spotify", "Spotify", "spot"),
     serviceChip(s, "ytmusic", "YT Music", "ytm"),
-    { text: `${s.glyphs.off} Discord`, fg: "text_dim" as Color },
+    discordChip(s),
   ];
   const shown = g.allChips ? chips : chips.slice(-2);
   let right = g.W - 1;

@@ -87,16 +87,16 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1
 │ ▣ Albums             │┃ Reduce motion          ‹ off                          ›  ┃│                                  │
 │ ◎ Artists            │┃ Album art              ‹ auto                         ›  ┃│                                  │
 │ ▤ Local files        │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
-│ PLAYLISTS            │┃ Discord presence       available in M8                   ┃│                                  │
-│ · Night Drive    S+Y │┃ Discord private mode   available in M8                   ┃│                                  │
-│ · Focus Flow       S │┃ Presence when paused   available in M8                   ┃│                TM                │
-│ · Rainy Sundays  S+Y │┃ Likes write to         ‹ all                          ›  ┃│                                  │
-│ · Gym Mix          Y │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
-│ · Road Trip 2026   S │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
-│ · Discover Mix     Y │┃ Normalize              ‹ replaygain                   ›  ┃│                                  │
-│ ──────────────────── │┃ Autoplay radio         ‹ on                           ›  ┃│                                  │
-│ ≡ Queue            4 │┃                                                          ┃│                                  │
-│ ⤓ Downloads        2 │┃                                                          ┃│                                  │
+│ PLAYLISTS            │┃ Discord presence       ‹ on                           ›  ┃│                                  │
+│ · Night Drive    S+Y │┃ Discord private mode   ‹ off                          ›  ┃│                                  │
+│ · Focus Flow       S │┃ Presence when paused   ‹ off                          ›  ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃ Notifications          ‹ track-change                 ›  ┃│                                  │
+│ · Gym Mix          Y │┃ Media keys (MPRIS)     ‹ on                           ›  ┃│                                  │
+│ · Road Trip 2026   S │┃ Likes write to         ‹ all                          ›  ┃│                                  │
+│ · Discover Mix     Y │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
+│ ──────────────────── │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
+│ ≡ Queue            4 │┃ Normalize              ‹ replaygain                   ›  ┃│                                  │
+│ ⤓ Downloads        2 │┃ Autoplay radio         ‹ on                           ›  ┃│                                  │
 │ ⇅ Sync review      3 │┃                                                          ┃│                                  │
 │ ◈ Accounts           │┃                                                          ┃│ Harbor Lights at 4AM             │
 │›⚙ Settings           │┃                                                          ┃│ Lumen Harbor                     │

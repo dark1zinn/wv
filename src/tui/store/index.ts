@@ -2,6 +2,7 @@ import type { ExitCode } from "../../cli/exit.ts";
 import type { Config } from "../../core/config/schema.ts";
 import type { RpcClient } from "../../ipc/client.ts";
 import type {
+  DiscordView,
   DownloadListView,
   DownloadStatus,
   GroupView,
@@ -134,6 +135,8 @@ export interface DaemonMirror {
   lyrics: LyricsView | null;
   /** Liked songs total (sidebar count). */
   likedTotal: number | null;
+  /** Discord presence (null until `discord.status` answers, or when the daemon can't tell). */
+  discord: DiscordView | null;
   /** Effective config from `config.get`, updated by `config.changed`. */
   config: Config;
 }
@@ -181,6 +184,7 @@ const ALL_TOPICS: Topic[] = [
   "sync.progress",
   "download.progress",
   "config.changed",
+  "discord.changed",
 ];
 
 export const SERVICE_LABEL: Record<AccountServiceName, string> = {
@@ -232,6 +236,8 @@ export class Store {
   readonly #toastTimers = new Map<number, () => void>();
   #refetchQueued = new Set<string>();
   #lyricsFor: number | null = null;
+  /** `discord.set` calls in flight: notifications meanwhile would undo the optimistic state. */
+  #discordSets = 0;
 
   constructor(deps: StoreDeps) {
     this.deps = deps;
@@ -249,6 +255,7 @@ export class Store {
       issues: [],
       lyrics: null,
       likedTotal: null,
+      discord: null,
       config: deps.config,
     };
     this.ui = {
@@ -351,6 +358,7 @@ export class Store {
       this.#fetch("issues"),
       this.#fetch("config"),
       this.#fetch("liked"),
+      this.#fetch("discord"),
     ]);
     this.#syncSideIdx();
     this.view().enter?.(this.ctx());
@@ -815,6 +823,11 @@ export class Store {
         this.#configChanged(p.key, p.value);
         return;
       }
+      case "discord.changed":
+        if (this.#discordSets) return;
+        this.d.discord = params as Notifications["discord.changed"];
+        this.invalidate();
+        return;
     }
   }
 
@@ -888,6 +901,48 @@ export class Store {
     this.touch();
   }
 
+  /**
+   * Change Discord presence (`enabled` on/off, `private` mode) through `discord.set`: the mirror shows the change at
+   * once, the reply reconciles it, a toast says what happened. A failed call puts the old state back.
+   */
+  setDiscord(patch: { enabled?: boolean; private?: boolean }): void {
+    const prev = this.d.discord;
+    if (prev) {
+      const enabled = patch.enabled ?? prev.enabled;
+      const priv = patch.private ?? prev.private;
+      // Whether Discord answers is only known from the reply: until then a visible presence is "searching".
+      const state = !enabled
+        ? "off"
+        : priv
+          ? "private"
+          : prev.state === "connected"
+            ? "connected"
+            : "searching";
+      this.d.discord = {
+        enabled,
+        private: priv,
+        state,
+        activity: state === "connected" ? prev.activity : null,
+      };
+    }
+    this.#discordSets++;
+    this.invalidate();
+    void this.call("discord.set", patch).then((r) => {
+      this.#discordSets--;
+      if (!r) {
+        if (!this.#discordSets) {
+          this.d.discord = prev;
+          this.#refetch("discord");
+        }
+        this.invalidate();
+        return;
+      }
+      if (!this.#discordSets) this.d.discord = r;
+      this.toast(discordToast(patch, r));
+      this.invalidate();
+    });
+  }
+
   /** Coalesce refetches of a mirrored part (several notifications in a burst → one call). */
   #refetch(what: Parameters<Store["refetchNow"]>[0]): void {
     if (this.#refetchQueued.has(what)) return;
@@ -901,7 +956,15 @@ export class Store {
   /** Fetch one mirrored part now (tests, reconcile after a failed optimistic update). */
   refetchNow(
     what:
-      "player" | "queue" | "providers" | "playlists" | "downloads" | "issues" | "config" | "liked",
+      | "player"
+      | "queue"
+      | "providers"
+      | "playlists"
+      | "downloads"
+      | "issues"
+      | "config"
+      | "liked"
+      | "discord",
   ): Promise<void> {
     return this.#fetch(what);
   }
@@ -959,9 +1022,29 @@ export class Store {
         if (r) this.d.likedTotal = r.total;
         break;
       }
+      case "discord": {
+        const r = await this.call("discord.status", {}, opts);
+        if (r && !this.#discordSets) this.d.discord = r;
+        break;
+      }
     }
     this.invalidate();
   }
+}
+
+/** What a `discord.set` did, in words (`v` is the daemon's answer). */
+function discordToast(patch: { enabled?: boolean; private?: boolean }, v: DiscordView): string {
+  if (patch.enabled === false) return "Discord presence off";
+  const waiting = v.state === "searching" ? " · shown when Discord starts" : "";
+  if (patch.enabled === true) {
+    if (v.private) return "Discord presence on · private mode hides it";
+    return v.state === "connected" ? "Connected to Discord" : `Discord presence on${waiting}`;
+  }
+  if (!v.enabled)
+    return `Discord private mode ${v.private ? "on" : "off"} · presence is off anyway`;
+  return v.private
+    ? "Discord presence hidden (private mode)"
+    : `Discord presence visible again${waiting}`;
 }
 
 /** Sidebar entry (DemoSpec §2.2). */

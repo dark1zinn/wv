@@ -87,9 +87,16 @@ export function runAction(s: Store, action: ActionId, count: number): void {
       }
       s.goView({ id: "lyrics", arg: "" });
       return;
-    case "discordPrivate":
-      s.toast("Discord presence arrives in M8");
+    case "discordPrivate": {
+      const d = s.d.discord;
+      if (d && !d.enabled) {
+        s.toast("Discord presence is off — turn it on in Accounts or Settings", "warn");
+        return;
+      }
+      // Unknown state (status didn't answer): ask for private mode, the reply says what the daemon has.
+      s.setDiscord({ private: !(d?.private ?? false) });
       return;
+    }
 
     // ── panes ──
     case "focusNext":

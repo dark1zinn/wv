@@ -317,7 +317,7 @@ describe("Accounts", () => {
       "Spotify · official API ◐ expires in 12 days",
       "YouTube Music ● connected",
       `Local library ● ${MUSIC_ROOT} · 16 files`,
-      "Discord presence ○ available in M8",
+      "Discord presence ○ waiting for Discord",
     ]);
     expect(detail(s)).toEqual([
       "Spotify · web (unofficial) · Demo Listener",
@@ -416,7 +416,7 @@ describe("Accounts", () => {
     expect(texts(s)[2]).toBe("YouTube Music ○ not connected");
   });
 
-  test("Enter on the local library rescans; Discord waits for M8", async () => {
+  test("Enter on the local library rescans; on Discord it turns presence off and on", async () => {
     const s = await open("accounts");
     for (let i = 0; i < 3; i++) s.key("Down");
     s.key("Enter");
@@ -425,8 +425,46 @@ describe("Accounts", () => {
     expect(calls(h!, "library.scan")).toEqual([{}]);
     expect(lastToast(s)).toBe("Library rescanned · 16 files");
     s.key("Down");
+    expect(detail(s)).toEqual([
+      "Discord presence",
+      "Method: local IPC · discord-ipc socket",
+      "State: ○ waiting for Discord",
+      "Showing: nothing until Discord runs",
+      "Enter: turn presence off",
+    ]);
     s.key("Enter");
-    expect(lastToast(s)).toBe("Discord presence arrives in M8");
+    expect(texts(s)[4]).toBe("Discord presence ○ off");
+    await s.idle();
+    expect(calls(h!, "discord.set")).toEqual([{ enabled: false }]);
+    expect(h!.fake.state.config.discord.enabled).toBe(false);
+    expect(lastToast(s)).toBe("Discord presence off");
+    expect(detail(s).slice(2)).toEqual([
+      "State: ○ off",
+      "Showing: nothing",
+      "Enter: turn presence on",
+    ]);
+    s.key("Enter");
+    await s.idle();
+    expect(calls(h!, "discord.set")).toEqual([{ enabled: false }, { enabled: true }]);
+    expect(lastToast(s)).toBe("Discord presence on · shown when Discord starts");
+    expect(texts(s)[4]).toBe("Discord presence ○ waiting for Discord");
+  });
+
+  test("Discord row: connected shows what Discord shows; private mode says it hides it", async () => {
+    const s = await open("accounts", {
+      seed: (st: Harness["fake"]["state"]) => {
+        st.discord.running = true;
+        st.status = "playing";
+      },
+    });
+    for (let i = 0; i < 4; i++) s.key("Down");
+    const tr = h!.fake.snapshot().track!;
+    expect(texts(s)[4]).toBe("Discord presence ◆ connected");
+    expect(detail(s)[3]).toBe(`Showing: ${tr.title} · ${tr.artists.join(", ")}`);
+    s.key("P");
+    await s.idle();
+    expect(texts(s)[4]).toBe("Discord presence ◇ private mode · presence hidden");
+    expect(detail(s)[3]).toBe("Showing: nothing until private mode is turned off");
   });
 });
 
@@ -439,7 +477,13 @@ describe("Settings", () => {
       "Icons ‹ unicode ›",
       "Reduce motion ‹ off ›",
     ]);
-    expect(texts(s)[6]).toBe("Discord presence available in M8");
+    expect(texts(s).slice(6, 11)).toEqual([
+      "Discord presence ‹ on ›",
+      "Discord private mode ‹ off ›",
+      "Presence when paused ‹ off ›",
+      "Notifications ‹ track-change ›",
+      "Media keys (MPRIS) ‹ on ›",
+    ]);
     expect(detail(s)).toEqual([
       "Keymap",
       "Opt-in vim or helix navigation",
@@ -478,8 +522,8 @@ describe("Settings", () => {
     const s = await open("settings", {
       seed: (st: Harness["fake"]["state"]) => void st.restartKeys.push("sources.order"),
     });
-    for (let i = 0; i < 11; i++) s.key("Down");
-    expect(texts(s)[11]).toBe("Audio sources ‹ local, ytmusic ›");
+    for (let i = 0; i < 13; i++) s.key("Down");
+    expect(texts(s)[13]).toBe("Audio sources ‹ local, ytmusic ›");
     s.key("Right");
     await s.idle();
     expect(calls(h!, "config.set")).toEqual([
@@ -488,7 +532,7 @@ describe("Settings", () => {
     expect(lastToast(s)).toBe(
       "Audio sources: local, spotify, ytmusic · restart the daemon to apply",
     );
-    expect(texts(s)[11]).toBe("Audio sources ‹ local, spotify, ytmusic ›");
+    expect(texts(s)[13]).toBe("Audio sources ‹ local, spotify, ytmusic ›");
     s.key("Up");
     s.key("Up");
     s.key("Enter");
@@ -509,15 +553,71 @@ describe("Settings", () => {
     expect(s.toasts.at(-1)).toMatchObject({ level: "error", text: "config.toml is read-only" });
   });
 
-  test("Discord rows can't change yet", async () => {
+  test("Discord presence and when-paused are config keys; private mode goes through discord.set", async () => {
     const s = await open("settings");
     for (let i = 0; i < 6; i++) s.key("Down");
     s.key("Enter");
-    s.key("Right");
-    expect(lastToast(s)).toBe("Discord presence arrives in M8");
-    expect(detail(s)[2]).toBe("available in M8");
     await s.idle();
-    expect(calls(h!, "config.set")).toEqual([]);
+    expect(calls(h!, "config.set")).toEqual([{ key: "discord.enabled", value: false }]);
+    expect(lastToast(s)).toBe("Discord presence: off");
+    // The daemon follows with discord.changed: the title chip and Accounts read it.
+    await until(() => s.d.discord?.state === "off");
+
+    s.key("Down");
+    expect(detail(s)[2]).toBe("Options: off · on");
+    s.key("Right");
+    expect(texts(s)[7]).toBe("Discord private mode ‹ on ›");
+    await s.idle();
+    expect(calls(h!, "discord.set")).toEqual([{ private: true }]);
+    expect(calls(h!, "config.set")).toHaveLength(1);
+    expect(h!.fake.state.discord.private).toBe(true);
+    expect(lastToast(s)).toBe("Discord private mode on · presence is off anyway");
+
+    s.key("Down");
+    s.key("Enter");
+    await s.idle();
+    expect(calls(h!, "config.set").at(-1)).toEqual({
+      key: "discord.show_when_paused",
+      value: true,
+    });
+  });
+
+  test("a refused private mode goes back", async () => {
+    const s = await open("settings", {
+      seed: (st: Harness["fake"]["state"]) =>
+        void st.failures.set("discord.set", "Discord presence isn't running"),
+    });
+    for (let i = 0; i < 7; i++) s.key("Down");
+    s.key("Enter");
+    expect(texts(s)[7]).toBe("Discord private mode ‹ on ›");
+    await s.idle();
+    expect(texts(s)[7]).toBe("Discord private mode ‹ off ›");
+    expect(s.toasts.at(-1)).toMatchObject({
+      level: "error",
+      text: "Discord presence isn't running",
+    });
+  });
+
+  test("notifications and MPRIS cycle through config.set", async () => {
+    const s = await open("settings");
+    for (let i = 0; i < 9; i++) s.key("Down");
+    s.key("Right");
+    s.key("Right");
+    expect(texts(s)[9]).toBe("Notifications ‹ off ›");
+    s.key("Down");
+    expect(detail(s)[1]).toContain("applies at once");
+    s.key("Enter");
+    await s.idle();
+    expect(calls(h!, "config.set")).toEqual([
+      { key: "integrations.notifications", value: "errors" },
+      { key: "integrations.notifications", value: "off" },
+      { key: "integrations.mpris", value: false },
+    ]);
+    expect(h!.fake.state.config.integrations).toMatchObject({
+      notifications: "off",
+      mpris: false,
+    });
+    expect(lastToast(s)).toBe("Media keys (MPRIS): off");
   });
 });
 

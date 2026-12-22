@@ -6,10 +6,10 @@ import { errorText, type Store } from "../store/index.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Accounts (DemoSpec §3.8, PLAN §6.6, §17.2): the three providers from `providers.list`, the local library and the
- * Discord stub. Enter logs out of a connected provider (after a confirmation) or starts its login with the default
+ * Accounts (DemoSpec §3.8, PLAN §6.6, §17.2, §19): the three providers from `providers.list`, the local library and
+ * Discord presence. Enter logs out of a connected provider (after a confirmation) or starts its login with the default
  * method and follows it in the background (`providers.login.poll`); `auth.changed` updates the row. Enter on the
- * local library rescans it.
+ * local library rescans it; on Discord it turns presence on or off (`discord.set`).
  */
 
 const DAY = 86_400_000;
@@ -116,7 +116,40 @@ function status(s: Store, e: Entry): Status {
     return providerStatus(s, providerOf(s, e.id));
   }
   if (e.kind === "local") return { glyph: s.glyphs.on, word: localWord(s), fg: "ok" };
-  return { glyph: s.glyphs.off, word: "available in M8", fg: "text_dim" };
+  return discordStatus(s);
+}
+
+/** `◆ connected`, `◇ private mode`, `○ waiting for Discord`, `○ off`. */
+function discordStatus(s: Store): Status {
+  const g = s.glyphs;
+  switch (s.d.discord?.state) {
+    case "connected":
+      return { glyph: g.dia, word: "connected", fg: "ok" };
+    case "private":
+      return { glyph: g.diaOff, word: "private mode · presence hidden", fg: "text_dim" };
+    case "searching":
+      return { glyph: g.off, word: "waiting for Discord", fg: "text_dim" };
+    case "off":
+      return { glyph: g.off, word: "off", fg: "text_dim" };
+    case undefined:
+      return { glyph: g.warn, word: "unknown · wvd didn’t answer", fg: "warn" };
+  }
+}
+
+/** What Discord shows now, or why it shows nothing. */
+function discordShowing(s: Store): string {
+  const d = s.d.discord;
+  if (d?.activity) return `Showing: ${d.activity.details} · ${d.activity.state}`;
+  switch (d?.state) {
+    case "connected":
+      return "Showing: nothing right now (paused, stopped or blocklisted)";
+    case "private":
+      return "Showing: nothing until private mode is turned off";
+    case "searching":
+      return "Showing: nothing until Discord runs";
+    default:
+      return "Showing: nothing";
+  }
 }
 
 function row(s: Store, e: Entry, w: number): Row {
@@ -143,11 +176,14 @@ function detail(s: Store, e: Entry): Seg[][] {
     ];
   }
   if (e.kind === "discord") {
+    const st = discordStatus(s);
+    const on = s.d.discord?.enabled;
     return [
       [name],
-      [{ text: "Method: local IPC · discord-ipc-0", fg: "text_dim" }],
-      [{ text: "Roles: presence", fg: "text_dim" }],
-      [{ text: "Discord presence arrives in M8", fg: "text_dim" }],
+      [{ text: "Method: local IPC · discord-ipc socket", fg: "text_dim" }],
+      [{ text: `State: ${st.glyph} ${st.word}`, fg: "text_dim" }],
+      [{ text: discordShowing(s), fg: "text_dim" }],
+      [{ text: `Enter: turn presence ${on === false ? "on" : "off"}`, fg: "accent" }],
     ];
   }
   const p = providerOf(s, e.id);
@@ -295,13 +331,15 @@ export const accountsView: ViewDef = {
   },
   enter({ store }) {
     void store.refetchNow("providers");
+    void store.refetchNow("discord");
     stats(store);
   },
   open(r, { store }) {
     const e = entryOf(r);
     if (!e) return false;
     if (e.kind === "local") rescan(store);
-    else if (e.kind === "discord") store.toast("Discord presence arrives in M8");
+    else if (e.kind === "discord")
+      store.setDiscord({ enabled: store.d.discord?.enabled === false });
     else if (providerOf(store, e.id)?.state === "ok") logout(store, e);
     else login(store, e);
     return true;
