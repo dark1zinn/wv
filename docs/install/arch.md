@@ -4,6 +4,17 @@ The package is [`wv-player-bin`](https://aur.archlinux.org/packages/wv-player-bi
 
 ## Install
 
+> **Not in the AUR yet.** Until it is, build the same package from this repository:
+>
+> ```sh
+> sudo pacman -S --needed base-devel git
+> git clone https://github.com/dark1zinn/wv.git
+> cd wv/packaging/aur
+> makepkg -si
+> ```
+>
+> To update, run `git pull` and `makepkg -si` there again.
+
 With an AUR helper:
 
 ```sh

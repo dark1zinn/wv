@@ -6,12 +6,8 @@
 brew install dark1zinn/wv/wv-player
 ```
 
-That is short for adding the tap first:
-
-```sh
-brew tap dark1zinn/wv
-brew install wv-player
-```
+Use the full name: Homebrew refuses a plain `brew install wv-player` until you trust the tap
+(`brew trust dark1zinn/wv`).
 
 This installs `mpv` and `ffmpeg` too, and completions for bash, zsh and fish. For downloads:
 

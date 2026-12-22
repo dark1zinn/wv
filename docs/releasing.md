@@ -92,7 +92,8 @@ git -C /tmp/tap-wv add Formula && git -C /tmp/tap-wv commit -m "wv-player X.Y.Z"
 ```
 
 On an Arch machine, `makepkg --printsrcinfo` in the AUR checkout should print the `.SRCINFO` you copied, and
-`brew audit --strict dark1zinn/wv/wv-player` checks the formula. Nix users build from the tagged source and need
+`brew audit --strict dark1zinn/wv/wv-player` checks the formula (after `brew trust dark1zinn/wv`; ignore its complaint
+that `version` is redundant, the download addresses are built from it). Nix users build from the tagged source and need
 nothing.
 
 ## When something fails
