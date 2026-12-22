@@ -1,4 +1,5 @@
 import { defineCommand } from "citty";
+import * as v from "valibot";
 import type { RpcClient } from "../../ipc/client.ts";
 import type { LoginView, ProviderView } from "../../ipc/protocol.ts";
 import {
@@ -14,7 +15,7 @@ import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 import { STATUS_GLYPHS, type StatusKind } from "../glyphs.ts";
 import { pick } from "../picker.ts";
-import { BROWSER_LABEL } from "../../tools/browsers.ts";
+import { browserLabel } from "../../tools/browsers.ts";
 import { RpcCode, RpcError } from "../../ipc/errors.ts";
 import { loginLibrespot } from "../librespot.ts";
 import { readSecret, watchLines } from "../prompt.ts";
@@ -160,7 +161,7 @@ async function askBrowser(
   if (ctx.out.json || !process.stdin.isTTY || !process.stderr.isTTY) return null;
   const chosen = await pick(
     `Which browser are you logged in to ${SITE[provider]} with?`,
-    browsers.map((b) => ({ label: BROWSER_LABEL[b], value: b })),
+    browsers.map((b) => ({ label: browserLabel(b), value: b })),
   );
   if (!chosen) throw new CliError("login canceled", Exit.error);
   return chosen;
@@ -189,7 +190,7 @@ export const login = (ctx: CliContext) =>
       method: { type: "string", description: "browser, import or paste" },
       browser: {
         type: "string",
-        description: "browser to use instead of your default one (chrome, firefox, …)",
+        description: "browser to use instead of your default one (chrome, firefox, zen, …)",
       },
       profile: { type: "string", description: "browser profile name or path (import)" },
       open: { type: "boolean", default: true, description: "open the OAuth page in a browser" },
@@ -228,12 +229,12 @@ export const login = (ctx: CliContext) =>
       }
       let browser: BrowserName | undefined;
       if (args.browser !== undefined) {
-        if (!BrowserNameSchema.options.includes(args.browser as BrowserName))
+        browser = args.browser.toLowerCase();
+        if (!v.is(BrowserNameSchema, browser))
           throw new CliError(
-            `unknown --browser ${args.browser}; expected ${BrowserNameSchema.options.join(", ")}`,
+            `--browser takes a name like chrome, firefox or zen, not ${args.browser}`,
             Exit.usage,
           );
-        browser = args.browser as BrowserName;
       }
       const params: Params<"providers.login.begin"> = { provider, env: clientEnv(ctx.env) };
       if (method) params.method = method;

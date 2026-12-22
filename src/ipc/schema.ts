@@ -26,17 +26,8 @@ export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
 export const AccountServiceSchema = v.picklist(["spotify", "ytmusic"]);
 export const AccountProviderSchema = v.picklist(["spotify-web", "spotify-api", "ytmusic"]);
 export const LoginMethodSchema = v.picklist(["browser", "import", "paste", "oauth"]);
-export const BrowserNameSchema = v.picklist([
-  "chrome",
-  "chromium",
-  "brave",
-  "edge",
-  "vivaldi",
-  "firefox",
-  "zen",
-  "librewolf",
-  "helium",
-]);
+/** Any browser found on the machine (src/tools/browsers.ts), so not a fixed list. */
+export const BrowserNameSchema = v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/));
 /**
  * A catalog item by id, a provider item by ref (`ytmusic:<kind>:<id>`) that the daemon imports on use, a stored
  * account playlist, or the liked union (optionally one service's likes).

@@ -1,9 +1,17 @@
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { Database } from "bun:sqlite";
+import { existsSync } from "node:fs";
+import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { Logger } from "../core/log.ts";
 import { LoginError, shredFile } from "./browser-login.ts";
-import { BROWSER_LABEL, browserFamily, type BrowserName, profileRootPath } from "./browsers.ts";
+import {
+  browserLabel,
+  type BrowserName,
+  findProfiles,
+  knownFamily,
+  newestCookies,
+} from "./browsers.ts";
 import {
   type Cookie,
   type CookieTarget,
@@ -51,6 +59,16 @@ export interface ImportOptions {
 const RUN_TIMEOUT_MS = 120_000;
 /** Linux keyrings to try, in order, when the default pick can't decrypt a chromium-family profile. */
 const LINUX_KEYRINGS = ["", "gnomekeyring", "kwallet6", "kwallet"] as const;
+/** Chromium browsers yt-dlp knows; the name decides which keyring entry it takes the cookie key from. */
+const YTDLP_CHROMIUM = new Set([
+  "chrome",
+  "chromium",
+  "brave",
+  "edge",
+  "vivaldi",
+  "opera",
+  "whale",
+]);
 const JAR_HEADER = "# Netscape HTTP Cookie File\n";
 const DECRYPT_FAILED_RE = /could not be decrypted|cannot decrypt/i;
 
@@ -78,7 +96,8 @@ const defaultRun: RunCommand = async (argv, o) => {
 
 /**
  * The `--cookies-from-browser` values to try, in order: the plain spec, then (chromium family on Linux) the same
- * spec with each keyring, since yt-dlp's keyring guess fails on desktops it doesn't know (e.g. niri).
+ * spec with each keyring, since yt-dlp's keyring guess fails on desktops it doesn't know (e.g. niri). yt-dlp gets the
+ * folder wv found and searches it for the cookies changed last; it only knows a few browsers' usual places by itself.
  */
 export function ytdlpBrowserSpecs(o: {
   browser: BrowserName;
@@ -88,34 +107,51 @@ export function ytdlpBrowserSpecs(o: {
   platform?: NodeJS.Platform;
 }): string[] {
   const platform = o.platform ?? process.platform;
-  const { root, usual } = profileRootPath(o.browser, { env: o.env, home: o.home, platform });
-  const underRoot = (p: string) => (isAbsolute(p) ? p : join(root, p));
-  let name: string;
-  let profile: string | undefined;
-  switch (o.browser) {
-    case "helium":
-      // Not a yt-dlp browser: read it as chromium with an explicit profile dir.
-      name = "chromium";
-      profile = underRoot(o.profile ?? "Default");
-      break;
-    case "zen":
-    case "librewolf":
-      // Firefox forks: yt-dlp searches the dir for the most recently used cookies.sqlite.
-      name = "firefox";
-      profile = o.profile ? underRoot(o.profile) : root;
-      break;
-    case "firefox":
-      name = o.browser;
-      profile = o.profile;
-      break;
-    default:
-      name = o.browser;
-      // yt-dlp only knows the usual place, not where Flatpak and Snap put it.
-      profile = usual ? o.profile : underRoot(o.profile ?? "");
+  const profiles = findProfiles({ env: o.env, home: o.home, platform });
+  const found = profiles.get(o.browser);
+  const family = found?.family ?? knownFamily(o.browser);
+  let dir = found?.root;
+  if (o.profile) {
+    if (isAbsolute(o.profile)) dir = o.profile;
+    // Firefox on macOS keeps its profiles one folder down.
+    else if (dir)
+      dir = [join(dir, "Profiles", o.profile), join(dir, o.profile)].find((d) => existsSync(d));
   }
-  const keyrings =
-    platform === "linux" && browserFamily(o.browser) === "chromium" ? LINUX_KEYRINGS : [""];
-  return keyrings.map((k) => `${name}${k ? `+${k}` : ""}${profile ? `:${profile}` : ""}`);
+  if (!family || !dir) {
+    const what = found
+      ? `no profile ${o.profile} in ${browserLabel(o.browser)}`
+      : `no ${browserLabel(o.browser)} profile`;
+    const others = found ? "" : `; browsers here: ${[...profiles.keys()].join(", ") || "none"}`;
+    throw new LoginError("import-failed", `found ${what} on this computer${others}`);
+  }
+  if (family === "firefox") return [`firefox:${dir}`];
+  // Forks mostly keep Chromium's keyring entry, some take Chrome's.
+  const names = YTDLP_CHROMIUM.has(o.browser)
+    ? [o.browser]
+    : o.browser === "helium"
+      ? ["chromium"]
+      : ["chromium", "chrome"];
+  const keyrings = platform === "linux" ? LINUX_KEYRINGS : [""];
+  return names.flatMap((n) => keyrings.map((k) => `${n}${k ? `+${k}` : ""}:${dir}`));
+}
+
+/**
+ * Copies a Firefox cookie database into `dir` and returns the copy's folder. A running Firefox keeps fresh cookies, such
+ * as the login the user just made, in the `-wal` file for hours; yt-dlp copies only the database and misses them.
+ */
+async function copyFirefoxCookies(profiles: string, dir: string): Promise<string | null> {
+  const file = newestCookies(profiles, "firefox")?.file;
+  if (!file || !existsSync(`${file}-wal`)) return null;
+  const copy = join(dir, "cookies.sqlite");
+  await copyFile(file, copy);
+  await copyFile(`${file}-wal`, `${copy}-wal`);
+  const db = new Database(copy);
+  try {
+    db.run("PRAGMA wal_checkpoint(TRUNCATE)");
+  } finally {
+    db.close();
+  }
+  return dir;
 }
 
 /** The last `ERROR:` line yt-dlp printed (or its last line). */
@@ -133,7 +169,7 @@ function errorLine(r: RunResult): string {
  */
 export async function importBrowserCookies(o: ImportOptions): Promise<Cookie[]> {
   const run = o.spawn ?? defaultRun;
-  const specs = ytdlpBrowserSpecs({
+  let specs = ytdlpBrowserSpecs({
     browser: o.browser,
     env: o.env,
     home: o.env.HOME || homedir(),
@@ -148,6 +184,9 @@ export async function importBrowserCookies(o: ImportOptions): Promise<Cookie[]> 
   let best: string[] | null = null;
   let failure = "";
   try {
+    const firefox = specs[0]!.match(/^firefox:(.*)$/s)?.[1];
+    const copy = firefox && (await copyFirefoxCookies(firefox, dir));
+    if (copy) specs = [`firefox:${copy}`];
     for (const spec of specs) {
       // yt-dlp loads the jar before saving into it, so it has to exist and carry the header; creating it here also
       // fixes its mode at 0600 whatever the umask.
@@ -196,9 +235,10 @@ export async function importBrowserCookies(o: ImportOptions): Promise<Cookie[]> 
     }
   } finally {
     await shredFile(jar);
+    await shredFile(join(dir, "cookies.sqlite"));
     await rm(dir, { recursive: true, force: true });
   }
-  const label = BROWSER_LABEL[o.browser];
+  const label = browserLabel(o.browser);
   if (best)
     throw new LoginError(
       "missing-cookies",

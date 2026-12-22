@@ -28,7 +28,7 @@ import {
   parseCookieHeader,
   selectCookies,
 } from "../../tools/cookies.ts";
-import { BROWSER_LABEL, type ImportBrowsers } from "../../tools/browsers.ts";
+import { browserLabel, type ImportBrowsers } from "../../tools/browsers.ts";
 import { parseCookies, parseTokens } from "./credentials.ts";
 import { isAuthFailure } from "./errors.ts";
 
@@ -316,7 +316,11 @@ export class AuthManager {
     const now = this.#now();
     if (source && now - (this.#reimportedAt[id] ?? Number.NEGATIVE_INFINITY) >= REIMPORT_EVERY_MS) {
       this.#reimportedAt[id] = now;
-      this.#set(s, "error", `the login expired; importing it again from ${source.browser}`);
+      this.#set(
+        s,
+        "error",
+        `the login expired; importing it again from ${browserLabel(source.browser)}`,
+      );
       this.#reimporting.add(id);
       void this.#reimport(s, source).then((ok) => {
         this.#reimporting.delete(id);
@@ -547,7 +551,7 @@ export class AuthManager {
         const { browser, others } = from!;
         view.browser = browser;
         if (others.length > 0) view.otherBrowsers = others;
-        view.message = `Reading ${target.domains.join(", ")} cookies from ${BROWSER_LABEL[browser]}…`;
+        view.message = `Reading ${target.domains.join(", ")} cookies from ${browserLabel(browser)}…`;
         login.importSource = {
           browser,
           ...(p.profile ? { profile: p.profile } : {}),
@@ -592,7 +596,7 @@ export class AuthManager {
     if (found.length === 0)
       throw new RpcError(
         RpcCode.DEPENDENCY_MISSING,
-        `found no browser to read a login from (${Object.values(BROWSER_LABEL).join(", ")})`,
+        "found no browser to read a login from (looked for those based on Chromium or Firefox)",
         { name: "browser", hint: `${loginCommand(p.provider)} --method paste` },
       );
     throw new RpcError(

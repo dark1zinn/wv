@@ -4,7 +4,7 @@ import type { Color } from "../components/canvas.ts";
 import { chooseDialog } from "../components/choose.ts";
 import { confirmDialog } from "../components/confirm.ts";
 import { RpcCode, RpcError } from "../../ipc/errors.ts";
-import { BROWSER_LABEL } from "../../tools/browsers.ts";
+import { browserLabel } from "../../tools/browsers.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
 import { errorText, type Store } from "../store/index.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
@@ -261,7 +261,7 @@ function askBrowser(
     chooseDialog({
       title: `Log in to ${e.name}`,
       text: `${why ? `${why}\n\n` : ""}Which browser are you logged in with?`,
-      options: browsers.map((b) => BROWSER_LABEL[b]),
+      options: browsers.map(browserLabel),
       onPick(st, i) {
         const browser = browsers[i]!;
         login(st, e, { browser, others: browsers.filter((b) => b !== browser) });

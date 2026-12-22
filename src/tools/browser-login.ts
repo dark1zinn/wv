@@ -4,10 +4,11 @@ import { join } from "node:path";
 import * as v from "valibot";
 import type { Logger } from "../core/log.ts";
 import {
-  browserFamily,
+  browserLabel,
   detectBrowsers,
   type BrowserName,
   type InstalledBrowser,
+  matchBrowser,
 } from "./browsers.ts";
 import { type Cookie, type CookieTarget, missingCookies, selectCookies } from "./cookies.ts";
 
@@ -49,8 +50,8 @@ export interface BrowserLoginOptions {
   target: CookieTarget;
   /** Must be a chromium-family browser; default: `prefer` if it can do it, else the most recently used one that can. */
   browser?: BrowserName;
-  /** The user's default browser. */
-  prefer?: BrowserName | null;
+  /** The user's default browser (`defaultBrowserId`). */
+  prefer?: string | null;
   /** Passed to the browser as is, so DISPLAY / WAYLAND_DISPLAY / DBUS_SESSION_BUS_ADDRESS reach it. */
   env: Record<string, string | undefined>;
   /** Default 5 minutes. */
@@ -124,27 +125,34 @@ export function browserArgs(userDataDir: string, url: string): string[] {
 }
 
 function pickBrowser(o: BrowserLoginOptions): InstalledBrowser & { executable: string } {
-  if (o.browser && browserFamily(o.browser) !== "chromium")
-    throw new LoginError(
-      "no-browser",
-      `${o.browser} can't be driven for a login window; use a Chromium-based browser or --method import`,
-    );
-  const found = detectBrowsers({
+  const installed = detectBrowsers({
     env: o.env,
     home: o.env.HOME || homedir(),
     ...(o.which ? { which: o.which } : {}),
     ...(o.exists ? { exists: o.exists } : {}),
-  }).filter(
+  });
+  if (installed.some((b) => b.name === o.browser && b.family !== "chromium"))
+    throw new LoginError(
+      "no-browser",
+      `${browserLabel(o.browser!)} can't be driven for a login window; use a Chromium-based browser or --method import`,
+    );
+  const found = installed.filter(
     (b): b is InstalledBrowser & { executable: string } =>
       b.family === "chromium" && b.executable !== null && (!o.browser || b.name === o.browser),
   );
-  const pick = found.find((b) => b.name === o.prefer) ?? found[0];
+  const usual = o.prefer
+    ? matchBrowser(
+        o.prefer,
+        found.map((b) => b.name),
+      )
+    : null;
+  const pick = found.find((b) => b.name === usual) ?? found[0];
   if (!pick)
     throw new LoginError(
       "no-browser",
       o.browser
-        ? `${o.browser} isn't installed (not found on PATH)`
-        : "no Chromium-based browser found (Chrome, Chromium, Brave, Edge, Vivaldi, Helium); use --method import or paste",
+        ? `${browserLabel(o.browser)} isn't installed (not found on PATH)`
+        : "no Chromium-based browser found (Chrome, Chromium, Brave, …); use --method import or paste",
     );
   return pick;
 }

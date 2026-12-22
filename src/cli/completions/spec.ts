@@ -4,7 +4,6 @@ import { ConfigSchema } from "../../core/config/schema.ts";
 import {
   AccountProviderSchema,
   AccountServiceSchema,
-  BrowserNameSchema,
   DownloadFormatSchema,
   DownloadStatusSchema,
   HitKindSchema,
@@ -12,6 +11,7 @@ import {
   LoginMethodSchema,
   SearchSourceSchema,
 } from "../../ipc/schema.ts";
+import { KNOWN_BROWSERS } from "../../tools/browsers.ts";
 import { TOPIC_ALIASES } from "../commands/events.ts";
 import { GLOBAL_FLAGS } from "../output.ts";
 import { helpSubCommands } from "../subcommands.ts";
@@ -86,7 +86,7 @@ const VALUES: Record<string, Choice[]> = {
     description: topic,
   })),
   "login-method": choices(LoginMethodSchema.options),
-  browser: choices(BrowserNameSchema.options),
+  browser: choices(KNOWN_BROWSERS),
   "logout-provider": [
     { value: "spotify", description: "both Spotify providers" },
     ...choices(AccountProviderSchema.options),

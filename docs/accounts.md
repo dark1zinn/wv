@@ -30,8 +30,9 @@ wv update-manifests                  # signed spotify-web manifest update (secre
 ```
 
 wv reads the login from your default browser. If you aren't logged in there, or wv can't use it, it lists the browsers
-it found and you pick one. It knows Chrome, Chromium, Brave, Edge, Vivaldi, Firefox, Zen, LibreWolf and Helium, also
-from Snap and Flatpak. With any other browser (Safari, Opera, …), use `--method paste`.
+it found and you pick one. It finds every browser based on Chromium (Chrome, Brave, Edge, Vivaldi, Helium, …) or Firefox
+(Zen, LibreWolf, Floorp, …), also from Snap and Flatpak. Choose one yourself with `--browser zen`; if its profile is in
+an unusual place, add `--profile /path/to/profile`. With any other browser, such as Safari, use `--method paste`.
 
 For `--api`, create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with the
 redirect URI `http://127.0.0.1:8000/callback`, then set `providers.spotify_api.enabled = true` and

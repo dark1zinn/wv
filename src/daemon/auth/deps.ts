@@ -11,7 +11,7 @@ import {
 } from "../../providers/spotify-web/manifest-store.ts";
 import { createSpotifyWebProvider } from "../../providers/spotify-web/provider.ts";
 import { browserLogin } from "../../tools/browser-login.ts";
-import { defaultBrowser, importBrowsers } from "../../tools/browsers.ts";
+import { defaultBrowserId, importBrowsers } from "../../tools/browsers.ts";
 import { importBrowserCookies } from "../../tools/cookie-import.ts";
 import type { AuthDeps } from "./manager.ts";
 
@@ -67,7 +67,7 @@ export function realAuthDeps(o: RealAuthDepsOptions): AuthDeps {
     browserLogin: async ({ target, browser, env, signal }) =>
       browserLogin({
         target,
-        ...(browser ? { browser } : { prefer: await defaultBrowser({ env, home: paths.home }) }),
+        ...(browser ? { browser } : { prefer: await defaultBrowserId({ env, home: paths.home }) }),
         env,
         signal,
         log: log.child({ mod: "login" }),
