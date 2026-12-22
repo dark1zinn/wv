@@ -7,15 +7,19 @@ import { RpcError } from "../../ipc/errors.ts";
 import type { ConfigSetView } from "../../ipc/protocol.ts";
 import { type KeymapReport, validateKeymaps } from "../../tui/keymap/validate.ts";
 import type { CliContext } from "../context.ts";
-import { connectIfRunning, rpcToCliError } from "../daemon-client.ts";
+import { connectIfRunning, openDaemon, rpcToCliError } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
+
+const LISTENBRAINZ_TOKEN_KEY = "integrations.listenbrainz_token";
 
 /**
  * `wv config set`: through the running daemon (it validates, writes and applies live keys), else straight into the
- * file with the same validation (src/core/config/write.ts) so it works without a daemon.
+ * file with the same validation (src/core/config/write.ts) so it works without a daemon. The ListenBrainz token always
+ * goes through the daemon, started if needed: it belongs in the keyring and never in the file.
  */
 async function setKey(ctx: CliContext, key: string, raw: string): Promise<ConfigSetView> {
-  const client = await connectIfRunning(ctx);
+  const client =
+    key === LISTENBRAINZ_TOKEN_KEY ? await openDaemon(ctx, "cli") : await connectIfRunning(ctx);
   if (client) {
     try {
       return await client.call("config.set", { key, value: raw });
@@ -128,6 +132,12 @@ export default (ctx: CliContext) =>
         async run({ args }) {
           const r = await setKey(ctx, args.key, args.value);
           if (ctx.out.json) return ctx.out.data({ ...r });
+          if (r.key === LISTENBRAINZ_TOKEN_KEY) {
+            // The daemon answers with the ListenBrainz user name (null: removed), never the token.
+            if (typeof r.value === "string") ctx.out.print(`ListenBrainz: connected as ${r.value}`);
+            else ctx.out.print("ListenBrainz token removed");
+            return;
+          }
           ctx.out.print(`set ${r.key} = ${JSON.stringify(r.value)}`);
           if (r.restart) ctx.out.info("(restart the daemon to apply: wv daemon restart)");
         },

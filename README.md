@@ -30,6 +30,9 @@ wv seek +10 | -10 | 1:23 | 50%
 wv volume up | down | 70 | +10 | -10
 wv queue [add Q|rm N|mv A B|clear|undo|redo]
 wv status [--json] [--format '{artist} — {title} [{position}/{duration}]']
+wv lyrics [--follow]       # the current track's lyrics; --follow prints synced lines as they are sung
+wv events [--format …]     # a line per change, for status bars
+wv discord [on|off|status|private]
 wv daemon start | stop | restart | status | logs -f
 wv config set ui.keymap vim   # wv edits config.toml in place, keeping comments; wv config get <key> | validate | edit
 wv doctor [--fix]          # check dependencies; --fix installs managed yt-dlp/quickjs-ng
@@ -127,6 +130,12 @@ files with the catalog's metadata, cover art and lyrics, and moves them into `li
 `library.template`, by default `{album_artist}/{album} ({year})/{track:02} - {title}`. The format is
 `library.format` (`opus` by default) unless `--format` says otherwise. Tracks that already have a local file are
 skipped.
+
+### Integrations
+
+The daemon answers media keys and desktop widgets (MPRIS, Linux), shows Discord Rich Presence and a notification per
+track, and can scrobble to ListenBrainz. `wv events` feeds status bars, with ready-made examples for Waybar, Polybar,
+tmux and SketchyBar. Setup and config keys: [docs/integrations](docs/integrations/README.md).
 
 ## Development
 
