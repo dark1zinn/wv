@@ -29,7 +29,7 @@ Scan every file in scope, case-insensitively, for the term list **and** for gene
 bun .omp/skills/redact-before-commit/scan.ts --terms .git/info/redact-denylist -- $(git diff --cached --name-only)
 ```
 
-The `.githooks/pre-commit` hook runs the same scan (`scan.ts --staged`) on the index; it is a backstop, not a replacement for this pass. Strings that are public on purpose (the repo URL with the owner's name) go in `.git/info/redact-allowlist`, which is also never committed.
+The `.githooks/pre-commit` hook runs the same scan (`scan.ts --staged`) on the index; it is a backstop, not a replacement for this pass. Strings that are public on purpose (the repo URL with the owner's name) go in `.git/info/redact-allowlist`, which is also never committed. The one committed list is `.githooks/redact-public`, which CI reads too: only addresses of public services that look like emails (`git@github.com`), never anything about a person.
 
 `scan.ts` decompresses `.gz`, scans the text, decodes every base64/base64url run of 16+ chars and every percent-encoded string and scans those bytes too, and flags credential shapes (JWTs, bearer tokens, private-key headers, cookie assignments, emails, home paths). It prints `file  kind  term(masked)` and exits 1 on any hit. If the tool can't read a format, inspect it by hand (unzip, `strings`, exiftool).
 
