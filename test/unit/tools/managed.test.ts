@@ -1,7 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import {
+  closeSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -186,6 +189,39 @@ describe("ensureTool", () => {
     expect(net.calls).toHaveLength(1);
     expect(await runBin(paths[0]!, "--help")).toBe(`QuickJS-ng version ${QJS_PIN.version}`);
   });
+});
+
+test("an installed tool can be run at once, even while something still has the file open", async () => {
+  const d = deps(fakeNet({}), { arch: "test" });
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  const bytes = new TextEncoder().encode(QJS_BIN);
+  const opened = async () => {
+    for (;;) {
+      const partial =
+        existsSync(d.binDir) && readdirSync(d.binDir).find((f) => f.includes("partial"));
+      if (partial) return openSync(join(d.binDir, partial), "r+");
+      await Bun.sleep(1);
+    }
+  };
+  // Hold the download open for writing past its end, as a child started meanwhile does until it runs its own program.
+  d.fetch = (async () =>
+    new Response(
+      new ReadableStream({
+        async start(c) {
+          c.enqueue(bytes.slice(0, 10));
+          const fd = await opened();
+          c.enqueue(bytes.slice(10));
+          c.close();
+          setTimeout(() => {
+            closeSync(fd);
+            release();
+          }, 150);
+        },
+      }),
+    )) as unknown as typeof fetch;
+  const path = await ensureTool("qjs", d);
+  expect(await runBin(path, "--help")).toBe(`QuickJS-ng version ${QJS_PIN.version}`);
+  await released;
 });
 
 describe("updateTool", () => {

@@ -192,6 +192,30 @@ async function get(deps: ManagedDeps, url: string, accept?: string): Promise<Res
   return res;
 }
 
+/**
+ * Linux refuses to run a file (ETXTBSY) while any process has it open for writing. A child that wv starts at the moment
+ * the download is written holds a copy of that descriptor until it runs its own program, so a tool used right after
+ * its install could fail for no visible reason.
+ */
+async function untilRunnable(path: string): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    try {
+      const p = Bun.spawn([path, "--version"], {
+        stdin: "ignore",
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      p.kill("SIGKILL");
+      await p.exited;
+      return;
+    } catch (e) {
+      // Anything else (a wrong architecture, say) shows when the tool is used.
+      if (!(e instanceof Error && "code" in e && e.code === "ETXTBSY")) return;
+    }
+    await Bun.sleep(20);
+  }
+}
+
 /** Stream `url` into `<binDir>/.<name>.partial-<pid>`, verify, chmod 0755 and rename over `<binDir>/<name>`. */
 async function downloadVerified(
   deps: ManagedDeps,
@@ -235,6 +259,7 @@ async function downloadVerified(
   }
   try {
     chmodSync(partial, 0o755);
+    await untilRunnable(partial);
     renameSync(partial, target);
   } catch (e) {
     rmSync(partial, { force: true });
