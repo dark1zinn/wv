@@ -117,6 +117,7 @@ export class RpcServer {
 
   async #handle(conn: ConnState, line: string) {
     let id: number | string | null = null;
+    let called: Method | null = null;
     try {
       let raw: unknown;
       try {
@@ -133,6 +134,7 @@ export class RpcServer {
       if (conn.client === null && method !== "system.hello") {
         throw new RpcError(RpcCode.INVALID_REQUEST, "call system.hello first");
       }
+      called = method;
       const parsed = v.safeParse(ParamSchemas[method], req.output.params);
       if (!parsed.success) {
         throw new RpcError(
@@ -149,7 +151,8 @@ export class RpcServer {
       if (id !== null) this.#send(conn, { jsonrpc: "2.0", id, result });
     } catch (e) {
       if (!(e instanceof RpcError))
-        this.log.error("handler failed", { line: line.slice(0, 200), error: e });
+        // Never the parameters: a login or a token may be in them.
+        this.log.error("handler failed", { method: called, error: e });
       const err =
         e instanceof RpcError
           ? e.toJSON()

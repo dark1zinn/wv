@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { nullLogger } from "../../../src/core/log.ts";
+import { createLogger, nullLogger } from "../../../src/core/log.ts";
 import { PROTOCOL } from "../../../src/core/version.ts";
 import { type Handlers, RpcServer } from "../../../src/daemon/server.ts";
 import { connectOrStart, DaemonUnavailableError } from "../../../src/ipc/autostart.ts";
@@ -236,4 +236,29 @@ describe("connectOrStart", () => {
     ).rejects.toBeInstanceOf(DaemonUnavailableError);
     expect(await Bun.file(o.lockFile).exists()).toBe(false);
   });
+});
+
+test("a failing request is logged by its method, never with what it carried", async () => {
+  const lines: string[] = [];
+  const dir = mkdtempSync(join(tmpdir(), "wv-ipc-log-"));
+  const server = new RpcServer(
+    join(dir, "wvd.sock"),
+    {
+      "system.hello": () => ({ daemonVersion: "0", protocol: PROTOCOL, pid: 1, capabilities: [] }),
+      "providers.login.begin": () => {
+        throw new Error("the pasted cookies are incomplete");
+      },
+    } as unknown as Handlers,
+    createLogger({ sinks: [{ write: (l) => void lines.push(l) }] }),
+  );
+  server.listen();
+  const c = await connect({ socket: join(dir, "wvd.sock"), client: "cli" });
+  const params = { provider: "ytmusic", method: "paste", env: {}, text: "x=canary-value" };
+  await expect(c.call("providers.login.begin", params as never)).rejects.toThrow("incomplete");
+  c.close();
+  server.close();
+  const failed = lines.filter((l) => l.includes("handler failed"));
+  expect(failed).toHaveLength(1);
+  expect(JSON.parse(failed[0]!)).toMatchObject({ method: "providers.login.begin" });
+  expect(lines.join("")).not.toContain("canary");
 });
