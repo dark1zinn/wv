@@ -616,7 +616,8 @@ describe("DiscordService", () => {
     hub.skip("Hidden");
     await Bun.sleep(60);
     expect(fake.activities).toHaveLength(2);
-    await svc.set({ private: false });
+    // The reply already says what is shown again.
+    expect((await svc.set({ private: false })).activity).not.toBeNull();
     await until(() => fake?.activities.length === 3);
     expect(details()).toEqual(["Song", null, "Hidden"]);
   });

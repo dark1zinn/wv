@@ -69,6 +69,9 @@ export interface DiscordServiceOptions {
 
 type ConnState = "searching" | "connected";
 
+/** How long `set` waits for Discord to take the change before it answers. */
+const SET_WAIT_MS = 1000;
+
 export class DiscordService {
   readonly #o: DiscordServiceOptions;
   readonly #t: DiscordTiming;
@@ -147,7 +150,9 @@ export class DiscordService {
     if (p.private !== undefined && p.private !== this.#private()) {
       this.#o.private.set(p.private);
       this.#o.log.info(p.private ? "discord private mode on" : "discord private mode off");
-      this.#schedule(0);
+      // Tell Discord first, so the reply says what is shown now rather than what was.
+      clearTimeout(this.#flushTimer);
+      await within(this.#flush(), SET_WAIT_MS);
     }
     if (p.enabled !== undefined && p.enabled !== this.#o.config.enabled)
       await this.#o.setEnabled(p.enabled);
