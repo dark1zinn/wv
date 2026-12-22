@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
 ### Added
 
 - Themes `gruvbox-dark` and `gruvbox-light`.
@@ -53,5 +55,6 @@ The first release.
 - Release builds for Linux (x64, arm64) and, experimentally, macOS (Apple silicon, Intel); packages for Arch (AUR),
   Homebrew and Nix.
 
-[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/dark1zinn/wv/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/dark1zinn/wv/releases/tag/v0.1.0

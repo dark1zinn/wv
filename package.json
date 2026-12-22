@@ -1,6 +1,6 @@
 {
   "name": "wv-player",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Terminal music player: Spotify and YouTube Music metadata, mpv playback, local library",
   "license": "Apache-2.0",
   "private": true,
