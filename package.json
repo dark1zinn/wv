@@ -1,10 +1,16 @@
 {
-  "name": "wv",
+  "name": "wv-player",
   "version": "0.1.0",
-  "description": "Terminal music player: Spotify + YouTube Music metadata, mpv playback, local library",
+  "description": "Terminal music player: Spotify and YouTube Music metadata, mpv playback, local library",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
+  "homepage": "https://github.com/dark1zinn/wv",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dark1zinn/wv.git"
+  },
+  "bugs": "https://github.com/dark1zinn/wv/issues",
   "bin": {
     "wv": "src/bin/wv.ts"
   },

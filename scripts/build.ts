@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
 /**
  * Build standalone `wv` executables (PLAN D11): `bun scripts/build.ts [--target linux-x64,linux-arm64] [--no-aot]`.
- * Output: dist/wv-<target>. Defaults to the host target. AOT is used for the host target only (Bun can't
- * cross-compile AOT); cross targets embed bytecode instead. Cross targets need every platform's OpenTUI native package:
- * `bun install --cpu='*' --os='*'`.
+ * Output: dist/wv-<target>, plus dist/wv-<target>.packages.json listing the node_modules packages bundled into it
+ * (scripts/release-archive.ts writes their license notices). Defaults to the host target. AOT is used for the host
+ * target only (Bun can't cross-compile AOT); cross targets embed bytecode instead. Cross targets need every
+ * platform's OpenTUI native package: `bun install --cpu='*' --os='*'`.
  */
 import { parseArgs } from "node:util";
 import solidTransformPlugin from "@opentui/solid/bun-plugin";
@@ -54,6 +55,19 @@ function externalsFor(target: Target): string[] {
   ];
 }
 
+/** Package directories (`node_modules/<name>`, innermost for nested ones) that bundled input files come from. */
+function bundledPackages(inputs: string[]): string[] {
+  const dirs = new Set<string>();
+  for (const input of inputs) {
+    const at = input.lastIndexOf("node_modules/");
+    if (at < 0) continue;
+    const parts = input.slice(at + "node_modules/".length).split("/");
+    const name = parts[0]?.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+    if (name) dirs.add(`${input.slice(0, at)}node_modules/${name}`);
+  }
+  return [...dirs].sort();
+}
+
 let failed = false;
 for (const target of targets) {
   const outfile = `dist/wv-${target}`;
@@ -76,6 +90,7 @@ for (const target of targets) {
     format: "esm",
     plugins: [solidTransformPlugin],
     external: externalsFor(target),
+    metafile: true,
     compile: {
       target: `bun-${target}`,
       outfile,
@@ -92,6 +107,10 @@ for (const target of targets) {
     console.error(`✗ ${outfile} (${ms} ms)`);
     continue;
   }
+  await Bun.write(
+    `${outfile}.packages.json`,
+    `${JSON.stringify(bundledPackages(Object.keys(result.metafile?.inputs ?? {})), null, 2)}\n`,
+  );
   const size = (Bun.file(outfile).size / 1024 / 1024).toFixed(1);
   console.log(`✓ ${outfile} ${size} MiB (${aot ? "aot" : "bytecode"}) in ${ms} ms`);
   if (target === host && process.execPath.startsWith("/nix/store/")) {

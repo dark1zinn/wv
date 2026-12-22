@@ -1,0 +1,24 @@
+# wv daemon as a systemd user service; `wv daemon install-service` writes or enables it.
+[Unit]
+Description=wv music player daemon
+Documentation=https://github.com/dark1zinn/wv/blob/main/docs/install.md
+# A daemon that keeps failing (e.g. another one already holds the socket) gives up after 5 tries.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/wv daemon
+# `wv daemon stop` exits cleanly and the daemon stays stopped; only crashes restart it.
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+# The daemon needs the session bus (keyring, MPRIS, notifications), the audio server, ~/Music and a JS runtime
+# for yt-dlp, so only restrictions that leave those alone.
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=default.target

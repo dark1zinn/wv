@@ -1,12 +1,24 @@
 import { defineCommand } from "citty";
 import { open, stat } from "node:fs/promises";
+import { selfArgv } from "../../core/self.ts";
 import { waitSocketGone } from "../../ipc/autostart.ts";
 import type { CliContext } from "../context.ts";
 import { connectIfRunning, withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 import type { Out, Style } from "../output.ts";
+import {
+  installService,
+  LAUNCHD_LABEL,
+  type ServiceDeps,
+  type ServiceResult,
+  spawnRunner,
+  uninstallService,
+} from "../service.ts";
 
-/** `wv daemon start|stop|restart|status|logs [-f]`. Plain `wv daemon` runs the daemon (see cli/index.ts). */
+/**
+ * `wv daemon start|stop|restart|status|logs [-f]|install-service [--uninstall]`. Plain `wv daemon` runs the daemon
+ * (see cli/index.ts).
+ */
 
 const LEVEL_STYLE: Record<string, Style> = {
   debug: "dim",
@@ -92,6 +104,46 @@ async function printLogs(ctx: CliContext, follow: boolean) {
   }
 }
 
+async function serviceCommand(ctx: CliContext, uninstall: boolean) {
+  const deps: ServiceDeps = {
+    platform: process.platform,
+    home: ctx.paths.home,
+    env: ctx.env,
+    uid: process.getuid?.() ?? 0,
+    self: selfArgv(),
+    stderrLog: `${ctx.paths.stateDir}/wvd.stderr.log`,
+    run: spawnRunner,
+    stopDaemon: () => stopDaemon(ctx),
+  };
+  const result: ServiceResult | null = uninstall
+    ? await uninstallService(deps)
+    : await installService(deps);
+  if (ctx.out.json) {
+    ctx.out.data({ installed: !uninstall && result !== null, service: result });
+    return;
+  }
+  if (!result) {
+    ctx.out.info("no wv service is installed");
+    return;
+  }
+  const how =
+    result.manager === "systemd"
+      ? "systemctl --user status wv"
+      : `launchctl print gui/${deps.uid}/${LAUNCHD_LABEL}`;
+  if (uninstall) {
+    ctx.out.info(
+      result.packaged
+        ? `disabled ${result.file}; the daemon no longer starts at login`
+        : `removed ${result.file}; the daemon no longer starts at login`,
+    );
+    return;
+  }
+  ctx.out.info(
+    `${result.packaged ? "enabled" : "installed"} ${result.file}; the daemon now starts at login (${how})`,
+  );
+  if (result.handedOver) ctx.out.info("the running daemon was restarted under the service");
+}
+
 export default (ctx: CliContext) =>
   defineCommand({
     meta: {
@@ -145,6 +197,16 @@ export default (ctx: CliContext) =>
         meta: { name: "logs", description: "Print the daemon log" },
         args: { follow: { type: "boolean", alias: "f", description: "keep printing new lines" } },
         run: ({ args }) => printLogs(ctx, !!args.follow),
+      }),
+      "install-service": defineCommand({
+        meta: {
+          name: "install-service",
+          description: "Start the daemon at login with systemd (Linux) or launchd (macOS)",
+        },
+        args: {
+          uninstall: { type: "boolean", description: "stop it and remove the service again" },
+        },
+        run: ({ args }) => serviceCommand(ctx, !!args.uninstall),
       }),
     },
   });

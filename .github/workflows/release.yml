@@ -1,0 +1,148 @@
+name: Release
+
+# A tag vX.Y.Z builds, tests and packages every platform into one draft release. The owner signs and publishes it
+# locally with scripts/release-publish.ts (docs/releasing.md); the signing key never reaches GitHub.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - name: Check the tag against package.json and CHANGELOG.md
+        run: bun scripts/release-notes.ts "$GITHUB_REF_NAME" > notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  build:
+    needs: verify
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            host: linux-x64
+            targets: linux-x64
+          - runner: ubuntu-24.04-arm
+            host: linux-arm64
+            targets: linux-arm64
+          # macOS is experimental. darwin-x64 is cross-built on Apple silicon.
+          - runner: macos-15
+            host: darwin-arm64
+            targets: darwin-arm64,darwin-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Upstream Bun, never Nix's: the executables embed this runtime (docs/adr/0001).
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+
+      - name: Install mpv and ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mpv ffmpeg
+      - name: Install mpv and ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install mpv ffmpeg
+
+      # Every platform's OpenTUI native package, for the cross-built target.
+      - run: bun install --frozen-lockfile --cpu='*' --os='*'
+
+      - name: Build
+        run: bun scripts/build.ts --target "${{ matrix.targets }}"
+
+      - name: Sign ad hoc (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for target in ${TARGETS//,/ }; do
+            codesign --force --sign - "dist/wv-$target"
+            codesign --verify --verbose "dist/wv-$target"
+          done
+        env:
+          TARGETS: ${{ matrix.targets }}
+
+      - name: Archives
+        run: bun scripts/release-archive.ts --target "${{ matrix.targets }}" --completions-from "dist/wv-${{ matrix.host }}"
+
+      - name: Smoke test
+        run: bun scripts/release-smoke.ts "dist/release/wv-player-${GITHUB_REF_NAME#v}-${{ matrix.host }}.tar.gz"
+
+      - name: Smoke test darwin-x64 under Rosetta
+        if: matrix.host == 'darwin-arm64'
+        run: |
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            bun scripts/release-smoke.ts "dist/release/wv-player-${GITHUB_REF_NAME#v}-darwin-x64.tar.gz" --version-only
+          else
+            echo "::warning::Rosetta isn't available on this runner; darwin-x64 is built but not run"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives-${{ matrix.host }}
+          path: dist/release/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archives-*
+          merge-multiple: true
+          path: dist/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+      - name: Checksums and manifest
+        run: |
+          bun scripts/release-archive.ts --sums
+          cp src/providers/spotify-web/manifest.json dist/release/spotify-web-manifest.json
+          ls -l dist/release
+          cat dist/release/SHA256SUMS
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "wv ${GITHUB_REF_NAME#v}" --notes-file notes.md dist/release/*

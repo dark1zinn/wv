@@ -1,0 +1,3 @@
+# Strings that look personal but are public service addresses (read by CI and the pre-commit hook).
+git@github.com
+aur@aur.archlinux.org

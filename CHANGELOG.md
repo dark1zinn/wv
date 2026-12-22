@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to wv are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-22
+
+The first release.
+
+### Added
+
+- Playback through mpv from a background daemon that keeps playing after the terminal closes. The `wv` command starts
+  it on first use; `wv daemon install-service` starts it at login with systemd or launchd.
+- A full-screen terminal interface (`wv` without arguments) with vim and helix keymaps, themes, album art (kitty
+  graphics, sixel, iTerm2 images or half blocks, also inside tmux) and a line-by-line `--plain` mode for screen
+  readers.
+- A command line for everything: play, pause, skip, seek, volume, queue, search, lyrics, status, with `--json` output
+  and fixed exit codes for scripts.
+- A local library from `~/Music`, searched first.
+- Streaming from YouTube Music without an account.
+- Spotify and YouTube Music accounts: playlists and likes from both, linked playlists that play together, mirror or
+  push one service onto the other, and `wv sync` with dry runs and undo. Logins live in the system keyring.
+- Spotify as a source with Spotify Premium: wv remote-controls one of your Spotify devices, or plays on this machine
+  through librespot.
+- Downloads from YouTube Music into the library, tagged with the catalog's metadata, cover art and lyrics.
+- Synced lyrics, media keys and desktop widgets (MPRIS), Discord Rich Presence, a notification per track,
+  ListenBrainz scrobbling, and `wv events` for status bars (Waybar, Polybar, tmux, SketchyBar).
+- `wv doctor` checks what the system needs; `wv doctor --fix` installs a managed yt-dlp.
+- Shell completions for bash, zsh, fish and nushell.
+- Release builds for Linux (x64, arm64) and, experimentally, macOS (Apple silicon, Intel); packages for Arch (AUR),
+  Homebrew and Nix.
+
+[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dark1zinn/wv/releases/tag/v0.1.0

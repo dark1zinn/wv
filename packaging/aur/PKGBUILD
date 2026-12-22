@@ -1,0 +1,37 @@
+# Maintainer: dark1zinn <https://github.com/dark1zinn>
+# Release builds of wv; the version and hashes are updated by scripts/release-publish.ts.
+pkgname=wv-player-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Terminal music player: Spotify and YouTube Music metadata, mpv playback, local library"
+arch=('x86_64' 'aarch64')
+url="https://github.com/dark1zinn/wv"
+license=('Apache-2.0')
+depends=('mpv' 'ffmpeg')
+optdepends=('yt-dlp: downloads, and streams YouTube does not hand out directly'
+            'nodejs: JavaScript runtime for yt-dlp (otherwise wv downloads quickjs-ng)'
+            'libsecret: keep logins in the system keyring'
+            'libnotify: a desktop notification per track'
+            'librespot: play Spotify tracks on this machine (Spotify Premium)')
+provides=('wv-player')
+conflicts=('wv-player')
+# Stripping would cut off the program that Bun appends to its executable.
+options=('!strip' '!debug')
+source_x86_64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-x64.tar.gz")
+source_aarch64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-arm64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  local target=x64
+  [[ $CARCH == aarch64 ]] && target=arm64
+  cd "wv-player-${pkgver}-linux-${target}"
+  install -Dm755 wv "${pkgdir}/usr/bin/wv"
+  install -Dm644 systemd/wv.service "${pkgdir}/usr/lib/systemd/user/wv.service"
+  install -Dm644 completions/wv.bash "${pkgdir}/usr/share/bash-completion/completions/wv"
+  install -Dm644 completions/_wv "${pkgdir}/usr/share/zsh/site-functions/_wv"
+  install -Dm644 completions/wv.fish "${pkgdir}/usr/share/fish/vendor_completions.d/wv.fish"
+  install -Dm644 completions/wv-completions.nu "${pkgdir}/usr/share/${pkgname}/completions/wv-completions.nu"
+  install -Dm644 LICENSE THIRD_PARTY_NOTICES.md -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+  install -Dm644 README.md CHANGELOG.md -t "${pkgdir}/usr/share/doc/${pkgname}/"
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- wv daemon as a launchd agent; `wv daemon install-service` writes or enables it. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dev.wv.daemon</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/wv</string>
+    <string>daemon</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- `wv daemon stop` exits cleanly and the daemon stays stopped; only crashes restart it. -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <!-- Audio playback: don't let launchd throttle it like a background job. -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+</dict>
+</plist>
