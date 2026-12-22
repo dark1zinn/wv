@@ -18,9 +18,15 @@ with the files in `~/Music`, plays them through mpv, and keeps playing after you
 The package is called **wv-player** (the command is `wv`):
 
 ```sh
-paru -S wv-player-bin                    # Arch (AUR; not there yet, see the guide)
-brew install dark1zinn/wv/wv-player      # Homebrew
-nix run github:dark1zinn/wv              # Nix
+# Arch (AUR; not there yet, see the guide)
+paru -S wv-player-bin
+
+# Homebrew
+brew tap dark1zinn/wv https://github.com/dark1zinn/wv
+brew install dark1zinn/wv/wv-player
+
+# Nix
+nix run github:dark1zinn/wv
 ```
 
 Step by step, with updating and removing: [Arch](docs/install/arch.md), [Homebrew](docs/install/homebrew.md),

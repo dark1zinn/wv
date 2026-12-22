@@ -273,5 +273,5 @@ if (latest.tag_name !== tag)
 // Not the draft's own address: that one is temporary (`untagged-…`) and stops working here.
 step(`published ${latest.html_url}`);
 console.log(
-  `next: commit packaging/, then push the AUR package and the Homebrew formula (docs/releasing.md)`,
+  `next: commit and push packaging/ (this updates Homebrew), then push the AUR package (docs/releasing.md)`,
 );

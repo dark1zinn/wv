@@ -16,7 +16,8 @@ A release is two steps. Pushing a tag `vX.Y.Z` makes GitHub Actions build, test 
 
 - **AUR**: an account with your SSH key, and the package created by the first push of
   `ssh://aur@aur.archlinux.org/wv-player-bin.git`.
-- **Homebrew tap**: a repository `dark1zinn/homebrew-wv` (users run `brew install dark1zinn/wv/wv-player`).
+- **Homebrew** needs nothing: this repository is the tap. `HomebrewFormula` links to `packaging/homebrew`, where
+  Homebrew finds the formula.
 - `nix develop` (or direnv) provides Bun and minisign.
 
 ## 1. Prepare
@@ -78,17 +79,13 @@ It stops at the first problem and publishes nothing. Running it again is safe wh
 ## 4. Packages
 
 ```sh
-git add packaging && git commit -m "packaging: wv-player X.Y.Z" && git push
+# Homebrew: users get what is on main, so this push is the update
+git add packaging && git commit -m "build(packaging): add the vX.Y.Z checksums" && git push
 
 # AUR
 git clone ssh://aur@aur.archlinux.org/wv-player-bin.git /tmp/aur-wv
 cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO /tmp/aur-wv/
 git -C /tmp/aur-wv commit -am "X.Y.Z" && git -C /tmp/aur-wv push
-
-# Homebrew tap
-git clone git@github.com:dark1zinn/homebrew-wv.git /tmp/tap-wv
-mkdir -p /tmp/tap-wv/Formula && cp packaging/homebrew/wv-player.rb /tmp/tap-wv/Formula/
-git -C /tmp/tap-wv add Formula && git -C /tmp/tap-wv commit -m "wv-player X.Y.Z" && git -C /tmp/tap-wv push
 ```
 
 On an Arch machine, `makepkg --printsrcinfo` in the AUR checkout should print the `.SRCINFO` you copied, and

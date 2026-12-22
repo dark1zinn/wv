@@ -1,4 +1,5 @@
-# Formula for a tap (docs/releasing.md); scripts/release-publish.ts updates the version and hashes.
+# This repository is the tap: HomebrewFormula links to this directory (docs/install/homebrew.md, docs/releasing.md).
+# scripts/release-publish.ts updates the version and hashes.
 # The command is `wv`. homebrew-core's `wv` formula (a Microsoft Word converter) installs other commands (wvWare,
 # wvHtml, ...), so both can be installed side by side.
 class WvPlayer < Formula

@@ -3,11 +3,13 @@
 ## Install
 
 ```sh
+brew tap dark1zinn/wv https://github.com/dark1zinn/wv
 brew install dark1zinn/wv/wv-player
 ```
 
-Use the full name: Homebrew refuses a plain `brew install wv-player` until you trust the tap
-(`brew trust dark1zinn/wv`).
+The first command is needed once, with the address: the package lives in wv's own repository, where Homebrew wouldn't
+look by itself. Use the full name in the second one: it tells Homebrew that you trust this package. After that,
+`wv-player` is enough.
 
 This installs `mpv` and `ffmpeg` too, and completions for bash, zsh and fish. For downloads:
 
