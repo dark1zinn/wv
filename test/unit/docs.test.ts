@@ -25,7 +25,10 @@ test("docs/configuration.md lists exactly the settings there are, and which need
 
 test("links between the docs lead somewhere", async () => {
   const broken: string[] = [];
-  const files = ["README.md", ...new Bun.Glob("docs/{*,integrations/*,adr/*}.md").scanSync(root)];
+  const files = [
+    "README.md",
+    ...new Bun.Glob("docs/{*,install/*,integrations/*,adr/*}.md").scanSync(root),
+  ];
   for (const file of files) {
     for (const [, target] of (await read(file)).matchAll(
       /\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)/g,

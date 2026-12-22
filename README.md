@@ -23,8 +23,9 @@ brew install dark1zinn/wv/wv-player      # Homebrew
 nix run github:dark1zinn/wv              # Nix
 ```
 
-It needs `mpv` and `ffmpeg`; `yt-dlp` for downloads. Archives, checksums, building from source and starting wv at login:
-[docs/install.md](docs/install.md).
+Step by step, with updating and removing: [Arch](docs/install/arch.md), [Homebrew](docs/install/homebrew.md),
+[Nix](docs/install/nix.md) (profile, flake input, NixOS, home-manager), [any other Linux or macOS](docs/install/archive.md),
+[from source](docs/install/source.md). It needs `mpv` and `ffmpeg`; `yt-dlp` for downloads.
 
 ## Start
 

@@ -71,7 +71,7 @@ export function systemdUnit(opts: UnitOptions): string {
   return `# wv daemon as a systemd user service; \`wv daemon install-service\` writes or enables it.
 [Unit]
 Description=wv music player daemon
-Documentation=https://github.com/dark1zinn/wv/blob/main/docs/install.md
+Documentation=https://github.com/dark1zinn/wv/blob/main/docs/install/README.md
 # A daemon that keeps failing (e.g. another one already holds the socket) gives up after 5 tries.
 StartLimitIntervalSec=60
 StartLimitBurst=5
