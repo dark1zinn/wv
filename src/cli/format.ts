@@ -1,6 +1,6 @@
 import type { Config } from "../core/config/schema.ts";
 import { formatClock } from "../core/time.ts";
-import type { PlayerSnapshot, PlayerStatus, TrackInfo } from "../ipc/protocol.ts";
+import type { EngineKind, PlayerSnapshot, PlayerStatus, TrackInfo } from "../ipc/protocol.ts";
 import { STATUS_GLYPHS } from "./glyphs.ts";
 import type { Out } from "./output.ts";
 
@@ -13,6 +13,25 @@ export const PLAYER_GLYPHS: Record<Icons, Record<PlayerStatus, string>> = {
   unicode: { playing: "▶", paused: "⏸", stopped: "■" },
   ascii: { playing: ">", paused: "||", stopped: "[]" },
 };
+
+/** What plays the audio: mpv in wv, or a Spotify device wv remote-controls. */
+export const ENGINE_NAME: Record<EngineKind, string> = {
+  mpv: "mpv",
+  "spotify-connect": "Spotify Connect",
+  librespot: "librespot",
+};
+
+/** Where the playing track's audio comes from; local files go without saying. */
+function viaText(s: PlayerSnapshot, t: TrackInfo): string | null {
+  switch (t.source) {
+    case "local":
+      return null;
+    case "ytmusic":
+      return "YouTube Music";
+    case "spotify":
+      return s.engine === "librespot" ? "Spotify via librespot" : "Spotify Connect";
+  }
+}
 
 export function trackLine(t: TrackInfo): string {
   return `${t.title} — ${t.artists.join(", ") || "Unknown artist"}${t.album ? ` · ${t.album}` : ""}`;
@@ -29,7 +48,8 @@ export function statusLines(s: PlayerSnapshot, out: Out, icons: Icons): string[]
   if (!s.track) return [`${glyph} ${s.status}${s.queueLength === 0 ? " (queue empty)" : ""}`];
   const time = `${formatClock(livePosition(s))} / ${s.durationMs !== null ? formatClock(s.durationMs) : "--:--"}`;
   const vol = s.muted ? "muted" : `vol ${s.volume}%`;
-  const via = s.track.source === "ytmusic" ? out.style("dim", " · YouTube Music") : "";
+  const from = viaText(s, s.track);
+  const via = from ? out.style("dim", ` · ${from}`) : "";
   const flag = s.track.flagged
     ? ` ${out.style("yellow", `${STATUS_GLYPHS[icons].warn} uncertain match`)}`
     : "";

@@ -13,7 +13,10 @@ import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 import { STATUS_GLYPHS, type StatusKind } from "../glyphs.ts";
+import { loginLibrespot } from "../librespot.ts";
 import { readSecret, watchLines } from "../prompt.ts";
+import { findLibrespot, librespotDirs } from "../../tools/librespot.ts";
+import { systemToolEnv } from "../../tools/binaries.ts";
 
 /** `wv login`, `wv logout`, `wv accounts` (PLAN §6.6, §16). */
 
@@ -56,14 +59,34 @@ function clientEnv(
   return out;
 }
 
-function service(name: string, api: boolean, web: boolean): AccountProviderName {
-  if (api && web) throw new CliError("use either --api or --web", Exit.usage);
+/** The `wv login` flags that pick what to log in to. */
+export interface LoginFlags {
+  api?: boolean;
+  web?: boolean;
+  librespot?: boolean;
+  method?: string;
+  browser?: string;
+  profile?: string;
+}
+
+/** What `wv login <service>` logs in to: a provider, or librespot's own Spotify login (no provider, no daemon). */
+export function loginTarget(name: string, f: LoginFlags): AccountProviderName | "librespot" {
+  const picked = [f.api && "--api", f.web && "--web", f.librespot && "--librespot"].filter(Boolean);
+  if (picked.length > 1) throw new CliError(`use only one of ${picked.join(", ")}`, Exit.usage);
   switch (name) {
     case "spotify":
-      return api ? "spotify-api" : "spotify-web";
+      if (!f.librespot) return f.api ? "spotify-api" : "spotify-web";
+      for (const flag of ["method", "browser", "profile"] as const)
+        if (f[flag] !== undefined)
+          throw new CliError(
+            `--${flag} doesn't apply to --librespot (it logs in through Spotify's own page)`,
+            Exit.usage,
+          );
+      return "librespot";
     case "ytmusic":
     case "youtube-music":
-      if (api || web) throw new CliError("--api/--web only apply to spotify", Exit.usage);
+      if (picked.length > 0)
+        throw new CliError("--api/--web/--librespot only apply to spotify", Exit.usage);
       return "ytmusic";
     default:
       throw new CliError(`unknown service ${name}; expected spotify or ytmusic`, Exit.usage);
@@ -129,6 +152,10 @@ export const login = (ctx: CliContext) =>
         description: "Spotify: the official Web API (OAuth, needs a Client ID)",
       },
       web: { type: "boolean", description: "Spotify: the web player session (default)" },
+      librespot: {
+        type: "boolean",
+        description: "Spotify: log in librespot, the unofficial engine that plays Spotify in wv",
+      },
       method: { type: "string", description: "browser, import or paste" },
       browser: {
         type: "string",
@@ -138,7 +165,23 @@ export const login = (ctx: CliContext) =>
       open: { type: "boolean", default: true, description: "open the OAuth page in a browser" },
     },
     async run({ args }) {
-      const provider = service(args.service, !!args.api, !!args.web);
+      const target = loginTarget(args.service, args);
+      if (target === "librespot") {
+        const { user } = await loginLibrespot({
+          ctx,
+          binary: () => findLibrespot(systemToolEnv(ctx.paths.binDir)),
+          systemCacheDir: librespotDirs(ctx.paths).systemCacheDir,
+          openBrowser: (url) => {
+            if (args.open) openUrl(url);
+          },
+        });
+        if (ctx.out.json) return ctx.out.data({ provider: "librespot", user });
+        ctx.out.print(
+          `librespot logged in${user ? ` as ${user}` : ""}; turn it on with wv config set sources.spotify.engine librespot`,
+        );
+        return;
+      }
+      const provider = target;
       let method: LoginMethod | undefined;
       if (args.method !== undefined) {
         if (

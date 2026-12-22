@@ -39,6 +39,7 @@ function rootCommand(ctx: CliContext): AnyCommand {
       downloads: () => import("./commands/downloads.ts").then((m) => m.downloads(ctx)),
       link: () => import("./commands/tracks.ts").then((m) => m.link(ctx)),
       unlink: () => import("./commands/tracks.ts").then((m) => m.unlink(ctx)),
+      devices: () => import("./commands/devices.ts").then((m) => m.devices(ctx)),
       login: () => import("./commands/accounts.ts").then((m) => m.login(ctx)),
       logout: () => import("./commands/accounts.ts").then((m) => m.logout(ctx)),
       accounts: () => import("./commands/accounts.ts").then((m) => m.accounts(ctx)),
