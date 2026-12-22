@@ -27,8 +27,9 @@ if (!section) {
   );
   process.exit(1);
 }
+// The guide on main, not at the tag: packages and their commands change after a release.
 const notes = `${section}
-Install: https://github.com/${REPO}/blob/${tag}/docs/install/README.md. Check downloads with \`sha256sum -c --ignore-missing SHA256SUMS\` and
+Install: https://github.com/${REPO}/blob/main/docs/install/README.md. Check downloads with \`sha256sum -c --ignore-missing SHA256SUMS\` and
 \`minisign -Vm SHA256SUMS -P ${(await Bun.file(join(root, "packaging/minisign.pub")).text()).split("\n")[1]?.trim()}\`.
 macOS builds are experimental.
 `;
