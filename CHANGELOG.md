@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A mistyped or incomplete command points to its own help, such as `wv config --help`, instead of always `wv --help`.
+- The help of subcommands shows the full command to type, such as `wv config get`.
+
 ## [0.1.2] - 2026-12-22
 
 ### Changed

@@ -14,7 +14,7 @@ export function helpSubCommands(cmd: object): SubCommandsDef | undefined {
 }
 
 /** Index of the first positional in `rawArgs` (flags and the values of string flags skipped). */
-function firstPositional(rawArgs: string[], args: ArgsDef): number {
+export function firstPositional(rawArgs: string[], args: ArgsDef): number {
   const valueFlags = new Set(
     Object.entries(args)
       .filter(([, d]) => d.type === "string" || d.type === "enum")

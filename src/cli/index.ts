@@ -6,7 +6,7 @@ import { VERSION } from "../core/version.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
 import { createOut, GLOBAL_FLAGS, type Out, parseGlobals } from "./output.ts";
-import { helpSubCommands } from "./subcommands.ts";
+import { firstPositional, helpSubCommands } from "./subcommands.ts";
 
 type AnyCommand = CommandDef<ArgsDef>;
 
@@ -76,22 +76,32 @@ async function resolveValue<T>(v: T | Promise<T> | (() => T | Promise<T>)): Prom
   return typeof v === "function" ? (v as () => T | Promise<T>)() : v;
 }
 
-/** Walk positional args through subcommands (citty's and hand-dispatched ones) to find what `--help` refers to. */
-async function helpTarget(
-  root: AnyCommand,
-  args: string[],
-): Promise<[AnyCommand, AnyCommand | undefined]> {
+/**
+ * The deepest command `args` names, through citty's and hand-dispatched subcommands, and what to type for it
+ * (`["wv", "config", "get"]`): what `--help` and the hint of a usage error refer to.
+ */
+async function helpTarget(root: AnyCommand, args: string[]): Promise<[AnyCommand, string[]]> {
   let cmd = root;
-  let parent: AnyCommand | undefined;
-  for (const a of args) {
-    if (a.startsWith("-")) continue;
+  let rest = args;
+  const path = ["wv"];
+  for (;;) {
+    const i = firstPositional(rest, (await resolveValue(cmd.args)) ?? {});
+    if (i < 0) break;
+    const name = rest[i]!;
     const subs = cmd.subCommands ? await resolveValue(cmd.subCommands) : helpSubCommands(cmd);
-    const next = subs?.[a];
+    const next = subs?.[name];
     if (!next) break;
-    parent = cmd;
     cmd = await resolveValue(next);
+    path.push(name);
+    rest = rest.slice(i + 1);
   }
-  return [cmd, parent];
+  return [cmd, path];
+}
+
+/** citty's help page for `cmd`, named by its full path: citty knows one parent and only names given in `meta`. */
+async function usagePage(cmd: AnyCommand, path: string[]): Promise<string> {
+  const meta = { ...(await resolveValue(cmd.meta)), name: path.join(" ") };
+  return renderUsage({ ...cmd, meta });
 }
 
 /** Run a mode that owns the terminal; failures become one line and an exit code. */
@@ -184,12 +194,12 @@ export async function main(
       });
     });
   if (rest.length === 0 || rest.includes("--help") || rest.includes("-h")) {
-    const [cmd, parent] = await helpTarget(root, rest);
+    const [cmd, path] = await helpTarget(root, rest);
     let extra = "";
     if (cmd === root) extra = globalHelp();
     else if (rest[0] === "completions")
       extra = (await import("./commands/completions.ts")).COMPLETIONS_HELP;
-    out.print((await renderUsage(cmd, parent)) + extra);
+    out.print((await usagePage(cmd, path)) + extra);
     return Exit.ok;
   }
 
@@ -206,7 +216,8 @@ export async function main(
     }
     // citty usage errors (unknown command, missing positional).
     if (e instanceof Error && e.name === "CLIError") {
-      out.error(`wv: ${e.message}\nRun 'wv --help' for usage.`);
+      const [, path] = await helpTarget(root, rest);
+      out.error(`wv: ${e.message}\nRun '${path.join(" ")} --help' for usage.`);
       return Exit.usage;
     }
     if (e instanceof ConfigError) {

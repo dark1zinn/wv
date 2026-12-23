@@ -28,6 +28,43 @@ test("a broken config.toml is a readable error, not a stack trace", () => {
   expect(err).not.toContain("    at ");
 });
 
+function wv(...args: string[]) {
+  const home = mkdtempSync(join(tmpdir(), "wv-cli-"));
+  const r = Bun.spawnSync([process.execPath, WV, ...args], {
+    env: {
+      ...(process.env as Record<string, string>),
+      HOME: home,
+      XDG_CONFIG_HOME: join(home, "config"),
+      XDG_RUNTIME_DIR: home,
+      NO_COLOR: "1",
+    },
+  });
+  return { code: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString() };
+}
+
+test.each([
+  [["config"], "wv config"],
+  [["library"], "wv library"],
+  [["config", "nope"], "wv config"],
+  [["config", "set", "ui.theme"], "wv config set"],
+  [["--quiet", "queue", "add"], "wv queue add"],
+  [["search"], "wv search"],
+  [["nope"], "wv"],
+])("a usage error of %j points to the help of that command", (args, command) => {
+  const r = wv(...args);
+  expect(r.code).toBe(2);
+  expect(r.stderr).toEndWith(`\nRun '${command} --help' for usage.\n`);
+});
+
+test.each([
+  [["config", "get"], "USAGE wv config get "],
+  [["playlist", "link"], "USAGE wv playlist link "],
+  // The value of --playlist, not the subcommand `wv sync issues`.
+  [["sync", "--playlist", "issues"], "USAGE wv sync "],
+])("the help of %j shows what to type", (args, usage) => {
+  expect(wv(...args, "--help").stdout).toContain(usage);
+});
+
 test("with --json the config issues are machine-readable on stderr", () => {
   const r = Bun.spawnSync([process.execPath, WV, "--json", "config", "get", "playback"], {
     env: brokenConfigEnv(),
