@@ -1,11 +1,11 @@
 # 0002: stream URLs straight from YouTube, with yt-dlp behind it
 
-Date: 2026-12-21 · accepted by the owner · changes PLAN §9.4 (yt-dlp resolves every stream) ·
+Date: 2026-12-21 · accepted by the owner · changes the original plan (yt-dlp resolves every stream) ·
 `src/providers/ytmusic/stream.ts`, `src/daemon/streams.ts`
 
 ## Problem
 
-A track that wasn't cached took about 11 s to start (budget: 2 s, PLAN §24). yt-dlp needed 7 s logged out and 10 s
+A track that wasn't cached took about 11 s to start (budget: 2 s). yt-dlp needed 7 s logged out and 10 s
 logged in: start-up 0.6, watch page 1.6, client config 0.5, player code 0.7, player requests 0.8, solving the player's
 JavaScript challenge 1.7, an HLS playlist wv doesn't use 1.1.
 

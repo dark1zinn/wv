@@ -1,6 +1,6 @@
 # Performance
 
-wv's performance budgets (PLAN §24) and how to check them. Run the bench before a release and after changes to the
+wv's performance budgets and how to check them. Run the bench before a release and after changes to the
 daemon's hot paths, the database or the TUI, and update the results below.
 
 ## Budgets
@@ -112,7 +112,7 @@ Fixed while measuring:
   only what changed.
 
 **Daemon start** has no budget, but about 150 ms of its 170–220 ms is `PRAGMA quick_check` over the 40 MB database
-(the corruption check of PLAN §23). The first command after the daemon starts waits for it.
+(it checks for corruption). The first command after the daemon starts waits for it.
 
 ## Size of the executable
 

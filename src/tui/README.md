@@ -1,7 +1,6 @@
 # TUI shell: architecture and view contract
 
-The normative spec is DemoSpec (docs/plan/wv-tui-demo.html, cell-precise). This file is the contract for code that
-adds views on top of the shell.
+How the full-screen interface is built, and the contract for code that adds views on top of its shell.
 
 ## Architecture
 
@@ -129,7 +128,7 @@ onAction(action, _n, { store }) {
 }
 ```
 
-## Accessibility (PLAN §17.5)
+## Accessibility
 
 - Contrast: `test/unit/tui/contrast.test.ts` paints every view and overlay per theme and checks each colour pair that
   was drawn: text 4.5:1 (7:1 in `high-contrast`), borders, bars and icons 3:1. On a highlighted row everything is
@@ -143,7 +142,7 @@ onAction(action, _n, { store }) {
 ## Performance
 
 `bench.ts` (`wv --bench`) runs the App on the test renderer against an in-memory 100k-track library and times the first
-frame and each frame while scrolling, opening views and typing in the filter (PLAN §24: 150 ms first frame, frames
+frame and each frame while scrolling, opening views and typing in the filter (budgets: 150 ms first frame, frames
 ≤ 8 ms typical and ≤ 16 ms worst).
 
 ## Testing a view

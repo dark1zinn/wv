@@ -1,6 +1,6 @@
 # Terminal image matrix
 
-Album art checked by eye in real terminals (PLAN §18.5). Repeat before each release and update the table.
+Album art checked by eye in real terminals. Repeat before each release and update the table.
 
 **What to check** in each terminal, outside tmux and in tmux with `allow-passthrough` on and off:
 
