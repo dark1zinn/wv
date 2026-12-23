@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-23
+
 ### Added
 
 - **Zen**, a second layout for the full-screen interface: the cover, the lyrics and the controls of the playing song,
@@ -87,7 +89,8 @@ The first release.
 - Release builds for Linux (x64, arm64) and, experimentally, macOS (Apple silicon, Intel); packages for Arch (AUR),
   Homebrew and Nix.
 
-[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/dark1zinn/wv/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/dark1zinn/wv/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/dark1zinn/wv/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/dark1zinn/wv/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/dark1zinn/wv/releases/tag/v0.1.0
