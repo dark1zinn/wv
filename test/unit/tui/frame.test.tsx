@@ -139,7 +139,7 @@ test("an open palette blocks clicks on what is underneath", async () => {
     frame.findIndex((l) => l.includes("Settings")),
   );
   expect(h.store.ui.view.id).toBe("liked");
-  expect(h.store.ui.overlay?.kind).toBe("palette");
+  expect(h.store.ui.overlay).toBeNull();
 });
 
 test("the info pane toggles and warns below 90 columns", async () => {

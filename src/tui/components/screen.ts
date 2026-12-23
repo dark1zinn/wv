@@ -111,7 +111,9 @@ export class ScreenRenderable extends Renderable {
         const now = s.now();
         const last = this.#lastDown;
         const dbl = last && last.x === x && last.y === y && now - last.at < DOUBLE_CLICK_MS;
-        this.#lastDown = dbl ? null : { x, y, at: now };
+        // Only a target that takes a double-click starts one: a second click where a toast or the palette just
+        // closed must not open the row underneath.
+        this.#lastDown = dbl || !hit?.dblclick ? null : { x, y, at: now };
         if (dbl && hit?.dblclick) hit.dblclick(x, y);
         else hit?.click?.(x, y);
         break;
@@ -136,7 +138,7 @@ export class ScreenRenderable extends Renderable {
       case "scroll": {
         const dir = e.scroll?.direction;
         if (dir !== "up" && dir !== "down") return;
-        hitAt(this.#hits, x, y)?.wheel?.(dir === "up" ? -1 : 1);
+        hitAt(this.#hits, x, y, true)?.wheel?.(dir === "up" ? -1 : 1);
         break;
       }
       default:

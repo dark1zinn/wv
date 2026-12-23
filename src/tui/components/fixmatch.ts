@@ -81,6 +81,9 @@ function fixMatchDialog(s: Store, t: TrackInfo, opts: FixMatchOptions): Dialog {
     );
   };
   const cands = () => st.view?.candidates ?? [];
+  const move = (n: number) => {
+    st.sel = Math.max(0, Math.min(st.sel + n, cands().length - 1));
+  };
   const pin = () => {
     const c = cands()[st.sel];
     if (!c) return;
@@ -112,6 +115,7 @@ function fixMatchDialog(s: Store, t: TrackInfo, opts: FixMatchOptions): Dialog {
     }),
     draw(c, r) {
       const surf = { bg: "surface" as const };
+      c.hit({ rect: r, wheel: (dir) => move(dir) });
       const x = r.x + 2;
       const w = r.w;
       c.text(
@@ -191,11 +195,11 @@ function fixMatchDialog(s: Store, t: TrackInfo, opts: FixMatchOptions): Dialog {
       switch (k) {
         case "Down":
         case "j":
-          st.sel = Math.min(Math.max(0, list.length - 1), st.sel + 1);
+          move(1);
           return true;
         case "Up":
         case "k":
-          st.sel = Math.max(0, st.sel - 1);
+          move(-1);
           return true;
         case "p": {
           const c = list[st.sel];

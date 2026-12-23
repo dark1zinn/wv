@@ -11,8 +11,9 @@ adds views on top of the shell.
   the overlays (`overlays.ts`). Only visible rows are drawn, so long lists cost nothing. Solid mounts the painter and
   feeds the keyboard (`app.tsx`).
 - **Hit map.** While painting, regions register mouse targets (`c.hit({ rect, click, dblclick, wheel, drag })`). The
-  topmost target wins. Modal overlays (palette, help, dialogs) cover the whole screen, so nothing under them reacts
-  to a click.
+  topmost target wins; for the wheel, the topmost one with `wheel`. Modal overlays (palette, help, dialogs) cover the
+  whole screen, so nothing under them reacts to a click. A list row's segment (`Seg.click`) can be a button.
+  Bursts (wheel, drags) show at once and send only their last value (`setVolume`, `nudgeSeek` in `store/actions.ts`).
 - **Repaint.** The screen repaints when the store signals a change (`store.touch()`). A 4 Hz clock (1 Hz with
   `reduce_motion`) also repaints while a track plays. The terminal only receives the cells that changed.
 - **Store** (`store/index.ts`) holds plain mutable state. `touch()` repaints; `invalidate()` also rebuilds view rows

@@ -253,7 +253,7 @@ function applyPlan(s: Store, it: Extract<Item, { kind: "plan" }>): void {
     confirmDialog({
       title: `Apply sync plan · ${it.group.name}`,
       lines,
-      prompt: "↵ apply · Esc cancel",
+      yes: "apply",
       onYes(st) {
         hide(st, it.key);
         st.toast(`Applying ${planText(it)}…`);

@@ -53,7 +53,7 @@ const unicode: Glyphs = {
   pause: "‖",
   stop: "■",
   heart: "♥",
-  noheart: " ",
+  noheart: "♡",
   down: "↓",
   warn: "⚠",
   shuffle: "⇄",
@@ -92,7 +92,7 @@ const ascii: Glyphs = {
   pause: "|",
   stop: "#",
   heart: "*",
-  noheart: " ",
+  noheart: "-",
   down: "v",
   warn: "!",
   shuffle: "~",
@@ -131,6 +131,7 @@ const nerd: Glyphs = {
   pause: "\u{f04c}", // nf-fa-pause
   stop: "\u{f04d}", // nf-fa-stop
   heart: "\u{f004}", // nf-fa-heart
+  noheart: "\u{f08a}", // nf-fa-heart_o
   down: "\u{f019}", // nf-fa-download
   warn: "\u{f071}", // nf-fa-warning (same as the CLI's status glyph)
   shuffle: "\u{f074}", // nf-fa-random

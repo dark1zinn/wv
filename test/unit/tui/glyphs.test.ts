@@ -51,11 +51,12 @@ test("ascii is plain ASCII; nerd differs from unicode only where a font icon hel
   for (const g of Object.values(GLYPHS.ascii)) expect(g).toMatch(/^[\x20-\x7e]$/);
   expect(GLYPHS.nerd.play).not.toBe(GLYPHS.unicode.play);
   expect(GLYPHS.nerd.vol).toBe(GLYPHS.unicode.vol);
-  expect(GLYPHS.nerd.noheart).toBe(" ");
+  expect(GLYPHS.nerd.dot).toBe(GLYPHS.unicode.dot);
 });
 
 test("state glyphs never share a shape within a set (never colour-only, §9.3)", () => {
   for (const set of Object.values(GLYPHS)) {
+    expect(set.heart).not.toBe(set.noheart);
     const states = [set.play, set.pause, set.down, set.offline, set.warn];
     expect(new Set(states).size).toBe(states.length);
   }

@@ -17,6 +17,9 @@ export function chooseDialog(o: {
     s.closeOverlay();
     o.onPick(s, i);
   };
+  const move = (n: number) => {
+    sel = Math.max(0, Math.min(sel + n, o.options.length - 1));
+  };
   const text = (w: number) => wrapWords(o.text, w - 4);
   return {
     title: o.title,
@@ -25,6 +28,7 @@ export function chooseDialog(o: {
       return { w, h: Math.min(text(w).length + o.options.length + 5, H - 2), y: 3 };
     },
     draw(c, r, s) {
+      c.hit({ rect: r, wheel: (dir) => move(dir) });
       const inner = r.w - 4;
       let y = r.y + 1;
       const bottom = r.y + r.h - 2;
@@ -50,8 +54,8 @@ export function chooseDialog(o: {
       });
     },
     key(k, s) {
-      if (k === "Down" || k === "j") sel = Math.min(sel + 1, o.options.length - 1);
-      else if (k === "Up" || k === "k") sel = Math.max(sel - 1, 0);
+      if (k === "Down" || k === "j") move(1);
+      else if (k === "Up" || k === "k") move(-1);
       else if (k === "Enter") pick(s, sel);
       else return k !== "Esc" && k !== "q";
       s.invalidate();

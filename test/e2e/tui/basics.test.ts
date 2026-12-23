@@ -55,6 +55,21 @@ test("sidebar → Queue → Liked, then Enter plays a row, > skips, L likes", as
   await tui.waitForText(/Removed like for “Low Tide Choir”|♥ Liked “Low Tide Choir”/);
 }, 30_000);
 
+test("the wheel over the volume changes it, as a terminal reports it", async () => {
+  await tui.waitForText("70%");
+  const lines = tui.snapshot().split("\n");
+  const y = lines.findIndex((l) => l.includes("70%"));
+  const x = lines[y]!.indexOf("70%");
+  // SGR mouse: button 64 is the wheel up, 65 down; cells count from 1.
+  const wheel = (button: number) => tui.write(`\x1b[<${button};${x + 1};${y + 1}M`);
+  wheel(64);
+  wheel(64);
+  await tui.waitForText("80%");
+  expect((await waitForCall("player.volume")).at(-1)!.params).toEqual({ value: 80 });
+  wheel(65);
+  await tui.waitForText("75%");
+}, 30_000);
+
 test("the palette runs a command; help opens and closes", async () => {
   tui.write(":");
   await tui.waitForText("Command palette");

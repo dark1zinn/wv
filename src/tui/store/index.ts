@@ -773,10 +773,15 @@ export class Store {
   /** Enter while a toast with an action shows: run the newest one and drop it. False when none shows. */
   runToastAction(): boolean {
     const t = this.visibleToasts().findLast((x) => x.action);
-    if (!t?.action) return false;
-    this.#dropToast(t.id);
-    t.action(this);
+    if (!t) return false;
+    this.clickToast(t);
     return true;
+  }
+
+  /** Drop a toast, running what it offers. */
+  clickToast(t: Toast): void {
+    this.#dropToast(t.id);
+    t.action?.(this);
   }
 
   /** Esc with nothing else to cancel: error toasts and toasts waiting for Enter go away. */

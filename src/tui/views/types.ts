@@ -40,6 +40,8 @@ export interface Seg {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  /** A button inside the row: a click selects the row, then runs this. */
+  click?: () => void;
 }
 
 /**

@@ -34,7 +34,7 @@ exports[`frame at 120×36 1`] = `
 │                      │┃  28   Wheat Field Tape       Dust & Daylig… SY· ♥  4:22  ┃│   we were satellites made out o… │
 │                      │┃  29   Dust & Daylight        Dust & Daylig… SY· ♥  3:39  ┃│   circling the city with nowher… │
 ╰──────────────────────╯┗━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛╰──────────────────────────────────╯
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                           ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
  NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
@@ -67,7 +67,7 @@ exports[`frame at 100×30 1`] = `
 │                    │┃  22   Coil Spring            Sabrina Coil    Glass Engines    SY· ♥  3:06  │
 │                    │┃  23   Mirror Factory         Sabrina Coil    Glass Engines    SY· ♥  3:58  │
 ╰────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory           ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory       ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
  NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ?…                  mpv · none"
 `;
@@ -94,7 +94,7 @@ exports[`frame at 80×24 1`] = `
 │ ◈ │┃  16   Last Train Glow       Kenji Arashi   Neon Monsoon    SY↓ ♥  4:48  │
 │ ⚙ │┃  17   Fjord Signal          Oslo Driftwood Northern Static SY· ♥  4:18  │
 ╰───╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory       vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory   ♡   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11
  NORMAL  ␣ play/pause · ↵ play · / filter · : comm…                  mpv · none"
 `;
@@ -119,7 +119,7 @@ exports[`frame at 64×22 1`] = `
 ┃  12   Dial Tone Heart           The Velvet Ind… SY↓ ♥  4:07  │
 ┃  13   Neon Monsoon              Kenji Arashi    SY· ♥  4:26  │
 ┗━━━━━━━━━━━━━━━━━ 29 tracks · merged from Spotify + YT Music ━┛
- ‖ Harbor Lights at 4AM — Lumen Harbor…     vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor… ♡   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11
  NORMAL  ␣ play/pause · ↵ play · /…                  mpv · none"
 `;

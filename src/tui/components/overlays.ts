@@ -1,7 +1,7 @@
 import { displaySeq } from "../keymap/index.ts";
 import { helpRows } from "../store/help.ts";
 import type { Store } from "../store/index.ts";
-import { runCommand } from "../store/input.ts";
+import { runCommand, scrollHelp } from "../store/input.ts";
 import { paletteItems } from "../store/palette.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { pad, wrapWords } from "../text.ts";
@@ -16,9 +16,12 @@ export function overlayBox(c: Canvas, r: Rect, title: string): void {
   c.text(r.x + 2, r.y, ` ${title} `, "accent", { bold: true, bg: "surface", max: r.w - 4 });
 }
 
-/** Modal overlays take every click: nothing underneath reacts (fixes the demo's click-through, §12.7). */
-function blockAll(c: Canvas): void {
-  c.hit({ rect: { x: 0, y: 0, w: c.W, h: c.H }, click: () => {}, wheel: () => {} });
+/**
+ * Modal overlays take every click: nothing underneath reacts (fixes the demo's click-through, §12.7). `outside` is
+ * what a click beside the overlay does; dialogs ignore it, a stray click must not throw away what they hold.
+ */
+function blockAll(c: Canvas, outside: () => void = () => {}): void {
+  c.hit({ rect: { x: 0, y: 0, w: c.W, h: c.H }, click: outside, wheel: () => {} });
 }
 
 export function drawWhichKey(c: Canvas, s: Store): void {
@@ -35,6 +38,7 @@ export function drawWhichKey(c: Canvas, s: Store): void {
     const y = r.y + 1 + i;
     c.text(r.x + 2, y, pad(displaySeq([it.key]), 7), "accent2", { bold: true, bg: "surface" });
     c.text(r.x + 9, y, it.label, "text", { max: w - 11, bg: "surface" });
+    c.hit({ rect: { x: r.x + 1, y, w: w - 2, h: 1 }, click: () => s.key(it.key) });
   });
 }
 
@@ -60,7 +64,7 @@ export function drawToasts(c: Canvas, s: Store): void {
         : ` ${word} `;
     if (tag) c.text(r.x + 2, r.y, tag, color, { bold: true, bg: "surface", max: w - 4 });
     lines.forEach((l, i) => c.text(r.x + 2, r.y + 1 + i, l, "text", { bg: "surface" }));
-    c.hit({ rect: r, click: () => {} });
+    c.hit({ rect: r, click: () => s.clickToast(t) });
     y += r.h;
   }
 }
@@ -68,11 +72,12 @@ export function drawToasts(c: Canvas, s: Store): void {
 export function drawHelp(c: Canvas, s: Store): void {
   const o = s.ui.overlay;
   if (o?.kind !== "help") return;
-  blockAll(c);
+  blockAll(c, () => s.closeOverlay());
   const w = Math.min(86, c.W - 4);
   const h = Math.min(c.H - 4, 34);
   if (h < 5 || w < 20) return;
   const r = { x: Math.floor((c.W - w) / 2), y: 1, w, h };
+  c.hit({ rect: r, click: () => {}, wheel: (dir) => scrollHelp(s, dir * 3) });
   overlayBox(c, r, `Help · keymap: ${s.engine.keymap} · j/k scroll · / search · Esc close`);
   const rows = helpRows(s, o.query);
   const searching = o.typing || o.query !== "";
@@ -116,7 +121,7 @@ export function drawDialog(c: Canvas, s: Store): void {
 export function drawPalette(c: Canvas, s: Store): void {
   const o = s.ui.overlay;
   if (o?.kind !== "palette") return;
-  blockAll(c);
+  blockAll(c, () => s.closeOverlay());
   const items = paletteItems(s, o.query);
   const w = Math.min(72, c.W - 6);
   const want = Math.min(Math.max(items.length, 1), 12) + 4;
@@ -126,6 +131,13 @@ export function drawPalette(c: Canvas, s: Store): void {
   const shown = h - 4;
   if (w < 20 || shown < 1) return;
   const r = { x: Math.floor((c.W - w) / 2), y, w, h };
+  c.hit({
+    rect: r,
+    click: () => {},
+    wheel: (dir) => {
+      o.sel = Math.max(0, Math.min(o.sel + dir, items.length - 1));
+    },
+  });
   const plain = s.engine.keymap === "default";
   overlayBox(c, r, plain ? "Command palette" : "Command");
   const surf = { bg: "surface" as const };

@@ -2,7 +2,7 @@ import type { TrackInfo } from "../../ipc/protocol.ts";
 import { type TrackColumns, colsFor } from "../layout.ts";
 import { keepVisible, selectable, snap } from "../store/cursor.ts";
 import { artistsOf, type Store } from "../store/index.ts";
-import { moveBy } from "../store/actions.ts";
+import { moveBy, scrollToFraction } from "../store/actions.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { fmtDuration, pad, padL, truncEnd } from "../text.ts";
 import { isLowConfidence } from "../views/tracks.ts";
@@ -22,6 +22,9 @@ const TABS: { id: ViewId; label: string; icon: keyof Store["glyphs"] }[] = [
   { id: "settings", label: "Settings", icon: "settings" },
   { id: "sync", label: "Sync", icon: "review" },
 ];
+
+/** Rows a wheel notch moves. */
+const WHEEL_ROWS = 3;
 
 /** The detail footer only shows while the list above it keeps this many rows. */
 const MIN_LIST_ROWS = 3;
@@ -99,7 +102,9 @@ export function drawMain(c: Canvas, s: Store): void {
   c.box(box, { heavy: focused, color: focused ? "accent" : "border" });
   const scroll = (dir: -1 | 1) => {
     s.ui.focus = "main";
-    moveBy(s, dir * 3, false);
+    // A view that draws itself has no rows to move over: it gets the keys it scrolls with.
+    if (def.kind === "custom") def.onAction?.(dir < 0 ? "up" : "down", WHEEL_ROWS, ctx);
+    else moveBy(s, dir * WHEEL_ROWS, false);
   };
   c.hit({ rect: box, click: () => (s.ui.focus = "main"), wheel: scroll });
 
@@ -159,6 +164,7 @@ function drawFilterLine(c: Canvas, s: Store, x: number, y: number, w: number): v
   const tw = c.text(x + 2, y, s.ui.filter, "text", { max: Math.max(0, w - count.length - 4) });
   if (s.ui.insert === "filter") c.text(x + 2 + tw, y, LITERAL.cursor, "accent");
   c.textR(x + w, y, count, "text_dim");
+  c.hit({ rect: { x, y, w, h: 1 }, click: () => s.enterInsert("filter") });
 }
 
 function drawList(c: Canvas, s: Store, L: ListLayout): void {
@@ -205,6 +211,15 @@ function drawScrollbar(c: Canvas, s: Store, list: Rect): void {
         k >= pos && k < pos + size ? LITERAL.thumb : LITERAL.vline,
         k >= pos && k < pos + size ? "accent" : "border",
       );
+    const to = (py: number) => scrollToFraction(s, (py - list.y) / Math.max(1, list.h - 1), list.h);
+    c.hit({
+      rect: { x, y: list.y, w: 1, h: list.h },
+      click: (_px, py) => to(py),
+      drag: (_px, py) => {
+        to(py);
+        s.touch();
+      },
+    });
   }
 }
 
@@ -243,27 +258,27 @@ function drawRow(c: Canvas, s: Store, r: Row, i: number, list: Rect, cols: Track
   if (isCur && focused) c.text(x - 1, y, s.glyphs.bar, "sel_text", bg);
   else if (isCur) c.text(x - 1, y, s.glyphs.sel, "accent");
   else if (inSel) c.text(x - 1, y, LITERAL.thumb, "sel_text", bg);
+  const select = () => {
+    s.ui.focus = "main";
+    cur.cur = i;
+    if (s.mode === "NORMAL") cur.anchor = null;
+  };
   c.hit({
     rect: { x: x - 1, y, w: list.w + 1, h: 1 },
-    click: () => {
-      s.ui.focus = "main";
-      cur.cur = i;
-      if (s.mode === "NORMAL") cur.anchor = null;
-    },
+    click: select,
     dblclick: () => {
       s.ui.focus = "main";
       cur.cur = i;
       s.run("open");
     },
-    wheel: (dir) => moveBy(s, dir * 3, false),
   });
   if (r.type === "track") drawTrack(c, s, r, x, y, cols, hl);
-  else if (r.type === "item") drawSegs(c, x, y, list.w, r.segs, hl ? "sel_text" : null);
+  else if (r.type === "item") drawSegs(c, x, y, list.w, r.segs, hl ? "sel_text" : null, select);
   else
     c.text(x + cols.idx + cols.mark, y, "loading…", hl ? "sel_text" : "text_dim", { italic: true });
 }
 
-/** Segments left to right; `force` overrides colours (the selected row). */
+/** Segments left to right; `force` overrides colours (the selected row). `select` runs before a segment's click. */
 export function drawSegs(
   c: Canvas,
   x0: number,
@@ -271,6 +286,7 @@ export function drawSegs(
   w: number,
   segs: readonly Seg[],
   force: Color | null,
+  select?: () => void,
 ): void {
   let x = x0;
   for (const sg of segs) {
@@ -284,7 +300,17 @@ export function drawSegs(
       underline: sg.underline,
       max: room,
     });
-    x += sg.w !== undefined ? Math.min(sg.w, room) : used;
+    const taken = sg.w !== undefined ? Math.min(sg.w, room) : used;
+    const { click } = sg;
+    if (click)
+      c.hit({
+        rect: { x, y, w: taken, h: 1 },
+        click: () => {
+          select?.();
+          click();
+        },
+      });
+    x += taken;
   }
 }
 

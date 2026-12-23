@@ -1,6 +1,7 @@
 import type { LyricsView } from "../../ipc/protocol.ts";
 import type { Canvas, Color, Rect } from "../components/canvas.ts";
 import { currentLine } from "../components/right.ts";
+import { seekToLine } from "../store/actions.ts";
 import { artistsOf, type Store } from "../store/index.ts";
 import type { ViewCtx, ViewDef } from "./types.ts";
 
@@ -71,7 +72,10 @@ function draw(c: Canvas, r: Rect, { store }: ViewCtx): void {
     const cur = currentLine(l, store.position());
     for (let y = r.y + 3; y < r.y + r.h; y++) {
       const row = syncedRow(l, cur, y, mid);
-      if (row) centered(c, r, y, row.text, row.fg, row.bold);
+      if (!row) continue;
+      centered(c, r, y, row.text, row.fg, row.bold);
+      const at = cur + (y - mid);
+      c.hit({ rect: { x: r.x, y, w: r.w, h: 1 }, click: () => seekToLine(store, at) });
     }
     return;
   }

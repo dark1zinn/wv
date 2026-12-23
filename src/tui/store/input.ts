@@ -117,12 +117,18 @@ export function runCommand(s: Store, cmd: Command | undefined): void {
   else if (cmd.action) s.run(cmd.action);
 }
 
+/** Scroll the help by `n` rows; the last ones stay on screen. */
+export function scrollHelp(s: Store, n: number): void {
+  const o = s.ui.overlay;
+  if (o?.kind !== "help") return;
+  const last = Math.max(0, helpRows(s, o.query).length - 10);
+  o.scroll = Math.max(0, Math.min(o.scroll + n, last));
+}
+
 /** Help (DemoSpec §4.3) plus search (PLAN §17.3): `/` types a query that filters the rows. */
 function helpKey(s: Store, k: Key): void {
   const o = s.ui.overlay;
   if (o?.kind !== "help") return;
-  const total = helpRows(s, o.query).length;
-  const clamp = (n: number) => Math.max(0, Math.min(n, Math.max(0, total - 10)));
   if (o.typing) {
     if (k === "Esc") {
       o.query = "";
@@ -130,8 +136,8 @@ function helpKey(s: Store, k: Key): void {
     } else if (k === "Enter") o.typing = false;
     else if (k === "BS") o.query = [...o.query].slice(0, -1).join("");
     else if (k === "C-u") o.query = "";
-    else if (k === "Down") o.scroll = clamp(o.scroll + 1);
-    else if (k === "Up") o.scroll = clamp(o.scroll - 1);
+    else if (k === "Down") scrollHelp(s, 1);
+    else if (k === "Up") scrollHelp(s, -1);
     else {
       const ch = printable(k);
       if (ch) o.query += ch;
@@ -155,20 +161,20 @@ function helpKey(s: Store, k: Key): void {
       return;
     case "j":
     case "Down":
-      o.scroll = clamp(o.scroll + 1);
+      scrollHelp(s, 1);
       return;
     case "k":
     case "Up":
-      o.scroll = clamp(o.scroll - 1);
+      scrollHelp(s, -1);
       return;
     case "PgDn":
     case "C-d":
     case "Space":
-      o.scroll = clamp(o.scroll + 10);
+      scrollHelp(s, 10);
       return;
     case "PgUp":
     case "C-u":
-      o.scroll = clamp(o.scroll - 10);
+      scrollHelp(s, -10);
       return;
   }
 }

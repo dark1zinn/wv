@@ -5,12 +5,18 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Much more of the full-screen interface takes the mouse: the wheel over the volume or the progress bar, a click on the
+  heart, shuffle, repeat, a lyrics line or a message, and more. `docs/tui.md` lists it all.
+
 ### Changed
 
 - Commands refuse options and extra words they don't know. Before, `wv sync --dry-rnu` ignored the typo and synced.
 
 ### Fixed
 
+- Turning the volume up while muted unmutes. Before, it stayed silent.
 - A mistyped or incomplete command points to its own help, such as `wv config --help`, instead of always `wv --help`.
 - The help of subcommands shows the full command to type, such as `wv config get`.
 

@@ -18,6 +18,22 @@ unbind = ["F3"]         # drop keys (a prefix drops its whole group)
 
 `wv config validate` checks these files and names the mistakes.
 
+## Mouse
+
+| Where                            | What it does                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| Volume, bottom right             | Wheel: louder or quieter · click or drag the bars: set it · click the rest: mute     |
+| Progress bar                     | Click or drag: seek · wheel: 5 s forward (up) or back (down)                         |
+| The rest of the now-playing bar  | Click ▶ to play or pause, the title to open the queue, or ♥, shuffle and repeat      |
+| Lists                            | Click: select · double-click: play or open · wheel: move · drag the scrollbar        |
+| Lyrics                           | Click a synced line to play from there · double-click the info pane to open the view |
+| Settings                         | Click the arrows beside a value to change it                                         |
+| Spotify, YT Music, Discord (top) | Click: open Accounts                                                                 |
+| Messages (top right)             | Click: dismiss, or do what the message offers                                        |
+| Help, palette, key hints         | Wheel: scroll · click a key hint to press it · click beside help or palette to close |
+
+While wv takes the mouse, most terminals still select text with `Shift` held. `ui.mouse = false` turns the mouse off.
+
 ## Look
 
 - **Icons:** `ui.icons = "nerd"` (the default) needs a [Nerd Font](https://www.nerdfonts.com). If you see boxes or

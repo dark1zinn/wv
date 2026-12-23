@@ -256,11 +256,9 @@ function row(s: Store, st: Setting, w: number): Row {
   const vw = Math.max(6, w - lw - 4);
   const segs: Seg[] = [
     { text: st.label, w: lw, bold: true },
-    {
-      text: `${s.glyphs.lt} ${pad(show(s, st, settingValue(s, st)), vw)}${s.glyphs.gt}`,
-      fg: "accent",
-      bold: true,
-    },
+    { text: `${s.glyphs.lt} `, fg: "accent", bold: true, click: () => cycle(s, st, -1) },
+    { text: pad(show(s, st, settingValue(s, st)), vw), fg: "accent", bold: true },
+    { text: `${s.glyphs.gt} `, fg: "accent", bold: true, click: () => cycle(s, st, 1) },
   ];
   return { type: "item", id: st.key, segs, match: st.label };
 }

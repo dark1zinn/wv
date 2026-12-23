@@ -1,5 +1,6 @@
 import type { LyricsView } from "../../ipc/protocol.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
+import { runShared, seekToLine } from "../store/actions.ts";
 import { artistsOf, SOURCE_LABEL, type Store } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { contrastRatio } from "../theme/themes.ts";
@@ -64,7 +65,12 @@ export function drawRight(c: Canvas, s: Store): void {
   const box = { x: g.right.x, y: g.bodyY, w: g.right.w, h: g.bodyH };
   c.box(box, { heavy: focused, color: focused ? "accent" : "border" });
   c.text(box.x + 2, box.y, " Now playing ", focused ? "accent" : "text", { bold: true });
-  c.hit({ rect: box, click: () => (s.ui.focus = "right") });
+  // A double-click does what Enter does in this pane.
+  c.hit({
+    rect: box,
+    click: () => (s.ui.focus = "right"),
+    dblclick: () => runShared(s, "lyrics"),
+  });
   const x = box.x + 2;
   const iw = box.w - 4;
   let y = box.y + 1;
@@ -148,6 +154,7 @@ export function drawRight(c: Canvas, s: Store): void {
   const start = Math.max(0, Math.min(cur - 1, l.lines.length - avail));
   for (let i = start; i < Math.min(l.lines.length, start + avail); i++) {
     const on = i === cur;
+    c.hit({ rect: { x, y, w: iw, h: 1 }, click: () => seekToLine(s, i) });
     line(`${on ? "› " : "  "}${l.lines[i]!.text}`, on ? "accent" : "text_dim", { bold: on });
   }
 }

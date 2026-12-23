@@ -149,10 +149,11 @@ export class Canvas {
   }
 }
 
-/** The topmost hit containing (x, y), or undefined. */
-export function hitAt(hits: readonly Hit[], x: number, y: number): Hit | undefined {
+/** The topmost hit containing (x, y), or undefined. With `wheel`, the topmost one that scrolls. */
+export function hitAt(hits: readonly Hit[], x: number, y: number, wheel = false): Hit | undefined {
   for (let i = hits.length - 1; i >= 0; i--) {
     const { rect: r } = hits[i]!;
+    if (wheel && !hits[i]!.wheel) continue;
     if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return hits[i];
   }
   return undefined;

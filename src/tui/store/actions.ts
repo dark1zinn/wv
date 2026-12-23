@@ -5,7 +5,7 @@ import { infoMinCols } from "../layout.ts";
 import { fmtTime } from "../text.ts";
 import { ACTION_HOOKS } from "../views/registry.ts";
 import type { TrackRow, ViewId } from "../views/types.ts";
-import { firstSelectable, lastSelectable, step } from "./cursor.ts";
+import { firstSelectable, lastSelectable, snap, step } from "./cursor.ts";
 import { SERVICE_LABEL, type Store, sideSelectable, sidebarEntries } from "./index.ts";
 
 /**
@@ -42,7 +42,15 @@ export function runAction(s: Store, requested: ActionId, count: number): void {
   )
     return;
   if (ACTION_HOOKS[action]?.(count, s)) return;
+  runShared(s, action, count);
+}
 
+/**
+ * Run an action without asking the view first: a click on the now-playing bar means the player, also where a view uses
+ * the same key for something else (`s` skips an issue in Sync review).
+ */
+export function runShared(s: Store, action: ActionId, count = 1): void {
+  const def = s.view();
   if (action.startsWith("view:")) {
     s.goView({ id: action.slice(5) as ViewId, arg: "" });
     return;
@@ -238,9 +246,12 @@ export function runAction(s: Store, requested: ActionId, count: number): void {
     }
 
     // ── library and queue ──
-    case "like":
-      like(s);
+    case "like": {
+      const tracks = s.targetTracks();
+      if (tracks.length) endSelection(s);
+      like(s, tracks);
       return;
+    }
     case "open":
       open(s);
       return;
@@ -499,13 +510,12 @@ function skip(s: Store, action: "next" | "prev", count: number): void {
 
 const quote = (t: TrackInfo) => `“${t.title}”`;
 
-function like(s: Store): void {
-  const tracks = s.targetTracks();
+/** Like `tracks`, or unlike them when the first one is liked. */
+export function like(s: Store, tracks: TrackInfo[]): void {
   if (!tracks.length) {
     s.toast("Nothing playing — choose a track and press Enter", "warn");
     return;
   }
-  endSelection(s);
   const on = s.likedOn(tracks[0]!).length === 0;
   const ids = tracks.map((t) => t.id);
   const byId = new Map(tracks.map((t) => [t.id, t]));
@@ -590,6 +600,84 @@ export function paste(s: Store, position: number | "next" = "next"): void {
       ? `Put ${ids.length} after the current track`
       : `Put ${ids.length} into queue`,
   );
+}
+
+/** The mouse sends bursts (a wheel turn, a drag): each step shows at once, the last value goes out this much later. */
+const BURST_MS = 80;
+
+/** Values shown but not sent yet, by what they set. */
+const unsent = (s: Store) => s.viewState("unsent", () => new Map<"volume" | "seek", number>());
+
+function sendLater(s: Store, what: "volume" | "seek", value: number, send: (v: number) => void) {
+  const values = unsent(s);
+  const waiting = values.has(what);
+  values.set(what, value);
+  if (waiting) return;
+  s.setTimer(() => {
+    const v = values.get(what)!;
+    values.delete(what);
+    send(v);
+  }, BURST_MS);
+}
+
+/** Set the volume (0–100) from the mouse; `unmute` when that asks for sound. */
+export function setVolume(s: Store, value: number, unmute: boolean): void {
+  const p = s.d.player;
+  if (!p) return;
+  const volume = Math.max(0, Math.min(100, value));
+  if (p.muted && unmute) void s.call("player.mute", { on: false });
+  else if (p.volume === volume) return;
+  s.d.player = { ...p, volume, muted: p.muted && !unmute };
+  s.touch();
+  sendLater(s, "volume", volume, (v) => {
+    void s.call("player.volume", { value: v }).then((r) => {
+      if (r && !unsent(s).has("volume")) s.setPlayer(r);
+    });
+  });
+}
+
+/** Volume by `delta` for wheel notches. */
+export function nudgeVolume(s: Store, delta: number): void {
+  const now = unsent(s).get("volume") ?? s.d.player?.volume;
+  if (now !== undefined) setVolume(s, now + delta, delta > 0);
+}
+
+/** Seek by `delta` ms for wheel notches. */
+export function nudgeSeek(s: Store, delta: number): void {
+  const p = s.d.player;
+  if (!p?.track || !p.durationMs) return;
+  const from = unsent(s).get("seek") ?? s.position();
+  const ms = Math.round(Math.max(0, Math.min(p.durationMs, from + delta)));
+  s.d.player = { ...p, positionMs: ms, sampledAt: s.now() };
+  s.touch();
+  sendLater(s, "seek", ms, (v) => {
+    void s.call("player.seek", { ms: v }).then((r) => {
+      if (r && !unsent(s).has("seek")) s.setPlayer(r);
+    });
+  });
+}
+
+/** Seek to where synced lyrics line `i` starts (a click on it). */
+export function seekToLine(s: Store, i: number): void {
+  const p = s.d.player;
+  const l = s.d.lyrics;
+  const line = l?.lines?.[i];
+  if (!p?.track || !l || !line || l.trackId !== p.track.id) return;
+  const ms = Math.max(0, line.atMs - l.offsetMs);
+  s.d.player = { ...p, positionMs: ms, sampledAt: s.now() };
+  s.toast(`Seek ${fmtTime(ms)}`);
+  void s.call("player.seek", { ms }).then((r) => r && s.setPlayer(r));
+}
+
+/** Scroll the list to `f` (0 top, 1 bottom) of its rows, the cursor with it (the scrollbar). `h`: rows on screen. */
+export function scrollToFraction(s: Store, f: number, h: number): void {
+  const rows = s.rows();
+  const c = s.cursor();
+  const at = Math.max(0, Math.min(1, f));
+  s.ui.focus = "main";
+  c.top = Math.round(at * Math.max(0, rows.length - h));
+  c.cur = snap(rows, c.top + Math.round(at * Math.max(0, h - 1)));
+  if (s.mode === "NORMAL") c.anchor = null;
 }
 
 /** Seek to a fraction of the track (progress bar click/drag), toasting `Seek m:ss`. */

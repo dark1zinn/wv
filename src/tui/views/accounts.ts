@@ -358,7 +358,7 @@ function logout(s: Store, e: Extract<Entry, { kind: "provider" }>): void {
     confirmDialog({
       title: "Log out",
       lines: [[{ text: `Log out of ${e.name}?`, bold: true }]],
-      prompt: "↵ log out · Esc cancel",
+      yes: "log out",
       onYes(st) {
         void st.call("providers.logout", { provider: e.id }).then((p) => {
           if (!p) return;

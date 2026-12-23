@@ -34,7 +34,7 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: downloads 
 │                      │┃ Velvet Hours — Mara Quell · Low Light Rituals            ┃│   we were satellites made out o… │
 │                      │┃ → ~/Music/Mara Quell/Low Light Rituals (2025)/Velvet Ho… ┃│   circling the city with nowher… │
 ╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 active · ~/Music ━┛╰──────────────────────────────────╯
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                           ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
  NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
@@ -73,7 +73,7 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: sync 1`] =
 │                      │┃ Road Trip 2026                                           ┃│   we were satellites made out o… │
 │                      │┃ Enter: retry matching · s: skip                          ┃│   circling the city with nowher… │
 ╰──────────────────────╯┗━━━━━━━━━━━━━━━━━━━━━━━ Enter resolves the selected item ━┛╰──────────────────────────────────╯
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                           ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
  NORMAL  ␣ play/pause · ↵ play · / filter · : commands · 1-9 views · ? help                                  mpv · none"
 `;
@@ -112,7 +112,7 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1
 │                      │┃ Opt-in vim or helix navigation                           ┃│   we were satellites made out o… │
 │                      │┃ Options: default · vim · helix                           ┃│   circling the city with nowher… │
 ╰──────────────────────╯┗━━━━ Enter / ← → change the value · saved to config.toml ━┛╰──────────────────────────────────╯
- ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                               ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
+ ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                           ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k
  NORMAL  ↵ / ← → change value · Tab panes · ? help                                                           mpv · none"
 `;

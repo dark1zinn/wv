@@ -2,11 +2,19 @@ import type { ProviderView } from "../../ipc/protocol.ts";
 import type { AccountServiceName } from "../../ipc/schema.ts";
 import { displaySeq } from "../keymap/index.ts";
 import { fitSidebar } from "../layout.ts";
-import { seekFraction } from "../store/actions.ts";
+import {
+  like,
+  nudgeSeek,
+  nudgeVolume,
+  runShared,
+  seekFraction,
+  setVolume,
+} from "../store/actions.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
 import { artistsOf, SOURCE_LABEL, type Store, sidebarEntries } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { fmtTime, pad } from "../text.ts";
+import { openAccount } from "../views/accounts.ts";
 import { viewKey } from "../views/types.ts";
 import type { Canvas, Color } from "./canvas.ts";
 
@@ -16,6 +24,10 @@ import type { Canvas, Color } from "./canvas.ts";
 const EXPIRY_WARN_MS = 14 * 86_400_000;
 /** Below this width the volume shows as a number only. */
 const VOLUME_BARS_COLS = 60;
+const VOLUME_LABEL = "vol ";
+/** What a wheel notch changes on the volume (like the volume keys) and on the progress bar. */
+const VOLUME_STEP = 5;
+const WHEEL_SEEK_MS = 5000;
 /** Marquee speed in cells per second (DemoSpec §2.3). */
 const MARQUEE_CPS = 3;
 const MARQUEE_SEP = "   ·   ";
@@ -66,10 +78,15 @@ export function drawTitleBar(c: Canvas, s: Store): void {
   const y = g.titleY;
   c.fill(0, y, g.W, 1, "surface");
   c.text(1, y, " wv ", "accent_text", { bg: "accent", bold: true });
-  const chips = [
-    serviceChip(s, "spotify", "Spotify", "spot"),
-    serviceChip(s, "ytmusic", "YT Music", "ytm"),
-    discordChip(s),
+  const accounts = (service?: AccountServiceName) => () => {
+    const p = s.d.providers.find((x) => x.service === service && x.enabled);
+    if (p) openAccount(s, p.id);
+    else s.goView({ id: "accounts", arg: "" });
+  };
+  const chips: { text: string; fg: Color; click?: () => void }[] = [
+    { ...serviceChip(s, "spotify", "Spotify", "spot"), click: accounts("spotify") },
+    { ...serviceChip(s, "ytmusic", "YT Music", "ytm"), click: accounts("ytmusic") },
+    { ...discordChip(s), click: accounts() },
   ];
   const shown = g.allChips ? chips : chips.slice(-2);
   const badge = networkBadge(s);
@@ -80,7 +97,10 @@ export function drawTitleBar(c: Canvas, s: Store): void {
     shown.splice(badge && shown.length > 1 ? 1 : 0, 1);
   let right = g.W - 1;
   for (let i = shown.length - 1; i >= 0; i--) {
-    right = c.textR(right, y, shown[i]!.text, shown[i]!.fg) - 2;
+    const { text, fg, click } = shown[i]!;
+    const x = c.textR(right, y, text, fg);
+    if (click) c.hit({ rect: { x, y, w: right - x, h: 1 }, click });
+    right = x - 2;
   }
   const crumb = s.view().crumb(s.ctx()).filter(Boolean).join(LITERAL.crumbSep);
   c.text(TITLE_TEXT_X, y, crumb, "text_dim", {
@@ -96,7 +116,14 @@ export function drawSidebar(c: Canvas, s: Store): void {
     { x: 0, y: g.bodyY, w: g.SW, h: g.bodyH },
     { heavy: focused, color: focused ? "accent" : "border" },
   );
-  c.hit({ rect: { x: 0, y: g.bodyY, w: g.SW, h: g.bodyH }, click: () => (s.ui.focus = "side") });
+  c.hit({
+    rect: { x: 0, y: g.bodyY, w: g.SW, h: g.bodyH },
+    click: () => (s.ui.focus = "side"),
+    wheel: (dir) => {
+      s.ui.focus = "side";
+      runShared(s, dir < 0 ? "up" : "down");
+    },
+  });
   const entries = sidebarEntries(s);
   const shown = fitSidebar(
     entries.map((e) => e.kind),
@@ -183,37 +210,57 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
   }
   const playing = p.status === "playing";
   c.text(1, npY, playing ? gl.play : gl.pause, "accent", { bold: true });
-  c.hit({ rect: { x: 1, y: npY, w: 2, h: 1 }, click: () => s.run("toggle") });
+  c.hit({ rect: { x: 1, y: npY, w: 2, h: 1 }, click: () => runShared(s, "toggle") });
 
   // Right cluster, left to right: heart, shuffle, repeat, volume (3-space gaps). Narrow screens drop the bars.
   const on = Math.round((p.volume / 100) * 10);
   const bars = p.muted ? gl.voloff.repeat(10) : gl.vol.repeat(on) + gl.voloff.repeat(10 - on);
   const level = p.muted ? "muted" : `${String(p.volume).padStart(3)}%`;
-  const vol = W >= VOLUME_BARS_COLS ? `vol ${bars} ${level}` : `vol ${level.trim()}`;
+  const vol = VOLUME_LABEL + (W >= VOLUME_BARS_COLS ? `${bars} ${level}` : level.trim());
   const liked = s.likedOn(t).length > 0;
-  const items: { text: string; fg: Color }[] = [{ text: liked ? gl.heart : " ", fg: "err" }];
+  const items: { text: string; fg: Color; click(): void; wheel?(dir: -1 | 1): void }[] = [
+    {
+      text: liked ? gl.heart : gl.noheart,
+      fg: liked ? "err" : "text_dim",
+      click: () => like(s, [t]),
+    },
+  ];
   if (g.wideNowPlaying) {
     items.push({
       text: `${gl.shuffle} ${p.shuffle ? "shuffle" : "off"}`,
       fg: p.shuffle ? "accent" : "text_dim",
+      click: () => runShared(s, "shuffle"),
     });
     items.push({
       text: `${gl.repeat} ${p.repeat}`,
       fg: p.repeat !== "off" ? "accent" : "text_dim",
+      click: () => runShared(s, "repeat"),
     });
   }
-  items.push({ text: vol, fg: "text" });
+  const volumeWheel = (dir: -1 | 1) => nudgeVolume(s, -dir * VOLUME_STEP);
+  items.push({ text: vol, fg: "text", click: () => runShared(s, "mute"), wheel: volumeWheel });
   const total = items.reduce((n, it) => n + Bun.stringWidth(it.text), 0) + 3 * (items.length - 1);
   const rx = W - 1 - total;
   let x = rx;
   for (const it of items) {
-    c.text(x, npY, it.text, it.fg);
+    const w = c.text(x, npY, it.text, it.fg);
+    c.hit({ rect: { x, y: npY, w, h: 1 }, click: it.click, wheel: it.wheel });
     x += Bun.stringWidth(it.text) + 3;
+  }
+  if (W >= VOLUME_BARS_COLS) {
+    // The bars are a slider: each is 10 %, left of the first is 0.
+    const x0 = W - 1 - Bun.stringWidth(vol) + VOLUME_LABEL.length;
+    const set = (px: number) => setVolume(s, (px - x0 + 1) * 10, true);
+    c.hit({ rect: { x: x0, y: npY, w: 10, h: 1 }, click: set, drag: set, wheel: volumeWheel });
   }
 
   const line = `${t.title} — ${artistsOf(t)}${t.album ? ` · ${t.album}` : ""}`;
   const avail = Math.max(0, rx - 4);
   const lw = Bun.stringWidth(line);
+  c.hit({
+    rect: { x: 3, y: npY, w: Math.min(lw, avail), h: 1 },
+    click: () => runShared(s, "view:queue"),
+  });
   if (lw > avail && !s.config.ui.reduce_motion && avail > 0) {
     // Marquee: the line scrolls with a separator, by elapsed time since the track started.
     const loop = line + MARQUEE_SEP;
@@ -244,6 +291,7 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
     c.hit({
       rect: { x: bx, y, w: bw, h: 1 },
       click: (px) => seekFraction(s, at(px)),
+      wheel: (dir) => nudgeSeek(s, -dir * WHEEL_SEEK_MS),
       drag: (px, _py, end) => {
         const f = Math.max(0, Math.min(1, at(px)));
         if (end) {
