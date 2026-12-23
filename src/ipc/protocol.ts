@@ -129,7 +129,8 @@ export interface LyricLineView {
 /**
  * A track's cover art, resized (PLAN §18): `path` is a PNG in the daemon's art cache on this machine (the TUI reads it;
  * the daemon may evict it later, so read it right away). `width`/`height` are its real pixel size, within the
- * requested box. `color` is the art's dominant colour (initials fallback, themes).
+ * requested box. `color` is the art's dominant colour (initials fallback, themes); `palette` tints the TUI's Zen layout
+ * (daemons before 0.1.3 don't send it).
  */
 export interface ArtView {
   trackId: number;
@@ -137,6 +138,17 @@ export interface ArtView {
   width: number;
   height: number;
   color: `#${string}`;
+  palette?: CoverPaletteView;
+}
+
+/** What a cover gives a colour scheme: the hue and saturation of its average and of its most vivid spot. */
+export interface CoverPaletteView {
+  /** 0–360. */
+  hue: number;
+  /** 0–1. */
+  sat: number;
+  accentHue: number;
+  accentSat: number;
 }
 
 /** Lyrics of a track (PLAN §21). Synced lines win; `instrumental` means "known: no words". */

@@ -179,6 +179,35 @@ beforeEach(() => {
 });
 
 describe("ArtService", () => {
+  test("the palette comes with the art, from the cache too; a file from before it existed gets one", async () => {
+    const id = addTrack(join(musicDir, "a.flac"));
+    setArtUrl(id, ART_URL);
+    const f = fakeFetch(() => new Response(solid([30, 60, 200])));
+    const art = service({ fetch: f.fetch });
+    const box = { trackId: id, width: 32, height: 32 };
+    const v = (await art.get(box))!;
+    expect(v.palette!.hue).toBeWithin(220, 240);
+    expect(v.palette!.sat).toBe(0.6);
+    expect(v.palette!.accentSat).toBeWithin(0.45, 0.81);
+    expect(await service({ fetch: f.fetch }).get(box)).toEqual(v);
+
+    // What 0.1.2 left in the cache: the same file with only the dominant colour in its text chunk.
+    const png = readFileSync(v.path);
+    const rest = png.subarray(33 + 12 + png.readUInt32BE(33));
+    const text = Buffer.from(`tEXtwv-color\0${v.color}`);
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(text.length - 4);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(Bun.hash.crc32(text));
+    writeFileSync(v.path, Buffer.concat([png.subarray(0, 33), head, text, crc, rest]));
+    rmSync(join(artDir, `${new Bun.CryptoHasher("sha1").update(ART_URL).digest("hex")}.png`));
+    const again = (await service({ fetch: f.fetch }).get(box))!;
+    expect(again.color).toBe(v.color);
+    expect(again.palette!.hue).toBeCloseTo(v.palette!.hue, 0);
+    expect(readFileSync(v.path).includes(`${v.color} ${again.palette!.hue}`)).toBe(true);
+    expect(f.calls).toHaveLength(1);
+  });
+
   test("album art URL: resized inside the box, never enlarged, with a readable dominant colour", async () => {
     const id = addTrack(join(musicDir, "a.flac"));
     setArtUrl(id, ART_URL);

@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { cachedArt, evictArt, largeArtUrl, touchArt } from "../core/art.ts";
+import { rgbToHsl } from "../core/color.ts";
 import type { Logger } from "../core/log.ts";
 import { decodePng, type RgbaImage } from "../core/png.ts";
 import { albumArtUrl, getTracks, type TrackView } from "../db/repo/library.ts";
 import { linksForTrack } from "../db/repo/links.ts";
 import { RpcCode, RpcError } from "../ipc/errors.ts";
-import type { ArtView } from "../ipc/protocol.ts";
+import type { ArtView, CoverPaletteView } from "../ipc/protocol.ts";
 
 /**
  * art.get: a track's cover resized for the TUI, as a PNG in the art cache. Sources, best first: the album's provider
@@ -45,11 +46,15 @@ const ABSENT_TTL_MS = 60 * 60_000;
 const FFMPEG_RECHECK_MS = 10 * 60_000;
 const SWEEP_DELAY_MS = 2 * 60_000;
 const SWEEP_INTERVAL_MS = 10 * 60_000;
-/** Side of the thumbnail the dominant colour is read from. */
+/** Sides of the thumbnails the dominant colour and the palette are read from. */
 const COLOR_SAMPLE = 16;
-/** tEXt keyword of the dominant colour, stored right after IHDR so a cache hit reads it from the first 64 bytes. */
+const PALETTE_SAMPLE = 24;
+/**
+ * tEXt keyword of the colours (`#rrggbb hue sat accentHue accentSat`), stored right after IHDR so a cache hit reads
+ * them from the first bytes. Files from before 0.1.3 hold only the first one.
+ */
 const COLOR_KEYWORD = "wv-color";
-const HEADER_BYTES = 64;
+const HEADER_BYTES = 128;
 /** 320×180, the largest thumbnail every video has without black bars. */
 export const videoThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const FOLDER_IMAGE = /^(cover|folder|front)\.(jpe?g|png)$/i;
@@ -193,29 +198,13 @@ export class ArtService {
       .resize(w, h, { fit: "inside", withoutEnlargement: true })
       .png()
       .bytes();
-    // The colour comes from the small output, not the source: a second full-size decode would cost far more.
-    const thumb = await new Bun.Image(png)
-      .resize(COLOR_SAMPLE, COLOR_SAMPLE, { fit: "fill" })
-      .png()
-      .bytes();
-    const color = dominantColor(decodePng(thumb));
+    // The colours come from the small output, not the source: a second full-size decode would cost far more.
+    const color = dominantColor(await sample(png, COLOR_SAMPLE));
+    const palette = coverPalette(await sample(png, PALETTE_SAMPLE));
     const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
-    const rendered = {
-      width: view.getUint32(16),
-      height: view.getUint32(20),
-      color,
-    };
     await mkdir(this.#o.artDir, { recursive: true });
-    // tmp + rename: a client never reads a half-written PNG, and a crash leaves only a `.tmp` for eviction.
-    const tmp = `${path}.${process.pid}-${crypto.randomUUID()}.tmp`;
-    try {
-      await writeFile(tmp, withColor(png, color));
-      await rename(tmp, path);
-    } catch (e) {
-      await rm(tmp, { force: true });
-      throw e;
-    }
-    return rendered;
+    await save(path, withColors(png, color, palette));
+    return { width: view.getUint32(16), height: view.getUint32(20), color, palette };
   }
 
   /** At most MAX_JOBS at once; a finishing job hands its slot straight to the next in line. */
@@ -303,6 +292,23 @@ export class ArtService {
   }
 }
 
+/** `png` squeezed to `side`×`side` pixels. */
+async function sample(png: Uint8Array, side: number): Promise<RgbaImage> {
+  return decodePng(await new Bun.Image(png).resize(side, side, { fit: "fill" }).png().bytes());
+}
+
+/** tmp + rename: a client never reads a half-written PNG, and a crash leaves only a `.tmp` for eviction. */
+async function save(path: string, png: Uint8Array): Promise<void> {
+  const tmp = `${path}.${process.pid}-${crypto.randomUUID()}.tmp`;
+  try {
+    await writeFile(tmp, png);
+    await rename(tmp, path);
+  } catch (e) {
+    await rm(tmp, { force: true });
+    throw e;
+  }
+}
+
 /** cover.jpg before folder.png before front.jpeg, any case. */
 async function folderImage(
   dir: string,
@@ -318,31 +324,49 @@ async function folderImage(
   return null;
 }
 
-/** Size and colour of a render in the cache, touched as used; null when missing or not one of ours. */
+/** Size and colours of a render in the cache, touched as used; null when missing or not one of ours. */
 async function readCached(path: string): Promise<Rendered | null> {
   if (!(await touchArt(path))) return null;
   const head = await Bun.file(path)
     .slice(0, HEADER_BYTES)
     .bytes()
     .catch(() => null);
-  if (!head || head.length < HEADER_BYTES) return null;
+  if (!head || head.length < 64) return null;
   const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
   const len = view.getUint32(33);
   const text = new TextDecoder().decode(head.subarray(41, 41 + len));
   const kind = String.fromCharCode(...head.subarray(37, 41));
   if (kind !== "tEXt" || !text.startsWith(`${COLOR_KEYWORD}\0`)) return null;
-  const color = text.slice(COLOR_KEYWORD.length + 1);
-  if (!/^#[0-9a-f]{6}$/.test(color)) return null;
-  return {
-    width: view.getUint32(16),
-    height: view.getUint32(20),
-    color: color as `#${string}`,
-  };
+  const m = /^(#[0-9a-f]{6})(?: ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+))?$/.exec(
+    text.slice(COLOR_KEYWORD.length + 1),
+  );
+  if (!m) return null;
+  const color = m[1] as `#${string}`;
+  const size = { width: view.getUint32(16), height: view.getUint32(20) };
+  if (m[2]) {
+    const [hue, sat, accentHue, accentSat] = m.slice(2).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    return { ...size, color, palette: { hue, sat, accentHue, accentSat } };
+  }
+  // Rendered before palettes existed: add one, so the cover isn't fetched and scaled again for it.
+  try {
+    const png = await Bun.file(path).bytes();
+    const palette = coverPalette(await sample(png, PALETTE_SAMPLE));
+    await save(path, withColors(png, color, palette));
+    return { ...size, color, palette };
+  } catch {
+    return null;
+  }
 }
 
-/** `png` with a tEXt chunk holding `color` inserted after IHDR (which always ends at byte 33). */
-function withColor(png: Uint8Array, color: string): Uint8Array {
-  const data = new TextEncoder().encode(`tEXt${COLOR_KEYWORD}\0${color}`);
+/** `png` with a tEXt chunk holding its colours inserted after IHDR (which always ends at byte 33). */
+function withColors(png: Uint8Array, color: string, p: CoverPaletteView): Uint8Array {
+  const text = `${color} ${p.hue} ${p.sat} ${p.accentHue} ${p.accentSat}`;
+  const data = new TextEncoder().encode(`tEXt${COLOR_KEYWORD}\0${text}`);
   const chunk = new Uint8Array(data.length + 8);
   const view = new DataView(chunk.buffer);
   view.setUint32(0, data.length - 4);
@@ -412,6 +436,43 @@ export function dominantColor(img: RgbaImage): `#${string}` {
   rgb = rgb.map(Math.round);
   while (1.05 / (luminance(rgb) + 0.05) < MIN_CONTRAST) rgb = rgb.map((x) => Math.floor(x * 0.9));
   return `#${rgb.map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Limits of the palette's saturations: a background that stays calm, an accent that stays a colour. */
+const MAX_SAT = 0.6;
+const ACCENT_SAT = [0.45, 0.8] as const;
+
+const round = (n: number, digits: number) => Number(n.toFixed(digits));
+
+/** The average colour of `img` for a background, and its most vivid spot (saturated, neither dark nor pale). */
+export function coverPalette(img: RgbaImage): CoverPaletteView {
+  const d = img.data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  let best = [0, 0, 0];
+  let bestScore = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3]! < 128) continue;
+    r += d[i]!;
+    g += d[i + 1]!;
+    b += d[i + 2]!;
+    n++;
+    const hsl = rgbToHsl(d[i]!, d[i + 1]!, d[i + 2]!);
+    const score = hsl[1] * (1 - Math.abs(hsl[2] - 0.55) * 1.6);
+    if (score > bestScore) {
+      bestScore = score;
+      best = hsl;
+    }
+  }
+  const [hue, sat] = n ? rgbToHsl(r / n, g / n, b / n) : [0, 0];
+  return {
+    hue: round(hue, 1),
+    sat: round(Math.min(MAX_SAT, sat), 3),
+    accentHue: round(best[0]!, 1),
+    accentSat: round(Math.max(ACCENT_SAT[0], Math.min(ACCENT_SAT[1], best[1]!)), 3),
+  };
 }
 
 /** WCAG relative luminance of an sRGB colour. */
