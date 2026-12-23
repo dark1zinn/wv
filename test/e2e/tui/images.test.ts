@@ -113,9 +113,10 @@ test("Ctrl-L sends the art again with the same id", async () => {
   );
   const id = uploads()[0]!.keys.i;
   tui.press("C-l");
+  // Its chunks arrive over several writes: wait for the last one.
   await until(
-    () => uploads().length === 2,
-    () => `a second upload, saw ${uploads().length}`,
+    () => uploads()[1]?.payload.length === uploads()[0]!.payload.length,
+    () => `a second whole upload, saw ${uploads().map((u) => u.payload.length)}`,
   );
   expect(uploads()[1]!.keys.i).toBe(id);
   expect(uploads()[1]!.payload).toBe(uploads()[0]!.payload);
