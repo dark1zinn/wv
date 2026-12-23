@@ -383,7 +383,8 @@ function rescan(s: Store): void {
       r.removed ? `${r.removed} removed` : "",
     ].filter(Boolean);
     s.toast(`Library rescanned${files}${changes.length ? ` (${changes.join(", ")})` : ""}`);
-    if (r.errors.length) s.toast(`${r.errors.length} files couldn’t be read — see wv logs`, "warn");
+    if (r.errors.length)
+      s.toast(`${r.errors.length} files couldn’t be read — see wv daemon logs`, "warn");
   });
 }
 
