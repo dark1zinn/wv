@@ -24,7 +24,7 @@ const TABS: { id: ViewId; label: string; icon: keyof Store["glyphs"] }[] = [
 ];
 
 /** Rows a wheel notch moves. */
-const WHEEL_ROWS = 3;
+export const WHEEL_ROWS = 3;
 
 /** The detail footer only shows while the list above it keeps this many rows. */
 const MIN_LIST_ROWS = 3;
@@ -124,12 +124,7 @@ export function drawMain(c: Canvas, s: Store): void {
     if (def.kind === "custom")
       def.draw?.(c, { x: L.inner.x, y: L.list.y, w: L.inner.w, h: L.list.h }, ctx);
     else drawList(c, s, L);
-    if (L.detailY !== null) {
-      c.text(L.inner.x, L.detailY, LITERAL.hline.repeat(L.inner.w), "border");
-      L.detailLines.forEach((segs, i) =>
-        drawSegs(c, L.inner.x, L.detailY! + 1 + i, L.inner.w, segs, null),
-      );
-    }
+    if (L.detailY !== null) drawDetail(c, L, L.inner.w);
     if (L.filterY !== null) drawFilterLine(c, s, L.inner.x, L.filterY, L.inner.w);
   });
   if (def.kind !== "custom") drawScrollbar(c, s, L.list);
@@ -156,7 +151,14 @@ function drawTabs(c: Canvas, s: Store, x0: number, y: number, w: number): void {
   }
 }
 
-function drawFilterLine(c: Canvas, s: Store, x: number, y: number, w: number): void {
+/** The detail footer under the list, below a rule `ruleW` wide. */
+export function drawDetail(c: Canvas, L: ListLayout, ruleW: number): void {
+  const { x, w } = L.inner;
+  c.text(x, L.detailY!, LITERAL.hline.repeat(ruleW), "border");
+  L.detailLines.forEach((segs, i) => drawSegs(c, x, L.detailY! + 1 + i, w, segs, null));
+}
+
+export function drawFilterLine(c: Canvas, s: Store, x: number, y: number, w: number): void {
   c.text(x, y, "/", "accent", { bold: true });
   let n = 0;
   for (const r of s.rows()) if (selectable(r)) n++;
@@ -167,7 +169,7 @@ function drawFilterLine(c: Canvas, s: Store, x: number, y: number, w: number): v
   c.hit({ rect: { x, y, w, h: 1 }, click: () => s.enterInsert("filter") });
 }
 
-function drawList(c: Canvas, s: Store, L: ListLayout): void {
+export function drawList(c: Canvas, s: Store, L: ListLayout): void {
   const def = s.view();
   const ctx = s.ctx();
   const rows = s.rows();
@@ -253,9 +255,17 @@ function drawRow(c: Canvas, s: Store, r: Row, i: number, list: Rect, cols: Track
   const inSel =
     cur.anchor !== null && i >= Math.min(cur.anchor, cur.cur) && i <= Math.max(cur.anchor, cur.cur);
   const hl = (isCur && focused) || inSel;
-  if (hl) c.fill(x - 1, y, list.w + 1, 1, "sel_bg");
+  const { on: zen } = s.zen;
+  if (hl) c.fill(x - 1, y, list.w + (zen ? 2 : 1), 1, "sel_bg");
   const bg = hl ? { bg: "sel_bg" as Color } : {};
-  if (isCur && focused) c.text(x - 1, y, s.glyphs.bar, "sel_text", bg);
+  if (hl && zen) {
+    // A pill: half cells round off both ends.
+    c.text(x - 2, y, "▐", "sel_bg");
+    c.text(x + list.w + 1, y, "▌", "sel_bg");
+  }
+  if (isCur && focused && zen) {
+    // The pill marks it.
+  } else if (isCur && focused) c.text(x - 1, y, s.glyphs.bar, "sel_text", bg);
   else if (isCur) c.text(x - 1, y, s.glyphs.sel, "accent");
   else if (inSel) c.text(x - 1, y, LITERAL.thumb, "sel_text", bg);
   const select = () => {

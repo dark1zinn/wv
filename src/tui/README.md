@@ -14,7 +14,8 @@ How the full-screen interface is built, and the contract for code that adds view
   whole screen, so nothing under them reacts to a click. A list row's segment (`Seg.click`) can be a button.
   Bursts (wheel, drags) show at once and send only their last value (`setVolume`, `nudgeSeek` in `store/actions.ts`).
 - **Repaint.** The screen repaints when the store signals a change (`store.touch()`). A 4 Hz clock (1 Hz with
-  `reduce_motion`) also repaints while a track plays. The terminal only receives the cells that changed.
+  `reduce_motion`) also repaints while a track plays, and a faster one while Zen moves. The terminal only receives
+  the cells that changed.
 - **Store** (`store/index.ts`) holds plain mutable state. `touch()` repaints; `invalidate()` also rebuilds view rows
   (they are cached per `dataVersion`).
 - **Layout.** `layout.ts` turns the size, the info toggle and `ui.layout` into pane widths: `auto` follows the
@@ -95,6 +96,27 @@ module-level; a closure (rows that read the store) rebuilds every row on each ch
    `/`, and passes each key to `key` first. Return false to let the shell handle it: `Esc`/`Enter` leave INSERT, and
    `Up`/`Down` move. Views without `insert` get the `/` filter. Set `filterable: false` to disable it (Lyrics).
 9. `hint(ctx)` replaces the NORMAL-mode hint on the mode line (Settings).
+
+## Zen
+
+The second layout of the same TUI (`ui.mode`, the `Z` key, `wv ui`). It has its own painter and navigation; the store,
+views, actions, keymaps and overlays are the ones of the classic layout, so a view needs nothing special to work in it.
+
+- **State** is in `store/zen.ts` (`store.zen`): the scene (`stage` or `browse`), which panels are open, the control Tab is
+  on. Which part has the keys follows from `store.ui.focus`: `side` is the drawer, `main` the open view, `right` the stage
+  or the up-next panel. So `targetTracks()` and friends mean the playing track wherever no list is in front.
+- **Keys.** An action goes to the open view's `onAction` first, then to `zenAction`, then to the shell. A view that
+  handles `focusLeft`/`focusRight` (Settings) keeps them; otherwise they open and close the drawer and up next.
+- **Painter.** `components/zen.ts` draws a frame from the store and the tweens. Positions come from `zenGeometry` and
+  `zenViewGeometry` in `layout.ts` (pure). `store.geo()` describes the open view, so list code and `geo().iw` work as
+  usual; the drawer makes it narrower.
+- **Motion.** `store.zen.tweens` (`store/tween.ts`) holds named values that move to a target. Drawing only reads
+  `value(key)`; while `zen.busy()`, the app repaints at 30 frames per second (15 over SSH). With `reduce_motion` every
+  move arrives at once. Fades are colours mixed into the row's background (`Canvas.fade`).
+- **Colours.** wvd reads a palette from the cover (`ArtView.palette`); `theme/zen.ts` turns it into a gradient, an accent
+  that keeps its contrast on both ends, and a full token set (`c.theme` while Zen paints). Draw with tokens and it fits.
+- **Cover.** `art.cover(track)` and `art.drawCover` work from one image per track at any size: kitty places the same image
+  again instead of getting a new one, half-blocks are scaled. Sixel and iTerm2 images show only at rest.
 
 ## Album art
 

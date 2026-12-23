@@ -46,6 +46,7 @@ export function rootCommand(ctx: CliContext): AnyCommand {
       discord: () => import("./commands/discord.ts").then((m) => m.discord(ctx)),
       events: () => import("./commands/events.ts").then((m) => m.events(ctx)),
       lyrics: () => import("./commands/lyrics.ts").then((m) => m.lyrics(ctx)),
+      ui: () => import("./commands/ui.ts").then((m) => m.ui(ctx)),
       daemon: () => import("./commands/daemon.ts").then((m) => m.default(ctx)),
       doctor: () => import("./commands/doctor.ts").then((m) => m.default(ctx)),
       "update-tools": () => import("./commands/tools.ts").then((m) => m.default(ctx)),

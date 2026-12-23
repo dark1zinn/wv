@@ -1,6 +1,7 @@
 import { tracks } from "../text.ts";
 import type { AlbumView, TrackItemView } from "../../ipc/protocol.ts";
-import { HUES, hslHex } from "../components/right.ts";
+import { hslHex } from "../../core/color.ts";
+import { HUES } from "../components/right.ts";
 import type { Color } from "../components/canvas.ts";
 import { luminance } from "../theme/themes.ts";
 import type { Store } from "../store/index.ts";

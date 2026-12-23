@@ -119,6 +119,7 @@ try {
       ...timings("tui", "TUI scroll frame, 100k rows", r.scrollFramesMs, frame),
       ...timings("tui", "TUI view-switch frame", r.viewFramesMs, frame),
       ...timings("tui", "TUI filter typing frame", r.typingFramesMs, frame),
+      ...timings("tui", "TUI Zen transition frame", r.zenFramesMs, { p50: 4, max: 16 }),
     );
   }
 

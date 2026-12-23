@@ -17,7 +17,7 @@ const LISTENBRAINZ_TOKEN_KEY = "integrations.listenbrainz_token";
  * file with the same validation (src/core/config/write.ts) so it works without a daemon. The ListenBrainz token always
  * goes through the daemon, started if needed: it belongs in the keyring and never in the file.
  */
-async function setKey(ctx: CliContext, key: string, raw: string): Promise<ConfigSetView> {
+export async function setKey(ctx: CliContext, key: string, raw: string): Promise<ConfigSetView> {
   const client =
     key === LISTENBRAINZ_TOKEN_KEY ? await openDaemon(ctx, "cli") : await connectIfRunning(ctx);
   if (client) {

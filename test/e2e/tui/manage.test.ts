@@ -60,7 +60,9 @@ test("Accounts logs out after a confirmation; Settings writes config.set", async
 
   tui.write("7");
   await tui.waitForText("saved to config.toml");
-  tui.press("Down", "Down", "Right");
+  // Six rows down: the interface and Zen settings, Keymap, Theme.
+  for (let i = 0; i < 6; i++) tui.press("Down");
+  tui.press("Right");
   await tui.waitForText("Icons: ascii");
   expect(await waitForCall("config.set")).toEqual([{ key: "ui.icons", value: "ascii" }]);
   // The ascii icon set takes over right away (‹ › become < >).

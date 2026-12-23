@@ -6,7 +6,8 @@ with the files in `~/Music`, plays them through mpv, and keeps playing after you
 - **One library:** playlists and likes from Spotify and YouTube Music next to your own files. Link two playlists and
   they play as one, or stay in sync.
 - **Plays without an account:** songs stream from YouTube Music, usually about two seconds after you pick them.
-- **Three ways to use it:** a full-screen interface with default, vim and helix keymaps and album art; commands for
+- **Three ways to use it:** a full-screen interface with default, vim and helix keymaps, album art and a
+  calm [Zen layout](docs/tui.md#zen); commands for
   everything (`wv play`, `wv next`, …); and a line-by-line mode for screen readers (`wv --plain`).
 - **Fits in:** media keys, Discord, notifications, ListenBrainz, status bars, synced lyrics.
 - **Downloads** into your library, properly tagged.
@@ -52,7 +53,7 @@ wv login ytmusic
 
 ## Guides
 
-- [The full-screen interface](docs/tui.md): keys, themes, layout, album art
+- [The full-screen interface](docs/tui.md): keys, Zen, themes, layout, album art
 - [Command line](docs/cli.md): every command, scripting, exit codes
 - [Accounts, playlists and sync](docs/accounts.md): logins, linked playlists, Spotify as a source
 - [Downloads](docs/downloads.md)

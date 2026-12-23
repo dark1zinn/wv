@@ -36,6 +36,7 @@ export function printable(k: Key): string | null {
 }
 
 function insertKey(s: Store, k: Key): void {
+  if (s.ui.insert === "drawer") return s.zen.drawerKey(k, printable(k));
   if (s.ui.insert === "view") {
     const def = s.view();
     if (def.insert?.key(k, s.ctx())) return;

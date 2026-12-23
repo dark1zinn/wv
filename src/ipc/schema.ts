@@ -18,7 +18,11 @@ export const TopicSchema = v.picklist([
   "config.changed",
   "discord.changed",
   "network.changed",
+  "ui.mode",
 ]);
+/** The TUI's layouts (`ui.mode`). */
+export const UiModeSchema = v.picklist(["classic", "zen"]);
+export type UiMode = v.InferOutput<typeof UiModeSchema>;
 export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
 export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
 export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
@@ -74,6 +78,8 @@ export const ParamSchemas = {
   "system.shutdown": v.optional(v.object({}), {}),
   "events.subscribe": v.object({ topics: v.array(TopicSchema) }),
   "network.status": v.optional(v.object({}), {}),
+  /** Switch open TUIs to a layout for their session (`wv ui`). */
+  "ui.mode": v.object({ mode: UiModeSchema }),
   "player.state": v.optional(v.object({}), {}),
   "player.play": v.optional(
     v.object({

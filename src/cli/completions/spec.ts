@@ -10,6 +10,7 @@ import {
   IssueActionSchema,
   LoginMethodSchema,
   SearchSourceSchema,
+  UiModeSchema,
 } from "../../ipc/schema.ts";
 import { KNOWN_BROWSERS } from "../../tools/browsers.ts";
 import { TOPIC_ALIASES } from "../commands/events.ts";
@@ -104,6 +105,7 @@ const VALUES: Record<string, Choice[]> = {
   "repeat-mode": choices(["off", "one", "all", "cycle"]),
   "discord-action": choices(["on", "off", "status", "private"]),
   volume: choices(["up", "down"]),
+  "ui-mode": choices(UiModeSchema.options),
 };
 
 /** Values of arguments, by `"<path> --flag"` or `"<path> <positional>"`; a test checks each still exists. */
@@ -143,6 +145,7 @@ export const ARG_VALUES: Record<string, ValueRef> = {
   "wv config set <value>": "@config-value",
   "wv completions <shell>": "shell",
   "wv volume <level>": "volume",
+  "wv ui <mode>": "ui-mode",
   "wv --socket": "@files",
 };
 
@@ -220,7 +223,7 @@ interface SchemaNode {
   type: string;
   entries?: Record<string, SchemaNode>;
   wrapped?: SchemaNode;
-  options?: readonly (string | SchemaNode)[];
+  options?: readonly (string | number | SchemaNode)[];
   item?: SchemaNode;
 }
 
@@ -232,7 +235,7 @@ function leafValues(node: SchemaNode): string[] {
     case "boolean":
       return ["true", "false"];
     case "picklist":
-      return node.options as string[];
+      return (node.options as (string | number)[]).map(String);
     case "array":
       return leafValues(node.item!);
     case "union":

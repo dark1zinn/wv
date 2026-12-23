@@ -1,11 +1,12 @@
-import type { LyricsView } from "../../ipc/protocol.ts";
+import type { LyricsView, TrackInfo } from "../../ipc/protocol.ts";
 import { ENGINE_NAME } from "../../cli/format.ts";
+import { hslHex } from "../../core/color.ts";
 import { runShared, seekToLine } from "../store/actions.ts";
 import { artistsOf, SOURCE_LABEL, type Store } from "../store/index.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import { contrastRatio } from "../theme/themes.ts";
 import { isLowConfidence } from "../views/tracks.ts";
-import type { Canvas, Color } from "./canvas.ts";
+import type { Canvas, Color, Rect } from "./canvas.ts";
 
 /**
  * Right ("Now playing") pane (DemoSpec §1 "Right pane"): art box, track info, match confidence and synced lyrics.
@@ -17,19 +18,6 @@ import type { Canvas, Color } from "./canvas.ts";
 const CELL_RATIO = 2;
 /** The demo's album hues (DemoSpec §9.1). */
 export const HUES = [195, 28, 285, 330, 170, 215, 12, 48];
-
-/** `hsl(h, s%, l%)` → `#rrggbb`. */
-export function hslHex(h: number, s: number, l: number): `#${string}` {
-  const a = s * Math.min(l, 1 - l);
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.round(v * 255)
-      .toString(16)
-      .padStart(2, "0");
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
-}
 
 /** A stable album colour from its name (the art fallback); dark enough for white initials at 7:1. */
 export function albumColor(album: string): `#${string}` {
@@ -46,6 +34,37 @@ export function initials(album: string): string {
     .slice(0, 3)
     .map((w) => [...w][0]!.toUpperCase())
     .join("");
+}
+
+/** What stands in for a cover: a block in the art's colour (or the album's own) with the album's initials. */
+export function drawInitials(
+  c: Canvas,
+  s: Store,
+  r: Rect,
+  t: TrackInfo,
+  color: `#${string}` | null,
+): void {
+  const album = t.album ?? t.title;
+  const fill = s.theme.mono ? (s.theme.border as `#${string}`) : (color ?? albumColor(album));
+  c.fill(r.x, r.y, r.w, r.h, fill);
+  const ini = initials(album);
+  // The art's own colour may be light: the initials take whichever of white and black reads better on it.
+  const ink =
+    contrastRatio("#ffffff", fill) >= contrastRatio("#000000", fill) ? "#ffffff" : "#000000";
+  const w = Bun.stringWidth(ini);
+  if (w <= r.w)
+    c.text(r.x + Math.floor((r.w - w) / 2), r.y + Math.floor(r.h / 2), ini, ink, {
+      bold: true,
+      bg: fill,
+    });
+}
+
+/** How sure the match behind the audio is: `local file`, `match 0.93`, or the Spotify engine. */
+export function matchText(s: Store, t: TrackInfo): string {
+  // A YouTube match confidence says nothing about what Spotify plays: show the engine instead.
+  if (t.source === "spotify") return ENGINE_NAME[s.d.player?.engine ?? "spotify-connect"];
+  if (t.local) return "local file";
+  return t.confidence !== null ? `match ${t.confidence.toFixed(2)}` : "linked";
 }
 
 /** Index of the current synced line at `posMs` (offset applied), or -1 before the first. */
@@ -87,19 +106,8 @@ export function drawRight(c: Canvas, s: Store): void {
     const ac = Math.min(iw, Math.round(ar * CELL_RATIO));
     const ax = x + Math.floor((iw - ac) / 2);
     const top = y;
-    s.art.draw(c, { x: ax, y: top, w: ac, h: ar }, t, (color) => {
-      const album = t.album ?? t.title;
-      const fill = s.theme.mono ? (s.theme.border as `#${string}`) : (color ?? albumColor(album));
-      c.fill(ax, top, ac, ar, fill);
-      const ini = initials(album);
-      // The art's own colour may be light: the initials take whichever of white and black reads better on it.
-      const ink =
-        contrastRatio("#ffffff", fill) >= contrastRatio("#000000", fill) ? "#ffffff" : "#000000";
-      c.text(ax + Math.floor((ac - Bun.stringWidth(ini)) / 2), top + Math.floor(ar / 2), ini, ink, {
-        bold: true,
-        bg: fill,
-      });
-    });
+    const slot = { x: ax, y: top, w: ac, h: ar };
+    s.art.draw(c, slot, t, (color) => drawInitials(c, s, slot, t, color));
     y += ar + 1;
   }
   const line = (text: string, fg: Color, st = {}) => {
@@ -109,18 +117,9 @@ export function drawRight(c: Canvas, s: Store): void {
   line(t.title, "text", { bold: true });
   line(artistsOf(t), "accent");
   line([t.album, t.year].filter((v) => v !== null && v !== "").join(" · "), "text_dim");
-  const src = SOURCE_LABEL[t.source];
-  // A YouTube match confidence says nothing about what Spotify plays: show the engine instead.
-  const conf =
-    t.source === "spotify"
-      ? ENGINE_NAME[s.d.player?.engine ?? "spotify-connect"]
-      : t.local
-        ? "local file"
-        : t.confidence !== null
-          ? `match ${t.confidence.toFixed(2)}`
-          : "linked";
   if (y < bottom) {
-    const w = c.text(x, y, `${src} · ${conf}`, "text_dim", { max: iw });
+    const text = `${SOURCE_LABEL[t.source]} · ${matchText(s, t)}`;
+    const w = c.text(x, y, text, "text_dim", { max: iw });
     if (t.source !== "spotify" && isLowConfidence(t)) c.text(x + w + 1, y, s.glyphs.warn, "warn");
   }
   y += 2;

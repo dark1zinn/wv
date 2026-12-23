@@ -52,6 +52,7 @@ import { runAction } from "./actions.ts";
 import { type Cursor, follow, newCursor, selection, snap } from "./cursor.ts";
 import { handleKey } from "./input.ts";
 import { PagedList } from "./paged.ts";
+import { opensOnStage, toggleZen, Zen } from "./zen.ts";
 
 /**
  * The TUI store: a mirror of the daemon (kept fresh by notifications) plus all UI state. Plain mutable state with a
@@ -159,8 +160,8 @@ export interface UiState {
   /** Sidebar cursor (index into sidebar entries). */
   sideIdx: number;
   filter: string;
-  /** Which INSERT input has the keys: the `/` filter or the view's own input (Search). */
-  insert: "filter" | "view" | null;
+  /** Which INSERT input has the keys: the `/` filter, the view's own input (Search) or the filter of Zen's drawer. */
+  insert: "filter" | "view" | "drawer" | null;
   showInfo: boolean;
   overlay: Overlay | null;
   /** Track ids from the last yank (or queue remove). */
@@ -240,6 +241,8 @@ export class Store {
   readonly images: ImageCaps;
   /** The playing track's album art. */
   readonly art: ArtManager;
+  /** The Zen layout: whether it is on, and its state. */
+  readonly zen: Zen;
   /** When the playing track changed: the now-playing marquee scrolls from here. */
   marqueeSince = 0;
   /**
@@ -307,6 +310,8 @@ export class Store {
     });
     this.images = deps.images ?? NO_IMAGES;
     this.art = new ArtManager(this);
+    this.zen = new Zen(this);
+    if (this.zen.on) this.ui.focus = "right";
   }
 
   // ── change signal ────────────────────────────────────────────────────────────────────────────────────────────
@@ -360,9 +365,11 @@ export class Store {
   /** Subscribe to every topic and load the initial state. Resolves when the first fetches are in. */
   async start(): Promise<void> {
     for (const w of this.deps.warnings ?? []) this.toast(w, "warn");
-    await this.deps.client.subscribe(ALL_TOPICS, (topic, params) =>
-      this.#notification(topic, params),
-    );
+    const onNotice = (topic: string, params: unknown) => this.#notification(topic, params);
+    await this.deps.client.subscribe(ALL_TOPICS, onNotice);
+    // On its own: a daemon from before 0.1.3 that still runs doesn't know this topic and refuses the whole request.
+    void this.deps.client.subscribe(["ui.mode"], onNotice).catch(() => {});
+    if (this.zen.on) this.zen.wake();
     const ui = await this.call("ui.get", { keys: ["ui.last_view", "ui.recent_searches"] });
     const recent = ui?.values["ui.recent_searches"];
     if (Array.isArray(recent))
@@ -389,11 +396,12 @@ export class Store {
     ]);
     this.#syncSideIdx();
     this.view().enter?.(this.ctx());
-    if (this.view().insert?.onOpen) this.#enterInsert("view");
+    if (this.view().insert?.onOpen && !this.zen.on) this.#enterInsert("view");
     this.invalidate();
   }
 
   dispose(): void {
+    this.zen.dispose();
     this.engine.dispose();
     for (const c of this.#toastTimers.values()) c();
     this.#toastTimers.clear();
@@ -573,11 +581,14 @@ export class Store {
 
   geo(): Geometry {
     const layout = this.config.ui.layout;
-    const key = `${this.W}x${this.H}:${this.ui.showInfo}:${layout}`;
+    const { zen } = this;
+    const key = `${this.W}x${this.H}:${zen.on ? `zen:${zen.drawerOpen}` : `${this.ui.showInfo}:${layout}`}`;
     if (this.#geo?.key !== key)
       this.#geo = {
         key,
-        geo: geometry(this.W, this.H, { showInfo: this.ui.showInfo, layout }),
+        geo: zen.on
+          ? zen.geometry(this.W, this.H)
+          : geometry(this.W, this.H, { showInfo: this.ui.showInfo, layout }),
       };
     return this.#geo.geo;
   }
@@ -592,8 +603,9 @@ export class Store {
   /** The panes on screen changed (size, layout): a pane that went away can't keep the focus; rows re-layout. */
   #panesChanged(): void {
     const g = this.geo();
-    if ((this.ui.focus === "side" && g.SW === 0) || (this.ui.focus === "right" && g.RW === 0))
-      this.ui.focus = "main";
+    const gone =
+      (this.ui.focus === "side" && g.SW === 0) || (this.ui.focus === "right" && g.RW === 0);
+    if (gone && !this.zen.on) this.ui.focus = "main";
     this.invalidate();
   }
 
@@ -683,6 +695,10 @@ export class Store {
   /** Open a view (DemoSpec §3 `goView`): clears the filter, NORMAL mode, focus main, persists the last view. */
   goView(ref: ViewRef, opts: { keepFocus?: boolean } = {}): void {
     if (!viewDef(ref.id)) return;
+    if (this.zen.on && opensOnStage(this, ref)) {
+      this.touch();
+      return;
+    }
     if (viewKey(ref) !== viewKey(this.ui.view)) {
       this.ui.back.push(this.ui.view);
       if (this.ui.back.length > 50) this.ui.back.shift();
@@ -693,7 +709,8 @@ export class Store {
     this.ui.overlay = null;
     this.engine.setMode("NORMAL");
     this.cursor().anchor = null;
-    if (!opts.keepFocus) this.ui.focus = "main";
+    if (this.zen.on) this.zen.viewOpened();
+    else if (!opts.keepFocus) this.ui.focus = "main";
     this.#syncSideIdx();
     const def = this.view();
     def.enter?.(this.ctx());
@@ -703,14 +720,14 @@ export class Store {
   }
 
   /** Enter INSERT for the filter or the view's input. */
-  enterInsert(kind: "filter" | "view"): void {
+  enterInsert(kind: "filter" | "view" | "drawer"): void {
     this.#enterInsert(kind);
     this.touch();
   }
 
-  #enterInsert(kind: "filter" | "view"): void {
+  #enterInsert(kind: "filter" | "view" | "drawer"): void {
     this.ui.insert = kind;
-    this.ui.focus = "main";
+    this.ui.focus = kind === "drawer" ? "side" : "main";
     this.engine.setMode("INSERT");
   }
 
@@ -814,6 +831,7 @@ export class Store {
   /** One normalized key from the terminal. */
   key(k: Key): void {
     if (this.exiting) return;
+    if (this.zen.on) this.zen.wake();
     handleKey(this, k);
     this.touch();
   }
@@ -908,6 +926,11 @@ export class Store {
       case "network.changed":
         this.#setNetwork(params as Notifications["network.changed"]);
         return;
+      case "ui.mode": {
+        const on = (params as Notifications["ui.mode"]).mode === "zen";
+        if (on !== this.zen.on) toggleZen(this, on);
+        return;
+      }
     }
   }
 
@@ -978,6 +1001,9 @@ export class Store {
           for (const p of problems) this.toast(p, "warn");
           this.touch();
         });
+        break;
+      case "ui.mode":
+        this.zen.switchTo(value === "zen");
         break;
       case "ui.layout":
         // `wide` means the info pane whenever it fits: bring it back if it was toggled off.
@@ -1128,6 +1154,8 @@ export class Store {
           this.d.config = r.config as Config;
           // The daemon's file may differ from what this process loaded at startup.
           if (prev.ui.icons !== this.config.ui.icons) this.glyphs = GLYPHS[this.config.ui.icons];
+          if (prev.ui.mode !== this.config.ui.mode)
+            this.zen.switchTo(this.config.ui.mode === "zen");
           if (prev.ui.keymap !== this.config.ui.keymap)
             this.#configChanged("ui.keymap", this.config.ui.keymap);
         }

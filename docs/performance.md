@@ -10,6 +10,7 @@ daemon's hot paths, the database or the TUI, and update the results below.
 | `wv next` (compiled, warm daemon)                  | ≤ 60 ms p95 wall time                     |
 | TUI first frame                                    | ≤ 150 ms (cached state)                   |
 | TUI frame render (scrolling, switching views, `/`) | ≤ 8 ms typical (p50), ≤ 16 ms worst (max) |
+| TUI frame while the Zen layout moves               | ≤ 4 ms typical (p50), ≤ 16 ms worst (max) |
 | Track change, local / cached URL                   | ≤ 150 ms / ≤ 400 ms p95                   |
 | Track change, fresh resolve                        | ≤ 2 s (not measured, see below)           |
 | Local search, 100k tracks                          | ≤ 20 ms p95                               |
@@ -86,6 +87,9 @@ Nix's Bun (AOT), 2026-12-22. Two full runs, other work running on the machine; r
 | TUI scroll p50 / max (100k rows) | 1.3 / 7.8–9.6 ms   | 8 / 16 ms | ok   |
 | TUI view switch p50 / max        | 1.5 / 4.3–4.7 ms   | 8 / 16 ms | ok   |
 | TUI `/` filter typing p50 / max  | 3.4 / 10.7–11.5 ms | 8 / 16 ms | ok   |
+| TUI Zen moving p50 / max¹        | 1.2 / 4.0 ms       | 4 / 16 ms | ok   |
+
+¹ Measured later, on 2026-12-23, with `wv --bench` from source.
 
 The whole run takes about 85 s; most of it is the minute of idle sampling.
 

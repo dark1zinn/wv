@@ -16,6 +16,7 @@ wv status [--json] [--format '{artist} — {title} [{position}/{duration}]']
 wv lyrics [--follow]       # the current track's lyrics; --follow prints synced lines as they are sung
 wv events [--format …]     # a line per change, for status bars
 wv discord [on|off|status|private]
+wv ui zen | classic        # switch the open full-screen interface, or what it opens in when none is open
 wv daemon start | stop | restart | status | logs -f
 wv config set ui.keymap vim   # wv edits config.toml in place, keeping comments; wv config get <key> | validate | edit
 wv doctor [--fix]          # check dependencies; --fix installs managed yt-dlp/quickjs-ng

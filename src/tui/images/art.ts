@@ -1,9 +1,10 @@
 import { type CliRenderer, NativeImage, RGBA } from "@opentui/core";
 import { decodePng, type RgbaImage } from "../../core/png.ts";
-import type { ArtView, TrackInfo } from "../../ipc/protocol.ts";
+import type { ArtView, CoverPaletteView, TrackInfo } from "../../ipc/protocol.ts";
 import type { Canvas, Rect } from "../components/canvas.ts";
+import { STAGE_COVER_ROWS } from "../layout.ts";
 import type { Theme } from "../theme/themes.ts";
-import { HALF_BLOCK, halfblockCells } from "./halfblock.ts";
+import { HALF_BLOCK, halfblockCells, scaleImage } from "./halfblock.ts";
 import { itermAt, itermErase, itermImage } from "./iterm.ts";
 import { idColor, KittyImages, MAX_CELLS, placeholderRow, type Write } from "./kitty.ts";
 import type { ImageCaps } from "./types.ts";
@@ -16,6 +17,10 @@ import type { ImageCaps } from "./types.ts";
  *
  * kitty and half-blocks are cells, so overlays cover them like any text. Sixel and iTerm2 images are not: while an
  * overlay touches the slot they are not drawn, and the initials block shows instead.
+ *
+ * Zen moves and resizes the cover and wipes from one to the next, so it works from one image per track (`cover`,
+ * `drawCover`) instead of one per size: kitty places the same image again, half-blocks are scaled from it. Sixel and
+ * iTerm2 images only show at rest; half-blocks stand in for them while something moves.
  */
 
 /** Terminal cell size in pixels. */
@@ -50,6 +55,14 @@ const MAX_PX = 2048;
 const DEFAULT_CELL: CellSize = { width: 8, height: 16 };
 /** Prepared images kept (the playing track's, plus a few recent ones to switch back to). */
 const PREPARED_MAX = 8;
+/** Zen covers kept: the playing one, the one it replaces and a few to skip back to. */
+const COVERS_MAX = 4;
+/** Zen covers as half-blocks are scaled from at most this many pixels per side (twice the rows of the tallest). */
+const HALFBLOCK_PX = 96;
+/** Scaled sizes kept per cover: one flight between stage and dock. */
+const SCALED_MAX = 24;
+/** Asked for when only the colours are wanted. */
+const TINT_PX = 64;
 
 /** Fit a `w`×`h` px image into `slot` (cells of `cell` px), keeping its aspect ratio, centred. */
 export function fitArt(slot: Rect, cell: CellSize, w: number, h: number): ArtFit {
@@ -71,14 +84,47 @@ export function fitArt(slot: Rect, cell: CellSize, w: number, h: number): ArtFit
 const intersects = (a: Rect, b: Rect) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/** Half-block cell colours, composited over the theme background `bg`. */
+interface BlockCells {
+  bg: string;
+  fg: RGBA[];
+  back: RGBA[];
+}
+
+function blockCells(img: RgbaImage, bg: string): BlockCells {
+  const { rgb } = halfblockCells(img, bg);
+  const fg: RGBA[] = [];
+  const back: RGBA[] = [];
+  for (let i = 0; i < rgb.length; i += 6) {
+    fg.push(RGBA.fromInts(rgb[i]!, rgb[i + 1]!, rgb[i + 2]!, 255));
+    back.push(RGBA.fromInts(rgb[i + 3]!, rgb[i + 4]!, rgb[i + 5]!, 255));
+  }
+  return { bg, fg, back };
+}
+
+/** A track's cover for Zen. */
+interface Cover {
+  /** undefined until wvd answered; null: the track has none. */
+  view: ArtView | null | undefined;
+  /** The decoded image (for kitty at full size, else for half-blocks); null while loading. */
+  img: RgbaImage | typeof FAILED | null;
+  /** Half-block cells by size. */
+  scaled: Map<string, BlockCells>;
+}
+
+/** What is known about a track's cover. */
+export interface CoverInfo {
+  /** `pending`: not known yet; `none`: no image to draw (the colours may still be known). */
+  state: "pending" | "ready" | "none";
+  /** Two tracks of one album share it. */
+  id: string | null;
+  color: `#${string}` | null;
+  palette: CoverPaletteView | null;
+}
+
 type Prepared =
   | { kind: "kitty"; img: RgbaImage }
-  | {
-      kind: "halfblock";
-      img: RgbaImage;
-      /** Cell colours for the theme background they were composited over. */
-      cells: { bg: string; fg: RGBA[]; back: RGBA[] } | null;
-    }
+  | { kind: "halfblock"; img: RgbaImage; cells: BlockCells | null }
   | { kind: "iterm"; seq: string }
   | { kind: "sixel"; img: NativeImage };
 
@@ -95,6 +141,8 @@ interface Output {
 interface Late {
   key: string;
   slot: Rect;
+  /** Clears what stands in for the image. */
+  clear: (c: Canvas) => void;
   fit: ArtFit;
   cell: CellSize;
   p: Extract<Prepared, { kind: "iterm" | "sixel" }>;
@@ -116,6 +164,19 @@ interface ArtRequest {
 
 const encoder = new TextEncoder();
 
+const coverKey = (path: string) => `cover|${path}`;
+
+/** Columns `lo`–`hi` of half-block `cells` at `fit`. */
+function drawBlocks(c: Canvas, fit: Rect, cells: BlockCells, lo: number, hi: number): void {
+  for (let r = 0; r < fit.h; r++)
+    for (let k = lo; k < hi; k++) {
+      const x = fit.x + k;
+      if (x < 0 || x >= c.W || fit.y + r >= c.H) continue;
+      const i = r * fit.w + k;
+      c.surface.drawText(HALF_BLOCK, x, fit.y + r, cells.fg[i]!, cells.back[i]);
+    }
+}
+
 export class ArtManager {
   readonly #host: ArtHost;
   readonly #kitty: KittyImages;
@@ -126,6 +187,8 @@ export class ArtManager {
   readonly #prepared = new Map<string, Prepared | typeof FAILED>();
   readonly #loading = new Set<string>();
   readonly #pending = new Set<Promise<unknown>>();
+  /** Zen's covers by track id, least recently used first. */
+  readonly #covers = new Map<number, Cover>();
   #late: Late | null = null;
   #shown: Shown | null = null;
   /** iTerm2 bytes to write once the frame that blanked their cells is out. */
@@ -206,29 +269,142 @@ export class ArtManager {
         return;
       }
       case "halfblock": {
-        const bg = this.#host.theme.bg;
-        if (p.cells?.bg !== bg) {
-          const { rgb } = halfblockCells(p.img, bg);
-          const fg: RGBA[] = [];
-          const back: RGBA[] = [];
-          for (let i = 0; i < rgb.length; i += 6) {
-            fg.push(RGBA.fromInts(rgb[i]!, rgb[i + 1]!, rgb[i + 2]!, 255));
-            back.push(RGBA.fromInts(rgb[i + 3]!, rgb[i + 4]!, rgb[i + 5]!, 255));
-          }
-          p.cells = { bg, fg, back };
-        }
-        for (let r = 0; r < fit.h; r++)
-          for (let k = 0; k < fit.w; k++) {
-            const i = r * fit.w + k;
-            c.surface.drawText(HALF_BLOCK, fit.x + k, fit.y + r, p.cells.fg[i]!, p.cells.back[i]);
-          }
+        const { bg } = this.#host.theme;
+        if (p.cells?.bg !== bg) p.cells = blockCells(p.img, bg);
+        drawBlocks(c, fit, p.cells, 0, fit.w);
         return;
       }
-      default:
+      default: {
         // Drawn by `finish` if no overlay covers the slot; until then (and when one does) the block shows.
         fallback(view.color);
-        this.#late = { key, slot, fit, cell, p };
+        const clear = () => c.fill(slot.x, slot.y, slot.w, slot.h, "bg");
+        this.#late = { key, slot, clear, fit, cell, p };
+      }
     }
+  }
+
+  /**
+   * What is known about `track`'s cover, asking wvd the first time. Zen draws it at any size from one image, so there
+   * is one request per track, for the largest size it takes.
+   */
+  cover(track: TrackInfo): CoverInfo {
+    const e = this.#cover(track);
+    const { view } = e;
+    if (view === undefined) return { state: "pending", id: null, color: null, palette: null };
+    const state =
+      !view || e.img === FAILED || this.#host.images.protocol === "none"
+        ? "none"
+        : e.img
+          ? "ready"
+          : "pending";
+    return {
+      state,
+      id: view?.path ?? null,
+      color: view?.color ?? null,
+      palette: view?.palette ?? null,
+    };
+  }
+
+  /**
+   * Draw columns `from`–`to` of `track`'s cover in `slot`, any size (two covers share the slot during a wipe). `still`:
+   * nothing moves, so images that aren't cells may show; `clear` then wipes their stand-in. False when there is no
+   * image to draw.
+   */
+  drawCover(
+    c: Canvas,
+    slot: Rect,
+    track: TrackInfo,
+    opts: { from: number; to: number; still: boolean; clear: (c: Canvas) => void },
+  ): boolean {
+    const e = this.#cover(track);
+    const { view, img } = e;
+    const { protocol } = this.#host.images;
+    if (this.#disposed || protocol === "none" || !view || !img || img === FAILED) return false;
+    const cell = this.cell();
+    const fit = fitArt(
+      { ...slot, w: Math.min(slot.w, MAX_CELLS), h: Math.min(slot.h, MAX_CELLS) },
+      cell,
+      view.width,
+      view.height,
+    );
+    const lo = Math.max(0, slot.x + opts.from - fit.x);
+    const hi = Math.min(fit.w, slot.x + opts.to - fit.x);
+    if (hi <= lo) return true;
+    if (protocol === "kitty") {
+      const id = this.#kitty.use(coverKey(view.path), fit.w, fit.h, img, true);
+      if (id === null) return false;
+      const fg = idColor(id);
+      for (let r = 0; r < fit.h; r++)
+        c.text(fit.x + lo, fit.y + r, placeholderRow(r, hi - lo, lo), fg);
+      return true;
+    }
+    drawBlocks(c, fit, this.#blocks(e, img, fit.w, fit.h), lo, hi);
+    if (protocol !== "halfblock" && opts.still && lo === 0 && hi === fit.w) {
+      const key = `${protocol}|${view.path}|${fit.pw}x${fit.ph}|${fit.w}x${fit.h}`;
+      const p = this.#get(key, view.path, fit.pw, fit.ph, fit);
+      if (p?.kind === "iterm" || p?.kind === "sixel")
+        this.#late = { key, slot: fit, clear: opts.clear, fit, cell, p };
+    }
+    return true;
+  }
+
+  #cover(track: TrackInfo): Cover {
+    const known = this.#covers.get(track.id);
+    if (known) {
+      this.#covers.delete(track.id);
+      this.#covers.set(track.id, known);
+      return known;
+    }
+    const e: Cover = { view: undefined, img: null, scaled: new Map() };
+    this.#covers.set(track.id, e);
+    if (this.#covers.size > COVERS_MAX) {
+      const [id, old] = this.#covers.entries().next().value!;
+      this.#covers.delete(id);
+      const path = old.view?.path;
+      // Another track of the album may still show the same image.
+      if (path && ![...this.#covers.values()].some((x) => x.view?.path === path))
+        this.#kitty.drop(coverKey(path));
+    }
+    this.#track(this.#loadCover(track.id, e));
+    return e;
+  }
+
+  async #loadCover(trackId: number, e: Cover): Promise<void> {
+    const { protocol } = this.#host.images;
+    const px =
+      protocol === "none" ? TINT_PX : Math.min(MAX_PX, STAGE_COVER_ROWS * this.cell().height);
+    const params = { trackId, width: px, height: px };
+    const view = await this.#host.call("art.get", params, { quiet: true });
+    e.view = view ?? null;
+    this.#host.touch();
+    if (!view || protocol === "none") return;
+    try {
+      const img = new Bun.Image(view.path);
+      const scale = Math.min(1, HALFBLOCK_PX / Math.max(view.width, view.height));
+      const sized =
+        protocol === "kitty"
+          ? img
+          : img.resize(
+              Math.max(1, Math.round(view.width * scale)),
+              Math.max(1, Math.round(view.height * scale)),
+            );
+      e.img = decodePng(await sized.png().bytes());
+    } catch {
+      e.img = FAILED;
+    }
+    this.#host.touch();
+  }
+
+  #blocks(e: Cover, img: RgbaImage, cols: number, rows: number): BlockCells {
+    const { bg } = this.#host.theme;
+    const key = `${cols}x${rows}`;
+    let b = e.scaled.get(key);
+    if (b?.bg !== bg) {
+      b = blockCells(scaleImage(img, cols, rows * 2), bg);
+      if (e.scaled.size >= SCALED_MAX) e.scaled.clear();
+      e.scaled.set(key, b);
+    }
+    return b;
   }
 
   /**
@@ -240,8 +416,10 @@ export class ArtManager {
     this.#late = null;
     const show = late && !c.covers.some((r) => intersects(r, late.slot)) ? late : null;
     if (show) {
-      c.fill(show.slot.x, show.slot.y, show.slot.w, show.slot.h, "bg");
+      show.clear(c);
       const { fit, cell, p } = show;
+      // The cells under the image: the same colour whatever Zen's background does, so they are never written again.
+      c.fill(fit.x, fit.y, fit.w, fit.h, this.#host.theme.bg as `#${string}`);
       if (p.kind === "sixel")
         c.surface.drawImage(
           p.img,
@@ -295,6 +473,7 @@ export class ArtManager {
     for (const p of this.#prepared.values())
       if (p !== FAILED && p.kind === "sixel") p.img.dispose();
     this.#prepared.clear();
+    this.#covers.clear();
   }
 
   /** Resolves once no art request or image load is in flight (tests). */

@@ -38,6 +38,7 @@ const COMMON: [string, ActionId][] = [
   ["End", "bottom"],
   ["Left", "focusLeft"],
   ["Right", "focusRight"],
+  ["Z", "ui.zen"],
 ];
 
 const GOTO: [string, ActionId][] = [

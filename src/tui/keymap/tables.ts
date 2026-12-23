@@ -40,6 +40,7 @@ export const COMMON: readonly Binding[] = [
   bind("End", "bottom"),
   bind("Left", "focusLeft"),
   bind("Right", "focusRight"),
+  bind("Z", "ui.zen"),
 ];
 
 /** Selection-mode keys (VISUAL and SELECT): act on the selection and return to NORMAL (DemoSpec §7.1 step 8). */

@@ -81,36 +81,36 @@ exports[`snapshots of Downloads, Sync review and Settings at 120×36: sync 1`] =
 exports[`snapshots of Downloads, Sync review and Settings at 120×36: settings 1`] = `
 "  wv  Settings                                                                         ● Spotify  ● YT Music  ○ Discord
 ╭──────────────────────╮┏━ Settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓╭─ Now playing ────────────────────╮
-│ ⌕ Search             │┃▌Keymap                 ‹ default                      ›  ┃│                                  │
-│ LIBRARY              │┃ Theme                  ‹ auto                         ›  ┃│                                  │
-│ ♥ Liked songs     29 │┃ Icons                  ‹ unicode                      ›  ┃│                                  │
-│ ▣ Albums             │┃ Layout                 ‹ auto                         ›  ┃│                                  │
-│ ◎ Artists            │┃ Reduce motion          ‹ off                          ›  ┃│                                  │
-│ ▤ Local files        │┃ Album art              ‹ auto                         ›  ┃│                                  │
-│ PLAYLISTS            │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
-│ · Night Drive    S+Y │┃ Discord presence       ‹ on                           ›  ┃│                                  │
-│ · Focus Flow       S │┃ Discord private mode   ‹ off                          ›  ┃│                TM                │
-│ · Rainy Sundays  S+Y │┃ Presence when paused   ‹ off                          ›  ┃│                                  │
-│ · Gym Mix          Y │┃ Notifications          ‹ track-change                 ›  ┃│                                  │
-│ · Road Trip 2026   S │┃ Media keys (MPRIS)     ‹ on                           ›  ┃│                                  │
-│ · Discover Mix     Y │┃ Likes write to         ‹ all                          ›  ┃│                                  │
-│ ──────────────────── │┃ Propagate likes        ‹ off                          ›  ┃│                                  │
-│ ≡ Queue            4 │┃ Audio sources          ‹ local, ytmusic               ›  ┃│                                  │
-│ ⤓ Downloads        2 │┃ Play from Spotify      ‹ off                          ›  ┃│                                  │
-│ ⇅ Sync review      3 │┃ Spotify engine         ‹ spotify-connect              ›  ┃│                                  │
-│ ◈ Accounts           │┃ Spotify device         ‹ automatic                    ›  ┃│ Harbor Lights at 4AM             │
-│›⚙ Settings           │┃ Normalize              ‹ replaygain                   ›  ┃│ Lumen Harbor                     │
-│                      │┃ Autoplay radio         ‹ on                           ›  ┃│ Tidal Memory · 2024              │
-│                      │┃                                                          ┃│ local · local file               │
-│                      │┃                                                          ┃│                                  │
-│                      │┃                                                          ┃│ ── Lyrics ────────────────────── │
-│                      │┃                                                          ┃│                                  │
+│ ⌕ Search             │┃▌Interface              ‹ classic                      ›  ┃│                                  │
+│ LIBRARY              │┃ Zen background         ‹ cover                        ›  ┃│                                  │
+│ ♥ Liked songs     29 │┃ Zen lyric lines        ‹ 3                            ›  ┃│                                  │
+│ ▣ Albums             │┃ Zen hints              ‹ auto                         ›  ┃│                                  │
+│ ◎ Artists            │┃ Keymap                 ‹ default                      ›  ┃│                                  │
+│ ▤ Local files        │┃ Theme                  ‹ auto                         ›  ┃│                                  │
+│ PLAYLISTS            │┃ Icons                  ‹ unicode                      ›  ┃│                                  │
+│ · Night Drive    S+Y │┃ Layout                 ‹ auto                         ›  ┃│                                  │
+│ · Focus Flow       S │┃ Reduce motion          ‹ off                          ›  ┃│                TM                │
+│ · Rainy Sundays  S+Y │┃ Album art              ‹ auto                         ›  ┃│                                  │
+│ · Gym Mix          Y │┃ tmux passthrough       ‹ auto                         ›  ┃│                                  │
+│ · Road Trip 2026   S │┃ Discord presence       ‹ on                           ›  ┃│                                  │
+│ · Discover Mix     Y │┃ Discord private mode   ‹ off                          ›  ┃│                                  │
+│ ──────────────────── │┃ Presence when paused   ‹ off                          ›  ┃│                                  │
+│ ≡ Queue            4 │┃ Notifications          ‹ track-change                 ›  ┃│                                  │
+│ ⤓ Downloads        2 │┃ Media keys (MPRIS)     ‹ on                           ›  ┃│                                  │
+│ ⇅ Sync review      3 │┃ Likes write to         ‹ all                          ›  ┃│                                  │
+│ ◈ Accounts           │┃ Propagate likes        ‹ off                          ›  ┃│ Harbor Lights at 4AM             │
+│›⚙ Settings           │┃ Audio sources          ‹ local, ytmusic               ›  ┃│ Lumen Harbor                     │
+│                      │┃ Play from Spotify      ‹ off                          ›  ┃│ Tidal Memory · 2024              │
+│                      │┃ Spotify engine         ‹ spotify-connect              ›  ┃│ local · local file               │
+│                      │┃ Spotify device         ‹ automatic                    ›  ┃│                                  │
+│                      │┃ Normalize              ‹ replaygain                   ›  ┃│ ── Lyrics ────────────────────── │
+│                      │┃ Autoplay radio         ‹ on                           ›  ┃│                                  │
 │                      │┃                                                          ┃│ › I kept your number on the bac… │
 │                      │┃                                                          ┃│   drawn in a language the night… │
 │                      │┃ ──────────────────────────────────────────────────────── ┃│   lights on the overpass, slow … │
-│                      │┃ Keymap                                                   ┃│   a song on repeat that is ten … │
-│                      │┃ Opt-in vim or helix navigation                           ┃│   we were satellites made out o… │
-│                      │┃ Options: default · vim · helix                           ┃│   circling the city with nowher… │
+│                      │┃ Interface                                                ┃│   a song on repeat that is ten … │
+│                      │┃ Zen: only the playing song · Z switches this session     ┃│   we were satellites made out o… │
+│                      │┃ Options: classic · zen                                   ┃│   circling the city with nowher… │
 ╰──────────────────────╯┗━━━━ Enter / ← → change the value · saved to config.toml ━┛╰──────────────────────────────────╯
  ‖ Harbor Lights at 4AM — Lumen Harbor · Tidal Memory                           ♡   ⇄ off   ↻ all   vol ▮▮▮▮▮▮▮▯▯▯  70%
   1:03 ━━━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4:11   local · opus 160k

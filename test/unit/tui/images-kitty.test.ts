@@ -210,6 +210,37 @@ describe("KittyImages", () => {
     expect(cmds.filter((c) => c.keys.a === "T")).toHaveLength(MAX_IMAGES);
   });
 
+  test("an image that moves is sent once and placed again for each size; only the last waiting one goes out", () => {
+    const k = new KittyImages({ tmux: false, random: () => 0 });
+    const out = recorder();
+    const img = flat(2, 2);
+    const id = k.use("cover", 36, 18, img, true);
+    k.pump(out.write);
+    for (const [cols, rows] of [
+      [30, 15],
+      [20, 10],
+      [6, 3],
+      [6, 3],
+    ] as const)
+      expect(k.use("cover", cols, rows, img, true)).toBe(id);
+    k.pump(out.write);
+    k.use("cover", 6, 3, img, true);
+    k.pump(out.write);
+    const [sent, ...placed] = out.commands();
+    expect(sent!.keys).toMatchObject({ a: "T", U: "1", i: "1", p: "1", c: "36", r: "18" });
+    expect(placed.map((c) => c.keys)).toEqual([
+      { a: "p", U: "1", i: "1", p: "1", c: "6", r: "3", q: "2" },
+    ]);
+    // After Ctrl-L it is sent again at the size it has now.
+    k.reset();
+    k.use("cover", 6, 3, img, true);
+    k.pump(out.write);
+    expect(out.commands().at(-1)!.keys).toMatchObject({ a: "T", c: "6", r: "3" });
+    k.drop("cover");
+    k.pump(out.write);
+    expect(out.commands().at(-1)!.keys).toEqual({ a: "d", d: "I", i: "1", q: "2" });
+  });
+
   test("a refused write is retried on the next pump without loss or repetition", () => {
     const img = noise(64, 64);
     const expected = transmitChunks(img, {

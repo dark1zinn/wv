@@ -51,7 +51,8 @@ program can read. Errors go to stderr as one line.
 
 ## Motion
 
-`wv config set ui.reduce_motion true` stops scrolling titles and spinners and moves the progress bar once a second.
+`wv config set ui.reduce_motion true` stops scrolling titles and spinners and moves the progress bar once a second. In
+the [Zen layout](tui.md#zen) it also turns off every animation, and the controls no longer hide by themselves.
 
 ## Keyboard only
 

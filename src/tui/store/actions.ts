@@ -7,6 +7,7 @@ import { ACTION_HOOKS } from "../views/registry.ts";
 import type { TrackRow, ViewId } from "../views/types.ts";
 import { firstSelectable, lastSelectable, snap, step } from "./cursor.ts";
 import { SERVICE_LABEL, type Store, sideSelectable, sidebarEntries } from "./index.ts";
+import { toggleZen, zenAction } from "./zen.ts";
 
 /**
  * Shell actions (DemoSpec §6–§7) that don't belong to one view. Order: the current view's `onAction` (main pane
@@ -36,11 +37,10 @@ export function runAction(s: Store, requested: ActionId, count: number): void {
   // The Lyrics view only makes sense for a playing track: `view:lyrics` is `lyrics` under its view name.
   const action = requested === "view:lyrics" ? "lyrics" : requested;
   const def = s.view();
-  if (
-    (s.ui.focus === "main" || VIEW_ANYWHERE.has(action)) &&
-    def.onAction?.(action, count, s.ctx())
-  )
-    return;
+  // In Zen the view is only there while it is open: elsewhere its keys mean the player.
+  const reaches = s.ui.focus === "main" || (!s.zen.on && VIEW_ANYWHERE.has(action));
+  if (reaches && def.onAction?.(action, count, s.ctx())) return;
+  if (s.zen.on && zenAction(s, action, count)) return;
   if (ACTION_HOOKS[action]?.(count, s)) return;
   runShared(s, action, count);
 }
@@ -71,6 +71,9 @@ export function runShared(s: Store, action: ActionId, count = 1): void {
       return;
     case "cancel":
       cancel(s);
+      return;
+    case "ui.zen":
+      toggleZen(s);
       return;
     case "redraw":
       s.deps.redraw?.();

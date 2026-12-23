@@ -1,0 +1,701 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`frames stage, panels, view and lyrics at each size: 120x36 stage 1`] = `
+"                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                           TM                                                           
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                 Harbor Lights at 4AM  ♡                                                
+                                               Lumen Harbor · Tidal Memory                                              
+                                                                                                                        
+                                           folded in paper and carried by dust                                          
+                                        stay till the morning, stay till it turns                                       
+                                       every small signal is something that burns                                       
+                                                                                                                        
+                     «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                       
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 120x36 drawer 1`] = `
+"                                                                                                             up next ‹  
+  wv library                                                                                                            
+                                                                                                                        
+▐ ⌕ Search                 ▌                                                                                            
+  LIBRARY                                                                                                               
+  ♥ Liked songs         29                                                                                              
+  ▣ Albums                                                                                                              
+  ◎ Artists                                                                                                             
+  ▤ Local files                                                                                                         
+  PLAYLISTS                                                                                                             
+    · Night Drive      S+Y                                                                                              
+    · Focus Flow         S                                                                                              
+    · Rainy Sundays    S+Y                                                                                              
+    · Gym Mix            Y                                               TM                                             
+    · Road Trip 2026     S                                                                                              
+    · Discover Mix       Y                                                                                              
+                                                                                                                        
+  ≡ Queue                4                                                                                              
+  ⤓ Downloads            2                                                                                              
+  ⇅ Sync review          3                                                                                              
+  ◈ Accounts                                                                                                            
+  ⚙ Settings                                                                                                            
+                                                                                                                        
+  ◐ Classic layout       Z                                     Harbor Lights at 4AM  ♡                                  
+                                                             Lumen Harbor · Tidal Memory                                
+                                                                                                                        
+                                                         folded in paper and carried by dust                            
+                                                      stay till the morning, stay till it turns                         
+                                                     every small signal is something that burns                         
+                                                                                                                        
+                                   «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%         
+                                                                                                                        
+                                           ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details              
+                                                                                                                        
+  ↵ open  → close                                                                                                       
+                              ← library  → up next  ␣ play  ↑↓ volume  ? help    ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 120x36 up next 1`] = `
+"  › library                                                                                                             
+                                                                                      Up next  4 in queue               
+                                                                                                                        
+                                                                                    ▐  1 Undertow                 3:18 ▌
+                                                                                       2 Paper Boats              3:53  
+                                                                                       3 Low Tide Choir           4:36  
+                                                                                       4 Tidal Memory             5:02  
+                                                                                                                        
+                                                                                      AUTOPLAY · YT MUSIC RADIO         
+                                                                                      +  Neon Monsoon             4:26  
+                                                                                      +  Shinjuku Rain Loop       3:51  
+                                                                                      +  Platform 9 Drift         4:04  
+                                                                                      +  Umbrella Market          3:19  
+                                         TM                                           +  Last Train Glow          4:48  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                               Harbor Lights at 4AM  ♡                                                                  
+                             Lumen Harbor · Tidal Memory                                                                
+                                                                                                                        
+                         folded in paper and carried by dust                                                            
+                      stay till the morning, stay till it turns                                                         
+                     every small signal is something that burns                                                         
+                                                                                                                        
+   «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                                         
+                                                                                                                        
+           ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details                                              
+                                                                                                                        
+                                                                                      ↵ play  ← close                   
+  ← library  → up next  ␣ play  ? help       ⤓ 2  ● Spotify  ● YT Music  ○ Discord                                      "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 120x36 view 1`] = `
+"  › library                                                                                                             
+   Liked songs   29 tracks · merged from Spotify + YT Music                                                             
+                                                                                                                        
+     #   Title                                   Artist                     Album                        Src    Time    
+ ▐   1   Saltwater Lines                         Lumen Harbor               Tidal Memory                 SY↓ ♥  3:34  ▌ 
+     2   Undertow                                Lumen Harbor               Tidal Memory                 SY↓ ♥  3:18    
+     3   Low Tide Choir                          Lumen Harbor               Tidal Memory                 SY· ♥  4:36    
+     4   Tidal Memory                            Lumen Harbor               Tidal Memory                 SY· ♥  5:02    
+     5   Orbit of Small Things                   Static Orchard             Paper Satellites             SY↓ ♥  4:01    
+     6   Cathode Garden                          Static Orchard             Paper Satellites             SY↓ ♥  4:23    
+     7   Candle Math                             Mara Quell                 Low Light Rituals            SY· ♥  3:16    
+     8   Low Light Ritual                        Mara Quell                 Low Light Rituals            SY↓ ♥  4:05    
+     9   Ember Index                             Mara Quell                 Low Light Rituals            SY↓ ♥  3:59    
+    10   Signal & Noise                          The Velvet Index           Signal & Noise Club          SY· ♥  3:38    
+    11   Neon Receipt                            The Velvet Index           Signal & Noise Club          SY· ♥  3:22    
+    12   Dial Tone Heart                         The Velvet Index           Signal & Noise Club          SY↓ ♥  4:07    
+    13   Neon Monsoon                            Kenji Arashi               Neon Monsoon                 SY· ♥  4:26    
+    14   Shinjuku Rain Loop                      Kenji Arashi               Neon Monsoon                 SY· ♥  3:51    
+    15   Platform 9 Drift                        Kenji Arashi               Neon Monsoon                 SY· ♥  4:04    
+    16   Last Train Glow                         Kenji Arashi               Neon Monsoon                 SY↓ ♥  4:48    
+    17   Fjord Signal                            Oslo Driftwood             Northern Static              SY· ♥  4:18    
+    18   Snowfield Radio                         Oslo Driftwood             Northern Static              SY· ♥  3:43    
+    19   Northern Static                         Oslo Driftwood             Northern Static              SY· ♥  4:31    
+    20   Pine & Copper                           Oslo Driftwood             Northern Static              SY· ♥  3:25    
+    21   Glass Engines                           Sabrina Coil               Glass Engines                SY· ♥  3:39    
+    22   Coil Spring                             Sabrina Coil               Glass Engines                SY· ♥  3:06    
+    23   Mirror Factory                          Sabrina Coil               Glass Engines                SY· ♥  3:58    
+    24   Pressure Waltz                          Sabrina Coil               Glass Engines                SY· ♥  4:12    
+    25   Glass Engines (Live at Hall 4)          Sabrina Coil               Glass Engines                ·Y· ♥  4:51    
+    26   Gravel Hymn                             Dust & Daylight            Field Recordings Vol. 2      SY· ♥  3:53    
+                                                                                                                        
+                                                                                                                        
+━━━━━━━━━━━━━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────
+          Harbor Lights at 4AM ♡           stay till the morning, stay till it…               «    ‖    »               
+    TM    Lumen Harbor                     every small signal is something tha…               0:47 / 4:11    ▮▮▮▮▯ 70%  
+          → now playing   ← library   / filter   ↵ play   Z classic   ? help                             now playing ›  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 120x36 lyrics and details 1`] = `
+"  › library                                                                                                  up next ‹  
+                                                                                                                        
+                                                                        ╭─ Details · i ──────────────────────────────╮  
+                                                                        │                                            │  
+                                                                        │ Source   local · opus 160k                 │  
+                                                                        │ Match    local file                        │  
+                                                                        │ Album    Tidal Memory (2024)               │  
+                                                                        │ Engine   mpv · replaygain                  │  
+                                                    Harbor Lights at 4AM│ Lyrics   LRCLIB · synced                   │  
+                                                    Lumen Harbor · Tidal│ Links    YT Music                          │  
+                                                                        │ Discord  hidden                            │  
+                                                    Salt on the window, ╰────────────────────────────────────────────╯  
+                                                    counting the boats as the harbor lights go                          
+                                                    you said the tide keeps a copy of us                                
+                                                    folded in paper and carried by dust                                 
+                                                    stay till the morning, stay till it turns                           
+                               TM                   every small signal is something that burns                          
+                                                                                                                        
+                                                    I kept your number on the back of my hand                           
+                                                    drawn in a language the night understands                           
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                     «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                       
+                                                                                                                        
+                             ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details                            
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+  ← library  → up next  ␣ play  ↑↓ volume  l lyrics  Z classic  ? help           ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 80x24 stage 1`] = `
+"  › library                                                          up next ‹  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                       TM                                       
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                             Harbor Lights at 4AM  ♡                            
+                           Lumen Harbor · Tidal Memory                          
+                                                                                
+                       folded in paper and carried by dust                      
+                    stay till the morning, stay till it turns                   
+                   every small signal is something that burns                   
+                                                                                
+   «   ‖   »   0:47 ━━━━━━━●─────────────────────────────── 4:11  ▮▮▮▮▯ 70%     
+                                                                                
+         ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details        
+  ← library  → up next  ␣ play  ? help   ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 80x24 drawer 1`] = `
+"                                                                     up next ‹  
+  wv library                                                                    
+                                                                                
+▐ ⌕ Search         ▌                                                            
+  LIBRARY                                                                       
+  ♥ Liked songs 29                                                              
+  ▣ Albums                                                                      
+  ◎ Artists                                      TM                             
+  ▤ Local files                                                                 
+  PLAYLISTS                                                                     
+    · Night D… S+Y                                                              
+    · Focus Flow S                                                              
+    · Rainy S… S+Y                                                              
+    · Gym Mix    Y                     Harbor Lights at 4AM  ♡                  
+    · Road Trip… S                   Lumen Harbor · Tidal Memory                
+    · Discover … Y                                                              
+                                 folded in paper and carried by dust            
+  ≡ Queue        4            stay till the morning, stay till it turns         
+  ⤓ Downloads    2           every small signal is something that burns         
+  ⇅ Sync review  3                                                              
+  ◈ Accounts           «   ‖   »   0:47 ━━━●─────────────── 4:11  ▮▮▮▮▯ 70%     
+  ⚙ Settings                                                                    
+  ↵ open  → close      ⇄ shuffle  ↻ repeat all  ♪ lyrics  ≡ up next  i details  
+                      ← library  → up next  ␣ play  ↑↓ volume  ? help      ⤓ 2  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 80x24 up next 1`] = `
+"  › library                                                                     
+                                                          Up next  4 in queue   
+                                                                                
+                                                        ▐  1 Undertow     3:18 ▌
+                                                           2 Paper Boats  3:53  
+                                                           3 Low Tide C…  4:36  
+                                                           4 Tidal Memo…  5:02  
+                           TM                                                   
+                                                          AUTOPLAY · YT MUSIC…  
+                                                          +  Neon Monso…  4:26  
+                                                          +  Shinjuku R…  3:51  
+                                                          +  Platform 9…  4:04  
+                                                          +  Umbrella M…  3:19  
+                 Harbor Lights at 4AM  ♡                  +  Last Train…  4:48  
+               Lumen Harbor · Tidal Memory                                      
+                                                                                
+           folded in paper and carried by dust                                  
+        stay till the morning, stay till it turns                               
+       every small signal is something that burns                               
+                                                                                
+   «   ‖   »   0:47 ━━●──────────── 4:11  ▮▮▮▮▯ 70%                             
+                                                                                
+                    ⇄   ↻   ♪   ≡   i                     ↵ play  ← close       
+  ← library  → up next  ␣ play  ↑↓ volume  ? help  ⤓ 2                          "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 80x24 view 1`] = `
+"  › library                                                                     
+   Liked songs   29 tracks · merged from Spotify + YT Music                     
+                                                                                
+     #   Title                  Artist          Album            Src    Time    
+ ▐   1   Saltwater Lines        Lumen Harbor    Tidal Memory     SY↓ ♥  3:34  ▌ 
+     2   Undertow               Lumen Harbor    Tidal Memory     SY↓ ♥  3:18    
+     3   Low Tide Choir         Lumen Harbor    Tidal Memory     SY· ♥  4:36    
+     4   Tidal Memory           Lumen Harbor    Tidal Memory     SY· ♥  5:02    
+     5   Orbit of Small Things  Static Orchard  Paper Satellites SY↓ ♥  4:01    
+     6   Cathode Garden         Static Orchard  Paper Satellites SY↓ ♥  4:23    
+     7   Candle Math            Mara Quell      Low Light Ritua… SY· ♥  3:16    
+     8   Low Light Ritual       Mara Quell      Low Light Ritua… SY↓ ♥  4:05    
+     9   Ember Index            Mara Quell      Low Light Ritua… SY↓ ♥  3:59    
+    10   Signal & Noise         The Velvet Ind… Signal & Noise … SY· ♥  3:38    
+    11   Neon Receipt           The Velvet Ind… Signal & Noise … SY· ♥  3:22    
+    12   Dial Tone Heart        The Velvet Ind… Signal & Noise … SY↓ ♥  4:07    
+    13   Neon Monsoon           Kenji Arashi    Neon Monsoon     SY· ♥  4:26    
+    14   Shinjuku Rain Loop     Kenji Arashi    Neon Monsoon     SY· ♥  3:51    
+                                                                                
+                                                                                
+━━━━━━━━━━━━━━──────────────────────────────────────────────────────────────────
+          Harbor Lights at 4AM ♡                      «    ‖    »               
+    TM    Lumen Harbor                                0:47 / 4:11    ▮▮▮▮▯ 70%  
+          → now playing   ← library   / filter   ? help          now playing ›  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 80x24 lyrics and details 1`] = `
+"  › library                                                          up next ‹  
+                                                                                
+                                ╭─ Details · i ──────────────────────────────╮  
+                                │                                            │  
+                                │ Source   local · opus 160k                 │  
+                                │ Match    local file                        │  
+                                │ Album    Tidal Memory (2024)               │  
+                                │ Engine   mpv · replaygain                  │  
+                                │ Lyrics   LRCLIB · synced                   │  
+                                │ Links    YT Music                          │  
+                    TM          │ Discord  hidden                            │  
+                                ╰────────────────────────────────────────────╯  
+                                     every small signal is something th…        
+                                                                                
+                                     I kept your number on the back of …        
+                                     drawn in a language the night unde…        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+   «   ‖   »   0:47 ━━━━━━━●─────────────────────────────── 4:11  ▮▮▮▮▯ 70%     
+                                                                                
+         ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details        
+  ← library  → up next  ␣ play  ? help   ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 64x22 stage 1`] = `
+"  › library                                          up next ‹  
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+                               TM                               
+                                                                
+                                                                
+                                                                
+                                                                
+                     Harbor Lights at 4AM  ♡                    
+                   Lumen Harbor · Tidal Memory                  
+                                                                
+               folded in paper and carried by dust              
+            stay till the morning, stay till it turns           
+           every small signal is something that burns           
+                                                                
+   «   ‖   »   0:47 ━━━━●────────────────── 4:11  ▮▮▮▮▯ 70%     
+                                                                
+     ⇄ shuffle  ↻ repeat all  ♪ lyrics  ≡ up next  i details    
+  ← library  → up next  ␣ play  ? help                     ⤓ 2  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 64x22 drawer 1`] = `
+"                                                     up next ‹  
+  wv library                                                    
+                                                                
+▐ ⌕ Search       ▌                                              
+  LIBRARY                                                       
+  ♥ Liked so… 29                                                
+  ▣ Albums                              TM                      
+  ◎ Artists                                                     
+  ▤ Local files                                                 
+  PLAYLISTS                                                     
+    · Night… S+Y                                                
+    · Focus F… S              Harbor Lights at 4AM  ♡           
+    · Rainy… S+Y            Lumen Harbor · Tidal Memory         
+    · Gym Mix  Y                                                
+    · Road Tr… S        folded in paper and carried by dust     
+    · Discove… Y      stay till the morning, stay till it t…    
+                      every small signal is something that …    
+  ≡ Queue      4                                                
+  ⤓ Downloads  2     «   ‖   »   0:47 ━━━●────────────── 4:11   
+  ⇅ Sync revi… 3                                                
+  ↵ open  → clo…                 ⇄   ↻   ♪   ≡   i              
+                    ← library  → up next  ␣ play  ? help   ⤓ 2  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 64x22 up next 1`] = `
+"  › library                                                     
+                                          Up next  4 in queue   
+                                                                
+                                        ▐  1 Undertow     3:18 ▌
+                                           2 Paper Boats  3:53  
+                                           3 Low Tide C…  4:36  
+                   TM                      4 Tidal Memo…  5:02  
+                                                                
+                                          AUTOPLAY · YT MUSIC…  
+                                          +  Neon Monso…  4:26  
+                                          +  Shinjuku R…  3:51  
+         Harbor Lights at 4AM  ♡          +  Platform 9…  4:04  
+       Lumen Harbor · Tidal Memory        +  Umbrella M…  3:19  
+                                          +  Last Train…  4:48  
+    folded in paper and carried by …                            
+    stay till the morning, stay til…                            
+    every small signal is something…                            
+                                                                
+   «   ‖   »   0:47 ━━●───────── 4:11                           
+                                                                
+            ⇄   ↻   ♪   ≡   i             ↵ play  ← close       
+  ← library  → up next  ? help     ⤓ 2                          "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 64x22 view 1`] = `
+"  › library                                                     
+   Liked songs   29 tracks · merged from Spotify + YT Music     
+                                                                
+     #   Title                   Artist          Src    Time    
+ ▐   1   Saltwater Lines         Lumen Harbor    SY↓ ♥  3:34  ▌ 
+     2   Undertow                Lumen Harbor    SY↓ ♥  3:18    
+     3   Low Tide Choir          Lumen Harbor    SY· ♥  4:36    
+     4   Tidal Memory            Lumen Harbor    SY· ♥  5:02    
+     5   Orbit of Small Things   Static Orchard  SY↓ ♥  4:01    
+     6   Cathode Garden          Static Orchard  SY↓ ♥  4:23    
+     7   Candle Math             Mara Quell      SY· ♥  3:16    
+     8   Low Light Ritual        Mara Quell      SY↓ ♥  4:05    
+     9   Ember Index             Mara Quell      SY↓ ♥  3:59    
+    10   Signal & Noise          The Velvet Ind… SY· ♥  3:38    
+    11   Neon Receipt            The Velvet Ind… SY· ♥  3:22    
+    12   Dial Tone Heart         The Velvet Ind… SY↓ ♥  4:07    
+                                                                
+                                                                
+━━━━━━━━━━━─────────────────────────────────────────────────────
+          Harbor Lights at 4AM ♡      «    ‖    »               
+    TM    Lumen Harbor                0:47 / 4:11    ▮▮▮▮▯ 70%  
+          → now playing   ← library   ? help     now playing ›  "
+`;
+
+exports[`frames stage, panels, view and lyrics at each size: 64x22 lyrics and details 1`] = `
+"  › library                                          up next ‹  
+                                                                
+                ╭─ Details · i ──────────────────────────────╮  
+                │                                            │  
+                │ Source   local · opus 160k                 │  
+                │ Match    local file                        │  
+                │ Album    Tidal Memory (2024)               │  
+           count│ Engine   mpv · replaygain                  │  
+              yo│ Lyrics   LRCLIB · synced                   │  
+               f│ Links    YT Music                          │  
+            stay│ Discord  hidden                            │  
+           every╰────────────────────────────────────────────╯  
+                                                                
+            I kept your number on the back of my hand           
+            drawn in a language the night understands           
+                                                                
+   «   ‖   »   0:47 ━━━━●────────────────── 4:11  ▮▮▮▮▯ 70%     
+                                                                
+     ⇄ shuffle  ↻ repeat all  ♪ lyrics  ≡ up next  i details    
+                                                                
+                                                                
+  ← library  → up next  ␣ play  ? help                     ⤓ 2  "
+`;
+
+exports[`frames a transition half way: characters and colours: stage to view 1`] = `
+"  › library                                                                                                  up next ‹  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                           TM                                                           
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                 Harbor Lights at 4AM  ♡                                                
+                                               Lumen Harbor · Tidal Memory                                              
+                                                                                                                        
+                                           folded in paper and carried by dust                                          
+                                        stay till the morning, stay till it turns                                       
+                                       every small signal is something that burns                                       
+                                                                                                                        
+                     «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                       
+                                                                                                                        
+                             ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details                            
+                                                                                                                        
+                                                                                                                        
+  ← library  → up next  ␣ play  ↑↓ volume  l lyrics  Z classic  ? help           ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames a transition half way: characters and colours: backgrounds 1`] = `
+[
+  "#27353f",
+  "#202b33",
+  "#192228",
+  "#12181c",
+  "#0c1012",
+]
+`;
+
+exports[`frames a transition half way: characters and colours: stage to view 2`] = `
+"  › library                                                                                                  up next ‹  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                          TM                                                            
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                 Harbor Lights at 4AM  ♡                                                
+                                               Lumen Harbor · Tidal Memory                                              
+                                                                                                                        
+                                           folded in paper and carried by dust                                          
+                                        stay till the morning, stay till it turns                                       
+                                       every small signal is something that burns                                       
+                                                                                                                        
+                     «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                       
+                                                                                                                        
+                             ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details                            
+                                                                                                                        
+                                                                                                                        
+  ← library  → up next  ␣ play  ↑↓ volume  l lyrics  Z classic  ? help           ⤓ 2  ● Spotify  ● YT Music  ○ Discord  "
+`;
+
+exports[`frames a transition half way: characters and colours: backgrounds 2`] = `
+[
+  "#27353f",
+  "#202b33",
+  "#192228",
+  "#12181c",
+  "#0c1012",
+]
+`;
+
+exports[`frames a transition half way: characters and colours: stage to view 3`] = `
+"  › library                                                                                                             
+        Liked songs   29 tracks · merged from Spotify + YT Music                                                        
+                                                                                                                        
+          #   Title                                   Artist                     Album                        Src    Tim
+      ▐   1   Saltwater Lines                         Lumen Harbor               Tidal Memory                 SY↓ ♥  3:3
+          2   Undertow                                Lumen Harbor               Tidal Memory                 SY↓ ♥  3:1
+          3   Low Tide Choir                          Lumen Harbor               Tidal Memory                 SY· ♥  4:3
+          4   Tidal Memory                            Lumen Harbor               Tidal Memory                 SY· ♥  5:0
+          5   Orbit of Small Things                   Static Orchard             Paper Satellites             SY↓ ♥  4:0
+          6   Cathode Garden                          Static Orchard             Paper Satellites             SY↓ ♥  4:2
+          7   Candle Math                             Mara Quell                 Low Light Rituals            SY· ♥  3:1
+          8   Low Light Ritual                        Mara Quell                 Low Light Rituals            SY↓ ♥  4:0
+          9   Ember Index                             Mara Quell                 Low Light Rituals            SY↓ ♥  3:5
+         10   Signal & Noise                          The Velvet Index           Signal & Noise Club          SY· ♥  3:3
+         11   Neon Receipt                            The Velvet Index           Signal & Noise Club          SY· ♥  3:2
+         12   Dial Tone Heart                         The Velvet Index           Signal & Noise Club          SY↓ ♥  4:0
+         13   Neon Monsoon                            Kenji Arashi               Neon Monsoon                 SY· ♥  4:2
+         14   Shinjuku Ra                             Kenji Arashi               Neon Monsoon                 SY· ♥  3:5
+         15   Platform 9                              Kenji Arashi               Neon Monsoon                 SY· ♥  4:0
+         16   Last Train                              Kenji Arashi               Neon Monsoon                 SY↓ ♥  4:4
+         17   Fjord Signa                             Oslo Driftwood             Northern Static              SY· ♥  4:1
+         18   Snowfield R                             Oslo Driftwood             Northern Static              SY· ♥  3:4
+         19   Northern St                             Oslo Driftwood             Northern Static              SY· ♥  4:3
+         20   Pine & Copp          TM                oOslo Driftwood             Northern Static              SY· ♥  3:2
+         21   Glass Engin                            HSabrina Coil               Glass Engines                SY· ♥  3:3
+         22   Coil Spring                             Sabrina Coil               Glass Engines                SY· ♥  3:0
+         23   Mirror Fact                            pSabrina Coil               Glass Engines                SY· ♥  3:5
+         24   Pressure Wa                             Sabrina Coil              sGlass Engines                SY· ♥  4:1
+         25   Glass Engin                            gSabrina Coil              sGlass Engines                ·Y· ♥  4:5
+         26   Gravel Hymn                             Dust & Daylight            Field Recordings Vol. 2      SY· ♥  3:5
+                     «   ‖   »   0:47 ━━━━━━━━●────────────────────────────────── 4:11  ▮▮▮▮▯ 70%                       
+                                                                                                                        
+                             ⇄ shuffle    ↻ repeat all    ♪ lyrics    ≡ up next    i details                            
+                                                                                                                        
+                                                                                                                        
+━━━━━━━━━━━━━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────"
+`;
+
+exports[`frames a transition half way: characters and colours: backgrounds 3`] = `
+[
+  "#27353f",
+  "#202b33",
+  "#192228",
+  "#12181c",
+  "#0c1012",
+]
+`;
+
+exports[`frames a transition half way: characters and colours: stage to view 4`] = `
+"  › library                                                                                                             
+   Liked songs   29 tracks · merged from Spotify + YT Music                                                             
+                                                                                                                        
+     #   Title                                   Artist                     Album                        Src    Time    
+ ▐   1   Saltwater Lines                         Lumen Harbor               Tidal Memory                 SY↓ ♥  3:34  ▌ 
+     2   Undertow                                Lumen Harbor               Tidal Memory                 SY↓ ♥  3:18    
+     3   Low Tide Choir                          Lumen Harbor               Tidal Memory                 SY· ♥  4:36    
+     4   Tidal Memory                            Lumen Harbor               Tidal Memory                 SY· ♥  5:02    
+     5   Orbit of Small Things                   Static Orchard             Paper Satellites             SY↓ ♥  4:01    
+     6   Cathode Garden                          Static Orchard             Paper Satellites             SY↓ ♥  4:23    
+     7   Candle Math                             Mara Quell                 Low Light Rituals            SY· ♥  3:16    
+     8   Low Light Ritual                        Mara Quell                 Low Light Rituals            SY↓ ♥  4:05    
+     9   Ember Index                             Mara Quell                 Low Light Rituals            SY↓ ♥  3:59    
+    10   Signal & Noise                          The Velvet Index           Signal & Noise Club          SY· ♥  3:38    
+    11   Neon Receipt                            The Velvet Index           Signal & Noise Club          SY· ♥  3:22    
+    12   Dial Tone Heart                         The Velvet Index           Signal & Noise Club          SY↓ ♥  4:07    
+    13   Neon Monsoon                            Kenji Arashi               Neon Monsoon                 SY· ♥  4:26    
+    14   Shinjuku Rain Loop                      Kenji Arashi               Neon Monsoon                 SY· ♥  3:51    
+    15   Platform 9 Drift                        Kenji Arashi               Neon Monsoon                 SY· ♥  4:04    
+    16   Last Train Glow                         Kenji Arashi               Neon Monsoon                 SY↓ ♥  4:48    
+    17   Fjord Signal                            Oslo Driftwood             Northern Static              SY· ♥  4:18    
+    18   Snowfield Radio                         Oslo Driftwood             Northern Static              SY· ♥  3:43    
+    19   Northern Static                         Oslo Driftwood             Northern Static              SY· ♥  4:31    
+    20   Pine & Copper                           Oslo Driftwood             Northern Static              SY· ♥  3:25    
+    21   Glass Engines                           Sabrina Coil               Glass Engines                SY· ♥  3:39    
+    22   Coil Spring                             Sabrina Coil               Glass Engines                SY· ♥  3:06    
+    23   Mirror Factory                          Sabrina Coil               Glass Engines                SY· ♥  3:58    
+    24   Pressure Waltz                          Sabrina Coil               Glass Engines                SY· ♥  4:12    
+    25   Glass Engines (Live at Hall 4)          Sabrina Coil               Glass Engines                ·Y· ♥  4:51    
+    26   Gravel Hymn                             Dust & Daylight            Field Recordings Vol. 2      SY· ♥  3:53    
+                                                                                                                        
+                                                                                                                        
+━━━━       ━━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────
+           arbor Lights at 4AM ♡           stay till the morning, stay till it…               «    ‖    »               
+      TM   umen Harbor                     every small signal is something tha…               0:47 / 4:11    ▮▮▮▮▯ 70%  
+            now playing   ← library   / filter   ↵ play   Z classic   ? help                             now playing ›  "
+`;
+
+exports[`frames a transition half way: characters and colours: backgrounds 4`] = `
+[
+  "#27353f",
+  "#202b33",
+  "#192228",
+  "#12181c",
+  "#1d2123",
+]
+`;
+
+exports[`frames a transition half way: characters and colours: stage to view 5`] = `
+"  › library                                                                                                             
+   Liked songs   29 tracks · merged from Spotify + YT Music                                                             
+                                                                                                                        
+     #   Title                                   Artist                     Album                        Src    Time    
+ ▐   1   Saltwater Lines                         Lumen Harbor               Tidal Memory                 SY↓ ♥  3:34  ▌ 
+     2   Undertow                                Lumen Harbor               Tidal Memory                 SY↓ ♥  3:18    
+     3   Low Tide Choir                          Lumen Harbor               Tidal Memory                 SY· ♥  4:36    
+     4   Tidal Memory                            Lumen Harbor               Tidal Memory                 SY· ♥  5:02    
+     5   Orbit of Small Things                   Static Orchard             Paper Satellites             SY↓ ♥  4:01    
+     6   Cathode Garden                          Static Orchard             Paper Satellites             SY↓ ♥  4:23    
+     7   Candle Math                             Mara Quell                 Low Light Rituals            SY· ♥  3:16    
+     8   Low Light Ritual                        Mara Quell                 Low Light Rituals            SY↓ ♥  4:05    
+     9   Ember Index                             Mara Quell                 Low Light Rituals            SY↓ ♥  3:59    
+    10   Signal & Noise                          The Velvet Index           Signal & Noise Club          SY· ♥  3:38    
+    11   Neon Receipt                            The Velvet Index           Signal & Noise Club          SY· ♥  3:22    
+    12   Dial Tone Heart                         The Velvet Index           Signal & Noise Club          SY↓ ♥  4:07    
+    13   Neon Monsoon                            Kenji Arashi               Neon Monsoon                 SY· ♥  4:26    
+    14   Shinjuku Rain Loop                      Kenji Arashi               Neon Monsoon                 SY· ♥  3:51    
+    15   Platform 9 Drift                        Kenji Arashi               Neon Monsoon                 SY· ♥  4:04    
+    16   Last Train Glow                         Kenji Arashi               Neon Monsoon                 SY↓ ♥  4:48    
+    17   Fjord Signal                            Oslo Driftwood             Northern Static              SY· ♥  4:18    
+    18   Snowfield Radio                         Oslo Driftwood             Northern Static              SY· ♥  3:43    
+    19   Northern Static                         Oslo Driftwood             Northern Static              SY· ♥  4:31    
+    20   Pine & Copper                           Oslo Driftwood             Northern Static              SY· ♥  3:25    
+    21   Glass Engines                           Sabrina Coil               Glass Engines                SY· ♥  3:39    
+    22   Coil Spring                             Sabrina Coil               Glass Engines                SY· ♥  3:06    
+    23   Mirror Factory                          Sabrina Coil               Glass Engines                SY· ♥  3:58    
+    24   Pressure Waltz                          Sabrina Coil               Glass Engines                SY· ♥  4:12    
+    25   Glass Engines (Live at Hall 4)          Sabrina Coil               Glass Engines                ·Y· ♥  4:51    
+    26   Gravel Hymn                             Dust & Daylight            Field Recordings Vol. 2      SY· ♥  3:53    
+                                                                                                                        
+                                                                                                                        
+━━━━━━━━━━━━━━━━━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────
+          Harbor Lights at 4AM ♡           stay till the morning, stay till it…               «    ‖    »               
+    TM    Lumen Harbor                     every small signal is something tha…               0:47 / 4:11    ▮▮▮▮▯ 70%  
+          → now playing   ← library   / filter   ↵ play   Z classic   ? help                             now playing ›  "
+`;
+
+exports[`frames a transition half way: characters and colours: backgrounds 5`] = `
+[
+  "#27353f",
+  "#202b33",
+  "#192228",
+  "#12181c",
+  "#1e2224",
+]
+`;

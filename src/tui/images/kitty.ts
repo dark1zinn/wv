@@ -30,37 +30,48 @@ export function idColor(id: number): `#${string}` {
   return `#${id.toString(16).padStart(6, "0")}`;
 }
 
-/** Row `row` of a placement `cols` cells wide: one placeholder cell per column. */
-export function placeholderRow(row: number, cols: number): string {
+/** Row `row` of a placement, `cols` cells from column `from`: one placeholder cell per column. */
+export function placeholderRow(row: number, cols: number, from = 0): string {
   const r = String.fromCodePoint(PLACEHOLDER, DIACRITICS[row]!);
   let s = "";
-  for (let c = 0; c < cols; c++) s += r + String.fromCodePoint(DIACRITICS[c]!);
+  for (let c = from; c < from + cols; c++) s += r + String.fromCodePoint(DIACRITICS[c]!);
   return s;
 }
 
 /** The largest placement the diacritics can address. */
 export const MAX_CELLS = DIACRITICS.length;
 
+/** The placement id of images that change size on screen: placing them again under it replaces the old placement. */
+const MOVING = 1;
+
 /**
  * Escape sequences that transmit `img` as image `id`, displayed through a `cols`×`rows` virtual placement. The first
  * chunk carries the keys, later ones only `m` (and `q`); `m=0` ends it. In tmux each chunk is wrapped on its own.
+ * `moving` names the placement, so that `placeSequence` can replace it.
  */
 export function transmitChunks(
   img: RgbaImage,
-  opts: { id: number; cols: number; rows: number; tmux: boolean },
+  opts: { id: number; cols: number; rows: number; tmux: boolean; moving?: boolean },
 ): string[] {
+  const p = opts.moving ? `p=${MOVING},` : "";
   const b64 = Buffer.from(deflateSync(img.data)).toString("base64");
   const out: string[] = [];
   for (let at = 0; at < b64.length || at === 0; at += CHUNK) {
     const last = at + CHUNK >= b64.length;
     const keys =
       at === 0
-        ? `a=T,U=1,f=32,o=z,t=d,s=${img.width},v=${img.height},i=${opts.id},c=${opts.cols},r=${opts.rows},q=2,m=${last ? 0 : 1}`
+        ? `a=T,U=1,f=32,o=z,t=d,s=${img.width},v=${img.height},i=${opts.id},${p}c=${opts.cols},r=${opts.rows},q=2,m=${last ? 0 : 1}`
         : `q=2,m=${last ? 0 : 1}`;
     const seq = `\x1b_G${keys};${b64.slice(at, at + CHUNK)}\x1b\\`;
     out.push(opts.tmux ? wrapTmux(seq) : seq);
   }
   return out;
+}
+
+/** Show the already transmitted image `id` in a `cols`×`rows` box instead of its last one. */
+export function placeSequence(id: number, cols: number, rows: number, tmux: boolean): string {
+  const seq = `\x1b_Ga=p,U=1,i=${id},p=${MOVING},c=${cols},r=${rows},q=2\x1b\\`;
+  return tmux ? wrapTmux(seq) : seq;
 }
 
 /** Delete image `id` and free its data. */
@@ -77,6 +88,9 @@ function abortSequence(tmux: boolean): string {
 
 interface Entry {
   id: number;
+  /** Size of its placement. */
+  cols: number;
+  rows: number;
   /** Transmitted (or queued) since the last reset. */
   sent: boolean;
   /** The output can never take one of its chunks: show the fallback instead. */
@@ -86,6 +100,8 @@ interface Entry {
 /** Sequences that go out back to back; `next` is the first one not yet accepted. */
 interface Job {
   id: number | null;
+  /** Places image `id` again: a newer size replaces it while it waits. */
+  place?: true;
   seqs: Uint8Array[];
   next: number;
 }
@@ -111,15 +127,16 @@ export class KittyImages {
 
   /**
    * The id that shows image `key` in a `cols`×`rows` placement, queueing its transmission when the terminal doesn't
-   * have it; null when it can't be sent. `image` is only read when a transmission is queued.
+   * have it; null when it can't be sent. `image` is only read when a transmission is queued. With `moving`, another
+   * size than last time places the image again without sending it.
    */
-  use(key: string, cols: number, rows: number, image: RgbaImage): number | null {
+  use(key: string, cols: number, rows: number, image: RgbaImage, moving = false): number | null {
     let e = this.#entries.get(key);
     if (e) {
       this.#entries.delete(key);
       this.#entries.set(key, e);
     } else {
-      e = { id: this.#allocId(), sent: false, failed: false };
+      e = { id: this.#allocId(), cols, rows, sent: false, failed: false };
       this.#entries.set(key, e);
       if (this.#entries.size > MAX_IMAGES) this.#evict();
     }
@@ -131,14 +148,29 @@ export class KittyImages {
         cols,
         rows,
         tmux: this.#tmux,
+        moving,
       });
       this.#queue.push({
         id: e.id,
         seqs: chunks.map((s) => encoder.encode(s)),
         next: 0,
       });
+    } else if (moving && (e.cols !== cols || e.rows !== rows)) {
+      const seqs = [encoder.encode(placeSequence(e.id, cols, rows, this.#tmux))];
+      const { id } = e;
+      const waiting = this.#queue.find((j) => j.place && j.id === id && j.next === 0);
+      if (waiting) waiting.seqs = seqs;
+      else this.#queue.push({ id, place: true, seqs, next: 0 });
     }
+    e.cols = cols;
+    e.rows = rows;
     return e.id;
+  }
+
+  /** Delete image `key` from the terminal: it won't be used soon. */
+  drop(key: string): void {
+    const e = this.#entries.get(key);
+    if (e) this.#remove(key, e);
   }
 
   /** Nothing left to write. */
@@ -223,10 +255,14 @@ export class KittyImages {
 
   #evict(): void {
     const [key, old] = this.#entries.entries().next().value!;
+    this.#remove(key, old);
+  }
+
+  #remove(key: string, old: Entry): void {
     this.#entries.delete(key);
-    // A transmission not started yet is dropped; one in progress completes first, since the queue is in order.
-    const k = this.#queue.findIndex((j) => j.id === old.id && j.next === 0);
-    if (k > 0 || (k === 0 && this.#queue[0]!.next === 0)) this.#queue.splice(k, 1);
+    // What hasn't started is dropped; a transmission in progress completes first, since the queue is in order.
+    for (let k = this.#queue.length - 1; k >= 0; k--)
+      if (this.#queue[k]!.id === old.id && this.#queue[k]!.next === 0) this.#queue.splice(k, 1);
     this.#queue.push({
       id: null,
       seqs: [encoder.encode(deleteSequence(old.id, this.#tmux))],

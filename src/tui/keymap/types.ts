@@ -80,6 +80,7 @@ export type ActionId =
   | "selectAll"
   | "collapse"
   | "selectMode"
+  | "ui.zen"
   | `view:${ViewId}`;
 
 /**

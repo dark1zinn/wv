@@ -69,6 +69,7 @@ export const ACTIONS: Record<ActionId, ActionInfo> = {
   selectAll: { description: "Select all", palette: "Select all" },
   collapse: { description: "Collapse selection" },
   selectMode: { description: "Select mode", palette: "Select mode" },
+  "ui.zen": { description: "Zen / Classic layout", palette: "Switch between Zen and Classic" },
   "view:search": { description: "Search", palette: "Go to Search" },
   "view:liked": { description: "Liked songs", palette: "Go to Liked songs" },
   "view:albums": { description: "Albums", palette: "Go to Albums" },

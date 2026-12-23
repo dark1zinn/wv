@@ -16,7 +16,7 @@ import { LITERAL } from "../theme/glyphs.ts";
 import { fmtTime, pad } from "../text.ts";
 import { openAccount } from "../views/accounts.ts";
 import { viewKey } from "../views/types.ts";
-import type { Canvas, Color } from "./canvas.ts";
+import type { Canvas, Color, Hit, Rect } from "./canvas.ts";
 
 /** Title bar, sidebar, now-playing bar and mode line (DemoSpec §1–§2). */
 
@@ -26,7 +26,7 @@ const EXPIRY_WARN_MS = 14 * 86_400_000;
 const VOLUME_BARS_COLS = 60;
 const VOLUME_LABEL = "vol ";
 /** What a wheel notch changes on the volume (like the volume keys) and on the progress bar. */
-const VOLUME_STEP = 5;
+export const VOLUME_STEP = 5;
 const WHEEL_SEEK_MS = 5000;
 /** Marquee speed in cells per second (DemoSpec §2.3). */
 const MARQUEE_CPS = 3;
@@ -196,6 +196,24 @@ export function sourceText(s: Store): string {
   return fmt ? `${src} · ${fmt}` : src;
 }
 
+/** A progress bar's mouse: click or drag to seek, the wheel moves by a few seconds. */
+export function seekTarget(s: Store, rect: Rect): Hit {
+  const at = (px: number) => (rect.w > 1 ? (px - rect.x) / (rect.w - 1) : 0);
+  return {
+    rect,
+    click: (px) => seekFraction(s, at(px)),
+    wheel: (dir) => nudgeSeek(s, -dir * WHEEL_SEEK_MS),
+    drag: (px, _py, end) => {
+      const f = Math.max(0, Math.min(1, at(px)));
+      if (end) {
+        s.ui.dragSeek = null;
+        seekFraction(s, f);
+      } else s.ui.dragSeek = f;
+      s.touch();
+    },
+  };
+}
+
 export function drawNowPlaying(c: Canvas, s: Store): void {
   const g = s.geo();
   const { W, npY } = g;
@@ -287,26 +305,13 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
     c.text(bx, y, LITERAL.rule.repeat(k), "bar_done");
     c.text(bx + k, y, LITERAL.knob, "accent");
     c.text(bx + k + 1, y, LITERAL.rule.repeat(bw - k - 1), "bar_todo");
-    const at = (px: number) => (bw > 1 ? (px - bx) / (bw - 1) : 0);
-    c.hit({
-      rect: { x: bx, y, w: bw, h: 1 },
-      click: (px) => seekFraction(s, at(px)),
-      wheel: (dir) => nudgeSeek(s, -dir * WHEEL_SEEK_MS),
-      drag: (px, _py, end) => {
-        const f = Math.max(0, Math.min(1, at(px)));
-        if (end) {
-          s.ui.dragSeek = null;
-          seekFraction(s, f);
-        } else s.ui.dragSeek = f;
-        s.touch();
-      },
-    });
+    c.hit(seekTarget(s, { x: bx, y, w: bw, h: 1 }));
   }
   c.text(bx + Math.max(0, bw), y, right, "text_dim");
   if (src) c.text(bx + Math.max(0, bw) + Bun.stringWidth(right), y, src, "text_dim");
 }
 
-const MODE_BG: Record<string, Color> = {
+export const MODE_BG: Record<string, Color> = {
   NORMAL: "accent",
   INSERT: "ok",
   VISUAL: "accent2",
@@ -321,9 +326,11 @@ export function hintText(s: Store): string {
   if (s.ui.hint) return s.ui.hint;
   const def = s.view();
   if (s.mode === "INSERT")
-    return s.ui.insert === "view" && def.insert
-      ? def.insert.hint
-      : "type to filter · ↵ keep · Esc clear";
+    return s.ui.insert === "drawer"
+      ? "type to filter · ↵ open · Esc clear"
+      : s.ui.insert === "view" && def.insert
+        ? def.insert.hint
+        : "type to filter · ↵ keep · Esc clear";
   if (s.mode === "VISUAL" || s.mode === "SELECT")
     return "j/k extend · d remove · y yank · a queue · Esc exit";
   const own = def.hint?.(s.ctx());

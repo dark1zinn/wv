@@ -18,7 +18,8 @@ const REDUCED_TICK_MS = 1000;
 
 /**
  * Root component: one full-screen painter fed by the store (components/screen.ts), the keyboard routed through the
- * store's keymap, and a clock that repaints only while something moves (position, marquee, a pending toast).
+ * store's keymap, and a clock that repaints only while something moves (position, marquee, a pending toast; faster
+ * while Zen animates).
  */
 export function App(props: { store: Store }) {
   const s = props.store;
@@ -34,12 +35,32 @@ export function App(props: { store: Store }) {
   });
 
   let timer: Timer | undefined;
+  let animating = false;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(
+      tick,
+      animating ? s.zen.frameMs : s.config.ui.reduce_motion ? REDUCED_TICK_MS : TICK_MS,
+    );
+  };
   const tick = () => {
-    if (s.d.player?.status === "playing") s.touch();
-    timer = setTimeout(tick, s.config.ui.reduce_motion ? REDUCED_TICK_MS : TICK_MS);
+    // One more frame after an animation ends: it shows where things came to rest.
+    const wasAnimating = animating;
+    animating = s.zen.busy();
+    if (animating || wasAnimating || s.d.player?.status === "playing") s.touch();
+    schedule();
   };
   tick();
-  onCleanup(() => clearTimeout(timer));
+  // An animation that starts between two ticks speeds the clock up at once.
+  const unsubscribe = s.subscribe(() => {
+    if (animating || !s.zen.busy()) return;
+    animating = true;
+    schedule();
+  });
+  onCleanup(() => {
+    clearTimeout(timer);
+    unsubscribe();
+  });
 
   return <wv_screen ref={(el: ScreenRenderable) => (el.store = s)} width="100%" height="100%" />;
 }

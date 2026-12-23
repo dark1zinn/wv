@@ -12,8 +12,8 @@ import { isCompiled } from "../core/self.ts";
 
 /**
  * `wv --bench` for the TUI (PLAN §24): the real App on OpenTUI's test renderer (no terminal, no daemon) against an
- * in-memory library of `rows` liked tracks. It times the first frame and each frame while scrolling, opening views and
- * typing in the `/` filter. Modules load on demand so importing this file costs the CLI nothing.
+ * in-memory library of `rows` liked tracks. It times the first frame and each frame while scrolling, opening views,
+ * typing in the `/` filter and while the Zen layout moves. Modules load on demand so importing this file costs the CLI nothing.
  */
 
 export interface TuiBenchOptions {
@@ -33,6 +33,8 @@ export interface TuiBenchResult {
   viewFramesMs: number[];
   /** Each frame while typing into and clearing the `/` filter of the liked list. */
   typingFramesMs: number[];
+  /** Each frame while Zen moves: its panels, and the way between stage and list. Budget 4 ms typical. */
+  zenFramesMs: number[];
 }
 
 const W = 120;
@@ -267,7 +269,18 @@ export async function runTuiBench(opts: TuiBenchOptions = {}): Promise<TuiBenchR
       for (const _ of QUERY) await frame(() => store.key("BS"), typingFramesMs);
     }
     await frame(() => store.key("Esc"), typingFramesMs);
-    const result = { firstFrameMs, scrollFramesMs, viewFramesMs, typingFramesMs };
+
+    const zenFramesMs: number[] = [];
+    store.key("Z");
+    await frame(() => {}, []);
+    for (const key of ["Left", "Right", "Right", "Left", "2", "Esc"]) {
+      await frame(() => store.key(key), zenFramesMs);
+      while (store.zen.busy()) {
+        await Bun.sleep(5);
+        await render(zenFramesMs);
+      }
+    }
+    const result = { firstFrameMs, scrollFramesMs, viewFramesMs, typingFramesMs, zenFramesMs };
     if (opts.print ?? true) process.stdout.write(table(result, items.length));
     return result;
   } finally {
@@ -287,6 +300,7 @@ function table(r: TuiBenchResult, rows: number): string {
     ["scroll", r.scrollFramesMs],
     ["open views", r.viewFramesMs],
     ["filter typing", r.typingFramesMs],
+    ["Zen moving", r.zenFramesMs],
   ] as const)
     lines.push([
       name,

@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Zen**, a second layout for the full-screen interface: the cover, the lyrics and the controls of the playing song,
+  on colours taken from the cover. `←` opens the library, `→` shows what plays next. `Z` switches, `wv ui zen` does it
+  from the command line, and `docs/tui.md` explains the rest.
 - Much more of the full-screen interface takes the mouse: the wheel over the volume or the progress bar, a click on the
   heart, shuffle, repeat, a lyrics line or a message, and more. `docs/tui.md` lists it all.
 

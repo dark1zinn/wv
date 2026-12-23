@@ -137,6 +137,156 @@ export function geometry(W: number, H: number, opts: GeometryOptions): Geometry 
   };
 }
 
+// ── Zen ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+
+/** Width of Zen's library drawer. */
+export const drawerWidth = (W: number): number => clamp(Math.floor(W * 0.26), 18, 28);
+/** Width of Zen's up-next panel. */
+export const upNextWidth = (W: number): number => clamp(Math.floor(W * 0.3), 24, 38);
+/** Rows of the player docked under a view: the progress line and three rows of player. */
+export const DOCK_ROWS = 4;
+const DOCK_COVER_ROWS = 3;
+/** The tallest cover on Zen's stage, and the shortest one still worth drawing. */
+export const STAGE_COVER_ROWS = 18;
+const MIN_COVER_ROWS = 5;
+/** Lyrics beside the cover need a screen at least this big. */
+const LYRICS_MIN_COLS = 70;
+const LYRICS_MIN_ROWS = 22;
+const LYRICS_LINES = 9;
+
+export interface ZenOptions {
+  /** Cell height ÷ width. */
+  cellRatio: number;
+  /** `ui.zen.lyric_lines`. */
+  lines: number;
+  lyricsFocus: boolean;
+  /** `ui.show_art`. */
+  cover: boolean;
+  /** How far the drawer and the up-next panel are open, 0–1. */
+  drawer?: number;
+  upNext?: number;
+}
+
+/** Where the parts of Zen's stage go. */
+export interface ZenGeometry {
+  /** `beside`: the cover left of the lyrics; `centered`: one column. */
+  mode: "centered" | "beside";
+  /** Centre column of the stage and the width between the open panels. */
+  cx: number;
+  room: number;
+  cover: { x: number; y: number; w: number; h: number } | null;
+  /** Title row, with the artist under it. */
+  titleY: number;
+  /** Left column of the text (`beside`) and its width. */
+  textX: number;
+  textW: number;
+  lyricsY: number;
+  lines: number;
+  transportY: number;
+  togglesY: number;
+}
+
+/**
+ * Zen's stage. Open panels take their width from the sides, so the stage slides rather than being covered. On short
+ * screens the cover goes first, then lyrics lines, until title and transport fit above the hint row.
+ */
+export function zenGeometry(W: number, H: number, o: ZenOptions): ZenGeometry {
+  const left = Math.round((o.drawer ?? 0) * drawerWidth(W));
+  const right = Math.round((o.upNext ?? 0) * upNextWidth(W));
+  const cx = W / 2 + (left - right) / 2;
+  const room = Math.max(0, W - left - right);
+  const ratio = o.cellRatio;
+  if (o.lyricsFocus && W >= LYRICS_MIN_COLS && H >= LYRICS_MIN_ROWS) {
+    const h = o.cover ? clamp(H - 12, 0, 16) : 0;
+    const w = Math.round(h * ratio);
+    const textW = Math.min(52, Math.floor(W * 0.44));
+    const indent = h ? w + 4 : 0;
+    const x = Math.round(cx - (indent + textW) / 2);
+    const block = Math.max(h, 13);
+    const y = Math.max(2, Math.floor((H - 1 - (block + 4)) / 2) + 1);
+    return {
+      mode: "beside",
+      cx,
+      room,
+      cover: h ? { x, y, w, h } : null,
+      titleY: y,
+      textX: x + indent,
+      textW,
+      lyricsY: y + 3,
+      lines: clamp(block - 3, 5, LYRICS_LINES),
+      transportY: y + block + 3,
+      togglesY: y + block + 5,
+    };
+  }
+  // Title and artist, the lyrics with a gap, a gap, then transport, toggles and hints.
+  const below = (n: number) => 2 + (n ? n + 1 : 0) + 1 + 3;
+  let lines = o.lyricsFocus ? LYRICS_LINES : o.lines;
+  while (lines > 0 && below(lines) > H - 3) lines -= 2;
+  lines = Math.max(0, lines);
+  let h = o.cover ? Math.min(STAGE_COVER_ROWS, H - below(lines) - 4) : 0;
+  if (h < MIN_COVER_ROWS) h = 0;
+  let w = Math.round(h * ratio);
+  if (w > W / 2) {
+    w = Math.floor(W / 2);
+    h = Math.round(w / ratio);
+  }
+  const total = (h ? h + 1 : 0) + below(lines);
+  const y = Math.max(H < 14 ? 1 : 2, Math.floor((H - 1 - total) / 2) + 1);
+  const titleY = y + (h ? h + 1 : 0);
+  const transportY = titleY + 3 + (lines ? lines + 1 : 0);
+  const textW = Math.max(0, Math.min(room - 8, 72));
+  return {
+    mode: "centered",
+    cx,
+    room,
+    cover: h ? { x: Math.round(cx - w / 2), y, w, h } : null,
+    titleY,
+    textX: Math.round(cx - textW / 2),
+    textW,
+    lyricsY: titleY + 3,
+    lines,
+    transportY,
+    togglesY: transportY + 2,
+  };
+}
+
+/** The cover in the dock, `left` columns in (an open drawer). */
+export function dockCover(H: number, cellRatio: number, left: number) {
+  const h = DOCK_COVER_ROWS;
+  return { x: 2 + left, y: H - DOCK_ROWS + 1, w: Math.round(h * cellRatio), h };
+}
+
+/**
+ * Zen's view over the dock, as the geometry the shared list code reads: no side panes, title and subtitle on rows 1
+ * and 2, the content from row 3. `left` is what an open drawer takes.
+ */
+export function zenViewGeometry(W: number, H: number, left: number): Geometry {
+  const x = 3 + left;
+  const dockY = Math.max(0, H - DOCK_ROWS);
+  const ih = Math.max(0, dockY - 5);
+  return {
+    ...geometry(W, H, { showInfo: false, layout: "auto" }),
+    SW: 0,
+    RW: 0,
+    MW: W,
+    side: { x: 0, w: 0 },
+    main: { x: left, w: W - left },
+    right: { x: W, w: 0 },
+    bodyY: 1,
+    bodyH: ih + 4,
+    ix: x,
+    iw: Math.max(0, W - x - 3),
+    iy: 3,
+    ih,
+    sideRows: 0,
+    npY: dockY,
+    compactSidebar: false,
+    singlePane: false,
+  };
+}
+
 /** Track-row column widths (DemoSpec §3.2); fixed columns sum to 18, the rest is split between the text columns. */
 export interface TrackColumns {
   idx: 4;

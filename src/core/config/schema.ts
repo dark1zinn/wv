@@ -122,7 +122,15 @@ const ytdlp = v.object({
   allow_self_bun: v.optional(v.boolean(), false),
 });
 
+const zen = v.object({
+  background: v.optional(v.picklist(["cover", "theme"]), "cover"),
+  lyric_lines: v.optional(v.picklist([0, 1, 3, 5]), 3),
+  hints: v.optional(v.picklist(["auto", "always", "never"]), "auto"),
+  autohide_ms: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 4000),
+});
+
 const ui = v.object({
+  mode: v.optional(v.picklist(["classic", "zen"]), "classic"),
   keymap: v.optional(v.picklist(["default", "vim", "helix"]), "default"),
   theme: v.optional(v.string(), "auto"),
   icons: v.optional(v.picklist(["nerd", "unicode", "ascii"]), "nerd"),
@@ -140,6 +148,7 @@ const ui = v.object({
     }),
     {},
   ),
+  zen: v.optional(zen, {}),
 });
 
 const discord = v.object({

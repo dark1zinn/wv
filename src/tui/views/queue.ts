@@ -1,4 +1,4 @@
-import type { QueueView } from "../../ipc/protocol.ts";
+import type { QueueView, TrackInfo } from "../../ipc/protocol.ts";
 import { endSelection, keyFor, paste } from "../store/actions.ts";
 import { step } from "../store/cursor.ts";
 import type { Store } from "../store/index.ts";
@@ -57,12 +57,10 @@ export function queueRows(q: QueueView | null): Row[] {
   return rows;
 }
 
-const queueIds = (s: Store) => s.d.queue?.items.map((it) => it.track.id) ?? [];
-
-function remove(s: Store): void {
+/** Remove these rows from the queue (the playing track and autoplay suggestions stay, with a message). */
+export function removeQueued(s: Store, sel: readonly (QueueRowData | undefined)[]): void {
   const q = s.d.queue;
   if (!q) return;
-  const sel = s.selectedRows().map(rowData);
   const indices = sel.flatMap((d) => (d && "queue" in d && d.queue !== q.index ? [d.queue] : []));
   if (!indices.length) {
     if (sel.some((d) => d && "autoplay" in d))
@@ -93,24 +91,37 @@ function remove(s: Store): void {
   s.toast(`Removed ${indices.length} from queue${undo ? ` (${undo} to undo)` : ""}`);
 }
 
-function move(s: Store, d: -1 | 1): void {
+/** Move a queue row up or down by one; false when it can't. */
+export function moveInQueue(s: Store, data: QueueRowData | undefined, d: -1 | 1): boolean {
   const q = s.d.queue;
-  const data = rowData(s.currentRow());
-  if (!q || !data || !("queue" in data)) return;
+  if (!q || !data || !("queue" in data)) return false;
   const from = data.queue;
   const to = from + d;
   // Only the upcoming part reorders: the playing track and history stay put.
-  if (from <= q.index || to <= q.index || to >= q.items.length) return;
+  if (from <= q.index || to <= q.index || to >= q.items.length) return false;
   const items = [...q.items];
   const [it] = items.splice(from, 1);
   items.splice(to, 0, it!);
   s.setQueue({ ...q, items: items.map((x, i) => ({ ...x, index: i })) });
-  const c = s.cursor();
-  c.cur = step(s.rows(), c.cur, d);
   void s.call("queue.move", { from, to }).then((r) => {
     if (r) s.setQueue(r);
     else void s.refetchNow("queue");
   });
+  return true;
+}
+
+/** Play a queue row, or an autoplay suggestion (it joins the queue at the end). */
+export function playQueued(s: Store, data: QueueRowData, track: TrackInfo): void {
+  if ("queue" in data) {
+    // Jump within the queue: no rebuild, no undo entry, autoplay suggestions stay.
+    void s.call("player.play", { index: data.queue }).then((r) => r && s.setPlayer(r));
+    return;
+  }
+  const end = s.d.queue?.items.length ?? 0;
+  void s
+    .call("queue.add", { trackIds: [track.id], position: "end" })
+    .then((q) => q && s.call("player.play", { index: end }))
+    .then((r) => r && s.setPlayer(r));
 }
 
 export const queueView: ViewDef = {
@@ -130,28 +141,22 @@ export const queueView: ViewDef = {
   open(row, { store }) {
     const data = rowData(row);
     if (!data || row.type !== "track") return false;
-    const ids = queueIds(store);
-    if ("queue" in data) {
-      // Jump within the queue: no rebuild, no undo entry, autoplay suggestions stay.
-      void store.call("player.play", { index: data.queue }).then((r) => r && store.setPlayer(r));
-      return true;
-    }
-    // An autoplay suggestion joins the queue at the end and plays.
-    void store
-      .call("queue.add", { trackIds: [row.track.id], position: "end" })
-      .then((q) => q && store.call("player.play", { index: ids.length }))
-      .then((r) => r && store.setPlayer(r));
+    playQueued(store, data, row.track);
     return true;
   },
   onAction(action, _count, { store }) {
     switch (action) {
       case "remove":
-        remove(store);
+        removeQueued(store, store.selectedRows().map(rowData));
         return true;
       case "moveUp":
-      case "moveDown":
-        move(store, action === "moveUp" ? -1 : 1);
+      case "moveDown": {
+        const d = action === "moveUp" ? -1 : 1;
+        const c = store.cursor();
+        if (moveInQueue(store, rowData(store.currentRow()), d))
+          c.cur = step(store.rows(), c.cur, d);
         return true;
+      }
       case "pasteAfter":
       case "pasteBefore": {
         const data = rowData(store.currentRow());

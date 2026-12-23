@@ -8,6 +8,7 @@ import type {
   Method,
   SearchSource,
   Topic,
+  UiMode,
 } from "./schema.ts";
 
 /** JSON-RPC 2.0 envelopes and the typed results/notifications of every method (PLAN §11). */
@@ -545,6 +546,8 @@ export interface Results {
   "config.set": ConfigSetView;
   "ui.get": { values: Record<string, unknown> };
   "ui.set": { ok: true };
+  /** `open`: a TUI was there to switch. */
+  "ui.mode": { open: boolean };
   "network.status": NetworkView;
   "spotify.devices": SpotifySourceView;
   "librespot.event": { ok: true };
@@ -603,6 +606,8 @@ export interface Notifications {
   "config.changed": { key: string; value: unknown };
   "discord.changed": DiscordView;
   "network.changed": NetworkView;
+  /** `wv ui zen|classic`: open TUIs switch their layout. */
+  "ui.mode": { mode: UiMode };
 }
 
 export const CAPABILITIES = [

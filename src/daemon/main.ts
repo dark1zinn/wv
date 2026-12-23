@@ -696,6 +696,11 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
         ? integrations.setListenBrainzToken(p.value)
         : configService.set(p.key, p.value),
     "network.status": networkView,
+    "ui.mode": ({ mode }) => {
+      const open = server.hasSubscriber("ui.mode");
+      if (open) server.broadcast("ui.mode", { mode });
+      return { open };
+    },
     "spotify.devices": () => spotifySource.view(),
     "librespot.event": (p) => {
       librespot.onEvent(p.event, p.vars);

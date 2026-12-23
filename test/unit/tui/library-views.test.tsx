@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { TestRendererSetup } from "@opentui/core/testing";
 import type { LyricsView } from "../../../src/ipc/protocol.ts";
-import { hslHex } from "../../../src/tui/components/right.ts";
+import { hslHex } from "../../../src/core/color.ts";
 import { runCommand } from "../../../src/tui/store/input.ts";
 import { paletteCommands } from "../../../src/tui/store/palette.ts";
 import { builtinTheme } from "../../../src/tui/theme/themes.ts";

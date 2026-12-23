@@ -1,11 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import {
   colsFor,
+  dockCover,
   fitSidebar,
   geometry,
   infoMinCols,
   MAIN_MIN_COLS,
   type SideKind,
+  zenGeometry,
+  zenViewGeometry,
 } from "../../../src/tui/layout.ts";
 
 describe("geometry: DemoSpec §1 breakpoint table", () => {
@@ -188,5 +191,72 @@ describe("fitSidebar", () => {
   test("when even fixed entries don't fit the list is cut at the end", () => {
     expect(fitSidebar(kinds, 3, { compact: true, selected: 0 })).toEqual([0, 2, 3]);
     expect(fitSidebar(kinds, 0, { compact: true, selected: 0 })).toEqual([]);
+  });
+});
+
+describe("Zen", () => {
+  const base = { cellRatio: 2, lines: 3, lyricsFocus: false, cover: true };
+
+  test("the stage at 120×36", () => {
+    expect(zenGeometry(120, 36, base)).toEqual({
+      mode: "centered",
+      cx: 60,
+      room: 120,
+      cover: { x: 42, y: 4, w: 36, h: 18 },
+      titleY: 23,
+      textX: 24,
+      textW: 72,
+      lyricsY: 26,
+      lines: 3,
+      transportY: 30,
+      togglesY: 32,
+    });
+  });
+
+  test("a panel takes its width: the stage slides aside", () => {
+    const open = zenGeometry(120, 36, { ...base, drawer: 1 });
+    expect([open.cx, open.room, open.cover!.x]).toEqual([74, 92, 56]);
+    const half = zenGeometry(120, 36, { ...base, upNext: 0.5 });
+    expect([half.cx, half.room]).toEqual([51, 102]);
+  });
+
+  test("lyrics beside the cover need 70×22; smaller screens keep one column", () => {
+    const focus = { ...base, lyricsFocus: true };
+    expect(zenGeometry(120, 36, focus)).toMatchObject({ mode: "beside", lines: 9, textW: 52 });
+    expect(zenGeometry(70, 22, focus).mode).toBe("beside");
+    expect(zenGeometry(69, 22, focus).mode).toBe("centered");
+    expect(zenGeometry(70, 21, focus).mode).toBe("centered");
+  });
+
+  test("cells that aren't twice as tall as wide keep the cover square", () => {
+    const { cover } = zenGeometry(120, 36, { ...base, cellRatio: 2.25 });
+    expect(cover!.w).toBe(Math.round(cover!.h * 2.25));
+  });
+
+  test("at every size the parts are in order, on screen and clear of the hint row", () => {
+    const bad: string[] = [];
+    for (let W = 30; W <= 200; W += 5)
+      for (let H = 10; H <= 60; H++)
+        for (const lines of [0, 1, 3, 5])
+          for (const lyricsFocus of [false, true])
+            for (const cover of [false, true]) {
+              const g = zenGeometry(W, H, { cellRatio: 2, lines, lyricsFocus, cover });
+              const c = g.cover;
+              const ok =
+                g.titleY >= 1 &&
+                (g.mode === "beside" || !c || c.y + c.h < g.titleY) &&
+                (!c || (c.h >= 5 && c.x >= 0 && c.x + c.w <= W)) &&
+                g.lyricsY > g.titleY + 1 &&
+                g.lyricsY + g.lines <= g.transportY &&
+                g.transportY < H - 1;
+              if (!ok) bad.push(`${W}×${H} ${JSON.stringify({ lines, lyricsFocus, cover, g })}`);
+            }
+    expect(bad).toEqual([]);
+  });
+
+  test("a view keeps clear of the dock and the drawer", () => {
+    const g = zenViewGeometry(120, 36, 28);
+    expect(g).toMatchObject({ ix: 31, iw: 86, iy: 3, ih: 27, npY: 32, singlePane: false });
+    expect(dockCover(36, 2, 28)).toEqual({ x: 30, y: 33, w: 6, h: 3 });
   });
 });

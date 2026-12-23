@@ -657,7 +657,14 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
       artDir ??= mkdtempSync(join(tmpdir(), "wv-fake-art-"));
       const path = join(artDir, `${size}.png`);
       await new Bun.Image(ART_FIXTURE).resize(size, size).png().write(path);
-      return { trackId: p.trackId, path, width: size, height: size, color: "#8c6a5a" };
+      return {
+        trackId: p.trackId,
+        path,
+        width: size,
+        height: size,
+        color: "#8c6a5a",
+        palette: { hue: 205, sat: 0.36, accentHue: 198, accentSat: 0.62 },
+      };
     },
     "lyrics.get": (p) => lyricsFor(track(p.trackId), s.lyricOffsets.get(p.trackId) ?? 0),
     "lyrics.offset": (p) => {
@@ -717,6 +724,11 @@ export async function startFakeDaemon(opts: FakeDaemonOptions = {}): Promise<Fak
     "ui.get": (p) => ({
       values: Object.fromEntries(p.keys.filter((k) => s.ui.has(k)).map((k) => [k, s.ui.get(k)])),
     }),
+    "ui.mode": ({ mode }) => {
+      const open = server.hasSubscriber("ui.mode");
+      if (open) emit("ui.mode", { mode });
+      return { open };
+    },
     "ui.set": (p) => {
       s.ui.set(p.key, p.value);
       return { ok: true };

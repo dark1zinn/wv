@@ -9,10 +9,10 @@ import type { Canvas, Rect } from "./canvas.ts";
 
 /** Overlays (DemoSpec §4): which-key, toasts, help, dialogs, palette — drawn in that order, topmost last. */
 
-/** Surface fill, heavy accent border and ` {title} ` (DemoSpec §4 `overlayBox`). */
+/** Surface fill, heavy accent border (a thin quiet one in Zen) and ` {title} `. */
 export function overlayBox(c: Canvas, r: Rect, title: string): void {
   c.fill(r.x, r.y, r.w, r.h, "surface");
-  c.box(r, { heavy: true, color: "accent", bg: "surface" });
+  c.box(r, { heavy: !c.soft, color: c.soft ? "border" : "accent", bg: "surface" });
   c.text(r.x + 2, r.y, ` ${title} `, "accent", { bold: true, bg: "surface", max: r.w - 4 });
 }
 

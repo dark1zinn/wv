@@ -1,3 +1,4 @@
+import { keyFor } from "../store/actions.ts";
 import type { Store } from "../store/index.ts";
 import { pad } from "../text.ts";
 import { BUILTIN_THEMES } from "../theme/themes.ts";
@@ -70,6 +71,31 @@ function customThemes(s: Store): string[] {
 }
 
 export const SETTINGS: readonly Setting[] = [
+  {
+    key: "ui.mode",
+    label: "Interface",
+    desc: (s) =>
+      `Zen: only the playing song · ${keyFor(s, "ui.zen") ?? "the palette"} switches this session`,
+    options: () => ["classic", "zen"],
+  },
+  {
+    key: "ui.zen.background",
+    label: "Zen background",
+    desc: fixed("Tinted from the album cover, or the theme's colours"),
+    options: () => ["cover", "theme"],
+  },
+  {
+    key: "ui.zen.lyric_lines",
+    label: "Zen lyric lines",
+    desc: fixed("Lyrics lines on the player · 0 hides them"),
+    options: () => [3, 5, 0, 1],
+  },
+  {
+    key: "ui.zen.hints",
+    label: "Zen hints",
+    desc: fixed("auto hides them while no key or mouse is used"),
+    options: () => ["auto", "always", "never"],
+  },
   {
     key: "ui.keymap",
     label: "Keymap",

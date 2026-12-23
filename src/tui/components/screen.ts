@@ -13,6 +13,7 @@ import { drawNowPlaying, drawSidebar, drawStatus, drawTitleBar } from "./frame.t
 import { drawMain } from "./main.ts";
 import { drawDialog, drawHelp, drawPalette, drawToasts, drawWhichKey } from "./overlays.ts";
 import { drawRight } from "./right.ts";
+import { paintZen } from "./zen.ts";
 
 /**
  * The whole screen as one painter: Solid mounts it full-size and the store drives repaints. Each frame draws the
@@ -29,12 +30,15 @@ export function paint(c: Canvas, s: Store): void {
     s.art.finish(c);
     return;
   }
-  drawTitleBar(c, s);
-  drawSidebar(c, s);
-  drawMain(c, s);
-  drawRight(c, s);
-  drawNowPlaying(c, s);
-  drawStatus(c, s);
+  if (s.zen.on) paintZen(c, s);
+  else {
+    drawTitleBar(c, s);
+    drawSidebar(c, s);
+    drawMain(c, s);
+    drawRight(c, s);
+    drawNowPlaying(c, s);
+    drawStatus(c, s);
+  }
   c.recordCovers = true;
   drawWhichKey(c, s);
   drawToasts(c, s);
@@ -100,6 +104,7 @@ export class ScreenRenderable extends Renderable {
     if (!s || s.exiting) return;
     const x = e.x - this.x;
     const y = e.y - this.y;
+    if (s.zen.on && !this.#zenPointer(s, e.type, x, y)) return;
     switch (e.type) {
       case "down": {
         if (e.button !== 0) return;
@@ -145,6 +150,16 @@ export class ScreenRenderable extends Renderable {
         return;
     }
     s.touch();
+  }
+
+  /** Zen shows its controls while the mouse moves and lights the one under it. False: that was all. */
+  #zenPointer(s: Store, type: MouseEvent["type"], x: number, y: number): boolean {
+    s.zen.wake();
+    const over = type === "out" ? undefined : hitAt(this.#hits, x, y);
+    s.zen.point(over?.id ?? null, x);
+    if (type !== "move" && type !== "over" && type !== "out") return true;
+    s.touch();
+    return false;
   }
 
   protected override destroySelf(): void {

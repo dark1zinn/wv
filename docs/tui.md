@@ -5,6 +5,26 @@
 
 For a screen reader, use `wv --plain` instead: [accessibility.md](accessibility.md).
 
+## Zen
+
+`Z` switches between the classic layout and Zen, which shows only what plays: the cover, the current lyrics and the
+controls, on colours taken from the cover.
+
+- **`←` opens the library** on the left. Pick something and it opens above a small player; `→` or `Esc` goes back.
+- **`→` shows what plays next.** `Enter` plays a song; removing and moving songs works as in the Queue view.
+- **`↑` and `↓`** change the volume. `Tab` walks through the controls and `Enter` presses one.
+- **`l`** puts more lyrics beside the cover, and **`i`** shows where the song comes from.
+- **`Esc`** closes whatever is on top.
+
+With the vim and helix keymaps, `h` and `l` go left and right, `k` and `j` change the volume, and lyrics and details are
+on their usual keys. `?` lists them. The keys, the palette and every view work as in the classic layout.
+
+The controls and hints hide after four seconds without a key or the mouse.
+
+`Z` switches for this session. To always start in Zen, run `wv ui zen` while wv is closed, or set **Interface** in
+Settings, which also has Zen's colours, lyrics lines and hints. They are the `ui.zen` settings in
+[configuration.md](configuration.md#full-screen-interface).
+
 ## Keymaps
 
 `ui.keymap` picks `default`, `vim` or `helix`. Change single keys in `~/.config/wv/keymaps/<keymap>.toml`:
@@ -20,6 +40,8 @@ unbind = ["F3"]         # drop keys (a prefix drops its whole group)
 
 ## Mouse
 
+In the classic layout:
+
 | Where                            | What it does                                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------ |
 | Volume, bottom right             | Wheel: louder or quieter · click or drag the bars: set it · click the rest: mute     |
@@ -31,6 +53,9 @@ unbind = ["F3"]         # drop keys (a prefix drops its whole group)
 | Spotify, YT Music, Discord (top) | Click: open Accounts                                                                 |
 | Messages (top right)             | Click: dismiss, or do what the message offers                                        |
 | Help, palette, key hints         | Wheel: scroll · click a key hint to press it · click beside help or palette to close |
+
+In Zen, click the words in the top corners to open the panels, the controls to press them, and the small player to go
+back to the big one. The wheel over the player changes the volume.
 
 While wv takes the mouse, most terminals still select text with `Shift` held. `ui.mouse = false` turns the mouse off.
 

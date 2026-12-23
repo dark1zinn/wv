@@ -58,6 +58,25 @@ export function truncEnd(s: string, w: number): string {
   return head(s, w - 1)[0] + ELLIPSIS;
 }
 
+/** The first `w` cells of `s`, cut without a mark (text at the edge of the screen). */
+export function takeCells(s: string, w: number): string {
+  return w <= 0 ? "" : head(cells(s), w)[0];
+}
+
+/** `s` without its first `w` cells; a wide character cut in half leaves a space. */
+export function skipCells(s: string, w: number): string {
+  let used = 0;
+  let out = "";
+  for (const { segment } of segmenter.segment(cells(s))) {
+    if (used >= w) out += segment;
+    else {
+      used += Bun.stringWidth(segment);
+      if (used > w) out += " ";
+    }
+  }
+  return out;
+}
+
 /** Cut `s` to at most `w` cells by replacing its middle with `…`, so a path keeps its root and file name. */
 export function truncMiddle(s: string, w: number): string {
   if (w <= 0) return "";

@@ -15,6 +15,40 @@ export interface HalfblockCells {
   rgb: Uint8Array;
 }
 
+/** `img` scaled to `w`×`h` pixels, each the average of the ones it covers. */
+export function scaleImage(img: RgbaImage, w: number, h: number): RgbaImage {
+  if (img.width === w && img.height === h) return img;
+  const out = new Uint8Array(w * h * 4);
+  const d = img.data;
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.floor((y * img.height) / h);
+    const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * img.height) / h));
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.floor((x * img.width) / w);
+      const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * img.width) / w));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      for (let sy = y0; sy < y1; sy++)
+        for (let sx = x0; sx < x1; sx++) {
+          const i = (sy * img.width + sx) * 4;
+          r += d[i]!;
+          g += d[i + 1]!;
+          b += d[i + 2]!;
+          a += d[i + 3]!;
+        }
+      const n = (y1 - y0) * (x1 - x0);
+      const o = (y * w + x) * 4;
+      out[o] = r / n;
+      out[o + 1] = g / n;
+      out[o + 2] = b / n;
+      out[o + 3] = a / n;
+    }
+  }
+  return { width: w, height: h, data: out };
+}
+
 /** Cells for `img` (`cols` wide, an even number of pixels high) over background `bg` (`#rrggbb`). */
 export function halfblockCells(img: RgbaImage, bg: string): HalfblockCells {
   const br = Number.parseInt(bg.slice(1, 3), 16);

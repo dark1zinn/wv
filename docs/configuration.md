@@ -77,6 +77,7 @@ the command line. Settings marked **restart** take effect after `wv daemon resta
 
 | Key                          | Default   |                                                                               |
 | ---------------------------- | --------- | ----------------------------------------------------------------------------- |
+| `ui.mode`                    | `classic` | What `wv` opens in: `classic` or [`zen`](tui.md#zen)                          |
 | `ui.keymap`                  | `default` | `default`, `vim` or `helix`                                                   |
 | `ui.theme`                   | `auto`    | `auto`, a [built-in theme](tui.md#look) or your own                           |
 | `ui.icons`                   | `nerd`    | `nerd` (needs a Nerd Font), `unicode` or `ascii`                              |
@@ -86,6 +87,10 @@ the command line. Settings marked **restart** take effect after `wv daemon resta
 | `ui.show_art`                | `true`    | Album art                                                                     |
 | `ui.images.protocol`         | `auto`    | `auto`, `kitty`, `sixel`, `iterm`, `halfblock` or `none`; from the next start |
 | `ui.images.tmux_passthrough` | `auto`    | `auto`, `force` or `off`; from the next start                                 |
+| `ui.zen.background`          | `cover`   | Colours of the Zen layout: from the album `cover`, or the `theme`             |
+| `ui.zen.lyric_lines`         | `3`       | Lyrics lines on Zen's player: `0`, `1`, `3` or `5`                            |
+| `ui.zen.hints`               | `auto`    | Zen's handles and hints: `auto` (hidden while unused), `always` or `never`    |
+| `ui.zen.autohide_ms`         | `4000`    | When `auto` hides them, in milliseconds; `0`: never                           |
 
 ## Integrations
 

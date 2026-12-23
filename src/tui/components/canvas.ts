@@ -1,7 +1,8 @@
 import { type OptimizedBuffer, RGBA, TextAttributes } from "@opentui/core";
+import { type Hex, mix } from "../../core/color.ts";
 import { LITERAL } from "../theme/glyphs.ts";
 import type { Theme, ThemeToken } from "../theme/themes.ts";
-import { truncEnd } from "../text.ts";
+import { cells, skipCells, takeCells, truncEnd } from "../text.ts";
 
 /**
  * Immediate-mode drawing on the frame buffer (DemoSpec is a cell-precise canvas spec): every region paints its cells
@@ -32,6 +33,8 @@ export interface Rect {
 /** A mouse target. `x` in handlers is the column of the event; `rect` is the target's area. */
 export interface Hit {
   rect: Rect;
+  /** Names the target for hover (Zen's controls). */
+  id?: string;
   click?(x: number, y: number): void;
   dblclick?(x: number, y: number): void;
   /** Wheel: -1 up, +1 down. */
@@ -43,10 +46,13 @@ export interface Hit {
 /** The subset of OptimizedBuffer the canvas draws with. */
 export type Surface = Pick<OptimizedBuffer, "drawText" | "fillRect" | "drawImage">;
 
+/** Zen's fades and tinted backgrounds go through many colours: start over rather than keep them all. */
+const RGBA_CACHE_MAX = 4096;
 const rgbaCache = new Map<string, RGBA>();
 function rgba(hex: string): RGBA {
   let c = rgbaCache.get(hex);
   if (!c) {
+    if (rgbaCache.size >= RGBA_CACHE_MAX) rgbaCache.clear();
     c = RGBA.fromHex(hex);
     rgbaCache.set(hex, c);
   }
@@ -61,19 +67,38 @@ export class Canvas {
    */
   recordCovers = false;
   readonly covers: Rect[] = [];
+  /** Overlay boxes get a thin quiet border (Zen) instead of the heavy accent one. */
+  soft = false;
+  /** Text is cut at the edges of the screen and of `clip` without a `…` (things that slide in and out of view). */
+  hardEdges = false;
+  #fade: { alpha: number; bg: (y: number) => Hex } | null = null;
   /** Text stops before this column and row: set by `clip` while a region draws content that must stay inside. */
   #clipRight = Number.POSITIVE_INFINITY;
   #clipBottom = Number.POSITIVE_INFINITY;
 
   constructor(
     readonly surface: Surface,
-    readonly theme: Theme,
+    /** Zen swaps in the theme it derives from the cover. */
+    public theme: Theme,
     readonly W: number,
     readonly H: number,
   ) {}
 
-  color(c: Color): RGBA {
-    return rgba(c.startsWith("#") ? c : this.theme[c as ThemeToken]);
+  /** The colour of `c` on row `y` (a fade mixes it into that row's background). */
+  #ink(c: Color, y: number): RGBA {
+    const hex = c.startsWith("#") ? c : this.theme[c as ThemeToken];
+    return rgba(this.#fade ? mix(this.#fade.bg(y), hex, this.#fade.alpha) : hex);
+  }
+
+  /** Run `draw` with every colour `alpha` (0–1) of the way from the row's background `bg` to what it should be. */
+  fade(alpha: number, bg: (y: number) => Hex, draw: () => void): void {
+    const before = this.#fade;
+    this.#fade = alpha >= 1 ? before : { alpha: Math.max(0, alpha), bg };
+    try {
+      draw();
+    } finally {
+      this.#fade = before;
+    }
   }
 
   fill(x: number, y: number, w: number, h: number, bg: Color): void {
@@ -82,7 +107,9 @@ export class Canvas {
     const x1 = Math.min(this.W, this.#clipRight, x + w);
     const y1 = Math.min(this.H, this.#clipBottom, y + h);
     if (x1 <= x0 || y1 <= y0) return;
-    this.surface.fillRect(x0, y0, x1 - x0, y1 - y0, this.color(bg));
+    if (this.#fade)
+      for (let j = y0; j < y1; j++) this.surface.fillRect(x0, j, x1 - x0, 1, this.#ink(bg, j));
+    else this.surface.fillRect(x0, y0, x1 - x0, y1 - y0, this.#ink(bg, y0));
     if (this.recordCovers) this.covers.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   }
 
@@ -91,17 +118,24 @@ export class Canvas {
    * (OpenTUI blends a transparent bg), so regions fill first and draw text after.
    */
   text(x: number, y: number, s: string, fg: Color, st: TextStyle = {}): number {
-    if (y < 0 || y >= Math.min(this.H, this.#clipBottom) || x >= this.W || !s) return 0;
-    const max = Math.min(st.max ?? Number.POSITIVE_INFINITY, this.W - x, this.#clipRight - x);
-    if (max <= 0) return 0;
-    const t = truncEnd(s, max);
+    if (y < 0 || y >= Math.min(this.H, this.#clipBottom) || !s) return 0;
+    const edge = Math.min(this.W, this.#clipRight);
+    let t: string;
+    if (this.hardEdges) {
+      t = st.max === undefined ? cells(s) : truncEnd(s, st.max);
+      if (x < 0) {
+        t = skipCells(t, -x);
+        x = 0;
+      }
+      if (x + Bun.stringWidth(t) > edge) t = takeCells(t, edge - x);
+    } else t = truncEnd(s, Math.min(st.max ?? Number.POSITIVE_INFINITY, edge - x));
     if (!t) return 0;
     let attr = TextAttributes.NONE;
     if (st.bold) attr |= TextAttributes.BOLD;
     if (st.dim) attr |= TextAttributes.DIM;
     if (st.italic) attr |= TextAttributes.ITALIC;
     if (st.underline) attr |= TextAttributes.UNDERLINE;
-    this.surface.drawText(t, x, y, this.color(fg), st.bg ? this.color(st.bg) : undefined, attr);
+    this.surface.drawText(t, x, y, this.#ink(fg, y), st.bg ? this.#ink(st.bg, y) : undefined, attr);
     return Bun.stringWidth(t);
   }
 
