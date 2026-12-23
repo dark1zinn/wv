@@ -3,10 +3,10 @@ import { ConfigError, defaultConfig, loadConfig } from "../core/config/load.ts";
 import type { Config } from "../core/config/schema.ts";
 import { resolvePaths } from "../core/paths.ts";
 import { VERSION } from "../core/version.ts";
+import { argsProblem, findCommand, type FoundCommand, resolveValue } from "./args.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
 import { createOut, GLOBAL_FLAGS, type Out, parseGlobals } from "./output.ts";
-import { firstPositional, helpSubCommands } from "./subcommands.ts";
 
 type AnyCommand = CommandDef<ArgsDef>;
 
@@ -72,34 +72,8 @@ Global flags:
 ${rows.map(([flag, what]) => `  ${flag.padEnd(w)}  ${what}`).join("\n")}`;
 }
 
-async function resolveValue<T>(v: T | Promise<T> | (() => T | Promise<T>)): Promise<T> {
-  return typeof v === "function" ? (v as () => T | Promise<T>)() : v;
-}
-
-/**
- * The deepest command `args` names, through citty's and hand-dispatched subcommands, and what to type for it
- * (`["wv", "config", "get"]`): what `--help` and the hint of a usage error refer to.
- */
-async function helpTarget(root: AnyCommand, args: string[]): Promise<[AnyCommand, string[]]> {
-  let cmd = root;
-  let rest = args;
-  const path = ["wv"];
-  for (;;) {
-    const i = firstPositional(rest, (await resolveValue(cmd.args)) ?? {});
-    if (i < 0) break;
-    const name = rest[i]!;
-    const subs = cmd.subCommands ? await resolveValue(cmd.subCommands) : helpSubCommands(cmd);
-    const next = subs?.[name];
-    if (!next) break;
-    cmd = await resolveValue(next);
-    path.push(name);
-    rest = rest.slice(i + 1);
-  }
-  return [cmd, path];
-}
-
 /** citty's help page for `cmd`, named by its full path: citty knows one parent and only names given in `meta`. */
-async function usagePage(cmd: AnyCommand, path: string[]): Promise<string> {
+async function usagePage({ cmd, path }: FoundCommand): Promise<string> {
   const meta = { ...(await resolveValue(cmd.meta)), name: path.join(" ") };
   return renderUsage({ ...cmd, meta });
 }
@@ -193,15 +167,23 @@ export async function main(
         connect: () => openDaemon(ctx, "tui"),
       });
     });
+  const found = await findCommand(root, rest);
   if (rest.length === 0 || rest.includes("--help") || rest.includes("-h")) {
-    const [cmd, path] = await helpTarget(root, rest);
     let extra = "";
-    if (cmd === root) extra = globalHelp();
+    if (found.cmd === root) extra = globalHelp();
     else if (rest[0] === "completions")
       extra = (await import("./commands/completions.ts")).COMPLETIONS_HELP;
-    out.print((await usagePage(cmd, path)) + extra);
+    out.print((await usagePage(found)) + extra);
     return Exit.ok;
   }
+
+  const usageError = (message: string) => {
+    if (out.json) out.error(JSON.stringify({ v: 1, error: { message, code: Exit.usage } }));
+    else out.error(`wv: ${message}\nRun '${found.path.join(" ")} --help' for usage.`);
+    return Exit.usage;
+  };
+  const problem = await argsProblem(found);
+  if (problem) return usageError(problem);
 
   try {
     await runCommand(root, { rawArgs: rest });
@@ -214,12 +196,8 @@ export async function main(
       else out.error(`wv: ${e.message}`);
       return e.exit;
     }
-    // citty usage errors (unknown command, missing positional).
-    if (e instanceof Error && e.name === "CLIError") {
-      const [, path] = await helpTarget(root, rest);
-      out.error(`wv: ${e.message}\nRun '${path.join(" ")} --help' for usage.`);
-      return Exit.usage;
-    }
+    // citty usage errors (no subcommand, missing argument).
+    if (e instanceof Error && e.name === "CLIError") return usageError(e.message);
     if (e instanceof ConfigError) {
       if (out.json) {
         const error = {

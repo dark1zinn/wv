@@ -53,6 +53,7 @@ export function discord(ctx: CliContext) {
     },
     args: {
       action: { type: "positional", required: false, description: "on, off, status or private" },
+      value: { type: "positional", required: false, description: "with private: on or off" },
     },
     run: ({ args }) => {
       const req = parseDiscordArgs(args._);

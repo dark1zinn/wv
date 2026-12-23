@@ -2,6 +2,7 @@ import { defineCommand } from "citty";
 import { parseClock } from "../../core/time.ts";
 import type { PlayerSnapshot } from "../../ipc/protocol.ts";
 import type { HitKind, Params } from "../../ipc/schema.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -30,7 +31,7 @@ export const play = (ctx: CliContext) =>
         "Play a track, album or artist from the library or YouTube Music (no query: resume)",
     },
     args: {
-      query: { type: "positional", required: false, description: "what to play" },
+      query: positional({ many: true, required: false, description: "what to play" }),
       track: { type: "boolean", description: "only match tracks" },
       album: { type: "boolean", description: "only match albums" },
       artist: { type: "boolean", description: "only match artists" },
@@ -129,6 +130,14 @@ export function parseSeek(arg: string): Params<"player.seek"> | null {
 export const seek = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "seek", description: "Seek: +10 / -10 (seconds), 1:23, 50%" },
+    args: {
+      // Not `required`: citty takes "-10" for a flag and would call the position missing.
+      position: positional({
+        signed: true,
+        required: false,
+        description: "+10 or -10 (seconds), 1:23, or 50%",
+      }),
+    },
     // Read the raw argument: "-10" would otherwise be parsed as a flag.
     async run({ rawArgs }) {
       const arg = rawArgs[0];
@@ -152,6 +161,13 @@ export function parseVolume(arg: string, step: number): Params<"player.volume"> 
 export const volume = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "volume", description: "Volume: up, down, N, +N, -N (no argument: show it)" },
+    args: {
+      level: positional({
+        signed: true,
+        required: false,
+        description: "up, down, N, +N or -N",
+      }),
+    },
     async run({ rawArgs }) {
       const arg = rawArgs[0];
       await withDaemon(ctx, async (client) => {

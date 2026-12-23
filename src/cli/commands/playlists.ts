@@ -3,6 +3,7 @@ import { formatClock } from "../../core/time.ts";
 import type { RpcClient } from "../../ipc/client.ts";
 import type { GroupView, Notifications, PlaylistView, SyncResultView } from "../../ipc/protocol.ts";
 import { IssueActionSchema, type Params } from "../../ipc/schema.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -228,7 +229,11 @@ const unlink = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "unlink", description: "Dissolve a playlist group (the playlists stay)" },
     args: {
-      name: { type: "positional", required: true, description: "group or member playlist name" },
+      name: positional({
+        many: true,
+        required: true,
+        description: "group or member playlist name",
+      }),
     },
     run: ({ args }) =>
       withDaemon(ctx, async (client) => {
@@ -244,7 +249,7 @@ const create = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "create", description: "Create an empty playlist on a service" },
     args: {
-      name: { type: "positional", required: true, description: "playlist name" },
+      name: positional({ many: true, required: true, description: "playlist name" }),
       on: { type: "string", required: true, description: "spotify or ytmusic" },
       description: { type: "string", description: "playlist description" },
     },
@@ -281,11 +286,11 @@ export const playlist = (ctx: CliContext) =>
           "List playlists and groups, or play/queue/show one (also: link, unlink, create)",
       },
       args: {
-        name: {
-          type: "positional",
+        name: positional({
+          many: true,
           required: false,
           description: "playlist or group name (none: list them)",
-        },
+        }),
         source: { type: "string", description: "only spotify or ytmusic playlists" },
         shuffle: { type: "boolean", description: "shuffle while playing" },
         queue: {

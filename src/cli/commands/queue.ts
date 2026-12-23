@@ -1,6 +1,7 @@
 import { defineCommand } from "citty";
 import { formatClock } from "../../core/time.ts";
 import type { QueueView } from "../../ipc/protocol.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -41,7 +42,7 @@ export default (ctx: CliContext) => {
       add: defineCommand({
         meta: { name: "add", description: "Add a track/album/artist (end, or --next)" },
         args: {
-          query: { type: "positional", required: true },
+          query: positional({ many: true, required: true }),
           next: { type: "boolean", description: "insert after the current track" },
         },
         run: ({ args }) =>
@@ -57,7 +58,7 @@ export default (ctx: CliContext) => {
       }),
       rm: defineCommand({
         meta: { name: "rm", description: "Remove items by position" },
-        args: { index: { type: "positional", required: true } },
+        args: { index: positional({ many: true, required: true }) },
         run: ({ args }) =>
           withDaemon(ctx, async (c) => {
             const { items } = await c.call("queue.list", {});

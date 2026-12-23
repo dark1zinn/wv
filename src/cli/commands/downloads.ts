@@ -2,6 +2,7 @@ import { defineCommand } from "citty";
 import type { RpcClient } from "../../ipc/client.ts";
 import type { DownloadStatus } from "../../ipc/protocol.ts";
 import type { Params } from "../../ipc/schema.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import {
@@ -36,7 +37,7 @@ export const download = (ctx: CliContext) =>
         "Download tracks into the library: a query, --playlist NAME, --liked or --current",
     },
     args: {
-      query: { type: "positional", required: false, description: "track, album or artist" },
+      query: positional({ many: true, required: false, description: "track, album or artist" }),
       track: { type: "boolean", description: "only match tracks" },
       album: { type: "boolean", description: "only match albums" },
       artist: { type: "boolean", description: "only match artists" },
@@ -205,7 +206,7 @@ const cancel = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "cancel", description: "Cancel queued or running downloads: ID… or --all" },
     args: {
-      ids: { type: "positional", required: false, description: "download ids (wv downloads)" },
+      ids: positional({ many: true, required: false, description: "download ids (wv downloads)" }),
       all: { type: "boolean", description: "every queued and running download" },
     },
     run: ({ args }) => {
@@ -227,7 +228,7 @@ const retry = (ctx: CliContext) =>
       description: "Queue failed or canceled downloads again: ID… or --failed",
     },
     args: {
-      ids: { type: "positional", required: false, description: "download ids (wv downloads)" },
+      ids: positional({ many: true, required: false, description: "download ids (wv downloads)" }),
       failed: { type: "boolean", description: "every failed download" },
     },
     run: ({ args }) => {
@@ -258,11 +259,6 @@ export const downloads = (ctx: CliContext) =>
         follow: { type: "boolean", description: "keep showing progress until all are finished" },
       },
       run: ({ args }) => {
-        if (args._.length > 0)
-          throw new CliError(
-            `unknown subcommand ${args._[0]}; expected cancel or retry`,
-            Exit.usage,
-          );
         const status = parseStatuses(args.status);
         const limit = parseLimit(args.limit);
         const params: Params<"downloads.list"> = {

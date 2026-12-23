@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Commands refuse options and extra words they don't know. Before, `wv sync --dry-rnu` ignored the typo and synced.
+
 ### Fixed
 
 - A mistyped or incomplete command points to its own help, such as `wv config --help`, instead of always `wv --help`.

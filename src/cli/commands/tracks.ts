@@ -1,6 +1,7 @@
 import { defineCommand } from "citty";
 import type { RpcClient } from "../../ipc/client.ts";
 import type { Params } from "../../ipc/schema.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -15,7 +16,7 @@ export const like = (ctx: CliContext, on: boolean) =>
       name: on ? "like" : "unlike",
       description: `${on ? "Like" : "Unlike"} a track on your accounts (no query: the playing one)`,
     },
-    args: { query: { type: "positional", required: false, description: "track to find" } },
+    args: { query: positional({ many: true, required: false, description: "track to find" }) },
     run: ({ args }) => {
       const query = args._.join(" ").trim();
       return withDaemon(ctx, async (client) => {
@@ -76,7 +77,8 @@ export const link = (ctx: CliContext) =>
     },
     args: {
       a: { type: "positional", required: true, description: "track (query or id) to keep" },
-      b: { type: "positional", required: false, description: "track merged into A" },
+      // With --service, every word belongs to A.
+      b: positional({ many: true, required: false, description: "track merged into A" }),
       service: { type: "string", description: "with --id: spotify or ytmusic" },
       id: { type: "string", description: "the service's id of the right track" },
     },
@@ -113,7 +115,7 @@ export const unlink = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "unlink", description: "Split a service's match off a track (wrong match)" },
     args: {
-      track: { type: "positional", required: true, description: "track (query or id)" },
+      track: positional({ many: true, required: true, description: "track (query or id)" }),
       service: { type: "string", required: true, description: "spotify or ytmusic" },
     },
     run: ({ args }) => {

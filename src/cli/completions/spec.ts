@@ -146,22 +146,14 @@ export const ARG_VALUES: Record<string, ValueRef> = {
   "wv --socket": "@files",
 };
 
-/** Arguments a command reads by hand (from rawArgs or in src/cli/index.ts), so citty doesn't know them. */
-const EXTRA_ARGS: Record<string, { flags?: FlagSpec[]; positionals?: PositionalSpec[] }> = {
-  wv: {
-    flags: [
-      {
-        name: "--plain",
-        description: "Line-by-line interface for screen readers and simple terminals",
-      },
-      { name: "--version", short: "-V", description: "Print the version" },
-    ],
+/** Options of bare `wv`, read in src/cli/index.ts, so citty doesn't know them. */
+const ROOT_FLAGS: FlagSpec[] = [
+  {
+    name: "--plain",
+    description: "Line-by-line interface for screen readers and simple terminals",
   },
-  "wv daemon": {
-    flags: [{ name: "--foreground", description: "Run the daemon in this terminal" }],
-  },
-  "wv volume": { positionals: [{ name: "level", description: "up, down, N, +N or -N" }] },
-};
+  { name: "--version", short: "-V", description: "Print the version" },
+];
 
 type Resolvable<T> = T | Promise<T> | (() => T | Promise<T>);
 
@@ -213,11 +205,7 @@ async function walk(
       spec.flags.find((f) => f.name === `--${name}`)!.values = key;
     }
   }
-  const extra = EXTRA_ARGS[path.join(" ")];
-  if (extra) {
-    spec.flags.push(...(extra.flags ?? []));
-    spec.positionals.push(...(extra.positionals ?? []));
-  }
+  if (path.length === 1) spec.flags.push(...ROOT_FLAGS);
   const subs: SubCommandsDef | undefined = cmd.subCommands
     ? await resolve(cmd.subCommands)
     : helpSubCommands(cmd);

@@ -3,8 +3,8 @@ import { type ArgsDef, type CommandDef, runCommand, type SubCommandsDef } from "
 /**
  * Subcommands of a command that also runs on its own (`wv playlist NAME`, `wv sync`). citty rejects a positional that
  * isn't a subcommand ("Unknown command Chill") and runs the parent's `run` after a subcommand's, so these dispatch by
- * hand: the first positional picks the subcommand, anything else goes to the parent. `wv <cmd> <sub> --help` finds
- * them through `helpSubCommands`.
+ * hand: the first positional picks the subcommand, anything else goes to the parent. `findCommand` sees them through
+ * `helpSubCommands`.
  */
 
 const registry = new WeakMap<object, SubCommandsDef>();

@@ -2,6 +2,7 @@ import { defineCommand } from "citty";
 import { expandHome } from "../../core/paths.ts";
 import { formatClock } from "../../core/time.ts";
 import type { HitKind } from "../../ipc/schema.ts";
+import { positional } from "../args.ts";
 import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
@@ -13,7 +14,7 @@ export const search = (ctx: CliContext) =>
   defineCommand({
     meta: { name: "search", description: "Search the library and YouTube Music" },
     args: {
-      query: { type: "positional", required: true },
+      query: positional({ many: true, required: true }),
       type: { type: "string", description: "comma-separated: track,album,artist" },
       source: { type: "string", description: "only search here: local or ytmusic" },
       limit: { type: "string", description: "max results (default 20)" },

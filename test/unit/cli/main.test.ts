@@ -50,6 +50,8 @@ test.each([
   [["--quiet", "queue", "add"], "wv queue add"],
   [["search"], "wv search"],
   [["nope"], "wv"],
+  [["sync", "--dry-rnu"], "wv sync"],
+  [["next", "extra"], "wv next"],
 ])("a usage error of %j points to the help of that command", (args, command) => {
   const r = wv(...args);
   expect(r.code).toBe(2);
@@ -63,6 +65,16 @@ test.each([
   [["sync", "--playlist", "issues"], "USAGE wv sync "],
 ])("the help of %j shows what to type", (args, usage) => {
   expect(wv(...args, "--help").stdout).toContain(usage);
+});
+
+test("with --json a usage error is machine-readable on stderr", () => {
+  const r = wv("--json", "sync", "--dry-rnu");
+  expect(r.code).toBe(2);
+  expect(r.stdout).toBe("");
+  expect(JSON.parse(r.stderr)).toEqual({
+    v: 1,
+    error: { message: "Unknown option --dry-rnu", code: 2 },
+  });
 });
 
 test("with --json the config issues are machine-readable on stderr", () => {

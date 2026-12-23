@@ -150,6 +150,8 @@ export default (ctx: CliContext) =>
       name: "daemon",
       description: "Run or control the background daemon (no subcommand: run it)",
     },
+    // Read in src/cli/index.ts, which runs the daemon.
+    args: { foreground: { type: "boolean", description: "Run the daemon in this terminal" } },
     subCommands: {
       start: defineCommand({
         meta: { name: "start", description: "Start the daemon if it isn't running" },
