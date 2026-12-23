@@ -85,7 +85,12 @@ test("moving the mouse lights a control, as a terminal reports it", async () => 
   const y = lines.findIndex((l) => l.includes("⇄ shuffle"));
   const x = lines[y]!.indexOf("⇄ shuffle");
   // SGR mouse: 35 is a move without a button, 0 the left button; cells count from 1.
+  // The first frame's text arrives a moment before OpenTUI can tell what is under the mouse, so click once it is lit.
   tui.write(`\x1b[<35;${x + 2};${y + 1}M`);
+  await until(
+    () => tui.output().includes("\x1b[4m⇄ shuffle"),
+    () => `the lit control\n${tui.snapshot()}`,
+  );
   tui.write(`\x1b[<0;${x + 2};${y + 1}M\x1b[<0;${x + 2};${y + 1}m`);
   await tui.waitForText("Shuffle on");
   expect(fake.state.shuffle).toBe(true);
