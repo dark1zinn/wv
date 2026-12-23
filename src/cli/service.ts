@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { CliError, Exit } from "./exit.ts";
 
 /**
- * `wv daemon install-service`: run the daemon under the OS service manager (PLAN §3), a systemd user unit on Linux
+ * `wv daemon install-service`: run the daemon under the OS service manager, a systemd user unit on Linux
  * and a launchd agent on macOS. The files in packaging/ are these renderers' output for a system-wide install.
  */
 

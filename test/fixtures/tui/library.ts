@@ -12,8 +12,8 @@ import type {
 } from "../../../src/ipc/protocol.ts";
 
 /**
- * TUI fixture library modelled on the demo's (DemoSpec §3.3–§3.8): 8 albums, 42 tracks, playlists, downloads, sync
- * issues, accounts and lyrics. Every name is invented. Deterministic: the same flags as the demo's generator, so
+ * TUI fixture library: 8 albums, 42 tracks, playlists, downloads, sync
+ * issues, accounts and lyrics. Every name is invented. Deterministic, so
  * snapshots stay stable. `createLibrary()` returns a fresh copy for each fake daemon.
  */
 
@@ -22,7 +22,7 @@ export interface FixtureAlbum {
   title: string;
   artist: string;
   year: number;
-  /** Album colour hue (the art fallback), DemoSpec §9.1. */
+  /** Album colour hue (the art fallback). */
   hue: number;
   tracks: [title: string, seconds: number][];
 }
@@ -160,7 +160,7 @@ function buildTracks(): FixtureTrack[] {
   const out: FixtureTrack[] = [];
   ALBUMS.forEach((al, ai) => {
     al.tracks.forEach(([title, seconds], ti) => {
-      // The demo's flag generator: a deterministic spread of availability, likes and match confidence.
+      // A deterministic spread of availability, likes and match confidence.
       const h = (ai * 7 + ti * 13) % 10;
       const live = /Live/.test(title);
       const spotify = !(h === 3 || live);
@@ -199,7 +199,7 @@ function buildTracks(): FixtureTrack[] {
   return out;
 }
 
-/** The demo's `pick(step, off, n)`: a spread of distinct track ids. */
+/** A spread of `n` distinct track ids. */
 function pick(tracks: FixtureTrack[], step: number, off: number, n: number): number[] {
   const out: number[] = [];
   const len = tracks.length;
@@ -210,7 +210,7 @@ function pick(tracks: FixtureTrack[], step: number, off: number, n: number): num
   return out;
 }
 
-/** Track id of the demo's `t<album><track>` (both 0-based). */
+/** Track id of a track by album and position in it (both 0-based). */
 export function demoTrackId(album: number, track: number): number {
   let id = 0;
   for (let a = 0; a < album; a++) id += ALBUMS[a]!.tracks.length;
@@ -277,7 +277,7 @@ export function createLibrary(): FixtureLibrary {
   });
   const nightDrive = pick(tracks, 5, 1, 14);
   const rainy = pick(tracks, 7, 4, 10);
-  // Two YouTube-only tracks make the view group's "2 tracks only on YT Music" (DemoSpec §3.7 i3).
+  // Two YouTube-only tracks make the view group's "2 tracks only on YT Music".
   const rainyYt = [
     ...rainy,
     ...tracks
@@ -452,7 +452,7 @@ const LYRIC_POOL = [
   "I will hum them back like migrating birds",
 ];
 
-/** Synced lyrics as the demo generates them (DemoSpec §3.10): from 9 s, a blank line every 6 lines. */
+/** Generated synced lyrics: from 9 s, a blank line every 6 lines. */
 export function lyricsFor(t: FixtureTrack, offsetMs = 0): LyricsView {
   if (t.instrumental)
     return {
@@ -479,7 +479,7 @@ export function lyricsFor(t: FixtureTrack, offsetMs = 0): LyricsView {
   return { trackId: t.id, lines, plain: null, instrumental: false, source: "lrclib", offsetMs };
 }
 
-/** Fix-match candidates as in the demo's table (DemoSpec §4.6). */
+/** Fix-match candidates of a track. */
 export function matchCandidatesFor(t: FixtureTrack): MatchCandidatesView {
   const low = (t.confidence ?? 1) < 0.72;
   const artist = t.artists[0] ?? "";

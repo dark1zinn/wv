@@ -1,4 +1,4 @@
-/** Process exit codes (PLAN §16). Scripts depend on these; never renumber. */
+/** Process exit codes. Scripts depend on these; never renumber. */
 export const Exit = {
   ok: 0,
   error: 1,

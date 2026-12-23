@@ -7,7 +7,7 @@ import { ENGINE_NAME } from "../format.ts";
 import { STATUS_GLYPHS } from "../glyphs.ts";
 import type { Out } from "../output.ts";
 
-/** `wv devices`: the Spotify devices wv can play on, and why Spotify can't play when it can't (PLAN §6.4). */
+/** `wv devices`: the Spotify devices wv can play on, and why Spotify can't play when it can't. */
 
 export function devicesLines(
   v: SpotifySourceView,

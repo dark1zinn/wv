@@ -15,7 +15,7 @@ import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { LyricsView } from "../ipc/protocol.ts";
 
 /**
- * lyrics.get / lyrics.offset (PLAN §21): the cache in the `lyrics` table, filled on demand from LRCLIB, then from
+ * lyrics.get / lyrics.offset: the cache in the `lyrics` table, filled on demand from LRCLIB, then from
  * YouTube Music's plain lyrics of the track's linked video when LRCLIB has nothing.
  */
 

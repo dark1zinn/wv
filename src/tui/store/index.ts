@@ -69,7 +69,7 @@ export interface Toast {
   level: ToastLevel;
   text: string;
   at: number;
-  /** What Enter does while the toast shows (PLAN §23 "one-key action"); such toasts stay until used or Esc. */
+  /** What Enter does while the toast shows; such toasts stay until used or Esc. */
   action?: (s: Store) => void;
   /** Names the toast so the store can take it back (`login:<provider>` once that login works again). */
   tag?: string;
@@ -87,10 +87,10 @@ export type Overlay =
   | { kind: "help"; query: string; scroll: number; typing: boolean }
   | { kind: "dialog"; dialog: Dialog };
 
-/** Toasts: info/warn live this long; errors stay until dismissed (DemoSpec §4.4). */
+/** Toasts: info/warn live this long; errors stay until dismissed. */
 export const TOAST_MS = 4000;
 export const MAX_TOASTS = 3;
-/** The messages log keeps this many entries (the demo's was unbounded, §12.14). */
+/** The messages log keeps this many entries. */
 export const MAX_MESSAGES = 500;
 export const MAX_RECENT_SEARCHES = 10;
 
@@ -200,7 +200,7 @@ const ALL_TOPICS: Topic[] = [
   "network.changed",
 ];
 
-/** Toasts when the internet goes away and comes back (PLAN §23). */
+/** Toasts when the internet goes away and comes back. */
 export const OFFLINE_TOAST = "No internet connection: only local files play";
 export const ONLINE_TOAST = "Back online";
 
@@ -692,7 +692,7 @@ export class Store {
     return t ? [t] : [];
   }
 
-  /** Open a view (DemoSpec §3 `goView`): clears the filter, NORMAL mode, focus main, persists the last view. */
+  /** Open a view: clears the filter, NORMAL mode, focus main, persists the last view. */
   goView(ref: ViewRef, opts: { keepFocus?: boolean } = {}): void {
     if (!viewDef(ref.id)) return;
     if (this.zen.on && opensOnStage(this, ref)) {
@@ -764,7 +764,7 @@ export class Store {
   // ── toasts, dialogs, extension points ────────────────────────────────────────────────────────────────────────
 
   /**
-   * Show a toast (DemoSpec §4.4) and log it in Messages. With `action`, Enter runs it while the toast shows; like
+   * Show a toast and log it in Messages. With `action`, Enter runs it while the toast shows; like
    * errors, such a toast stays until it is used or dismissed with Esc.
    */
   toast(text: string, level: ToastLevel = "info", extra: Pick<Toast, "action" | "tag"> = {}): void {
@@ -944,7 +944,7 @@ export class Store {
   }
 
   /**
-   * A login that dies while the TUI runs (PLAN §23): one toast naming the account, Enter opens it in Accounts. Only
+   * A login that dies while the TUI runs: one toast naming the account, Enter opens it in Accounts. Only
    * the step from logged in to `needs-login` toasts, so a repeated notice of the same expiry stays quiet, and so does
    * a provider that was never logged in. Logging in again takes the toast away.
    */
@@ -1261,7 +1261,7 @@ function filterRows(c: RowsCache, q: string): Row[] {
   return rows;
 }
 
-/** Sidebar entry (DemoSpec §2.2). */
+/** Sidebar entry. */
 export interface SideEntry {
   kind: "entry" | "header" | "sep" | "playlist";
   label: string;
@@ -1272,7 +1272,7 @@ export interface SideEntry {
   rightColor?: "spot" | "ytm" | "ok" | "text_dim";
 }
 
-/** Badge of an account playlist or linked group: S, Y or S+Y (DemoSpec §3.4). */
+/** Badge of an account playlist or linked group: S, Y or S+Y. */
 export function badgeOf(services: readonly AccountServiceName[]): string {
   const s = services.includes("spotify");
   const y = services.includes("ytmusic");

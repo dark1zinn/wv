@@ -6,7 +6,7 @@ import type { EngineEvent, EngineKind, EngineState, LoadOptions, PlaybackEngine 
 import { perceptualVolume } from "./volume.ts";
 
 /**
- * One engine to the player, two behind it (PLAN §8, §6.4): files and streams go to mpv, Spotify tracks to the Spotify
+ * One engine to the player, two behind it: files and streams go to mpv, Spotify tracks to the Spotify
  * engine. Only the active one is heard, literally and in events. Each starts when something first needs it, so a
  * missing mpv doesn't stop Spotify and the other way round.
  */

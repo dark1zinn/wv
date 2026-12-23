@@ -15,7 +15,7 @@ import { FakeEngine } from "../../fakes/engine.ts";
 import { FakeSpotify, FakeTime, playerApi } from "../../fakes/spotify-player.ts";
 
 /**
- * Spotify as a source from the queue down to HTTP (M9 acceptance): everything but mpv and Spotify itself is real, and
+ * Spotify as a source from the queue down to HTTP: everything but mpv and Spotify itself is real, and
  * the fake Spotify keeps its own clock-driven playback like the real one.
  */
 

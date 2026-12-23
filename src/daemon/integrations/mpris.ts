@@ -12,7 +12,7 @@ import type { PlayerSnapshot, RepeatMode } from "../../ipc/protocol.ts";
 import type { PlaybackChange, PlaybackHub } from "./hub.ts";
 
 /**
- * MPRIS (PLAN §20): `org.mpris.MediaPlayer2.wv` on the session bus, so media keys, desktop widgets and `playerctl`
+ * MPRIS: `org.mpris.MediaPlayer2.wv` on the session bus, so media keys, desktop widgets and `playerctl`
  * see and drive wv. Only the hub is read; everything that changes playback goes through {@link MprisControl}.
  */
 

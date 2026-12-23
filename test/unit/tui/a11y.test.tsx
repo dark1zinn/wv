@@ -27,7 +27,7 @@ import type { TrackRow, ViewId } from "../../../src/tui/views/types.ts";
 import { type Harness, storeWithFake } from "./helpers.tsx";
 import { Recorder, record } from "./paint.ts";
 
-/** PLAN §17.5 beyond contrast: never colour-only, keyboard and palette reach, motion, small screens. */
+/** Accessibility beyond contrast: never colour-only, keyboard and palette reach, motion, small screens. */
 
 let h: Harness | undefined;
 afterEach(() => {
@@ -144,7 +144,7 @@ describe("never colour-only: each state changes the characters on screen (mono t
 
 describe("every action is reachable from the keyboard and from the palette", () => {
   /**
-   * Selection and paging models differ per keymap (PLAN §17.4): these actions exist only in the keymaps listed; the
+   * Selection and paging models differ per keymap: these actions exist only in the keymaps listed; the
    * others reach the same thing their own way (Shift-↑/↓, `V`, `x`; PgUp/PgDn) and through the palette.
    */
   const KEYMAP_ONLY: Partial<Record<ActionId, KeymapName[]>> = {

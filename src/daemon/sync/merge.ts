@@ -1,5 +1,5 @@
 /**
- * Pure three-way playlist merge (PLAN §7.3). Works on canonical track ids with
+ * Pure three-way playlist merge. Works on canonical track ids with
  * set semantics: a list holding an id twice counts it once, and its first
  * occurrence decides the order.
  */

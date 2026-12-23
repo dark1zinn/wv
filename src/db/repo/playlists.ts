@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { AccountProviderId, ProviderPlaylist, ServiceId } from "../../providers/types.ts";
 
 /**
- * Provider playlists and likes as pulled from accounts (PLAN §7.2, §7.3, §14). Rows are keyed by service, so Spotify
+ * Provider playlists and likes as pulled from accounts. Rows are keyed by service, so Spotify
  * read through spotify-web or spotify-api lands in the same rows. Synchronous; callers own transactions.
  */
 
@@ -347,7 +347,7 @@ export function playlistItemPage(
     .map((r) => ({ trackId: r.track_id, addedAt: r.added_at }));
 }
 
-/** The liked union (PLAN §7.2), newest first; `service` narrows it to one account. */
+/** The liked union, newest first; `service` narrows it to one account. */
 export function likedPage(
   db: Database,
   service: AccountService | null,

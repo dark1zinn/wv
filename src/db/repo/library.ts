@@ -3,7 +3,7 @@ import { normalize, normArtist, normTitle } from "../../core/text/normalize.ts";
 import { albumScore, artistScore, parseQuery, trackScore } from "../../core/text/query.ts";
 import type { ProviderTrack } from "../../providers/types.ts";
 
-/** Local library queries and scan writes (PLAN §6.2, §14). Synchronous; callers own transactions. */
+/** Local library queries and scan writes. Synchronous; callers own transactions. */
 
 export interface TrackView {
   id: number;
@@ -728,7 +728,7 @@ export function deleteTrack(db: Database, id: number): void {
   db.query("DELETE FROM tracks WHERE id = ?").run(id);
 }
 
-/** Tracks whose title and artists share words with the given ones (merge-linking candidates, PLAN §7.1). */
+/** Tracks whose title and artists share words with the given ones (merge-linking candidates). */
 export function similarTracks(db: Database, title: string, artists: string[]): TrackView[] {
   const words = [...normTitle(title).split(" "), ...normArtist(artists[0] ?? "").split(" ")]
     .filter(Boolean)

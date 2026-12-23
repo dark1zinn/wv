@@ -13,7 +13,7 @@ import * as v from "valibot";
 import type { Logger } from "../core/log.ts";
 
 /**
- * wv-managed binaries in `<data>/bin` (PLAN §9.3): the official yt-dlp standalone build and a pinned
+ * wv-managed binaries in `<data>/bin`: the official yt-dlp standalone build and a pinned
  * quickjs-ng. Downloads are hashed while streaming to disk, verified, then renamed into place.
  */
 

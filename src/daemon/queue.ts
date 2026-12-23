@@ -1,7 +1,7 @@
 import type { RepeatMode } from "../ipc/protocol.ts";
 
 /**
- * Play queue (PLAN §8.2, §11 `queue.*`). Pure state: the player controller decides when to move.
+ * Play queue (`queue.*`). Pure state: the player controller decides when to move.
  *
  * Shuffle reorders the upcoming items physically (what you see is what plays) and remembers the original order,
  * so turning shuffle off restores it for every item still queued.

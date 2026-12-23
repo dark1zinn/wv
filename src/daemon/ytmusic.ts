@@ -25,7 +25,7 @@ import {
 } from "../workers/rpc.ts";
 
 /**
- * YouTube Music access from the daemon (PLAN §6.5, §12): runs the `match` worker, restarts it when it dies
+ * YouTube Music access from the daemon: runs the `match` worker, restarts it when it dies
  * (at most 5 times per 5 minutes, then degraded), keeps it logged in with the stored cookies, and maps worker failures
  * to RPC errors.
  */
@@ -189,7 +189,7 @@ export class YtMusicService implements YtMusicApi, AccountProvider {
     return t;
   }
 
-  /** YouTube Music radio for a video (PLAN §6.5 autoplay), seed excluded; works anonymously. */
+  /** YouTube Music radio for a video (autoplay), seed excluded; works anonymously. */
   async radio(videoId: string, limit: number): Promise<ProviderTrack[]> {
     const tracks = await this.#call("radio", { videoId, limit });
     this.#remember(tracks);
@@ -250,14 +250,14 @@ export class YtMusicService implements YtMusicApi, AccountProvider {
     return page;
   }
 
-  /** Song search for linking canonical tracks (PLAN §10); anonymous when not logged in. */
+  /** Song search for linking canonical tracks; anonymous when not logged in. */
   async searchTracks(q: string, limit: number): Promise<ProviderTrack[]> {
     const tracks = await this.#call("searchTracks", { q, limit });
     this.#remember(tracks);
     return tracks;
   }
 
-  /** Plain lyrics of a video (PLAN §21 step 4), null when YouTube Music has none; anonymous when not logged in. */
+  /** Plain lyrics of a video, null when YouTube Music has none; anonymous when not logged in. */
   lyrics(videoId: string): Promise<string | null> {
     return this.#call("lyrics", { videoId });
   }

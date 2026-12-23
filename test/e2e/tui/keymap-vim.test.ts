@@ -10,7 +10,7 @@ import {
   waitForCursor,
 } from "./harness.ts";
 
-/** The vim keymap in a real terminal (DemoSpec §6 vim extras, §7): every key family, one fresh TUI per test. */
+/** The vim keymap in a real terminal: every key family, one fresh TUI per test. */
 
 const seed = (s: FakeState) => {
   s.config.ui.icons = "unicode";

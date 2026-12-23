@@ -10,7 +10,7 @@ import {
 import { DiscordIpc, findSockets, socketDirs } from "./ipc.ts";
 
 /**
- * Discord Rich Presence (PLAN §19): follows the hub, keeps one connection to the local Discord client and sends the
+ * Discord Rich Presence: follows the hub, keeps one connection to the local Discord client and sends the
  * activity only when what Discord shows would change. Nothing here can affect playback: every failure ends in
  * "searching" and a retry.
  */

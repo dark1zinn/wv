@@ -5,7 +5,7 @@ import type { Theme, ThemeToken } from "../theme/themes.ts";
 import { cells, skipCells, takeCells, truncEnd } from "../text.ts";
 
 /**
- * Immediate-mode drawing on the frame buffer (DemoSpec is a cell-precise canvas spec): every region paints its cells
+ * Immediate-mode drawing on the frame buffer: every region paints its cells
  * from store state, and registers mouse targets in a per-frame hit map as it goes. Colours are theme tokens or
  * `#rrggbb`; text is clipped to the given width so a region never draws into its neighbour.
  */

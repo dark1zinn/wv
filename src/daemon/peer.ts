@@ -1,7 +1,7 @@
 import { dlopen, ptr } from "bun:ffi";
 
 /**
- * Which user is at the other end of a Unix socket (PLAN §22). Bun has no API for it, so this asks the C library:
+ * Which user is at the other end of a Unix socket. Bun has no API for it, so this asks the C library:
  * `SO_PEERCRED` on Linux, `getpeereid` on macOS.
  */
 

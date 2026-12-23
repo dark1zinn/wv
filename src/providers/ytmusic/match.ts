@@ -1,4 +1,4 @@
-/** YouTube Music candidate generation for a canonical track (PLAN §10). */
+/** YouTube Music candidate generation for a canonical track. */
 
 import { type MatchTarget, rankCandidates, type ScoredCandidate } from "../../core/match/score.ts";
 import { normTitle, splitArtists } from "../../core/text/normalize.ts";

@@ -11,9 +11,9 @@ import type { AccountProvider, ProviderTrack } from "../../providers/types.ts";
 import { matchTarget } from "../catalog.ts";
 
 /**
- * Canonical track → a service's own id, for writing to that service (PLAN §7.1, §7.2: writes need a link with
+ * Canonical track → a service's own id, for writing to that service (writes need a link with
  * confidence ≥ 0.85). Existing confident links are used as they are; otherwise the service is searched (ISRC first
- * on Spotify, then "artist title") and the best candidate scored by the matcher (§10).
+ * on Spotify, then "artist title") and the best candidate scored by the matcher.
  */
 
 const SEARCH_LIMIT = 5;
@@ -118,7 +118,7 @@ export class LinkResolver {
     let best: { id: string; score: number; isrc: boolean } | null = null;
     for (const q of queries) {
       const found = await this.#searchCached(service, provider, q);
-      // The same recording (ISRC) on the service is the link (PLAN §7.1 step 2).
+      // The same recording (ISRC) on the service is the link.
       const sameIsrc = t.isrc
         ? found.find((c) => c.isrc?.toUpperCase() === t.isrc?.toUpperCase())
         : undefined;

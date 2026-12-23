@@ -13,9 +13,9 @@ import type {
   WhichKey,
 } from "./types.ts";
 
-/** Which-key appears this long after a prefix key (PLAN §17.4). */
+/** Which-key appears this long after a prefix key. */
 export const WHICH_KEY_DELAY_MS = 300;
-/** A pending prefix is dropped after this long without a key (PLAN §17.4). */
+/** A pending prefix is dropped after this long without a key. */
 export const PENDING_EXPIRY_MS = 2500;
 
 /** Schedules `fn` after `ms`; returns a cancel function. Injected so tests can drive time. */
@@ -47,7 +47,7 @@ const defaultSetTimer: SetTimer = (fn, ms) => {
 const seqId = (keys: readonly Key[]) => keys.join(" ");
 
 /**
- * Turns normalized keys into actions for NORMAL, VISUAL and SELECT (DemoSpec §7.1): Esc clears a pending
+ * Turns normalized keys into actions for NORMAL, VISUAL and SELECT: Esc clears a pending
  * prefix or count first, vim digits build a count (`0` only continues one), selection-mode keys act at once and
  * return to NORMAL, prefixes wait for more keys (which-key after 300 ms, dropped after 2.5 s), and unbound keys
  * set a mode-line hint. INSERT and COMMAND keys belong to the shell's input components.
@@ -94,7 +94,7 @@ export class KeymapEngine {
     return this.#table.leader;
   }
 
-  /** Switch keymap (Settings / palette): rebuilds the bindings and returns to NORMAL (DemoSpec §3.9). */
+  /** Switch keymap (Settings / palette): rebuilds the bindings and returns to NORMAL. */
   setKeymap(name: KeymapName, overrides?: KeymapOverrides): void {
     this.#load(name, overrides);
     this.#mode = "NORMAL";
@@ -238,7 +238,7 @@ export class KeymapEngine {
     return { prefix, name: this.#groupName(prefix[prefix.length - 1] as Key), items };
   }
 
-  /** Which-key title names (DemoSpec §4.2). */
+  /** Which-key title names. */
   #groupName(k: Key): string {
     if (k === this.#table.leader) return "leader";
     switch (k) {

@@ -1,15 +1,15 @@
 import type { ActionId } from "./types.ts";
 
 export interface ActionInfo {
-  /** Help / which-key text (DemoSpec §6). Bindings may override it per keymap (`Binding.desc`). */
+  /** Help / which-key text. Bindings may override it per keymap (`Binding.desc`). */
   description: string;
-  /** Command palette label (DemoSpec §4.1) when the action has a palette entry. */
+  /** Command palette label when the action has a palette entry. */
   palette?: string;
-  /** The action honours a count (`5j`, `3>`, `2]`); others ignore it (DemoSpec §7.2, PLAN §17.4). */
+  /** The action honours a count (`5j`, `3>`, `2]`); others ignore it. */
   counted?: true;
 }
 
-/** Every action the keymaps can bind, with the descriptions DemoSpec §6 lists. */
+/** Every action the keymaps can bind, with their descriptions. */
 export const ACTIONS: Record<ActionId, ActionInfo> = {
   help: { description: "Help", palette: "Help" },
   palette: { description: "Command palette" },

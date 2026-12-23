@@ -4,7 +4,7 @@ import type { EngineKind, PlayerSnapshot, PlayerStatus, TrackInfo } from "../ipc
 import { STATUS_GLYPHS } from "./glyphs.ts";
 import type { Out } from "./output.ts";
 
-/** Human-readable renderings of daemon state for the CLI (PLAN §16 "Output"). */
+/** Human-readable renderings of daemon state for the CLI. */
 
 type Icons = Config["ui"]["icons"];
 

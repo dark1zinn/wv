@@ -9,7 +9,7 @@ test("every set defines the same roles, one cell each", () => {
   }
 });
 
-test("unicode and ascii match the demo's icon table (DemoSpec §9.2)", () => {
+test("unicode and ascii match the icon table", () => {
   const pairs: [GlyphRole, string, string][] = [
     ["play", "▶", ">"],
     ["pause", "‖", "|"],
@@ -54,7 +54,7 @@ test("ascii is plain ASCII; nerd differs from unicode only where a font icon hel
   expect(GLYPHS.nerd.dot).toBe(GLYPHS.unicode.dot);
 });
 
-test("state glyphs never share a shape within a set (never colour-only, §9.3)", () => {
+test("state glyphs never share a shape within a set (never colour-only)", () => {
   for (const set of Object.values(GLYPHS)) {
     expect(set.heart).not.toBe(set.noheart);
     const states = [set.play, set.pause, set.down, set.offline, set.warn];

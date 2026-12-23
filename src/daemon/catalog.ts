@@ -20,7 +20,7 @@ import type { ProviderTrack } from "../providers/types.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
 
 /**
- * The canonical catalog (PLAN §7.1): turns provider items into canonical track ids and expands play/queue targets.
+ * The canonical catalog: turns provider items into canonical track ids and expands play/queue targets.
  */
 
 export type Target = NonNullable<ParsedParams<"player.play">["target"]>;
@@ -67,7 +67,7 @@ export class Catalog {
   }
 
   /**
-   * Canonical track for a provider track (PLAN §7.1): an existing link, then ISRC, then a confident (≥ 0.85) match
+   * Canonical track for a provider track: an existing link, then ISRC, then a confident (≥ 0.85) match
    * against similar catalog tracks, else a new canonical track. The provider link is recorded in every case.
    */
   importTrack(t: ProviderTrack): number {

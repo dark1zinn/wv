@@ -6,7 +6,7 @@ import { artistsOf, type Store } from "../store/index.ts";
 import type { ViewCtx, ViewDef } from "./types.ts";
 
 /**
- * Lyrics, full screen (DemoSpec §3.10): the playing track's lyrics from the store. Synced lyrics keep the current
+ * Lyrics, full screen: the playing track's lyrics from the store. Synced lyrics keep the current
  * line centred (`› line`, accent), the two lines on each side in the text colour and the rest dim; plain lyrics are
  * static centred text (↑/↓ scroll them). The offset (palette or the right pane's ↑/↓) shows in the header.
  */

@@ -13,7 +13,7 @@ import {
 import { type Cookie, type CookieTarget, missingCookies, selectCookies } from "./cookies.ts";
 
 /**
- * The `browser` login (PLAN §6.6): a visible app window with a throwaway profile, watched over the Chrome DevTools
+ * The `browser` login: a visible app window with a throwaway profile, watched over the Chrome DevTools
  * Protocol until the site has set the target's cookies. The user types credentials into the real site; wv only reads
  * the resulting cookies, keeps the target's, and deletes the profile.
  */

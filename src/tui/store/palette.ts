@@ -7,7 +7,7 @@ import { type Store, sidebarPlaylists } from "./index.ts";
 import { rank } from "./input.ts";
 
 /**
- * Command palette entries (DemoSpec §4.1 with real data): actions, views, settings shortcuts, messages, then the
+ * Command palette entries: actions, views, settings shortcuts, messages, then the
  * playlists and groups from the store, recent searches and commands views registered. Ranked by fuzzy label match.
  */
 
@@ -91,7 +91,7 @@ export function paletteCommands(s: Store): Command[] {
     })),
     ...COMMANDS,
   ];
-  // Every other action with a palette label (PLAN §17.5: every action is reachable from the palette).
+  // Every other action with a palette label (every action is reachable from the palette).
   const labels = new Set(cmds.map((c) => c.label));
   for (const [id, info] of Object.entries(ACTIONS) as [ActionId, ActionInfo][]) {
     if (!info.palette || labels.has(info.palette)) continue;
@@ -149,7 +149,7 @@ function syncDryRun(s: Store): void {
   });
 }
 
-/** `:messages` (DemoSpec §4.5): every toast of the session with its time. */
+/** `:messages`: every toast of the session with its time. */
 export function messagesDialog(): Dialog {
   return {
     title: "Messages · Esc close",
@@ -167,7 +167,7 @@ export function messagesDialog(): Dialog {
           .map((n) => String(n).padStart(2, "0"))
           .join(":");
         const fg = m.level === "error" ? "err" : m.level === "warn" ? "warn" : "text";
-        // The glyph carries the level too: colour alone isn't enough (PLAN §17.5).
+        // The glyph carries the level too: colour alone isn't enough.
         const mark = m.level === "error" ? s.glyphs.fail : m.level === "warn" ? s.glyphs.warn : " ";
         c.text(r.x + 2, r.y + 1 + i, `${hh} ${mark} ${m.text}`, fg, { max: r.w - 4 });
       });

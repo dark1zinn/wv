@@ -9,14 +9,14 @@ import { isLowConfidence } from "../views/tracks.ts";
 import type { Canvas, Color, Rect } from "./canvas.ts";
 
 /**
- * Right ("Now playing") pane (DemoSpec §1 "Right pane"): art box, track info, match confidence and synced lyrics.
+ * Right ("Now playing") pane: art box, track info, match confidence and synced lyrics.
  * The art manager (`images/art.ts`) draws the art; the coloured initials block shows while it loads, when a track has
  * no art, and with images off. `ui.show_art = false` drops the art box: the info starts at the top.
  */
 
 /** Terminal cells are about twice as tall as wide. */
 const CELL_RATIO = 2;
-/** The demo's album hues (DemoSpec §9.1). */
+/** Album hues: a cover's stand-in and an album's glyph take one by id. */
 export const HUES = [195, 28, 285, 330, 170, 215, 12, 48];
 
 /** A stable album colour from its name (the art fallback); dark enough for white initials at 7:1. */

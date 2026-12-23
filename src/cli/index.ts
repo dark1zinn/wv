@@ -153,7 +153,7 @@ export async function main(
       await runTuiBench();
       return Exit.ok;
     });
-  // Bare `wv` on a terminal opens the TUI (PLAN §17); piped or with --json it prints the help below.
+  // Bare `wv` on a terminal opens the TUI; piped or with --json it prints the help below.
   if (rest.length === 0 && !out.json && process.stdout.isTTY && process.stdin.isTTY)
     return interactive(out, globals, async () => {
       // Lazy: CLI commands never load OpenTUI, Solid or the JSX transform.

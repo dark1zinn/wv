@@ -22,7 +22,7 @@ export interface LoadedOverrides {
   problems: KeymapProblem[];
 }
 
-/** `~/.config/wv/keymaps/<name>.toml` (PLAN §13, §17.4). */
+/** `~/.config/wv/keymaps/<name>.toml`. */
 export function keymapFile(paths: Pick<Paths, "keymapsDir">, name: KeymapName): string {
   return join(paths.keymapsDir, `${name}.toml`);
 }

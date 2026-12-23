@@ -1,10 +1,9 @@
 import type { Config } from "../../core/config/schema.ts";
 
 /**
- * Icon sets per `ui.icons` (PLAN §17.5, DemoSpec §9.2). Every glyph has a distinct shape so state is never conveyed
- * by colour alone (§9.3). `unicode` and `ascii` are verbatim from the demo; `nerd` uses Nerd Font (Font Awesome)
- * codepoints for the same roles and keeps the unicode glyph where a font icon would read worse (volume bars, cursors,
- * brackets, the dot placeholder).
+ * Icon sets per `ui.icons`. Every glyph has a distinct shape so state is never conveyed by colour alone. `nerd` uses
+ * Nerd Font (Font Awesome) codepoints, and keeps the unicode glyph where a font icon would read worse (volume bars,
+ * cursors, brackets, the dot placeholder).
  */
 
 export type IconSet = Config["ui"]["icons"];
@@ -71,7 +70,7 @@ const unicode: Glyphs = {
   artists: "◎",
   local: "▤",
   lists: "≡",
-  // The demo has ☰ (U+2630), but Unicode 16 made the trigrams wide and terminals disagree on its width.
+  // Not ☰ (U+2630): Unicode 16 made the trigrams wide and terminals disagree on its width.
   queue: "≡",
   dl: "⤓",
   review: "⇅",
@@ -160,7 +159,7 @@ const nerd: Glyphs = {
 export const GLYPHS: Readonly<Record<IconSet, Glyphs>> = { nerd, unicode, ascii };
 
 /**
- * Drawing characters that stay the same in every icon set (DemoSpec §0, §9.2): box drawing, bars and the text cursor
+ * Drawing characters that stay the same in every icon set: box drawing, bars and the text cursor
  * work in any terminal font, and the ascii set only replaces symbols that carry meaning.
  */
 export const LITERAL = {

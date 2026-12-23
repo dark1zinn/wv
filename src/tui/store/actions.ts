@@ -10,7 +10,7 @@ import { SERVICE_LABEL, type Store, sideSelectable, sidebarEntries } from "./ind
 import { toggleZen, zenAction } from "./zen.ts";
 
 /**
- * Shell actions (DemoSpec §6–§7) that don't belong to one view. Order: the current view's `onAction` (main pane
+ * Shell actions that don't belong to one view. Order: the current view's `onAction` (main pane
  * focused, or always for view-specific actions), then `ACTION_HOOKS` from views/registry.ts, then the defaults
  * here. Every daemon call is fire-and-forget with an optimistic update; replies reconcile.
  */
@@ -299,7 +299,7 @@ export function runShared(s: Store, action: ActionId, count = 1): void {
   }
 }
 
-/** Panes on screen, left to right (DemoSpec §7.4). */
+/** Panes on screen, left to right. */
 export function visiblePanes(s: Store): ("side" | "main" | "right")[] {
   const g = s.geo();
   return [
@@ -309,7 +309,7 @@ export function visiblePanes(s: Store): ("side" | "main" | "right")[] {
   ];
 }
 
-/** Esc in NORMAL (DemoSpec §7.3): mode, then anchor, then filter, then error toasts. */
+/** Esc in NORMAL: mode, then anchor, then filter, then error toasts. */
 export function cancel(s: Store): void {
   const c = s.cursor();
   if (s.mode !== "NORMAL") {
@@ -326,7 +326,7 @@ export function endSelection(s: Store): void {
   s.cursor().anchor = null;
 }
 
-/** pageSize = max(3, bodyH − 4) (DemoSpec §7.5). */
+/** pageSize = max(3, bodyH − 4). */
 export const pageSize = (s: Store): number => Math.max(3, s.geo().bodyH - 4);
 
 /** Move the main cursor `n` rows; NORMAL drops the anchor unless `keep` (Shift-arrows). */
@@ -412,7 +412,7 @@ function sideMotion(s: Store, action: ActionId, count: number): void {
   s.ui.sideIdx = sel[at] ?? 0;
 }
 
-/** Enter: sidebar opens its entry, right pane opens Lyrics, main plays/opens the row (DemoSpec §7.4, §7.9). */
+/** Enter: sidebar opens its entry, right pane opens Lyrics, main plays/opens the row. */
 function open(s: Store): void {
   if (s.ui.focus === "side") {
     const e = sidebarEntries(s)[s.ui.sideIdx];
@@ -547,7 +547,7 @@ export function like(s: Store, tracks: TrackInfo[]): void {
   });
 }
 
-/** `a` / `A` (DemoSpec §7.9): append (or insert after the current track); start playing when nothing is loaded. */
+/** `a` / `A`: append (or insert after the current track); start playing when nothing is loaded. */
 function addToQueue(s: Store, next: boolean): void {
   const tracks = s.ui.focus === "main" ? s.selectedTracks().map((r) => r.track) : [];
   if (!tracks.length) return;

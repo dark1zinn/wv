@@ -22,7 +22,7 @@ import { isOfflineError, type Network } from "./network.ts";
 import { isProviderWide, type Resolution, type Resolver } from "./resolve.ts";
 import { trackInfo, trackInfoMap } from "./trackinfo.ts";
 
-/** Player controller (PLAN §8.2): queue navigation, engine lifecycle, persistence and state broadcasts. */
+/** Player controller: queue navigation, engine lifecycle, persistence and state broadcasts. */
 
 export type Emit = <T extends keyof Notifications>(topic: T, params: Notifications[T]) => void;
 
@@ -42,16 +42,16 @@ export interface PlayerOptions {
   emit: Emit;
   now?: () => number;
   rng?: Rng;
-  /** Autoplay (PLAN §6.5) from YouTube Music radio; without it the queue just stops at its end. */
+  /** Autoplay from YouTube Music radio; without it the queue just stops at its end. */
   autoplay?: Omit<AutoplayOptions, "db" | "log" | "onChange"> | null;
-  /** Offline (PLAN §23), tracks without a local file are passed over and a stream that drops pauses. */
+  /** Offline, tracks without a local file are passed over and a stream that drops pauses. */
   network?: Pick<Network, "online" | "suspect"> | null;
 }
 
-/** Upcoming tracks whose streams get resolved ahead of time (PLAN §8.2). */
+/** Upcoming tracks whose streams get resolved ahead of time. */
 const PREFETCH = 2;
 
-/** Preload the next item once less than this much of the current one remains (PLAN §8.2). */
+/** Preload the next item once less than this much of the current one remains. */
 const PRELOAD_WINDOW_MS = 30_000;
 /** `prev` restarts the current track instead of going back when past this point. */
 const PREV_RESTART_MS = 3000;
@@ -144,7 +144,7 @@ export class Player {
     return kvGet(this.#o.db, key);
   }
 
-  /** Restore queue, cursor, position, volume and modes from the database. Playback stays paused (PLAN §8.2). */
+  /** Restore queue, cursor, position, volume and modes from the database. Playback stays paused. */
   restore() {
     const rows = this.#o.db
       .query<{ track_id: number }, []>("SELECT track_id FROM queue ORDER BY position")
@@ -192,7 +192,7 @@ export class Player {
     this.#dirty = false;
   }
 
-  /** Save every 5 s while something changed (position while playing, PLAN §8.2). */
+  /** Save every 5 s while something changed (position while playing). */
   startAutosave() {
     this.#saveTimer ??= setInterval(() => {
       if (this.#dirty || this.status() === "playing") this.save();
@@ -414,7 +414,7 @@ export class Player {
     if (!isCurrent) return;
     const uid = this.#loadedUid;
     if (item.kind === "url" && !pre && uid !== null && this.#retriedUid !== uid) {
-      // One fresh resolve per item: the URL may simply have expired (PLAN §8.2).
+      // One fresh resolve per item: the URL may simply have expired.
       this.#retriedUid = uid;
       this.#o.log.info("re-resolving the stream after a load failure", { track: trackId });
       void this.#loadCurrent({
@@ -474,7 +474,7 @@ export class Player {
     for (const e of errors) this.#o.log.warn("track skipped", { error: e.message });
   }
 
-  /** Warm the stream cache for the next items (PLAN §8.2 prefetch). */
+  /** Warm the stream cache for the next items. */
   #prefetch() {
     const i = this.#queue.index;
     if (i < 0) return;
@@ -666,7 +666,7 @@ export class Player {
     return this.#loadCurrent({ paused: auto ? false : this.status() === "paused" });
   }
 
-  /** The catalog merged track `from` into `to`: follow it in the queue (PLAN §7.1 manual corrections). */
+  /** The catalog merged track `from` into `to`: follow it in the queue (manual corrections). */
   retargetTrack(from: number, to: number) {
     const playing = this.#queue.current?.trackId === from;
     if (this.#queue.retarget(from, to) === 0) return;

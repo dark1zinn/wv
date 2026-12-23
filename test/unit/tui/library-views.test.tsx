@@ -11,7 +11,7 @@ import { syncText } from "../../../src/tui/views/playlists.ts";
 import type { Row, Seg } from "../../../src/tui/views/types.ts";
 import { type Harness, renderFrame, storeWithFake } from "./helpers.tsx";
 
-/** Albums, artists, local files, playlists and lyrics against the fake library (DemoSpec §3.3, §3.4, §3.10). */
+/** Albums, artists, local files, playlists and lyrics against the fake library. */
 
 let h: Harness | undefined;
 let t: TestRendererSetup | undefined;
@@ -42,7 +42,7 @@ describe("albums", () => {
     expect(rows).toHaveLength(8);
     expect(segText(rows[0]!)).toBe("▣ |Tidal Memory|Lumen Harbor · 2024 · 6 tracks");
     expect(s.view().foot!(s.ctx())).toBe("8 albums");
-    // The demo's hue order: album 1 is 195°, album 2 28°; lighter on a dark theme, the demo's on a light one.
+    // Hues go by album id: album 1 is 195°, album 2 28°; lighter on a dark theme than on a light one.
     expect(albumGlyphColor(s, 1)).toBe(hslHex(195, 0.55, 0.62));
     s.theme = builtinTheme("wave-light");
     expect(albumGlyphColor(s, 1)).toBe(hslHex(195, 0.55, 0.38));
@@ -247,7 +247,7 @@ describe("lyrics", () => {
       null,
       null,
     ]);
-    // Before the first timestamp nothing is current (the demo's line-0 quirk isn't copied).
+    // Before the first timestamp nothing is current.
     expect(window(-1)[4]).toBeNull();
     expect(window(-1)[5]).toBe("  a:text");
   });

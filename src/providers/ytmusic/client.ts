@@ -1,5 +1,5 @@
 /**
- * YouTube Music metadata client (PLAN §6.5) over youtubei.js InnerTube calls: anonymous, or logged in from browser
+ * YouTube Music metadata client over youtubei.js InnerTube calls: anonymous, or logged in from browser
  * cookies (InnerTube signs each request with a SAPISIDHASH), which adds the account's library. Not used for stream
  * URLs (yt-dlp resolves those). One lazily created session per client; every HTTP request goes through a ≤ 2 req/s
  * limiter.
@@ -57,7 +57,7 @@ import {
 export interface YtMusicClient {
   /** Parallel filtered searches for the requested kinds; each list in YTM relevance order, ≤ limit items. */
   search(q: string, opts: { kinds: SearchKind[]; limit: number }): Promise<SearchResults>;
-  /** One filtered search, used for matcher candidates (PLAN §10: songs top 5, videos top 3). */
+  /** One filtered search, used for matcher candidates (songs top 5, videos top 3). */
   searchTracks(q: string, filter: "song" | "video", limit: number): Promise<ProviderTrack[]>;
   track(videoId: string): Promise<ProviderTrack | null>;
   /**
@@ -95,7 +95,7 @@ export interface YtMusicClient {
   lyrics(videoId: string): Promise<string | null>;
 }
 
-/** PLAN §6.5: ≤ 2 req/s InnerTube. */
+/** ≤ 2 req/s to InnerTube. */
 export const DEFAULT_RATE_LIMIT: RateLimit = { requests: 2, windowMs: 1000, jitterMs: 150 };
 
 export interface YtMusicClientOptions {

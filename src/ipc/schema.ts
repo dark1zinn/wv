@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-/** valibot schemas for every method's params (PLAN §11). The daemon validates with these; types derive from them. */
+/** valibot schemas for every method's params. The daemon validates with these; types derive from them. */
 
 const id = v.pipe(v.number(), v.integer(), v.minValue(1));
 const index = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -26,7 +26,7 @@ export type UiMode = v.InferOutput<typeof UiModeSchema>;
 export const DownloadFormatSchema = v.picklist(["opus", "m4a", "mp3"]);
 export const DownloadStatusSchema = v.picklist(["queued", "running", "done", "failed", "canceled"]);
 export const SearchSourceSchema = v.picklist(["local", "ytmusic"]);
-/** Services whose account library wv pulls (PLAN §7). */
+/** Services whose account library wv pulls. */
 export const AccountServiceSchema = v.picklist(["spotify", "ytmusic"]);
 export const AccountProviderSchema = v.picklist(["spotify-web", "spotify-api", "ytmusic"]);
 export const LoginMethodSchema = v.picklist(["browser", "import", "paste", "oauth"]);
@@ -40,7 +40,7 @@ const target = v.union([
   v.object({ kind: HitKindSchema, id }),
   v.object({ ref: v.pipe(v.string(), v.regex(/^ytmusic:(track|album|artist):.+$/)) }),
   v.object({ playlist: id }),
-  /** A linked playlist group: the deduped union of its playlists (PLAN §7.3 `view`). */
+  /** A linked playlist group: the deduped union of its playlists (mode `view`). */
   v.object({ group: id }),
   v.object({ liked: v.literal(true), service: v.optional(AccountServiceSchema) }),
 ]);
@@ -176,7 +176,7 @@ export const ParamSchemas = {
     width: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2048)),
     height: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2048)),
   }),
-  /** Lyrics of a track: cached, else looked up (LRCLIB, PLAN §21). */
+  /** Lyrics of a track: cached, else looked up (LRCLIB). */
   "lyrics.get": v.object({ trackId: id }),
   /** Set the track's lyrics offset (ms, kept across sessions). */
   "lyrics.offset": v.object({
@@ -216,7 +216,7 @@ export const ParamSchemas = {
     browser: v.optional(BrowserNameSchema),
     /** Browser profile name or path (import). */
     profile: v.optional(v.pipe(v.string(), v.minLength(1))),
-    /** The cookie value or `Cookie:` header for `paste`; never accepted as a CLI argument (PLAN §6.6). */
+    /** The cookie value or `Cookie:` header for `paste`; never accepted as a CLI argument. */
     secret: v.optional(v.pipe(v.string(), v.minLength(1))),
     env: v.optional(clientEnv, {}),
   }),
@@ -244,7 +244,7 @@ export const ParamSchemas = {
     ),
   ),
   /**
-   * Pull playlists and likes from the logged-in accounts, then sync linked groups (PLAN §7.3, §7.4). `dryRun` pulls
+   * Pull playlists and likes from the logged-in accounts, then sync linked groups. `dryRun` pulls
    * and plans without writing. `groupId` limits the group step to one group; `confirm` approves its first mirror run.
    */
   "playlists.sync": v.optional(
@@ -276,7 +276,7 @@ export const ParamSchemas = {
     description: v.optional(v.string()),
   }),
   /**
-   * Like/unlike on every service in likes.write_to (PLAN §7.2). Exactly one of: `trackIds`, a `target` (a search hit
+   * Like/unlike on every service in likes.write_to. Exactly one of: `trackIds`, a `target` (a search hit
    * or ref; provider items are imported), or `current` (the playing track).
    */
   "library.like": v.pipe(
@@ -299,7 +299,7 @@ export const ParamSchemas = {
     /** For `link`: the target service's id of the right track. */
     externalId: v.optional(v.pipe(v.string(), v.minLength(1))),
   }),
-  /** Revert the writes of the last sync/like run (PLAN §7.3 `wv sync undo`). */
+  /** Revert the writes of the last sync/like run (`wv sync undo`). */
   "sync.undo": v.optional(v.object({}), {}),
   /** Pin a canonical track to a service item (manual link, never changed automatically). */
   "match.pin": v.object({
@@ -313,7 +313,7 @@ export const ParamSchemas = {
     v.check((p) => p.keep !== p.drop, "keep and drop are the same track"),
   ),
   /**
-   * Queue downloads (PLAN §9.4, §16 `wv download`): exactly one of `trackIds`, `target` (a track, album, artist,
+   * Queue downloads (`wv download`): exactly one of `trackIds`, `target` (a track, album, artist,
    * playlist, group or the liked union) or `current`. Tracks that already have a local file or an active job are skipped.
    */
   "downloads.enqueue": v.pipe(

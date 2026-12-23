@@ -10,7 +10,7 @@ import { CliError, Exit } from "../exit.ts";
 import { formatTemplate, livePosition } from "../format.ts";
 
 /**
- * `wv events` (PLAN §16, §20): a never-ending stream for status bars. NDJSON `{"v":1,"topic":…,"data":…}` by default,
+ * `wv events`: a never-ending stream for status bars. NDJSON `{"v":1,"topic":…,"data":…}` by default,
  * or one `--format` text line (or `--waybar` JSON object) per visible change. Survives daemon restarts without ever
  * starting the daemon itself after the first attempt, so a bar doesn't bring back a daemon the user stopped.
  */

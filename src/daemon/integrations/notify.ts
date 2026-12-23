@@ -4,7 +4,7 @@ import type { Notifications, PlayerSnapshot, TrackInfo } from "../../ipc/protoco
 import type { PlaybackHub } from "./hub.ts";
 
 /**
- * Desktop notifications (PLAN §20): `notify-send` on Linux, `osascript` on macOS. One wv notification at a time
+ * Desktop notifications: `notify-send` on Linux, `osascript` on macOS. One wv notification at a time
  * (replaced, not stacked), shown when another track starts playing and for error toasts.
  */
 

@@ -4,7 +4,7 @@ import type { Paths } from "../core/paths.ts";
 import { compareVersions, detectTool, type ToolEnv } from "./binaries.ts";
 
 /**
- * The system librespot (PLAN §6.4), shared by the daemon engine, `wv login spotify --librespot` and doctor.
+ * The system librespot, shared by the daemon engine, `wv login spotify --librespot` and doctor.
  * wv never downloads it; the user installs it.
  */
 

@@ -11,7 +11,7 @@ import {
   zenViewGeometry,
 } from "../../../src/tui/layout.ts";
 
-describe("geometry: DemoSpec §1 breakpoint table", () => {
+describe("geometry: breakpoint table", () => {
   test.each([
     // W, H, showInfo, SW, RW, MW, iw, bodyH
     [120, 36, true, 24, 36, 60, 56, 32],
@@ -49,7 +49,7 @@ describe("geometry: DemoSpec §1 breakpoint table", () => {
     expect([g.rows, g.bodyH, g.npY, g.stY, g.tmuxY]).toEqual([35, 31, 32, 34, 35]);
   });
 
-  test("below 20 rows the title bar goes away and the body starts at row 0 (PLAN §17.1)", () => {
+  test("below 20 rows the title bar goes away and the body starts at row 0", () => {
     const g = geometry(100, 19, { showInfo: false });
     expect([g.titleY, g.bodyY, g.bodyH, g.npY, g.stY]).toEqual([null, 0, 16, 16, 18]);
     expect(geometry(100, 20, { showInfo: false }).titleY).toBe(0);
@@ -81,7 +81,7 @@ describe("geometry: DemoSpec §1 breakpoint table", () => {
   });
 });
 
-describe("colsFor: DemoSpec §3.2", () => {
+describe("colsFor", () => {
   test.each([
     [56, 23, 15, 0],
     [76, 24, 16, 18],
@@ -138,7 +138,7 @@ describe("ui.layout", () => {
 });
 
 describe("fitSidebar", () => {
-  // The demo's sidebar: Search, LIBRARY, 4 library views, PLAYLISTS, 7 playlists, separator, 5 fixed entries.
+  // A full sidebar: Search, LIBRARY, 4 library views, PLAYLISTS, 7 playlists, separator, 5 fixed entries.
   const kinds: SideKind[] = [
     "entry",
     "header",
@@ -157,7 +157,7 @@ describe("fitSidebar", () => {
   ];
   const SETTINGS = kinds.length - 1;
 
-  test("80×24 shows Settings in the compact sidebar (demo defect §12.1 fixed)", () => {
+  test("80×24 shows Settings in the compact sidebar", () => {
     const g = geometry(80, 24, { showInfo: false });
     const shown = fitSidebar(kinds, g.sideRows, { compact: g.compactSidebar, selected: 0 });
     expect(shown.length).toBeLessThanOrEqual(g.sideRows);

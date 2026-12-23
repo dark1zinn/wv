@@ -3,7 +3,7 @@ import { getTracks, type TrackView, trackBadges } from "../db/repo/library.ts";
 import type { TrackInfo } from "../ipc/protocol.ts";
 import type { Resolution } from "./resolve.ts";
 
-/** TrackInfo for clients: catalog metadata plus the badges every track list shows (PLAN §17.2). */
+/** TrackInfo for clients: catalog metadata plus the badges every track list shows. */
 
 /**
  * TrackInfo of each track, badges read in one query. `res` is how the track actually plays, for a one-track batch

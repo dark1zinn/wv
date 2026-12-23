@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { AccountProviderId } from "../providers/types.ts";
 
 /**
- * Browser cookies as wv stores and hands them around (PLAN §6.6): captured by the browser/import/paste logins, kept in
+ * Browser cookies as wv stores and hands them around: captured by the browser/import/paste logins, kept in
  * the keyring as JSON, written as a Netscape jar only while a yt-dlp process needs them.
  */
 
@@ -200,7 +200,7 @@ export function mergeRotatedCookies(original: Cookie[], jar: Cookie[]): Cookie[]
 }
 
 /**
- * Run `fn` with the cookies written to a 0600 Netscape jar in `dir` (the tmpfs runtime dir, PLAN §6.6), deleting the
+ * Run `fn` with the cookies written to a 0600 Netscape jar in `dir` (the tmpfs runtime dir), deleting the
  * file afterwards whatever happens. yt-dlp saves the cookies a site rotated back into the jar; `onRotated` gets the
  * updated set (see `mergeRotatedCookies`) so the caller can keep its copy valid.
  */

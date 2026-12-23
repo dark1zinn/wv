@@ -46,7 +46,7 @@ export interface Seg {
 
 /**
  * List rows. `header` rows are never selectable (the cursor skips them) and survive the filter. `track` rows get the
- * standard columns (DemoSpec §3.2); `item` rows draw their segments. `loading` is a placeholder for a row whose page
+ * standard columns; `item` rows draw their segments. `loading` is a placeholder for a row whose page
  * has not arrived yet (paged lists).
  */
 export type Row =

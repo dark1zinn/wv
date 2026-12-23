@@ -1,5 +1,5 @@
 /**
- * Terminal image support (PLAN §18), decided once at TUI start (before OpenTUI owns stdin) by `detect.ts` and used by
+ * Terminal image support, decided once at TUI start (before OpenTUI owns stdin) by `detect.ts` and used by
  * the renderers. Explicit `ui.images.protocol` values skip detection but still learn the tmux facts.
  */
 

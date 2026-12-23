@@ -1,5 +1,5 @@
 /**
- * `download` worker (PLAN §9.4, §12): one job = yt-dlp download → cover art → ReplayGain → retag → atomic move into
+ * `download` worker: one job = yt-dlp download → cover art → ReplayGain → retag → atomic move into
  * the library. Jobs run concurrently here (the heavy lifting happens in yt-dlp and ffmpeg processes); the daemon
  * decides which jobs run and writes every result to SQLite.
  */

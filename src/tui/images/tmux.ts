@@ -1,5 +1,5 @@
 /**
- * tmux helpers for terminal graphics (PLAN §18.1–18.2). Commands go through an injectable runner so detection and
+ * tmux helpers for terminal graphics. Commands go through an injectable runner so detection and
  * `wv doctor` can be tested without a tmux server.
  */
 

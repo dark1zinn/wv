@@ -16,7 +16,7 @@ import {
   type RpcClient,
 } from "./client.ts";
 
-/** Connect to wvd, starting it when it isn't running (PLAN §3 "Daemon auto-start"). */
+/** Connect to wvd, starting it when it isn't running. */
 
 export class DaemonUnavailableError extends Error {
   constructor(

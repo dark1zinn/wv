@@ -29,7 +29,7 @@ import type { LinkResolver } from "./links.ts";
 import type { LibraryPuller } from "./pull.ts";
 
 /**
- * Sync runs (PLAN §7.2–§7.4): pull the accounts, sync linked groups, propagate likes when asked to, and write likes
+ * Sync runs: pull the accounts, sync linked groups, propagate likes when asked to, and write likes
  * from `wv like`. Every write is journaled under a run id so `wv sync undo` can revert the last run. Runs, likes and
  * undo are serialized: two writers on the same playlist would race.
  */
@@ -141,7 +141,7 @@ export class SyncService {
     });
   }
 
-  /** Services likes go to (PLAN §7.2 `likes.write_to`), among the logged-in ones. */
+  /** Services likes go to (`likes.write_to`), among the logged-in ones. */
   #likeTargets(): AccountService[] {
     const { config } = this.#d;
     const logged = this.#d.providers().map((p) => p.service as AccountService);
@@ -238,7 +238,7 @@ export class SyncService {
     return { service, ok: true, applied: pairs.length, unresolved };
   }
 
-  /** PLAN §7.2 `likes.propagate`: like on each service what is liked on another (adds only). */
+  /** `likes.propagate`: like on each service what is liked on another (adds only). */
   async #propagate(runId: string) {
     const { db } = this.#d;
     for (const service of this.#likeTargets()) {
@@ -253,7 +253,7 @@ export class SyncService {
     }
   }
 
-  /** Revert the last run's writes, newest first (PLAN §7.3 `wv sync undo`). */
+  /** Revert the last run's writes, newest first (`wv sync undo`). */
   undo(): Promise<UndoView> {
     return this.#lock(async () => {
       const { db, log, puller } = this.#d;

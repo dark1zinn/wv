@@ -11,7 +11,7 @@ import {
 } from "./engine/spotify.ts";
 
 /**
- * Spotify as a source (PLAN §6.4): picks the device a Spotify track plays on. Errors say what the user can do about
+ * Spotify as a source: picks the device a Spotify track plays on. Errors say what the user can do about
  * them; the resolver shows them and falls back to another source meanwhile.
  */
 

@@ -1,4 +1,4 @@
-/** Request pacing shared by every provider client (PLAN §23: shared token bucket per provider). */
+/** Request pacing shared by every provider client (shared token bucket per provider). */
 
 /** At most `requests` request starts in any `windowMs`; waits get up to `jitterMs` extra. */
 export interface RateLimit {

@@ -7,7 +7,7 @@ import { fmtTime, truncMiddle } from "../text.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Downloads (DemoSpec §3.6, §7.11, PLAN §17.2): the daemon's jobs with █/░ bars, percent, speed and ETA, kept live by
+ * Downloads: the daemon's jobs with █/░ bars, percent, speed and ETA, kept live by
  * `download.progress` (the store patches the jobs in place). Enter retries a failed job or shows where a finished one
  * was saved; remove cancels queued and running jobs. Retry and cancel show at once through this view's own patches,
  * which drop out when the daemon's list catches up.

@@ -1,7 +1,7 @@
 import { createPublicKey, type KeyObject, verify } from "node:crypto";
 
 /**
- * Minisign signature verification (PLAN §22), Ed25519 only: the prehashed `ED` format (signature over the BLAKE2b-512
+ * Minisign signature verification, Ed25519 only: the prehashed `ED` format (signature over the BLAKE2b-512
  * of the message, minisign's default for Ed25519 keys) and the legacy `Ed` format (signature over the message itself).
  * Format: https://jedisct1.github.io/minisign/#signature-format
  */

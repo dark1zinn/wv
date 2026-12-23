@@ -1,7 +1,7 @@
 import { type BuiltinThemeName, BUILTIN_THEMES } from "./themes.ts";
 
 /**
- * `theme = "auto"` (PLAN §17.5): `NO_COLOR` → mono; else ask the terminal for its background colour (OSC 11) and pick
+ * `theme = "auto"`: `NO_COLOR` → mono; else ask the terminal for its background colour (OSC 11) and pick
  * wave or wave-light by luminance; no answer within the timeout → wave (dark).
  *
  * The query runs on the raw stdin BEFORE OpenTUI takes the terminal: a reply that arrived after OpenTUI started would

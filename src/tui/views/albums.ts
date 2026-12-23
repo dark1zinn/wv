@@ -10,7 +10,7 @@ import { ensureFirst, pagedRows, pagedTrackRows, tracksFoot } from "./lists.ts";
 import type { ViewDef } from "./types.ts";
 
 /**
- * Albums and one album (DemoSpec §3.3): `library.albums` as `▣ title  artist · year · N tracks` rows, and an album's
+ * Albums and one album: `library.albums` as `▣ title  artist · year · N tracks` rows, and an album's
  * tracks (`library.tracks {view: "album"}`) that play in the album's context.
  */
 
@@ -26,10 +26,10 @@ const albumTracks = (s: Store, id: number): PagedList<TrackItemView> =>
     ["library"],
   );
 
-/** Album glyph colour: a stable hue from the album id (the demo's palette); mono themes use the text colour. */
+/** Album glyph colour: a stable hue from the album id (`HUES`); mono themes use the text colour. */
 export function albumGlyphColor(s: Store, id: number): Color {
   if (s.theme.mono) return "text";
-  // The demo's hues, lighter on dark backgrounds so the mark keeps 3:1 (PLAN §17.5).
+  // Lighter on dark backgrounds so the mark keeps 3:1.
   const l = luminance(s.theme.bg) > 0.4 ? 0.38 : 0.62;
   return hslHex(HUES[(id - 1 + HUES.length) % HUES.length]!, 0.55, l);
 }

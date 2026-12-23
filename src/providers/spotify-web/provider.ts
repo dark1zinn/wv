@@ -1,5 +1,5 @@
 /**
- * The `spotify-web` account provider (PLAN §6.3): the user's Spotify library read through the web player's private
+ * The `spotify-web` account provider: the user's Spotify library read through the web player's private
  * GraphQL API with their `sp_dc` session cookie. Every request (token and GraphQL) goes through one ≤ 4 req/s
  * jittered limiter; writes also wait on a slower write limiter. Writes use the web player's own mutations
  * (`addToLibrary`, `addToPlaylist`, …) and, for playlist creation, its spclient playlist service.
@@ -33,7 +33,7 @@ import {
   SpotifyShapeError,
 } from "./map.ts";
 
-/** PLAN §6.3: ≤ 4 req/s, jittered. */
+/** ≤ 4 req/s, jittered. */
 export const DEFAULT_RATE_LIMIT: RateLimit = { requests: 4, windowMs: 1000, jitterMs: 250 };
 /** Pacing of writes (mutations, playlist creation) on top of the shared limiter. */
 export const DEFAULT_WRITE_RATE_LIMIT: RateLimit = { requests: 1, windowMs: 1000, jitterMs: 250 };

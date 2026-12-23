@@ -10,7 +10,7 @@ import {
 import type { EngineEvent, EngineState, LoadOptions } from "./types.ts";
 
 /**
- * Plays `connect` items by remote-controlling a Spotify device through the Web API (PLAN §6.4). Spotify never says when
+ * Plays `connect` items by remote-controlling a Spotify device through the Web API. Spotify never says when
  * something happens, so the engine predicts the position locally and corrects it by polling `GET /me/player`, whose
  * answers lag commands by a second or two. Whatever the user does on the device itself wins: wv follows, never fights.
  * librespot can feed exact events through `onDeviceEvent`; polling then only backs them up.

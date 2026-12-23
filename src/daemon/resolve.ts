@@ -24,12 +24,12 @@ import type { StreamSource } from "./streams.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
 
 /**
- * Source resolution (PLAN §6.1, §8.2): walks `sources.order` and returns the first thing that plays — a local file,
+ * Source resolution: walks `sources.order` and returns the first thing that plays — a local file,
  * or a YouTube Music stream for the track's linked (or freshly matched) video. Fallback chain per track:
  * local file → cached URL → fresh resolve → next candidate.
  */
 
-/** Re-resolve cached URLs with less than this left (PLAN §8.2). */
+/** Re-resolve cached URLs with less than this left. */
 const MIN_URL_LIFE_MS = 10 * 60_000;
 /**
  * After YouTube throttles us (bot check, HTTP 429) no new stream is resolved for this long: every extra request
@@ -166,7 +166,7 @@ export class Resolver {
     return p;
   }
 
-  /** Warm the stream cache for upcoming tracks (PLAN §8.2 prefetch). Failures only get logged. */
+  /** Warm the stream cache for upcoming tracks. Failures only get logged. */
   prefetch(trackIds: number[]): void {
     if (this.#now() < this.#cooldownUntil || this.#offline()) return;
     for (const id of trackIds) {
@@ -228,7 +228,7 @@ export class Resolver {
     }));
   }
 
-  /** Ask the matcher again for a track's YouTube Music candidates and store them (fix-match dialog, PLAN §17.2). */
+  /** Ask the matcher again for a track's YouTube Music candidates and store them (fix-match dialog). */
   async refreshCandidates(trackId: number): Promise<void> {
     const { db } = this.#o;
     const track = getTracks(db, [trackId])[0];

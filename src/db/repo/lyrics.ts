@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import type { FoundLyrics } from "../../core/lyrics/lrclib.ts";
 
-/** The `lyrics` table: per-track lyrics cache (PLAN §21 step 1), including misses so we don't re-ask every play. */
+/** The `lyrics` table: per-track lyrics cache, including misses so we don't re-ask every play. */
 
 export interface LyricsRow {
   synced: string | null;

@@ -28,7 +28,7 @@ import { playlistView } from "../accounts.ts";
 import { trackInfoMap } from "../trackinfo.ts";
 import type { GroupSync } from "./groups.ts";
 
-/** Group, issue and playlist-creation requests (PLAN §7.3, §7.4) that don't need a sync run. */
+/** Group, issue and playlist-creation requests that don't need a sync run. */
 
 /** The service whose order wins by default: the first account service in `providers.metadata`. */
 export function defaultPrimary(config: Config, services: AccountService[]): AccountService {
@@ -104,7 +104,7 @@ export function unlinkGroup(db: Database, groupId: number): { ok: true } {
   return { ok: true };
 }
 
-/** Ungrouped playlists on different services with the same name (PLAN §7.3: auto-suggested links). */
+/** Ungrouped playlists on different services with the same name (auto-suggested links). */
 export function suggestLinks(db: Database): { pairs: { a: PlaylistView; b: PlaylistView }[] } {
   const free = listPlaylists(db).filter((p) => groupOf(db, p.id) === null);
   const byName = new Map<string, PlaylistRow[]>();

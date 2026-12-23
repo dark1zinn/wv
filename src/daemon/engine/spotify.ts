@@ -2,7 +2,7 @@ import type { Playable } from "../../providers/types.ts";
 import type { PlaybackEngine } from "./types.ts";
 
 /**
- * Spotify as a source (PLAN §6.4): what the Web API player endpoints, the Connect engine, librespot and the resolver
+ * Spotify as a source: what the Web API player endpoints, the Connect engine, librespot and the resolver
  * agree on. wv never gets Spotify audio; it remote-controls a Spotify device that plays it.
  */
 

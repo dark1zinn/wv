@@ -7,7 +7,7 @@ import type { Store } from "./index.ts";
 import { paletteItems } from "./palette.ts";
 
 /**
- * Key routing (DemoSpec §7.1): palette → dialog → help → INSERT input → keymap engine. The engine owns NORMAL,
+ * Key routing: palette → dialog → help → INSERT input → keymap engine. The engine owns NORMAL,
  * VISUAL and SELECT; INSERT (the `/` filter, a view's input) and COMMAND (the palette) are handled here.
  */
 export function handleKey(s: Store, k: Key): void {
@@ -44,7 +44,7 @@ function insertKey(s: Store, k: Key): void {
     else if (k === "Up" || k === "Down") moveBy(s, k === "Up" ? -1 : 1, false);
     return;
   }
-  // The `/` filter (DemoSpec §7.7).
+  // The `/` filter.
   const c = s.cursor();
   const set = (f: string) => {
     s.ui.filter = f;
@@ -126,7 +126,7 @@ export function scrollHelp(s: Store, n: number): void {
   o.scroll = Math.max(0, Math.min(o.scroll + n, last));
 }
 
-/** Help (DemoSpec §4.3) plus search (PLAN §17.3): `/` types a query that filters the rows. */
+/** Help plus search: `/` types a query that filters the rows. */
 function helpKey(s: Store, k: Key): void {
   const o = s.ui.overlay;
   if (o?.kind !== "help") return;

@@ -11,7 +11,7 @@ export interface YoutubeHealthOptions {
   now?: () => number;
 }
 
-/** Notices when songs from YouTube keep failing to load (PLAN §23), which usually means yt-dlp needs an update. */
+/** Notices when songs from YouTube keep failing to load, which usually means yt-dlp needs an update. */
 export class YoutubeHealth {
   readonly #o: YoutubeHealthOptions;
   /** Video id → when it last failed. */

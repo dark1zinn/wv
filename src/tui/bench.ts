@@ -11,7 +11,7 @@ import type { Method, Params } from "../ipc/schema.ts";
 import { isCompiled } from "../core/self.ts";
 
 /**
- * `wv --bench` for the TUI (PLAN §24): the real App on OpenTUI's test renderer (no terminal, no daemon) against an
+ * `wv --bench` for the TUI: the real App on OpenTUI's test renderer (no terminal, no daemon) against an
  * in-memory library of `rows` liked tracks. It times the first frame and each frame while scrolling, opening views,
  * typing in the `/` filter and while the Zen layout moves. Modules load on demand so importing this file costs the CLI nothing.
  */
@@ -289,7 +289,7 @@ export async function runTuiBench(opts: TuiBenchOptions = {}): Promise<TuiBenchR
   }
 }
 
-/** The result as a plain table, with PLAN §24's budgets. */
+/** The result as a plain table, with the budgets. */
 function table(r: TuiBenchResult, rows: number): string {
   const ms = (n: number) => `${n.toFixed(1)} ms`;
   const lines: [string, string, string, string, string][] = [

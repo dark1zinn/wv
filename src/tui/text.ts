@@ -149,8 +149,7 @@ export function fuzzyHas(query: string, text: string): boolean {
 /**
  * Fuzzy match score of `query` in `text` (filter `/` and the command palette): a case-insensitive subsequence match
  * scores > 0, anything else 0. Each matched character scores 1, or 3 right after the previous match; a match at a
- * word start (text start or after a separator) adds 2. An empty query matches everything with 1. Same scoring as
- * the demo, with more word separators than its space.
+ * word start (text start or after a separator) adds 2. An empty query matches everything with 1.
  */
 export function fuzzy(query: string, text: string): number {
   if (!query) return 1;

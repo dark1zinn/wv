@@ -1,6 +1,6 @@
-/** Provider-facing types (PLAN §6.1). Grows with the providers; only what's implemented lives here. */
+/** Provider-facing types. Grows with the providers; only what's implemented lives here. */
 
-/** An account provider: a way of talking to a service (PLAN §6). `spotify-web` and `spotify-api` both reach Spotify. */
+/** An account provider: a way of talking to a service. `spotify-web` and `spotify-api` both reach Spotify. */
 export type ProviderId = "local" | "spotify-web" | "spotify-api" | "ytmusic";
 /**
  * A service that owns ids: track links, playlists and likes are keyed by service, so Spotify items read through
@@ -17,7 +17,7 @@ export const SERVICE_OF: Record<ProviderId, ServiceId> = {
   ytmusic: "ytmusic",
 };
 
-/** Keyring entry (`Bun.secrets`, service "wv") holding each provider's credentials as JSON (PLAN §6.6, §22). */
+/** Keyring entry (`Bun.secrets`, service "wv") holding each provider's credentials as JSON. */
 export const SECRET_NAME: Record<AccountProviderId, string> = {
   "spotify-web": "spotify-web:cookies",
   "spotify-api": "spotify-api:tokens",
@@ -165,8 +165,8 @@ export interface PlaylistRemoval {
 }
 
 /**
- * An account's library (PLAN §6.1 `MetadataProvider`): reads, writes and the track search used to link canonical
- * tracks to this service (PLAN §7.1, §10). Every list is paged; items the provider returns that aren't tracks
+ * An account's library: reads, writes and the track search used to link canonical
+ * tracks to this service. Every list is paged; items the provider returns that aren't tracks
  * (podcast episodes, Spotify local files, unavailable videos) are skipped. Methods throw `ProviderError` (kind `auth`
  * when the credentials are dead, `forbidden` when the account may not do it).
  */

@@ -2,9 +2,9 @@ import * as v from "valibot";
 import type { AudioFormat } from "../providers/types.ts";
 import { type JsRuntime, ytdlpRuntimeArgs, ytdlpRuntimeEnv } from "./jsruntime.ts";
 
-/** yt-dlp stream URL resolution (PLAN §9.4). yt-dlp always runs as a separate process with an explicit JS runtime. */
+/** yt-dlp stream URL resolution. yt-dlp always runs as a separate process with an explicit JS runtime. */
 
-/** Opus first, then AAC, then whatever audio exists (PLAN §6.5). */
+/** Opus first, then AAC, then whatever audio exists. */
 export const STREAM_FORMAT = "bestaudio[acodec=opus]/bestaudio[ext=m4a]/bestaudio";
 
 /** Used when the URL carries no `expire` parameter. YouTube URLs normally live ~6 h. */

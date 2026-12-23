@@ -1,4 +1,4 @@
-/** LRC parser (PLAN §21, §26): synced lyrics text → timed lines for the lyrics view. */
+/** LRC parser: synced lyrics text → timed lines for the lyrics view. */
 
 export interface LrcLine {
   /** Where the line starts, after the file's `[offset:]` (never negative). */

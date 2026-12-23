@@ -1,5 +1,5 @@
 /**
- * Inline picker for ambiguous queries (PLAN §16): ↑/↓ (or Ctrl-P/Ctrl-N) move, Enter picks, `/` filters, Esc or
+ * Inline picker for ambiguous queries: ↑/↓ (or Ctrl-P/Ctrl-N) move, Enter picks, `/` filters, Esc or
  * Ctrl-C cancels. Draws on stderr so stdout stays clean for scripts.
  */
 

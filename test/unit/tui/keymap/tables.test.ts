@@ -4,7 +4,7 @@ import { KeymapEngine } from "../../../../src/tui/keymap/engine.ts";
 import { resolveTable } from "../../../../src/tui/keymap/tables.ts";
 import type { ActionId, KeymapName } from "../../../../src/tui/keymap/types.ts";
 
-/** DemoSpec §6, written out independently of src/tui/keymap/tables.ts. */
+/** The expected bindings, written out independently of src/tui/keymap/tables.ts. */
 const COMMON: [string, ActionId][] = [
   ["?", "help"],
   [":", "palette"],
@@ -151,7 +151,7 @@ const EXTRAS: Record<KeymapName, [string, ActionId][]> = {
   ],
 };
 
-/** Per-keymap help texts that differ from the catalogue (DemoSpec §6). */
+/** Per-keymap help texts that differ from the catalogue. */
 const DESCRIPTIONS: Record<KeymapName, [string, string][]> = {
   default: [
     ["Space", "Play / pause"],
@@ -185,7 +185,7 @@ const fmt = (pairs: [string, ActionId][]) => pairs.map(([k, a]) => `${k} → ${a
 describe.each(["default", "vim", "helix"] as const)("%s keymap", (name) => {
   const expected: [string, ActionId][] = [...COMMON, ...EXTRAS[name]];
 
-  test("NORMAL table matches DemoSpec §6 exactly", () => {
+  test("NORMAL table matches the expected bindings exactly", () => {
     const t = resolveTable(name);
     expect(fmt(t.normal.map((b) => [b.keys.join(" "), b.action]))).toEqual(fmt(expected));
   });
@@ -219,7 +219,7 @@ describe.each(["default", "vim", "helix"] as const)("%s keymap", (name) => {
   });
 });
 
-test("COMMON descriptions follow DemoSpec §6", () => {
+test("COMMON descriptions match the expected ones", () => {
   expect(ACTIONS.seekBack.description).toBe("Seek −10 s");
   expect(ACTIONS.quit.description).toBe("Quit TUI (daemon keeps playing)");
   expect(ACTIONS.quitAll.description).toBe("Quit and stop daemon");

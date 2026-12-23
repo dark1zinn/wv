@@ -11,7 +11,7 @@ export function parseRetryAfter(value: string | null, now: number): number | und
   return Number.isNaN(at) ? undefined : Math.max(0, at - now);
 }
 
-/** Exponential backoff with full jitter (PLAN §23): uniform in [0, min(maxMs, baseMs · 2^attempt)). */
+/** Exponential backoff with full jitter: uniform in [0, min(maxMs, baseMs · 2^attempt)). */
 export function backoffDelay(attempt: number, baseMs: number, maxMs: number): number {
   return Math.random() * Math.min(maxMs, baseMs * 2 ** attempt);
 }

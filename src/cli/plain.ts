@@ -37,7 +37,7 @@ import {
 import { hitTarget, resolveQuery } from "./resolve.ts";
 
 /**
- * `wv --plain` (PLAN §17.5): a line-oriented interactive mode for screen readers and dumb terminals. A prompt takes
+ * `wv --plain`: a line-oriented interactive mode for screen readers and dumb terminals. A prompt takes
  * commands (`play …`, `pause`, `queue`, …) or numbers picked from the last list shown; the main menu reaches the rest.
  * Track changes and errors are announced as single lines.
  */

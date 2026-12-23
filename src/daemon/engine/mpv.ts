@@ -5,7 +5,7 @@ import type { Playable } from "../../providers/types.ts";
 import { MpvIpcClient, type MpvEventMessage } from "./mpv-ipc.ts";
 import type { EngineEvent, EngineState, LoadOptions, PlaybackEngine } from "./types.ts";
 
-/** mpv playback engine over JSON IPC (PLAN §8.1). */
+/** mpv playback engine over JSON IPC. */
 
 export type EqPreset = "flat" | "bass" | "vocal" | "treble" | "custom";
 

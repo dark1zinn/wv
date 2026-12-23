@@ -20,12 +20,12 @@ import { parseService } from "./groups.ts";
 import type { Out, Style } from "./output.ts";
 import { parseSource } from "./resolve.ts";
 
-/** Pure parts of `wv download` / `wv downloads` (PLAN §9.4, §16): argument parsing, job rendering, follow state. */
+/** Pure parts of `wv download` / `wv downloads`: argument parsing, job rendering, follow state. */
 
 type Icons = Config["ui"]["icons"];
 export type DownloadEvent = Notifications["download.progress"];
 
-/** Never colour-only (PLAN §17.5): every status has its own shape. ASCII ones are two wide like `STATUS_GLYPHS`. */
+/** Never colour-only: every status has its own shape. ASCII ones are two wide like `STATUS_GLYPHS`. */
 export const DOWNLOAD_GLYPHS: Record<Icons, Record<DownloadStatus, string>> = {
   nerd: {
     queued: "\u{f017}",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Performance budgets (PLAN §24): `bun scripts/bench.ts [--json] [--binary dist/wv-linux-x64] [--only a,b]
+ * Performance budgets: `bun scripts/bench.ts [--json] [--binary dist/wv-linux-x64] [--only a,b]
  * [--idle 60] [--no-fail]`. Exits 1 when a result misses its budget (unless --no-fail). Benches: cli, start, idle,
  * next (the compiled binary, real sandboxed daemon), search, track-change (daemon code in this process over a
  * synthetic 100k-track library), tui (src/tui/bench.ts). docs/performance.md has the budgets and the last results.

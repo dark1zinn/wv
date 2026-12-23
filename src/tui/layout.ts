@@ -1,5 +1,5 @@
 /**
- * Screen geometry and breakpoints (DemoSpec §1, PLAN §17.1). Pure: the frame components read these numbers and never
+ * Screen geometry and breakpoints. Pure: the frame components read these numbers and never
  * recompute breakpoints themselves. Coordinates are cells, origin top-left.
  */
 
@@ -11,7 +11,7 @@ export interface GeometryOptions {
   showInfo: boolean;
   /** Default `auto`. */
   layout?: LayoutMode;
-  /** Reserve the bottom row for a tmux status bar (the demo's simulated tmux bar). */
+  /** Reserve the bottom row for a tmux status bar. */
   tmux?: boolean;
 }
 
@@ -27,7 +27,7 @@ export interface Geometry {
   H: number;
   /** Rows wv draws in: H minus the tmux row. */
   rows: number;
-  /** Title bar row, or null below 20 rows (PLAN §17.1 hides it). */
+  /** Title bar row, or null below 20 rows. */
   titleY: number | null;
   /** Sidebar width: 24 (≥120 cols), 22 (≥90), 5 icons-only (≥70), 0 single pane; see `ui.layout` for the others. */
   SW: number;
@@ -41,7 +41,7 @@ export interface Geometry {
   /** First body row and the body height (the pane boxes, borders included). */
   bodyY: number;
   bodyH: number;
-  /** Main pane content box: x, width, first row and height inside the border and padding (DemoSpec §1). */
+  /** Main pane content box: x, width, first row and height inside the border and padding. */
   ix: number;
   iw: number;
   iy: number;
@@ -64,7 +64,7 @@ export interface Geometry {
   wideNowPlaying: boolean;
 }
 
-/** Below this many rows the title bar goes away (PLAN §17.1). */
+/** Below this many rows the title bar goes away. */
 export const TITLE_MIN_ROWS = 20;
 /** The info pane needs this many columns in the `auto` layout (toggling it narrower toasts a warning). */
 export const INFO_MIN_COLS = 90;
@@ -287,7 +287,7 @@ export function zenViewGeometry(W: number, H: number, left: number): Geometry {
   };
 }
 
-/** Track-row column widths (DemoSpec §3.2); fixed columns sum to 18, the rest is split between the text columns. */
+/** Track-row column widths; fixed columns sum to 18, the rest is split between the text columns. */
 export interface TrackColumns {
   idx: 4;
   mark: 2;
@@ -321,8 +321,8 @@ export function colsFor(iw: number): TrackColumns {
 export type SideKind = "entry" | "header" | "sep" | "playlist";
 
 /**
- * Which sidebar rows to draw in `rows` rows, as indices into `kinds` in draw order. The demo clipped the list at the
- * bottom, hiding Settings at 80×24 (DemoSpec §12.1); here the fixed entries always stay. Rows give way in this order:
+ * Which sidebar rows to draw in `rows` rows, as indices into `kinds` in draw order. The fixed entries
+ * (Queue to Settings) always stay. Rows give way in this order:
  * separators, headers (compact mode draws them as blank rows), then playlists outside a window that keeps `selected`
  * visible. Compact mode never draws separators. Only if the fixed entries alone don't fit is the list cut at the end.
  */

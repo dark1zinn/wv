@@ -1,4 +1,4 @@
-/** Interactive input for the CLI: hidden secrets (PLAN §6.6 paste login) and line reads. */
+/** Interactive input for the CLI: hidden secrets (the paste login) and line reads. */
 
 export interface PromptIO {
   input: NodeJS.ReadStream;

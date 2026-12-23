@@ -10,7 +10,7 @@ import { idColor, KittyImages, MAX_CELLS, placeholderRow, type Write } from "./k
 import type { ImageCaps } from "./types.ts";
 
 /**
- * The album art of the playing track, drawn with the detected protocol (PLAN §18). The right pane hands over the art
+ * The album art of the playing track, drawn with the detected protocol. The right pane hands over the art
  * slot each frame; the manager asks wvd for art sized to the slot's pixels (`art.get`), loads the PNG it names,
  * prepares it for the protocol (cached per image and size), and repaints when it is ready. Until then, and when a
  * track has no art, the pane's coloured initials block shows, in the art's colour once known.

@@ -6,7 +6,7 @@ import type { ProviderTrack } from "../providers/types.ts";
 import type { QueueItem } from "./queue.ts";
 
 /**
- * Autoplay (PLAN §6.5 up-next/radio, `playback.autoplay`): once the queue is about to run out, a few YouTube Music
+ * Autoplay (`playback.autoplay`): once the queue is about to run out, a few YouTube Music
  * radio tracks for its last track are kept ready, imported into the catalog; the player appends them when playback
  * reaches the end. Everything here is best effort: failures are logged and simply leave no suggestions.
  */

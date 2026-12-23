@@ -5,7 +5,7 @@ import type { CliContext } from "../context.ts";
 import { withDaemon } from "../daemon-client.ts";
 import { CliError, Exit } from "../exit.ts";
 
-/** `wv discord [on|off|status|private [on|off]]` (PLAN §16, §19). */
+/** `wv discord [on|off|status|private [on|off]]`. */
 
 const USAGE = "usage: wv discord [on|off|status|private [on|off]]";
 

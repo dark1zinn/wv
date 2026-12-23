@@ -22,7 +22,7 @@ import { readSecret, watchLines } from "../prompt.ts";
 import { findLibrespot, librespotDirs } from "../../tools/librespot.ts";
 import { systemToolEnv } from "../../tools/binaries.ts";
 
-/** `wv login`, `wv logout`, `wv accounts` (PLAN §6.6, §16). */
+/** `wv login`, `wv logout`, `wv accounts`. */
 
 const POLL_MS = 2000;
 

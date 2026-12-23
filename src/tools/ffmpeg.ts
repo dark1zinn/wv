@@ -1,7 +1,7 @@
 import { open } from "node:fs/promises";
 
 /**
- * ffmpeg retagging of downloaded tracks (PLAN §9.4 "retags the file with canonical metadata"). Audio is always stream
+ * ffmpeg retagging of downloaded tracks with the catalog's metadata. Audio is always stream
  * copied. Text tags travel through an ffmetadata document on stdin, not argv: an embedded Ogg cover is a base64 string
  * that easily exceeds Linux's 128 KiB per-argument limit. ffmpeg's mp4 and id3v2 muxers can't write iTunes freeform
  * atoms or USLT frames, so those are patched into the file after ffmpeg exits.

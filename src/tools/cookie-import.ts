@@ -21,7 +21,7 @@ import {
 } from "./cookies.ts";
 
 /**
- * The `import` login (PLAN §6.6): yt-dlp reads (and decrypts) the cookies of the user's everyday browser profile and
+ * The `import` login: yt-dlp reads (and decrypts) the cookies of the user's everyday browser profile and
  * writes them to a jar on tmpfs; wv keeps the target's cookies and shreds the jar.
  */
 

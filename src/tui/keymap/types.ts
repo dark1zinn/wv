@@ -1,5 +1,5 @@
 /**
- * Keymap contract shared by the engine and the TUI shell (PLAN §17.4, DemoSpec §6–§7).
+ * Keymap contract shared by the engine and the TUI shell.
  * Pure types: nothing here depends on OpenTUI.
  */
 
@@ -90,7 +90,7 @@ export type ActionId =
  */
 export type Key = string;
 
-/** Structural subset of OpenTUI's KeyEvent (agent://OpenTuiApi §7); Alt arrives as `meta`. */
+/** Structural subset of OpenTUI's KeyEvent; Alt arrives as `meta`. */
 export interface KeyEventLike {
   name: string;
   ctrl: boolean;
@@ -112,7 +112,7 @@ export interface Binding {
 /**
  * Binding layers. `normal` is used in NORMAL, VISUAL and SELECT. `visual` holds the selection-mode keys
  * (`d x y a A D L`): in VISUAL/SELECT, with nothing pending, they act on the selection immediately and the
- * engine drops back to NORMAL (DemoSpec §7.1 step 8, §7.6).
+ * engine drops back to NORMAL.
  */
 export type Layer = "normal" | "visual";
 

@@ -1,5 +1,5 @@
 /**
- * `scan` worker (PLAN §6.2, §12): walks the library root, reads tags with ffprobe, hashes files for rename detection,
+ * `scan` worker: walks the library root, reads tags with ffprobe, hashes files for rename detection,
  * and writes the results through its own SQLite connection in `BEGIN IMMEDIATE` batches.
  */
 import { readdir, stat } from "node:fs/promises";

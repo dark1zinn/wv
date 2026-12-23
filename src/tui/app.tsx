@@ -12,7 +12,7 @@ declare module "@opentui/solid" {
   }
 }
 
-/** Position updates while playing: 4 Hz, or 1 Hz with reduce_motion (PLAN §17.5). */
+/** Position updates while playing: 4 Hz, or 1 Hz with reduce_motion. */
 const TICK_MS = 250;
 const REDUCED_TICK_MS = 1000;
 

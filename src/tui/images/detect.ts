@@ -12,7 +12,7 @@ import {
 import type { ImageCaps, ImageProtocol } from "./types.ts";
 
 /**
- * Terminal image support (PLAN §18.1). Runs once before OpenTUI takes stdin, like the theme's OSC 11 query, so no reply
+ * Terminal image support. Runs once before OpenTUI takes stdin, like the theme's OSC 11 query, so no reply
  * reaches OpenTUI's key parser.
  *
  * One write probes everything: a kitty graphics query (`a=q`, answered only by terminals with the protocol), `CSI 16 t`

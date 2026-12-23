@@ -6,7 +6,7 @@ import { encodeFrame, LineDecoder, Outbox } from "./framing.ts";
 import type { HelloResult, Result } from "./protocol.ts";
 import type { Method, Params, Topic } from "./schema.ts";
 
-/** JSON-RPC client for the daemon socket (PLAN §11). Performs the `system.hello` handshake on connect. */
+/** JSON-RPC client for the daemon socket. Performs the `system.hello` handshake on connect. */
 
 const Envelope = v.union([
   v.object({
@@ -60,7 +60,7 @@ export class ProtocolMismatchError extends Error {
   }
 }
 
-/** The daemon is older than this client and is exiting so a new one can start (PLAN §11 handshake). */
+/** The daemon is older than this client and is exiting so a new one can start. */
 export class DaemonRestartingError extends Error {
   constructor(readonly hello: HelloResult) {
     super(`daemon v${hello.daemonVersion} is restarting for wv ${VERSION}`);

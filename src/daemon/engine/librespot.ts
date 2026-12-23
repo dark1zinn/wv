@@ -21,7 +21,7 @@ import {
 } from "./spotify-connect.ts";
 
 /**
- * The `librespot` engine (PLAN §6.4): wv runs the system librespot as a private Connect device and drives it through
+ * The `librespot` engine: wv runs the system librespot as a private Connect device and drives it through
  * the Web API like any other device. librespot reports what it plays through `--onevent`, which reaches the daemon as
  * the `librespot.event` RPC.
  */

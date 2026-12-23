@@ -8,7 +8,7 @@ import { CliError, Exit } from "../exit.ts";
 import { parseService } from "../groups.ts";
 import { hitTarget, resolveQuery } from "../resolve.ts";
 
-/** `wv like`, `wv unlike` (PLAN §7.2) and manual track links `wv link`, `wv unlink` (PLAN §7.1, §16). */
+/** `wv like`, `wv unlike` and manual track links `wv link`, `wv unlink`. */
 
 export const like = (ctx: CliContext, on: boolean) =>
   defineCommand({

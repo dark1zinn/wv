@@ -1,7 +1,7 @@
 import type { Row } from "../views/types.ts";
 
 /**
- * Per-view cursor (DemoSpec §7.5): the cursor row, the first visible row and the selection anchor. Indices are into
+ * Per-view cursor: the cursor row, the first visible row and the selection anchor. Indices are into
  * the view's visible (filtered) rows. Pure helpers; the store owns the instances.
  */
 export interface Cursor {

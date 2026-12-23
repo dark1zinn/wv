@@ -6,7 +6,7 @@ function bind(seq: string, action: ActionId, desc?: string): Binding {
   return desc ? { keys: seq.split(" "), action, desc } : { keys: seq.split(" "), action };
 }
 
-/** Shared by every keymap (DemoSpec §6, PLAN §17.4). */
+/** Shared by every keymap. */
 export const COMMON: readonly Binding[] = [
   bind("?", "help"),
   bind(":", "palette"),
@@ -43,7 +43,7 @@ export const COMMON: readonly Binding[] = [
   bind("Z", "ui.zen"),
 ];
 
-/** Selection-mode keys (VISUAL and SELECT): act on the selection and return to NORMAL (DemoSpec §7.1 step 8). */
+/** Selection-mode keys (VISUAL and SELECT): act on the selection and return to NORMAL. */
 export const SELECTION: readonly Binding[] = [
   bind("d", "remove"),
   bind("x", "remove"),
@@ -63,7 +63,7 @@ const GOTO: readonly Binding[] = [
   bind("g a", "view:accounts"),
   bind("g c", "view:settings"),
   bind("g r", "view:sync"),
-  // Library views the PLAN table leaves out: albums, artists, local files.
+  // The library views: albums, artists, local files.
   bind("g b", "view:albums"),
   bind("g t", "view:artists"),
   bind("g f", "view:local"),
@@ -177,7 +177,7 @@ const EXTRAS: Record<KeymapName, readonly Binding[]> = {
 /** vim's own default leader. */
 export const DEFAULT_LEADER: Key = "\\";
 
-/** Where a single-key binding on a custom leader moves (PLAN §17.4: leader Space puts play/pause on `\ \`). */
+/** Where a single-key binding on a custom leader moves (leader Space puts play/pause on `\ \`). */
 const DISPLACED: Key[] = [DEFAULT_LEADER, DEFAULT_LEADER];
 
 /** Keymaps with digit counts (`5j`, `3>`). */
@@ -217,7 +217,7 @@ export function startsWith(keys: readonly Key[], prefix: readonly Key[]): boolea
 }
 
 /**
- * Built-in table for `name` with user overrides layered on top (PLAN §17.4 "layered TOML tables").
+ * Built-in table for `name` with user overrides layered on top.
  * Leader precedence (vim only): `leader` argument, then the override file, then `\`.
  */
 export function resolveTable(

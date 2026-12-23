@@ -18,7 +18,7 @@ import { openAccount } from "../views/accounts.ts";
 import { viewKey } from "../views/types.ts";
 import type { Canvas, Color, Hit, Rect } from "./canvas.ts";
 
-/** Title bar, sidebar, now-playing bar and mode line (DemoSpec §1–§2). */
+/** Title bar, sidebar, now-playing bar and mode line. */
 
 /** A provider counts as expiring when it says so or its login dies within this long. */
 const EXPIRY_WARN_MS = 14 * 86_400_000;
@@ -28,7 +28,7 @@ const VOLUME_LABEL = "vol ";
 /** What a wheel notch changes on the volume (like the volume keys) and on the progress bar. */
 export const VOLUME_STEP = 5;
 const WHEEL_SEEK_MS = 5000;
-/** Marquee speed in cells per second (DemoSpec §2.3). */
+/** Marquee speed in cells per second. */
 const MARQUEE_CPS = 3;
 const MARQUEE_SEP = "   ·   ";
 
@@ -49,7 +49,7 @@ export function serviceChip(
   return { text: `${g.off} ${label}`, fg: "text_dim" };
 }
 
-/** `◆ Discord` while presence shows, `◇ Discord: private` in private mode, else a dim `○ Discord` (PLAN §19). */
+/** `◆ Discord` while presence shows, `◇ Discord: private` in private mode, else a dim `○ Discord`. */
 export function discordChip(s: Store): { text: string; fg: Color } {
   const g = s.glyphs;
   switch (s.d.discord?.state) {
@@ -62,7 +62,7 @@ export function discordChip(s: Store): { text: string; fg: Color } {
   }
 }
 
-/** `⊘ offline` without internet, `⚠ YouTube failing` while its songs don't load (PLAN §23), else null. */
+/** `⊘ offline` without internet, `⚠ YouTube failing` while its songs don't load, else null. */
 export function networkBadge(s: Store): { text: string; fg: Color } | null {
   const n = s.d.network;
   if (n?.online === false) return { text: `${s.glyphs.offline} offline`, fg: "warn" };
@@ -181,7 +181,7 @@ export function drawSidebar(c: Canvas, s: Store): void {
   });
 }
 
-/** `YT Music · opus 160k`, `local · opus 160k`, `Spotify Connect`, `Spotify · librespot` (DemoSpec §2.3). */
+/** `YT Music · opus 160k`, `local · opus 160k`, `Spotify Connect`, `Spotify · librespot`. */
 export function sourceText(s: Store): string {
   const p = s.d.player;
   if (!p?.track) return "";
@@ -291,7 +291,7 @@ export function drawNowPlaying(c: Canvas, s: Store): void {
   // Row 2: elapsed, the bar, duration, source.
   const y = npY + 1;
   const dur = p.durationMs ?? t.durationMs;
-  // Reduced motion: the bar moves in whole seconds whatever repaints it (PLAN §17.5 "1 Hz steps").
+  // Reduced motion: the bar moves in whole seconds whatever repaints it.
   const pos = s.config.ui.reduce_motion ? Math.floor(s.position() / 1000) * 1000 : s.position();
   const left = ` ${fmtTime(pos)} `;
   const right = ` ${fmtTime(dur)} `;
@@ -319,7 +319,7 @@ export const MODE_BG: Record<string, Color> = {
   COMMAND: "warn",
 };
 
-/** The mode line's hint (DemoSpec §2.4 `hintText()`). */
+/** The mode line's hint. */
 export function hintText(s: Store): string {
   const es = s.engineState;
   if (es.hint) return es.hint;

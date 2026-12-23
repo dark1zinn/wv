@@ -6,7 +6,7 @@ import { ensureFirst, pagedRows, pagedTrackRows } from "./lists.ts";
 import type { ViewDef } from "./types.ts";
 
 /**
- * Artists and one artist (DemoSpec §3.3): `library.artists` as `◎ name  N tracks` rows, and an artist's tracks
+ * Artists and one artist: `library.artists` as `◎ name  N tracks` rows, and an artist's tracks
  * (`library.tracks {view: "artist"}`, by album then track) that play in the artist's context.
  */
 

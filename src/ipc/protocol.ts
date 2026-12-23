@@ -11,7 +11,7 @@ import type {
   UiMode,
 } from "./schema.ts";
 
-/** JSON-RPC 2.0 envelopes and the typed results/notifications of every method (PLAN §11). */
+/** JSON-RPC 2.0 envelopes and the typed results/notifications of every method. */
 
 export type EngineKind = "mpv" | "spotify-connect" | "librespot";
 
@@ -128,7 +128,7 @@ export interface LyricLineView {
 }
 
 /**
- * A track's cover art, resized (PLAN §18): `path` is a PNG in the daemon's art cache on this machine (the TUI reads it;
+ * A track's cover art, resized: `path` is a PNG in the daemon's art cache on this machine (the TUI reads it;
  * the daemon may evict it later, so read it right away). `width`/`height` are its real pixel size, within the
  * requested box. `color` is the art's dominant colour (initials fallback, themes); `palette` tints the TUI's Zen layout
  * (daemons before 0.1.3 don't send it).
@@ -152,7 +152,7 @@ export interface CoverPaletteView {
   accentSat: number;
 }
 
-/** Lyrics of a track (PLAN §21). Synced lines win; `instrumental` means "known: no words". */
+/** Lyrics of a track. Synced lines win; `instrumental` means "known: no words". */
 export interface LyricsView {
   trackId: number;
   lines: LyricLineView[] | null;
@@ -172,7 +172,7 @@ export interface MatchFeaturesView {
   penalty: number;
 }
 
-/** A YouTube Music candidate for a catalog track (fix match dialog, PLAN §17.2). */
+/** A YouTube Music candidate for a catalog track (fix match dialog). */
 export interface MatchCandidateView {
   videoId: string;
   title: string;
@@ -253,7 +253,7 @@ export interface ScanResultView {
 }
 
 /**
- * Auth state of one account provider (PLAN §6.6 `wv accounts`). `anonymous`: no login, and the provider still works
+ * Auth state of one account provider (`wv accounts`). `anonymous`: no login, and the provider still works
  * without one (YouTube Music search and streaming).
  */
 export type AuthState = "ok" | "expiring" | "anonymous" | "needs-login" | "error" | "disabled";
@@ -285,7 +285,7 @@ export interface LoginView {
   url?: string;
   /** Instructions or progress for the user. */
   message?: string;
-  /** Shown once per provider (spotify-web terms warning, PLAN §6.3). */
+  /** Shown once per provider (spotify-web terms warning). */
   warning?: string;
   account?: { name: string; id?: string; premium?: boolean };
   error?: string;
@@ -322,7 +322,7 @@ export interface LikedItemView {
   services: AccountServiceName[];
 }
 
-/** A linked playlist group (PLAN §7.3). */
+/** A linked playlist group. */
 export interface GroupView {
   id: number;
   name: string;
@@ -433,7 +433,7 @@ export interface HelloResult {
 export type DownloadStatus = "queued" | "running" | "done" | "failed" | "canceled";
 export type DownloadFormat = "opus" | "m4a" | "mp3";
 
-/** One download job (PLAN §9.4). */
+/** One download job. */
 export interface DownloadView {
   id: number;
   trackId: number;
@@ -472,14 +472,14 @@ export interface DownloadListView {
   counts: Record<DownloadStatus, number>;
 }
 
-/** Whether the internet can be reached (PLAN §23). Offline, only local files play. */
+/** Whether the internet can be reached. Offline, only local files play. */
 export interface NetworkView {
   online: boolean;
   /** Set while songs from YouTube keep failing to load although the internet works. */
   youtubeFailing?: true;
 }
 
-/** Spotify as a source (PLAN §6.4). */
+/** Spotify as a source. */
 export interface SpotifySourceView {
   /** `sources.spotify.enabled`. */
   enabled: boolean;
@@ -497,7 +497,7 @@ export interface SpotifySourceView {
   }[];
 }
 
-/** Discord Rich Presence (PLAN §19). */
+/** Discord Rich Presence. */
 export interface DiscordView {
   enabled: boolean;
   private: boolean;

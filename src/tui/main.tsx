@@ -17,7 +17,7 @@ import {
 } from "./theme/detect.ts";
 import { builtinTheme, loadTheme, type Theme, ThemeError } from "./theme/themes.ts";
 
-/** TUI entry (PLAN §17): detect the theme, connect to wvd, render <App/> until the user quits. */
+/** TUI entry: detect the theme, connect to wvd, render <App/> until the user quits. */
 
 export interface RunTuiOptions {
   config: Config;

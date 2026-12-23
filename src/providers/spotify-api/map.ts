@@ -1,5 +1,5 @@
 /**
- * Spotify Web API JSON → provider types (PLAN §6.4). Shapes follow the Personal-tier OpenAPI spec (Dec 2026): playlist
+ * Spotify Web API JSON → provider types. Shapes follow the Personal-tier OpenAPI spec (Dec 2026): playlist
  * entries carry the track in `item` (the deprecated `track` is the fallback), playlist counts in `items.total` (the
  * deprecated `tracks.total` is the fallback), and `/me` no longer reports `product`. Unknown fields are ignored; items
  * that aren't playable catalog tracks are skipped through `SkipFn`.

@@ -55,7 +55,7 @@ export function playlistPage(
   return { playlist: playlistView(p), items, total: p.itemCount };
 }
 
-/** A linked group's tracks: the deduped union of its playlists (PLAN §7.3 `view`), the primary's order first. */
+/** A linked group's tracks: the deduped union of its playlists (mode `view`), the primary's order first. */
 export function groupTrackIds(db: Database, g: GroupRow): number[] {
   const members = g.members
     .map((id) => getPlaylist(db, id))

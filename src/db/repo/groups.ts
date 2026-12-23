@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { AccountService } from "./playlists.ts";
 
 /**
- * Linked playlist groups, sync issues and the write journal (PLAN §7.3, §7.4, §14). Synchronous; callers own
+ * Linked playlist groups, sync issues and the write journal. Synchronous; callers own
  * transactions where several statements must hold together.
  */
 

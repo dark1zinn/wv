@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { VERSION } from "../version.ts";
 
-/** LRCLIB client (PLAN §21 steps 2–3): exact `/api/get` first, then the closest `/api/search` hit within ±2 s. */
+/** LRCLIB client: exact `/api/get` first, then the closest `/api/search` hit within ±2 s. */
 
 export interface LyricsQuery {
   title: string;
@@ -18,7 +18,7 @@ export interface FoundLyrics {
   source: LyricsSource;
 }
 
-/** Where cached lyrics came from (PLAN §21): LRCLIB, or YouTube Music's plain lyrics when LRCLIB has none. */
+/** Where cached lyrics came from: LRCLIB, or YouTube Music's plain lyrics when LRCLIB has none. */
 export type LyricsSource = "lrclib" | "ytmusic";
 
 export interface LrclibOptions {
@@ -61,7 +61,7 @@ export async function fetchLyrics(q: LyricsQuery, o: LrclibOptions): Promise<Fou
   const exact = get === null ? null : v.parse(Entry, get);
   if (exact && (exact.instrumental || nonEmpty(exact.syncedLyrics))) return toFound(exact);
 
-  // An exact hit with only plain text: another upload of the same recording may be synced (§21 prefers synced).
+  // An exact hit with only plain text: another upload of the same recording may be synced, which is preferred.
   const search = await request(o, "/api/search", { track_name: q.title, artist_name: q.artist });
   const best = search === null ? null : pickClosest(v.parse(SearchResult, search), q.durationMs);
   if (exact && !(best && nonEmpty(best.syncedLyrics))) return toFound(exact);

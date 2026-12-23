@@ -1,7 +1,7 @@
 import type { RgbaImage } from "../../core/png.ts";
 
 /**
- * Half-block art (PLAN §18.4): each cell is `▀` with the top pixel as foreground and the bottom pixel as background, so
+ * Half-block art: each cell is `▀` with the top pixel as foreground and the bottom pixel as background, so
  * a `cols`×`rows` area shows a `cols`×`2·rows` image. Terminals have no alpha, so pixels are composited over the
  * theme background first.
  */

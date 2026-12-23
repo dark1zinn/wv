@@ -1,5 +1,5 @@
 /**
- * Spotify Web API request helper (PLAN §6.4, §23): bearer auth with single-flight token refresh, a conservative token
+ * Spotify Web API request helper: bearer auth with single-flight token refresh, a conservative token
  * bucket (the Personal-tier quota is shared by every Client ID of the developer account), `Retry-After` on 429 and
  * bounded backoff on 5xx. A dead refresh token (`invalid_grant`) poisons the client: every later call fails fast with
  * the same `auth` error and no request.

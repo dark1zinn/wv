@@ -25,7 +25,7 @@ import {
 } from "./librespot.ts";
 import type { ManagedName } from "./managed.ts";
 
-/** `wv doctor` (PLAN §25 M0): environment checks, each with a concrete fix. */
+/** `wv doctor`: environment checks, each with a concrete fix. */
 
 export type CheckStatus = "ok" | "info" | "warn" | "error";
 

@@ -5,7 +5,7 @@ import type { Dialog } from "../views/types.ts";
 import type { Color } from "./canvas.ts";
 
 /**
- * Fix match (DemoSpec §4.6, PLAN §17.2): the YouTube Music candidates of a track with their score breakdown. `p`
+ * Fix match: the YouTube Music candidates of a track with their score breakdown. `p`
  * previews 10 s of the selected video, `r` asks the matcher again, Enter pins the choice as a manual link (or, opened
  * from Sync review, resolves the issue with it). Mouse: click selects, double-click pins.
  */
@@ -40,7 +40,7 @@ const scoreColor = (n: number): Color => (n >= 0.72 ? "ok" : n >= 0.55 ? "warn" 
 
 const signed = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`;
 
-/** `why: title .97 · artist 1.00 · …` (the demo prints every factor with two decimals). */
+/** `why: title .97 · artist 1.00 · …`, every factor with two decimals. */
 export function breakdown(f: MatchFeaturesView): string {
   return `why: title ${f.title.toFixed(2)} · artist ${f.artist.toFixed(2)} · duration ${f.duration.toFixed(2)} · type ${signed(f.type)} · penalties ${f.penalty.toFixed(2)}`;
 }

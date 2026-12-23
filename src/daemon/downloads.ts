@@ -56,7 +56,7 @@ import type {
 } from "../workers/download.ts";
 
 /**
- * Download queue (PLAN §9.4, §12, §23): durable jobs in SQLite, run `downloads.concurrency` at a time by the
+ * Download queue: durable jobs in SQLite, run `downloads.concurrency` at a time by the
  * `download` worker. Throttling (HTTP 429, bot checks) pauses every job with exponential backoff; other failures
  * retry a few times; a daemon that died mid-download leaves jobs `running`, which the next one requeues after
  * stopping the yt-dlp it left behind (yt-dlp then resumes its `.part`).
@@ -67,7 +67,7 @@ const MAX_ATTEMPTS = 3;
 const THROTTLE_BASE_MS = 30_000;
 const THROTTLE_MAX_MS = 30 * 60_000;
 const RETRY_BASE_MS = 15_000;
-/** A full disk pauses downloads this long (PLAN §23); playback goes on. */
+/** A full disk pauses downloads this long; playback goes on. */
 const NO_SPACE_PAUSE_MS = 10 * 60_000;
 /** Progress notifications per job at most this often. */
 const PROGRESS_EVERY_MS = 1000;
@@ -510,7 +510,7 @@ export class DownloadService {
     return !(await net.suspect(e));
   }
 
-  /** Exponential backoff with full jitter (PLAN §23). */
+  /** Exponential backoff with full jitter. */
   #backoff(base: number, n: number, max: number): number {
     const cap = Math.min(max, base * 2 ** Math.max(0, n));
     return Math.max(1000, Math.round((this.#o.random ?? Math.random)() * cap));
@@ -602,7 +602,7 @@ const spawnDownloadWorker = (): Worker =>
 const RESTART_WINDOW_MS = 5 * 60_000;
 const MAX_RESTARTS = 5;
 
-/** The `download` worker, restarted when it dies (at most 5 times per 5 minutes, PLAN §12). */
+/** The `download` worker, restarted when it dies (at most 5 times per 5 minutes). */
 export class WorkerDownloadRunner implements DownloadRunner {
   readonly #log: Logger;
   readonly #spawnWorker: () => Worker | (RpcPort & { terminate(): void; unref?(): void });

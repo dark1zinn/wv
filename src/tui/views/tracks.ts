@@ -3,11 +3,11 @@ import { artistsOf } from "../store/index.ts";
 import type { Row, TrackRow } from "./types.ts";
 
 /**
- * Generic track-list rows (DemoSpec §3.2). Album, artist, playlist, local and search views build their rows with
+ * Generic track-list rows. Album, artist, playlist, local and search views build their rows with
  * these; the shell draws them with the standard columns (components/list.ts).
  */
 
-/** Filter text of a track: title, artists and album (DemoSpec §7.7). */
+/** Filter text of a track: title, artists and album. */
 export const trackMatch = (t: TrackInfo): string => `${t.title} ${artistsOf(t)} ${t.album ?? ""}`;
 
 /** A track row numbered `n` (1-based position shown in the `#` column). */
@@ -36,7 +36,7 @@ export function trackRows(tracks: readonly TrackInfo[]): Row[] {
   });
 }
 
-/** Low match confidence (⚠): a guessed YouTube Music link below 0.72 (DemoSpec §3.2). */
+/** Low match confidence (⚠): a guessed YouTube Music link below 0.72. */
 export const LOW_CONFIDENCE = 0.72;
 
 export const isLowConfidence = (t: TrackInfo): boolean =>

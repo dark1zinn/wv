@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import type { AudioFormat, ServiceId } from "../../providers/types.ts";
 
-/** Provider links, matcher candidates and the stream URL cache (PLAN §7.1, §10, §14). Synchronous. */
+/** Provider links, matcher candidates and the stream URL cache. Synchronous. */
 
 export type LinkMethod = "exact" | "isrc" | "matcher" | "manual";
 
@@ -78,7 +78,7 @@ function prepareAll(db: Database) {
         },
       ]
     >(
-      // Manual and pinned links are never changed automatically (PLAN §7.1), and a guess (matcher) never moves an
+      // Manual and pinned links are never changed automatically, and a guess (matcher) never moves an
       // exact or ISRC link to another track.
       `INSERT INTO track_links (track_id, provider, external_id, kind, method, confidence, updated_at)
        VALUES ($track, $provider, $ext, $kind, $method, $confidence, $now)

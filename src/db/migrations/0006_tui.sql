@@ -1,4 +1,4 @@
--- 0006_tui.sql: what the TUI shows about streams and match candidates (M6).
+-- 0006_tui.sql: what the TUI shows about streams and match candidates.
 -- Codec and bitrate of a cached stream URL (JSON AudioFormat), so a cached play still shows "opus 160k".
 ALTER TABLE stream_cache ADD COLUMN audio TEXT;
 -- The candidate video as the matcher saw it, for the fix-match dialog without asking YouTube Music again.

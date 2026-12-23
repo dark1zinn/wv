@@ -1,4 +1,4 @@
-/** NDJSON framing for the daemon socket (PLAN §11): one JSON-RPC object per line, ≤ 1 MiB each. */
+/** NDJSON framing for the daemon socket: one JSON-RPC object per line, ≤ 1 MiB each. */
 
 export const MAX_MESSAGE_BYTES = 1024 * 1024;
 

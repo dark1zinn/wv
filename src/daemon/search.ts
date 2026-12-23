@@ -12,7 +12,7 @@ import { trackInfoMap } from "./trackinfo.ts";
 import type { YtMusicApi } from "./ytmusic.ts";
 
 /**
- * `library.search` (PLAN §11, §16): the local catalog plus YouTube Music, merged into one ranking. Provider items that
+ * `library.search`: the local catalog plus YouTube Music, merged into one ranking. Provider items that
  * are already in the catalog, or that are the same song as a local hit, are shown once (as the catalog item).
  */
 

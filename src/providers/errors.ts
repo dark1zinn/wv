@@ -1,7 +1,7 @@
 import type { ProviderId } from "./types.ts";
 
 /**
- * Failures of a provider client, classified so the daemon can map them to RPC errors (PLAN §11, §23):
+ * Failures of a provider client, classified so the daemon can map them to RPC errors:
  * - `auth`: the stored credentials are dead (cookie expired, `invalid_grant`); the provider needs a new login.
  * - `network`: the service can't be reached.
  * - `rate-limited`: HTTP 429 or an equivalent throttle; `retryAfterMs` when the service says.

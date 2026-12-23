@@ -16,9 +16,9 @@ import {
 import { CliError, Exit } from "./exit.ts";
 import type { Out } from "./output.ts";
 
-/** Pure parts of the playlist-group commands (PLAN §7.3, §16): name matching, mode parsing, plan rendering. */
+/** Pure parts of the playlist-group commands: name matching, mode parsing, plan rendering. */
 
-/** Source badges (PLAN §7.3). */
+/** Source badges. */
 export const BADGE: Record<AccountServiceName, string> = { spotify: "S", ytmusic: "Y" };
 
 export function parseService(

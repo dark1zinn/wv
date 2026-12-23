@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { parseDuration } from "../time.ts";
 
 /**
- * Config schema (PLAN §15). Every key is optional; `v.optional(schema, default)` makes parsing `{}` produce the
+ * Config schema. Every key is optional; `v.optional(schema, default)` makes parsing `{}` produce the
  * full default config, so defaults live in exactly one place.
  */
 

@@ -23,7 +23,7 @@ type Outcome =
 
 const NAMES: readonly ManagedName[] = ["yt-dlp", "qjs"];
 
-/** `wv update-tools` (PLAN §9.3): update the managed yt-dlp and quickjs-ng in `<data>/bin`. */
+/** `wv update-tools`: update the managed yt-dlp and quickjs-ng in `<data>/bin`. */
 export default (ctx: CliContext) =>
   defineCommand({
     meta: { name: "update-tools", description: "Update the managed yt-dlp and quickjs-ng" },

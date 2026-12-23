@@ -3,7 +3,7 @@ import { connect } from "../../../src/ipc/client.ts";
 import { type FakeDaemon, startFakeDaemon } from "../../fakes/daemon.ts";
 import { startTui } from "./harness.ts";
 
-/** M6 smoke: bare `wv` in a terminal opens the TUI against the (fake) daemon and `q` leaves it running. */
+/** Smoke test: bare `wv` in a terminal opens the TUI against the (fake) daemon and `q` leaves it running. */
 
 let fake: FakeDaemon;
 beforeAll(async () => {

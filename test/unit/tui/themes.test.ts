@@ -21,7 +21,7 @@ test("every built-in theme defines every token as #rrggbb", () => {
   }
 });
 
-test("built-ins carry the demo's values (DemoSpec §9.1)", () => {
+test("built-ins carry the expected values", () => {
   expect(builtinTheme("wave")).toMatchObject({
     bg: "#0f1117",
     accent: "#5ad4c8",

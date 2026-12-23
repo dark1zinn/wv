@@ -1,5 +1,5 @@
 /**
- * The web player's private APIs (PLAN §6.3): GraphQL persisted queries against the pathfinder endpoint, and the
+ * The web player's private APIs: GraphQL persisted queries against the pathfinder endpoint, and the
  * spclient playlist service the web player uses to create playlists.
  */
 import * as v from "valibot";

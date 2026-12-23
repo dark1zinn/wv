@@ -3,7 +3,7 @@ import type { Playable } from "../../providers/types.ts";
 
 export type { EngineKind };
 
-/** Playback engines (PLAN §8). The controller owns queue logic; engines only play what they're given. */
+/** Playback engines. The controller owns queue logic; engines only play what they're given. */
 
 export interface EngineState {
   /** Nothing loaded (mpv idle-active). */

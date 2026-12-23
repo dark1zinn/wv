@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-/** Detection of external binaries (PLAN §9.3): managed ones in `<data>/bin` win over PATH. */
+/** Detection of external binaries: managed ones in `<data>/bin` win over PATH. */
 
 export type ToolName =
   "mpv" | "ffmpeg" | "ffprobe" | "yt-dlp" | "node" | "qjs" | "librespot" | "deno";

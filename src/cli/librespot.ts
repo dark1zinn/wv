@@ -14,7 +14,7 @@ import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
 
 /**
- * The CLI side of the librespot engine (PLAN §6.4): the `--onevent` hook and `wv login spotify --librespot`.
+ * The CLI side of the librespot engine: the `--onevent` hook and `wv login spotify --librespot`.
  * The hook runs for every player event and librespot waits for it, so it imports little and never lingers.
  */
 

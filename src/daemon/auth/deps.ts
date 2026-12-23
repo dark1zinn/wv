@@ -15,7 +15,7 @@ import { defaultBrowserId, importBrowsers } from "../../tools/browsers.ts";
 import { importBrowserCookies } from "../../tools/cookie-import.ts";
 import type { AuthDeps } from "./manager.ts";
 
-/** A remote manifest check after a token failure happens at most this often (PLAN §6.3: refetch once, then retry). */
+/** A remote manifest check after a token failure happens at most this often (refetch once, then retry). */
 const REMOTE_MANIFEST_EVERY_MS = 60 * 60_000;
 
 export interface RealAuthDepsOptions {

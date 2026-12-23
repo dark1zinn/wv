@@ -27,7 +27,7 @@ import { hitTarget, resolveQuery } from "../resolve.ts";
 import { withSubCommands } from "../subcommands.ts";
 import { findPlaylistOrGroup } from "./playlists.ts";
 
-/** `wv download` and `wv downloads` (PLAN §9.4, §16): queue jobs in the daemon, list, follow, cancel and retry them. */
+/** `wv download` and `wv downloads`: queue jobs in the daemon, list, follow, cancel and retry them. */
 
 export const download = (ctx: CliContext) =>
   defineCommand({

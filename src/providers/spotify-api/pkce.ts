@@ -1,5 +1,5 @@
 /**
- * Spotify Web API login: Authorization Code + PKCE over a loopback redirect (PLAN §6.4), plus the token-endpoint
+ * Spotify Web API login: Authorization Code + PKCE over a loopback redirect, plus the token-endpoint
  * call shared with the client's refresh.
  */
 import { createHash } from "node:crypto";
@@ -7,7 +7,7 @@ import * as v from "valibot";
 import { errorText, type FetchLike, parseRetryAfter } from "../../core/net/http.ts";
 import { ProviderError } from "../errors.ts";
 
-/** Scopes requested at login (PLAN §6.4). */
+/** Scopes requested at login. */
 export const SPOTIFY_SCOPES: readonly string[] = [
   "user-library-read",
   "user-library-modify",
@@ -43,7 +43,7 @@ const DAY_MS = 86_400_000;
 const REFRESH_LIFETIME_MS = 180 * DAY_MS;
 const REFRESH_WARN_AFTER_MS = 165 * DAY_MS;
 
-/** When the refresh token dies (`issuedAt` + 180 days) and whether to warn about it (day 165 on, PLAN §6.4). */
+/** When the refresh token dies (`issuedAt` + 180 days) and whether to warn about it (day 165 on). */
 export function refreshExpiry(
   tokens: Pick<SpotifyApiTokens, "issuedAt">,
   now: number,

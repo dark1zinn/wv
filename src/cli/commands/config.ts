@@ -44,7 +44,7 @@ export async function setKey(ctx: CliContext, key: string, raw: string): Promise
   }
 }
 
-/** Keymap override files (PLAN §17.4): problems per file, then "valid" for clean existing files. */
+/** Keymap override files: problems per file, then "valid" for clean existing files. */
 function reportKeymaps(ctx: CliContext, reports: KeymapReport[]): void {
   for (const r of reports) {
     for (const p of r.problems)

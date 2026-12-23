@@ -59,7 +59,7 @@ export function migrate(db: Database): { from: number; to: number } {
 export interface OpenDbOptions {
   log: Logger;
   /**
-   * Run `PRAGMA quick_check` and move a corrupt file aside (PLAN §23). Only the daemon's startup connection may
+   * Run `PRAGMA quick_check` and move a corrupt file aside. Only the daemon's startup connection may
    * set this: renaming the files under another open connection would split writers across two databases.
    */
   check?: boolean;

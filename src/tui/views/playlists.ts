@@ -6,7 +6,7 @@ import { ensureFirst, pagedTrackRows, tracksFoot } from "./lists.ts";
 import type { ViewDef, ViewRef } from "./types.ts";
 
 /**
- * Playlists (DemoSpec §3.4): linked groups (`S+Y`) and the account playlists that aren't in one, with their mode and
+ * Playlists: linked groups (`S+Y`) and the account playlists that aren't in one, with their mode and
  * sync state; a playlist or group opens its tracks (`playlists.get {id}` / `{groupId}`, a group being the members'
  * deduped union) and plays them in that context.
  */
@@ -39,7 +39,7 @@ export function ago(at: number, now: number): string {
 }
 
 /**
- * The sync column (DemoSpec §3.4): open issues first, then changes a dry run found (only while the group hasn't synced
+ * The sync column: open issues first, then changes a dry run found (only while the group hasn't synced
  * since), else when it last synced (a group's last applied sync, or its members' last pull for `view` groups).
  */
 export function syncText(s: Store, x: Subject): { text: string; fg: Color } {

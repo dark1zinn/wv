@@ -6,7 +6,7 @@ import { trackRow } from "./tracks.ts";
 import type { Row, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Queue (DemoSpec §3.5, §7.10): `Now playing`, `Next up · N`, and the autoplay suggestions. Enter plays a queue row;
+ * Queue: `Now playing`, `Next up · N`, and the autoplay suggestions. Enter plays a queue row;
  * on an autoplay row it appends the track and plays it. Remove, move, paste, undo and redo go through queue.* IPC.
  */
 

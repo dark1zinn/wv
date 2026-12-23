@@ -4,7 +4,7 @@ import { copyTrack, deleteTrack } from "./library.ts";
 import type { AccountService } from "./playlists.ts";
 
 /**
- * Manual corrections of the canonical model (PLAN §7.1: `wv link`, `wv unlink`, Fix match). Links they touch become
+ * Manual corrections of the canonical model (`wv link`, `wv unlink`, Fix match). Links they touch become
  * `manual` and are never changed automatically afterwards. Each runs in one transaction.
  */
 

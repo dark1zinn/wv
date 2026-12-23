@@ -1,4 +1,4 @@
-/** JSON-RPC error codes (PLAN §11). Standard codes plus wv's -32001…-32007 range. */
+/** JSON-RPC error codes. Standard codes plus wv's -32001…-32007 range. */
 export const RpcCode = {
   PARSE_ERROR: -32700,
   INVALID_REQUEST: -32600,

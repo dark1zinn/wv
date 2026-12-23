@@ -1,4 +1,4 @@
-/** `spotify-api` account provider: the official Web API, Personal tier (PLAN §6.4). */
+/** `spotify-api` account provider: the official Web API, Personal tier. */
 import * as v from "valibot";
 import type { Logger } from "../../core/log.ts";
 import { nullLogger } from "../../core/log.ts";

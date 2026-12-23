@@ -1,6 +1,6 @@
 import type { Key, KeyEventLike } from "./types.ts";
 
-/** OpenTUI key names (agent://OpenTuiApi §7) → normalized names. */
+/** OpenTUI key names → normalized names. */
 const EVENT_NAMES: Record<string, Key> = {
   return: "Enter",
   enter: "Enter",
@@ -55,8 +55,8 @@ function printableChar(s: string): string | null {
 const isLetter = (c: string) => c.toLowerCase() !== c.toUpperCase();
 
 /**
- * Normalize an OpenTUI KeyEvent to a Key (DemoSpec §6 "Key naming"). Returns null for key releases, Super/Hyper
- * chords, Ctrl+Shift letter chords (ignored, as in the demo) and anything that is not a single key.
+ * Normalize an OpenTUI KeyEvent to a Key. Returns null for key releases, Super/Hyper
+ * chords, Ctrl+Shift letter chords and anything that is not a single key.
  */
 export function keyFromEvent(e: KeyEventLike): Key | null {
   if (e.eventType === "release" || e.super || e.hyper) return null;

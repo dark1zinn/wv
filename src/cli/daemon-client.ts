@@ -12,7 +12,7 @@ import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { CliContext } from "./context.ts";
 import { CliError, Exit, type ExitCode } from "./exit.ts";
 
-/** RPC error code → CLI exit code (PLAN §16). */
+/** RPC error code → CLI exit code. */
 const EXIT_BY_CODE: Record<number, ExitCode> = {
   [RpcCode.INVALID_PARAMS]: Exit.usage,
   [RpcCode.NOT_FOUND]: Exit.notFound,

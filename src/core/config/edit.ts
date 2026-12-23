@@ -1,6 +1,6 @@
 /**
- * In-place TOML editing: set one dotted key and change nothing else (owner decision M6, replacing PLAN §13's
- * "wv never writes config.toml"). Comments, blank lines, key order and formatting elsewhere stay byte-identical.
+ * In-place TOML editing: set one dotted key and change nothing else. Comments, blank lines, key order and formatting
+ * elsewhere stay byte-identical.
  *
  * This is a span scanner, not a full TOML parser: the source is validated with `Bun.TOML.parse` first, then scanned
  * just far enough to know where each key's value starts and ends and where each table's last entry is.

@@ -5,7 +5,7 @@ import type { Row } from "../../../src/tui/views/types.ts";
 import type { FakeDaemonOptions } from "../../fakes/daemon.ts";
 import { type Harness, renderFrame, storeWithFake } from "./helpers.tsx";
 
-/** Search (DemoSpec §3.2, §7.8): instant local results, debounced provider search, stale replies, filters, recents. */
+/** Search: instant local results, debounced provider search, stale replies, filters, recents. */
 
 let h: Harness | undefined;
 let t: TestRendererSetup | undefined;

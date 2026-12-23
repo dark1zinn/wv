@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 /**
- * The spotify-web manifest (PLAN §6.3): the volatile values Spotify changes with every web player release, kept out
+ * The spotify-web manifest: the volatile values Spotify changes with every web player release, kept out
  * of code so they can be updated without a wv release. `scripts/spotify-manifest.ts` regenerates the bundled copy
  * from the live web player.
  */

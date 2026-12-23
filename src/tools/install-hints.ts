@@ -1,4 +1,4 @@
-/** Distro-specific install commands for system dependencies (PLAN §9.3). */
+/** Distro-specific install commands for system dependencies. */
 
 export type SystemPackage = "mpv" | "ffmpeg" | "yt-dlp" | "node" | "librespot" | "libsecret";
 

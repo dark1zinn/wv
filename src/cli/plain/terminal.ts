@@ -1,5 +1,5 @@
 /**
- * Line input and output for `wv --plain` (PLAN §17.5): everything is appended as whole lines, nothing is redrawn and no
+ * Line input and output for `wv --plain`: everything is appended as whole lines, nothing is redrawn and no
  * escape sequence is ever written, so it works on `TERM=dumb`, over a pipe and with a screen reader.
  */
 

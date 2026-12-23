@@ -68,10 +68,10 @@ import { YtMusicService } from "./ytmusic.ts";
 /** Managed tools are checked for updates this long after start, then daily (the check itself is weekly). */
 const TOOL_UPDATE_DELAY_MS = 60_000;
 const TOOL_UPDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
-/** The first library pull waits for the daemon to settle (PLAN §7.4: delayed 30 s). */
+/** The first library pull waits for the daemon to settle (delayed 30 s). */
 const SYNC_DELAY_MS = 30_000;
 
-/** `wv daemon`: the long-running process that owns all state (PLAN §3, D1). */
+/** `wv daemon`: the long-running process that owns all state. */
 
 export interface DaemonOptions {
   paths: Paths;
@@ -79,7 +79,7 @@ export interface DaemonOptions {
   foreground: boolean;
 }
 
-/** The runtime dir holds the socket: it must be ours and private (PLAN §22). */
+/** The runtime dir holds the socket: it must be ours and private. */
 function ensureRuntimeDir(dir: string) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const st = statSync(dir);
@@ -731,7 +731,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   });
 
   for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => void shutdown(sig));
-  // A detached daemon must survive its terminal closing (PLAN §1); only a foreground one follows the terminal.
+  // A detached daemon must survive its terminal closing; only a foreground one follows the terminal.
   process.on("SIGHUP", () => {
     if (opts.foreground) void shutdown("SIGHUP");
   });
@@ -756,7 +756,7 @@ export async function runDaemon(opts: DaemonOptions): Promise<number> {
   }
 
   // Check stored logins now (so `wv accounts` names the accounts), then pull account libraries after a delay and
-  // every sync.interval (PLAN §7.4).
+  // every sync.interval.
   void auth.verifyAll().catch((e) => log.warn("login check failed", { error: e }));
   let syncMissed = false;
   const syncTick = async () => {

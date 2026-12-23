@@ -2,7 +2,7 @@ import type { Rect } from "../components/canvas.ts";
 import { wrapTmux } from "./tmux.ts";
 
 /**
- * iTerm2 inline images (PLAN §18.4: iTerm2, WezTerm). The image is not a cell: it is written at a cell position after
+ * iTerm2 inline images (iTerm2, WezTerm). The image is not a cell: it is written at a cell position after
  * the frame that left those cells blank, and stays until the cells under it are written again. The art manager decides
  * when; this module builds the bytes. Writes are bracketed by DECSC/DECRC, which also restore the SGR state, so the
  * renderer's idea of the cursor and colours stays true.

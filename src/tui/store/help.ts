@@ -8,8 +8,8 @@ export interface HelpRow {
 }
 
 /**
- * Help overlay rows (DemoSpec §4.3): the active keymap's raw table (duplicates kept) with selection-mode keys marked,
- * filtered by the help search query (PLAN §17.3).
+ * Help overlay rows: the active keymap's raw table (duplicates kept) with selection-mode keys marked,
+ * filtered by the help search query.
  */
 export function helpRows(s: Store, query: string): HelpRow[] {
   const rows: HelpRow[] = s.engine.table().map((e) => ({

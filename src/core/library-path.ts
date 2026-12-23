@@ -1,7 +1,7 @@
 import { copyFile, mkdir, open, rename as fsRename, rm } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 
-/** Where downloads land under `library.root` (PLAN §9.4 "atomically renames it into library.root using library.template"). */
+/** Where downloads land under `library.root`, following `library.template`. */
 
 export interface PathFields {
   title: string;

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { PROTOCOL, VERSION } from "../../src/core/version.ts";
 
 /**
- * M1 acceptance (PLAN §25): the real CLI auto-starts a real daemon that drives a real mpv (null audio output).
+ * The real CLI auto-starts a real daemon that drives a real mpv (null audio output).
  * Waits here poll for observable state with deadlines; they exercise real process timing, so fake timers can't help.
  */
 

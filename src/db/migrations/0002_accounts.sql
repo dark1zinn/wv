@@ -1,4 +1,4 @@
--- 0002_accounts.sql: provider libraries pulled from logged-in accounts (PLAN §7, M3).
+-- 0002_accounts.sql: provider libraries pulled from logged-in accounts.
 -- playlists.provider / likes.provider / track_links.provider hold service ids: 'local' | 'spotify' | 'ytmusic'.
 ALTER TABLE playlists ADD COLUMN description TEXT;
 ALTER TABLE playlists ADD COLUMN track_count INTEGER;

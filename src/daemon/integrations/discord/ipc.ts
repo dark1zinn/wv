@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { DiscordActivity } from "./activity.ts";
 
 /**
- * Discord's local RPC socket (PLAN §19): `uint32 op` + `uint32 length` (little-endian) + UTF-8 JSON. Only what Rich
+ * Discord's local RPC socket: `uint32 op` + `uint32 length` (little-endian) + UTF-8 JSON. Only what Rich
  * Presence needs: HANDSHAKE until READY, SET_ACTIVITY, PING/PONG and CLOSE. Works with Vesktop/arRPC too.
  */
 

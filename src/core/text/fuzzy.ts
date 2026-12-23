@@ -1,6 +1,6 @@
 import { normalize } from "./normalize.ts";
 
-/** Fuzzy string similarity (0..1) for search ranking and track matching (PLAN §10). */
+/** Fuzzy string similarity (0..1) for search ranking and track matching. */
 
 /** Code points as numbers: the DP compares them several times faster than one-character strings, and search scores hundreds of candidates per query. */
 function codePoints(s: string): Uint32Array {

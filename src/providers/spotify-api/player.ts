@@ -1,5 +1,5 @@
 /**
- * The Web API player endpoints (PLAN §6.4 "As a source"): what the Spotify engines use to remote-control a device.
+ * The Web API player endpoints: what the Spotify engines use to remote-control a device.
  * Every failure becomes a SpotifyPlaybackError whose reason says whether to retry, ask the user, or give up on Spotify
  * for a while.
  */

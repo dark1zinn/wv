@@ -28,9 +28,9 @@ import type { LinkResolution, LinkResolver } from "./links.ts";
 import { mergePlaylists, type SideItem } from "./merge.ts";
 
 /**
- * Linked playlist groups (PLAN §7.3): plan a group's sync from the stored playlists with the three-way merge, and
+ * Linked playlist groups: plan a group's sync from the stored playlists with the three-way merge, and
  * apply it to the providers. A dry run and the real run go through the same planning, so the dry run shows exactly
- * what gets written (M4 acceptance). Every write is journaled so `wv sync undo` can revert the run.
+ * what gets written. Every write is journaled so `wv sync undo` can revert the run.
  */
 
 export interface GroupSyncDeps {
@@ -248,7 +248,7 @@ export class GroupSync {
   }
 
   /**
-   * Plan and apply a group's sync. Unconfirmed mirror/push groups are only planned unless `confirm` (PLAN §7.3:
+   * Plan and apply a group's sync. Unconfirmed mirror/push groups are only planned unless `confirm` (they need a
    * review before the first run). Writes are journaled under `runId`.
    */
   async sync(g: GroupRow, opts: { runId: string; confirm: boolean }): Promise<GroupSyncView> {

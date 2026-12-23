@@ -7,7 +7,7 @@ import type { Color } from "../components/canvas.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Sync review (DemoSpec §3.7, PLAN §7.3, §17.2): the pending plans of linked groups (a dry run when the view opens)
+ * Sync review: the pending plans of linked groups (a dry run when the view opens)
  * and the open sync issues. Enter takes the row's action: apply a plan (after a confirmation, since it writes to the
  * accounts), pick a YouTube Music match in Fix match, or retry; `s` (or remove) skips.
  */
@@ -360,7 +360,7 @@ export const syncView: ViewDef = {
     return true;
   },
   onAction(action, _n, { store }) {
-    // `s` (shuffle elsewhere) and remove skip the selected item here (PLAN §17.2 *skip*).
+    // `s` (shuffle elsewhere) and remove skip the selected item here.
     if (action !== "shuffle" && action !== "remove") return false;
     skip(store);
     return true;

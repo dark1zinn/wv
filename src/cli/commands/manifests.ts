@@ -10,7 +10,7 @@ import type { CliContext } from "../context.ts";
 import { CliError, Exit } from "../exit.ts";
 
 /**
- * `wv update-manifests` (PLAN §6.3): fetch the signed spotify-web manifest from wv's release assets (or
+ * `wv update-manifests`: fetch the signed spotify-web manifest from wv's release assets (or
  * `providers.spotify_web.manifest_url`) into the manifest cache. Runs in the CLI; the daemon picks the cache up on its
  * next token failure.
  */

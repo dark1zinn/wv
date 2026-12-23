@@ -7,7 +7,7 @@ import type { Notifications, PlayerSnapshot } from "../../ipc/protocol.ts";
 import { videoThumbnail } from "../art.ts";
 
 /**
- * What Discord, MPRIS, notifications and scrobbling listen to (PLAN §19, §20): the player's own notifications, boiled
+ * What Discord, MPRIS, notifications and scrobbling listen to: the player's own notifications, boiled
  * down to "what changed". Integrations never touch the player's internals, and a listener that throws never reaches it.
  */
 

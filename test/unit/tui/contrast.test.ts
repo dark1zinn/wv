@@ -16,7 +16,7 @@ import { type Harness, storeWithFake } from "./helpers.tsx";
 import { type Pair, Recorder, record } from "./paint.ts";
 
 /**
- * PLAN §17.5 contrast, measured on what is drawn: every screen state below is painted per theme, and each foreground
+ * Contrast, measured on what is drawn: every screen state below is painted per theme, and each foreground
  * and background pair that text or a mark is drawn with must reach WCAG's ratio. Text: 7:1 in `high-contrast`,
  * 4.5:1 elsewhere. Marks (borders, bars, icons): 3:1.
  */

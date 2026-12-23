@@ -5,7 +5,7 @@ import { BUILTIN_THEMES } from "../theme/themes.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Settings (DemoSpec §3.9, owner decision): rows for real config keys. Enter and → pick the next value, ← the previous;
+ * Settings: rows for real config keys. Enter and → pick the next value, ← the previous;
  * each change goes to the daemon's `config.set`, which edits config.toml in place. The row shows the new value at once
  * and goes back to the old one if the daemon refuses it. Discord private mode is daemon state, not a config key: its
  * row reads and writes the Discord mirror (`discord.set`).

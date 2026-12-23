@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Build standalone `wv` executables (PLAN D11): `bun scripts/build.ts [--target linux-x64,linux-arm64] [--no-aot]`.
+ * Build standalone `wv` executables: `bun scripts/build.ts [--target linux-x64,linux-arm64] [--no-aot]`.
  * Output: dist/wv-<target>, plus dist/wv-<target>.packages.json listing the node_modules packages bundled into it
  * (scripts/release-archive.ts writes their license notices). Defaults to the host target. AOT is used for the host
  * target only (Bun can't cross-compile AOT); cross targets embed bytecode instead. Cross targets need every

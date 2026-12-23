@@ -14,7 +14,7 @@ import {
   type Topic,
 } from "../ipc/schema.ts";
 
-/** JSON-RPC 2.0 over NDJSON on a unix socket (PLAN §11). */
+/** JSON-RPC 2.0 over NDJSON on a unix socket. */
 
 export interface Connection {
   readonly id: number;

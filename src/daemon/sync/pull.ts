@@ -24,7 +24,7 @@ import type {
 import { isAuthFailure, isProviderWideFailure } from "../auth/errors.ts";
 
 /**
- * Pull account libraries into the database (PLAN §7.4, M3): every playlist in the account's library with its items,
+ * Pull account libraries into the database: every playlist in the account's library with its items,
  * and the liked tracks. Incremental: a playlist's items are only refetched when its snapshot changed; providers
  * without snapshots (YouTube Music) and the likes list are compared by item count plus the first page's ids.
  * Each provider item becomes a canonical track through the catalog (existing link → ISRC → matcher → new).

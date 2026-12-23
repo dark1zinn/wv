@@ -1,7 +1,7 @@
 import type { LogFields, Logger, LogLevel } from "../core/log.ts";
 
 /**
- * Typed worker RPC (PLAN §12). Requests `{ id, method, params }` → replies `{ id, result }` or `{ id, error: { message } }`;
+ * Typed worker RPC. Requests `{ id, method, params }` → replies `{ id, result }` or `{ id, error: { message } }`;
  * the worker may also push `{ event, data }` at any time.
  *
  * `Api` maps method names to `{ params; result }`; `Events` maps event names to their payloads.

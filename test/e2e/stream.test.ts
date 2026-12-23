@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 /**
- * M2 acceptance (PLAN §25): `wv play "artist song"` streams from YouTube Music through yt-dlp with a Deno-free JS
+ * `wv play "artist song"` streams from YouTube Music through yt-dlp with a Deno-free JS
  * runtime. Needs the network, so it only runs with WV_NET_TESTS=1 (plus mpv and yt-dlp on PATH or managed).
  */
 

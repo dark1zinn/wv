@@ -4,7 +4,7 @@ import { DIACRITICS, PLACEHOLDER } from "./diacritics.ts";
 import { wrapTmux } from "./tmux.ts";
 
 /**
- * kitty graphics with Unicode placeholders (PLAN §18.3). Images are transmitted once per id as zlib-compressed RGBA
+ * kitty graphics with Unicode placeholders. Images are transmitted once per id as zlib-compressed RGBA
  * with a virtual placement (`U=1`); the screen then shows them through ordinary cells (U+10EEEE + row/column
  * diacritics) whose 24-bit foreground colour is the image id. Because placements are cells, overlays, tmux redraws
  * and resizes need no cleanup.

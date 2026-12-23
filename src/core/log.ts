@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 
-/** NDJSON logger with secret redaction (PLAN §22) and size-based rotation (10 MB × 5, PLAN §13). */
+/** NDJSON logger with secret redaction and size-based rotation (10 MB × 5). */
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 const LEVELS: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };

@@ -10,7 +10,7 @@ import { trackRow } from "./tracks.ts";
 import type { Row, SelectableRow, TrackRow, ViewCtx, ViewDef, ViewRef } from "./types.ts";
 
 /**
- * Search (DemoSpec §3.2, §7.8): the view owns INSERT. Each keystroke searches the local catalog at once
+ * Search: the view owns INSERT. Each keystroke searches the local catalog at once
  * (`library.search {providers: ["local"]}`); YouTube Music answers after a 150 ms pause in typing. Replies for an older
  * query are dropped. Results group into Tracks, Albums, Artists and Playlists (the store's), narrowed by the type tabs
  * (Tab) and, for tracks, the source chips (S-Tab). Spotify isn't a search source: its chip keeps catalog tracks linked
@@ -20,7 +20,7 @@ import type { Row, SelectableRow, TrackRow, ViewCtx, ViewDef, ViewRef } from "./
 export const DEBOUNCE_MS = 150;
 const TYPES = ["All", "Tracks", "Albums", "Artists", "Playlists"] as const;
 const SOURCES = ["All", "Spotify", "YT Music", "Local"] as const;
-/** Per-group caps on the All tab (DemoSpec §3.2); a single-type tab shows everything that came back. */
+/** Per-group caps on the All tab; a single-type tab shows everything that came back. */
 const CAPS = { track: 12, album: 4, artist: 4, playlist: 4 };
 /** The schema's maximum: tracks share it with albums and artists, so keep room for those. */
 const LIMIT = 100;
@@ -241,7 +241,7 @@ function recentRows(s: Store): Row[] {
   ];
 }
 
-/** `a` / `A` on a selection with provider hits, albums or artists: queue each by target (DemoSpec §7.9). */
+/** `a` / `A` on a selection with provider hits, albums or artists: queue each by target. */
 function queueTargets(s: Store, rows: SelectableRow[], next: boolean): void {
   type Target = NonNullable<Params<"queue.add">["target"]>;
   const parts: ({ target: Target } | { trackIds: number[] })[] = [];

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import * as v from "valibot";
 
 /**
- * Web browsers on this machine, for the `browser` and `import` logins (PLAN §6.6). Which browser it is hardly matters:
+ * Web browsers on this machine, for the `browser` and `import` logins. Which browser it is hardly matters:
  * all but Safari are built on Chromium or Firefox and keep their profiles the way their base does, so they are found by
  * those files, not by name.
  */

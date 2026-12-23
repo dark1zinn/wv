@@ -6,7 +6,7 @@ import { trackRow } from "./tracks.ts";
 import type { Row, ViewDef } from "./types.ts";
 
 /**
- * Liked songs (DemoSpec §3.3): the liked union across services, newest first, fetched in windows of 200 as the cursor
+ * Liked songs: the liked union across services, newest first, fetched in windows of 200 as the cursor
  * moves. Enter plays the whole liked list from the row (`player.play { target: { liked: true } }`), so unloaded pages
  * still play.
  */

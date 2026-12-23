@@ -7,7 +7,7 @@ import { LITERAL } from "../theme/glyphs.ts";
 import { pad, wrapWords } from "../text.ts";
 import type { Canvas, Rect } from "./canvas.ts";
 
-/** Overlays (DemoSpec §4): which-key, toasts, help, dialogs, palette — drawn in that order, topmost last. */
+/** Overlays: which-key, toasts, help, dialogs, palette — drawn in that order, topmost last. */
 
 /** Surface fill, heavy accent border (a thin quiet one in Zen) and ` {title} `. */
 export function overlayBox(c: Canvas, r: Rect, title: string): void {
@@ -17,7 +17,7 @@ export function overlayBox(c: Canvas, r: Rect, title: string): void {
 }
 
 /**
- * Modal overlays take every click: nothing underneath reacts (fixes the demo's click-through, §12.7). `outside` is
+ * Modal overlays take every click: nothing underneath reacts. `outside` is
  * what a click beside the overlay does; dialogs ignore it, a stray click must not throw away what they hold.
  */
 function blockAll(c: Canvas, outside: () => void = () => {}): void {

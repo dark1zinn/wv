@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { DownloadFormat, DownloadStatus } from "../../ipc/protocol.ts";
 import { dropTrackIfUnused, pruneOrphans } from "./library.ts";
 
-/** Durable download jobs (PLAN §9.4, §12): the daemon's queue survives restarts and crashes. */
+/** Durable download jobs: the daemon's queue survives restarts and crashes. */
 
 export interface DownloadRow {
   id: number;

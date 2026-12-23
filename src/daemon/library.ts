@@ -3,7 +3,7 @@ import type { Logger } from "../core/log.ts";
 import { createWorkerClient } from "../workers/rpc.ts";
 import type { ScanApi, ScanEvents } from "../workers/scan.ts";
 
-/** Local library scanning (PLAN §6.2): runs the `scan` worker, single-flight, plus a debounced fs watcher. */
+/** Local library scanning: runs the `scan` worker, single-flight, plus a debounced fs watcher. */
 
 export interface ScanResult {
   added: number;

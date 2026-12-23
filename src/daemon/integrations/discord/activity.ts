@@ -3,7 +3,7 @@ import type { PlayerSnapshot } from "../../../ipc/protocol.ts";
 import type { TrackFacts } from "../hub.ts";
 
 /**
- * What Discord shows for the player's state (PLAN §19, §22). Pure: the service decides when to send it. Only public
+ * What Discord shows for the player's state. Pure: the service decides when to send it. Only public
  * facts go out: titles, artists, album, https cover and service URLs, never a file path or an account name.
  */
 
@@ -169,7 +169,7 @@ export function fitText(raw: string | null | undefined): string | null {
   return [...s].length < TEXT_MIN ? s + PAD : s;
 }
 
-/** Trimmed, and a tag that holds a path reduced to its file name (PLAN §22). */
+/** Trimmed, and a tag that holds a path reduced to its file name. */
 function publicText(raw: string | null | undefined): string {
   const s = raw?.replace(/\s+/g, " ").trim() ?? "";
   return PATH_LIKE.test(s) ? (s.split(/[\\/]/).pop() ?? "").trim() : s;

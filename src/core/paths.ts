@@ -1,7 +1,7 @@
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** Every filesystem location wv touches (PLAN §13). Resolve once and pass around; never hard-code paths. */
+/** Every filesystem location wv touches. Resolve once and pass around; never hard-code paths. */
 export interface Paths {
   home: string;
   configDir: string;

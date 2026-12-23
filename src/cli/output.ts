@@ -1,7 +1,7 @@
 import { styleText } from "node:util";
 import { CliError, Exit } from "./exit.ts";
 
-/** Global flags (PLAN §16), accepted anywhere before `--`. */
+/** Global flags, accepted anywhere before `--`. */
 export type ColorMode = "auto" | "always" | "never";
 
 export interface Globals {

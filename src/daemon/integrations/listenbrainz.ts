@@ -13,7 +13,7 @@ import type { PlayerSnapshot, TrackInfo } from "../../ipc/protocol.ts";
 import type { PlaybackChange, PlaybackHub } from "./hub.ts";
 
 /**
- * ListenBrainz scrobbling (PLAN §20): `playing_now` when a track starts, a listen once it was played for more than
+ * ListenBrainz scrobbling: `playing_now` when a track starts, a listen once it was played for more than
  * half its length or 4 minutes. Listens ListenBrainz can't take right now wait in the DB and go later in batches.
  */
 

@@ -6,7 +6,7 @@ import { CliError, Exit } from "../exit.ts";
 import { livePosition, trackLine } from "../format.ts";
 import { streamStdout } from "./events.ts";
 
-/** `wv lyrics [--follow]` (PLAN §16, §21): the current track's lyrics, or its synced lines as they become current. */
+/** `wv lyrics [--follow]`: the current track's lyrics, or its synced lines as they become current. */
 
 export interface FollowClock {
   now(): number;

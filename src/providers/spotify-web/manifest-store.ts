@@ -7,7 +7,7 @@ import bundledJson from "./manifest.json";
 import { parseManifest, type SpotifyManifest } from "./manifest.ts";
 
 /**
- * Where the spotify-web provider gets its manifest (PLAN §6.3, §22): the bundled copy, or a newer one that
+ * Where the spotify-web provider gets its manifest: the bundled copy, or a newer one that
  * `wv update-manifests` downloaded from wv's release assets, verified with minisign and cached in `paths.manifestsDir`.
  */
 

@@ -3,7 +3,7 @@ import { RpcCode, RpcError } from "../ipc/errors.ts";
 import type { NetworkView } from "../ipc/protocol.ts";
 
 /**
- * Whether the internet can be reached (PLAN §23). Nothing polls while things work: a stream or lookup that failed in a
+ * Whether the internet can be reached. Nothing polls while things work: a stream or lookup that failed in a
  * way that could be the network asks for one probe of a host wv talks to anyway, and only an unanswered probe means
  * offline (one service being down doesn't). Offline, the probe repeats with backoff until it answers.
  */

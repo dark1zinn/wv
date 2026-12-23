@@ -5,7 +5,7 @@ import { ensureFirst, pagedTrackRows } from "./lists.ts";
 import type { ViewDef } from "./types.ts";
 
 /**
- * Local files (DemoSpec §3.3): tracks with a file in the library (`library.tracks {view: "local"}`), by artist, album
+ * Local files: tracks with a file in the library (`library.tracks {view: "local"}`), by artist, album
  * and track. Enter plays the loaded files from the row (there is no server-side target for this list).
  */
 

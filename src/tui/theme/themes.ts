@@ -2,7 +2,7 @@ import { join } from "node:path";
 import * as v from "valibot";
 
 /**
- * TUI colour themes (PLAN §17.5, DemoSpec §9.1). PLAN token names plus the demo's extras; every value is `#rrggbb`.
+ * TUI colour themes: a set of named tokens, every value `#rrggbb`.
  * Custom themes are TOML token files in `~/.config/wv/themes/<name>.toml` that override a built-in base.
  */
 
@@ -13,7 +13,7 @@ export const THEME_TOKENS = [
   "text",
   "text_dim",
   "accent",
-  /** Text on an accent background (the mode label, the ` wv ` label). The demo's `modeText`. */
+  /** Text on an accent background (the mode label, the ` wv ` label). */
   "accent_text",
   "ok",
   "warn",
@@ -29,7 +29,7 @@ export const THEME_TOKENS = [
   /** Progress and download bars: done part and remaining part. */
   "bar_done",
   "bar_todo",
-  /** The demo's simulated tmux status row (layout `tmux` option). */
+  /** The row reserved for a tmux status bar (layout `tmux` option). */
   "tmux",
   "tmux_text",
 ] as const;
@@ -206,7 +206,7 @@ export function luminance(hex: string): number {
   return sum;
 }
 
-/** WCAG 2 contrast ratio of two `#rrggbb` colours, 1 to 21 (PLAN §17.5 sets the minimums). */
+/** WCAG 2 contrast ratio of two `#rrggbb` colours, 1 to 21. */
 export function contrastRatio(a: string, b: string): number {
   const la = luminance(a);
   const lb = luminance(b);

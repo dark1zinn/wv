@@ -6,7 +6,7 @@ export interface Result {
   metric: string;
   value: number;
   unit: "ms" | "%" | "MiB";
-  /** Upper bound (inclusive) from PLAN §24; absent: reported only. */
+  /** Upper bound (inclusive) from docs/performance.md; absent: reported only. */
   budget?: number;
   /** Runs or samples behind the value. */
   n?: number;

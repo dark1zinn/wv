@@ -10,7 +10,7 @@ import { errorText, type Store } from "../store/index.ts";
 import type { Row, Seg, SelectableRow, ViewDef } from "./types.ts";
 
 /**
- * Accounts (DemoSpec §3.8, PLAN §6.6, §17.2, §19): the three providers from `providers.list`, the local library and
+ * Accounts: the three providers from `providers.list`, the local library and
  * Discord presence. Enter logs out of a connected provider (after a confirmation) or starts its login with the default
  * method and follows it in the background (`providers.login.poll`); `auth.changed` updates the row. Enter on the
  * local library rescans it; on Discord it turns presence on or off (`discord.set`).

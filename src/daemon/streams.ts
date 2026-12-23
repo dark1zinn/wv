@@ -26,7 +26,7 @@ import { type Network, offlineError } from "./network.ts";
 import type { YoutubeHealth } from "./youtube-health.ts";
 
 /**
- * YouTube streams for the daemon (PLAN §9). Most come straight from YouTube (providers/ytmusic/stream.ts), which takes
+ * YouTube streams for the daemon. Most come straight from YouTube (providers/ytmusic/stream.ts), which takes
  * a second or two. yt-dlp is the dependable way behind it: when the direct one fails, and always for accounts with
  * YouTube Premium, whose better formats need the login. For that this finds yt-dlp and a Deno-free JS runtime once
  * (installing the managed quickjs-ng on first need) and keeps managed tools current with a weekly self-update.
@@ -64,7 +64,7 @@ export interface StreamServiceOptions {
   selfPath: string;
   /** Persistent yt-dlp cache (player JS and challenge solutions). */
   cacheDir?: string;
-  /** tmpfs dir (`$XDG_RUNTIME_DIR/wv`) for the cookie jar that exists only while a yt-dlp resolve runs (PLAN §6.6). */
+  /** tmpfs dir (`$XDG_RUNTIME_DIR/wv`) for the cookie jar that exists only while a yt-dlp resolve runs. */
   runtimeDir: string;
   /** YouTube rotated session cookies during a resolve; the owner stores the new set (the old one stops working). */
   onCookiesRotated?: (cookies: Cookie[]) => void;
@@ -167,7 +167,7 @@ export class StreamService implements StreamSource {
       qjs,
       selfPath: this.#o.selfPath,
     });
-    // Without Node ≥ 22 the chain falls through to quickjs-ng, which wv installs on first need (PLAN §9.2).
+    // Without Node ≥ 22 the chain falls through to quickjs-ng, which wv installs on first need.
     if (runtime.kind === "none" || (runtime.kind === "bun" && runtime.via === "self")) {
       try {
         const path = await ensureTool("qjs", this.#o.managed);
@@ -325,7 +325,7 @@ export class StreamService implements StreamSource {
     return stream;
   }
 
-  /** Self-update managed tools once a week (PLAN §9.3). System copies belong to the package manager. */
+  /** Self-update managed tools once a week. System copies belong to the package manager. */
   async maybeUpdate(): Promise<void> {
     const { db, log, managed } = this.#o;
     const now = (this.#o.now ?? Date.now)();

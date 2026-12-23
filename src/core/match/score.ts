@@ -1,4 +1,4 @@
-/** Track matching score (PLAN §10): how likely a provider track is the same recording as a canonical target. */
+/** Track matching score: how likely a provider track is the same recording as a canonical target. */
 
 import type { ProviderTrack } from "../../providers/types.ts";
 import { jaroWinkler, tokenSetRatio } from "../text/fuzzy.ts";
@@ -68,7 +68,7 @@ const VARIANTS: Record<string, RegExp> = Object.fromEntries(
     slowed: "slowed|reverb",
     nightcore: "nightcore",
     "8d": "8d",
-    // Beyond PLAN §10's list (golden set: platform sessions and re-recordings otherwise tie with the studio original).
+    // From the golden set: platform sessions and re-recordings otherwise tie with the studio original.
     session: "sessions?|recorded (?:at|in|for|live)|gravado",
     "re-recording": "taylors version|re ?record(?:ed|ing)?",
     demo: "demo",

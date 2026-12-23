@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { Cookie } from "../../tools/cookies.ts";
 
-/** Stored credential shapes (keyring JSON, PLAN §6.6, §22). Parsed on load so a corrupt entry reads as "logged out". */
+/** Stored credential shapes (keyring JSON). Parsed on load so a corrupt entry reads as "logged out". */
 
 export const CookiesSchema = v.array(
   v.object({

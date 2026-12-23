@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Signs the bundled spotify-web manifest as a release asset (PLAN §6.3, §22): `bun scripts/sign-manifest.ts [seckey]`.
+ * Signs the bundled spotify-web manifest as a release asset: `bun scripts/sign-manifest.ts [seckey]`.
  * Writes dist/spotify-web-manifest.json and its .minisig, the two files to attach to the GitHub release
  * (`wv update-manifests` downloads them from releases/latest). Equivalent to
  *   minisign -S -s ~/.minisign/wv.key -m spotify-web-manifest.json -t "wv spotify-web manifest <updated>"

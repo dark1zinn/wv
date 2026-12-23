@@ -17,7 +17,7 @@ import { paintZen } from "./zen.ts";
 
 /**
  * The whole screen as one painter: Solid mounts it full-size and the store drives repaints. Each frame draws the
- * regions in DemoSpec order (panes → now-playing → mode line → which-key → toasts → help → dialog → palette) and
+ * regions bottom to top (panes → now-playing → mode line → which-key → toasts → help → dialog → palette) and
  * rebuilds the hit map, so mouse targets always match what is on screen.
  */
 

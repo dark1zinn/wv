@@ -1,4 +1,4 @@
--- 0001_init: canonical library, provider links, playback state, sync bookkeeping (PLAN §14).
+-- 0001_init: canonical library, provider links, playback state, sync bookkeeping.
 CREATE TABLE artists (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,

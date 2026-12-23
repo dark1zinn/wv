@@ -4,7 +4,7 @@ import type { DownloadFormat } from "../ipc/protocol.ts";
 import { type JsRuntime, ytdlpRuntimeArgs, ytdlpRuntimeEnv } from "./jsruntime.ts";
 import { watchUrl, type YtdlpBinary, YtdlpError, ytdlpErrorFromStderr } from "./ytdlp.ts";
 
-/** yt-dlp audio downloads for the library (PLAN §9.4). Retagging and the move into the library happen elsewhere. */
+/** yt-dlp audio downloads for the library. Retagging and the move into the library happen elsewhere. */
 
 export type DownloadQuality = "best" | "160k" | "128k";
 
@@ -47,12 +47,12 @@ export function formatSelector(format: DownloadFormat, quality: DownloadQuality)
     ...(cap ? [`bestaudio${cap}`] : []),
     "bestaudio",
   ];
-  // Opus targets accept AAC before arbitrary audio, like streaming does (PLAN §6.5).
+  // Opus targets accept AAC before arbitrary audio, like streaming does.
   if (format === "opus") chain.splice(chain.length - 1, 0, "bestaudio[ext=m4a]");
   return chain.join("/");
 }
 
-/** yt-dlp args for one audio download (PLAN §9.4). */
+/** yt-dlp args for one audio download. */
 export function downloadArgs(o: {
   runtime: JsRuntime;
   videoId: string;

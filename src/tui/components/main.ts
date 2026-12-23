@@ -9,7 +9,7 @@ import { isLowConfidence } from "../views/tracks.ts";
 import type { Row, Seg, TrackRow, ViewId } from "../views/types.ts";
 import type { Canvas, Color, Rect } from "./canvas.ts";
 
-/** Main pane (DemoSpec §1 "Main-pane vertical layout", §3): frame, list window, header, filter, detail, foot. */
+/** Main pane, top to bottom: frame, list window, header, filter, detail, foot. */
 
 /** Single-pane tabs (< 70 columns): the numbered views. */
 const TABS: { id: ViewId; label: string; icon: keyof Store["glyphs"] }[] = [

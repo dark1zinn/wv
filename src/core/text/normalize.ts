@@ -1,4 +1,4 @@
-/** Text normalization for search and matching (PLAN §10). Normalized text is for comparison only, never display. */
+/** Text normalization for search and matching. Normalized text is for comparison only, never display. */
 
 /** Latin letters that have no Unicode decomposition but are commonly folded. */
 const FOLD: Record<string, string> = {

@@ -1,5 +1,5 @@
 /**
- * `match` worker (PLAN §12): YouTube Music metadata and library reads (InnerTube via youtubei.js) and matcher candidate
+ * `match` worker: YouTube Music metadata and library reads (InnerTube via youtubei.js) and matcher candidate
  * scoring, off the daemon's main thread. Results go back to the main thread, which owns every database write.
  */
 import { type Logger, nullLogger } from "../core/log.ts";

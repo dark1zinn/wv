@@ -5,7 +5,7 @@ import type { CliContext } from "./context.ts";
 import { CliError, Exit } from "./exit.ts";
 import { pick } from "./picker.ts";
 
-/** Fuzzy query → one library item (PLAN §16 "Query resolution"). */
+/** Fuzzy query → one library item. */
 
 /** Two hits closer than this are ambiguous. */
 export const AMBIGUITY_GAP = 0.08;

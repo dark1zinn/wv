@@ -29,7 +29,7 @@ import { withSubCommands } from "../subcommands.ts";
 import { show } from "./playback.ts";
 
 /**
- * `wv playlist`, `wv sync`, `wv library liked` (PLAN §7.3, §16): account playlists, linked playlist groups and likes
+ * `wv playlist`, `wv sync`, `wv library liked`: account playlists, linked playlist groups and likes
  * pulled by the daemon.
  */
 

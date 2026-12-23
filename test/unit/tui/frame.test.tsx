@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import type { TestRendererSetup } from "@opentui/core/testing";
 import { type Harness, renderFrame, storeWithFake } from "./helpers.tsx";
 
-/** The frame against the fake library at the DemoSpec §1 breakpoints, and mouse handling. */
+/** The frame against the fake library at the layout's breakpoints, and mouse handling. */
 
 let h: Harness | undefined;
 let t: TestRendererSetup | undefined;

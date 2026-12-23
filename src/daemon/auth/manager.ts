@@ -33,7 +33,7 @@ import { parseCookies, parseTokens } from "./credentials.ts";
 import { isAuthFailure } from "./errors.ts";
 
 /**
- * Accounts (PLAN §6.6): loads stored credentials into providers, runs login flows (browser window, browser-profile
+ * Accounts: loads stored credentials into providers, runs login flows (browser window, browser-profile
  * import, paste, OAuth), tracks each provider's auth state, and logs out. Credentials live only in the secret store;
  * the providers get them in memory.
  */
@@ -298,7 +298,7 @@ export class AuthManager {
   }
 
   /**
-   * A provider reported dead credentials (PLAN §23): needs-login, no retries. An imported cookie login is first
+   * A provider reported dead credentials: needs-login, no retries. An imported cookie login is first
    * imported again from the same browser profile (rate-limited): browsers rotate Google's session cookies, which
    * kills wv's copy (after 15–18 minutes when measured) while the browser itself stays logged in.
    */
@@ -307,7 +307,7 @@ export class AuthManager {
     // Library calls and yt-dlp may both notice; one import is enough.
     if (this.#reimporting.has(id)) return;
     this.#o.log.warn("login expired", { provider: id, error: e.message });
-    // An `invalid_grant` refresh token can never work again (PLAN §6.4): discard it.
+    // An `invalid_grant` refresh token can never work again: discard it.
     if (id === "spotify-api") {
       s.provider = null;
       void this.#o.secrets.delete(SECRET_NAME[id]).catch(() => undefined);
@@ -406,7 +406,7 @@ export class AuthManager {
 
   /**
    * The provider that serves a service's library: the first logged-in one in `providers.metadata` order (spotify-web
-   * before spotify-api by default), so a broken web session falls back to the official API (PLAN §27).
+   * before spotify-api by default), so a broken web session falls back to the official API.
    */
   active(service: AccountService): AccountProvider | null {
     const order = [...this.#o.config.providers.metadata, "spotify-web", "spotify-api", "ytmusic"];
@@ -777,7 +777,7 @@ function expiredMessage(id: AccountProviderId, e: Error): string {
   return e.message.includes(cmd) ? e.message : `${e.message}; run ${cmd}`;
 }
 
-/** State without a login: YouTube Music still searches and streams anonymously (PLAN §6.5); the others need one. */
+/** State without a login: YouTube Music still searches and streams anonymously; the others need one. */
 function loggedOutState(id: AccountProviderId, isEnabled: boolean): AuthState {
   if (!isEnabled) return "disabled";
   return id === "ytmusic" ? "anonymous" : "needs-login";

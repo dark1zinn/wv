@@ -1,5 +1,5 @@
 /**
- * spotify-web credentials (PLAN §6.3): the web player access token, obtained from `open.spotify.com/api/token` with a
+ * spotify-web credentials: the web player access token, obtained from `open.spotify.com/api/token` with a
  * TOTP over the manifest's newest secret and the user's `sp_dc` cookie, and the client token GraphQL requires.
  */
 import * as v from "valibot";

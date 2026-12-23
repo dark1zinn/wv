@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Records the matcher golden set (PLAN §10):
+ * Records the matcher golden set:
  * `bun scripts/record-matcher-fixtures.ts [targets|obscure|candidates|retag|all] [group,group…]`
  * (a group list re-records only those groups and leaves the others untouched).
  *

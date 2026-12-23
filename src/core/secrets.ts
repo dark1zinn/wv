@@ -4,7 +4,7 @@ import * as v from "valibot";
 import type { Logger } from "./log.ts";
 
 /**
- * Secret storage (PLAN §22): the OS keyring via `Bun.secrets` (service "wv"), falling back to a 0600 JSON file
+ * Secret storage: the OS keyring via `Bun.secrets` (service "wv"), falling back to a 0600 JSON file
  * when no keyring is reachable (headless box, no Secret Service on D-Bus).
  */
 export interface SecretStore {

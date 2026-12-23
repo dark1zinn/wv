@@ -12,7 +12,7 @@ import { ListenBrainzService } from "./listenbrainz.ts";
 import { MprisService } from "./mpris.ts";
 import { NotifyService } from "./notify.ts";
 
-/** Everything that shows or reports playback outside wv (PLAN §19, §20), behind one start/close/configChanged. */
+/** Everything that shows or reports playback outside wv, behind one start/close/configChanged. */
 
 export const LISTENBRAINZ_TOKEN_KEY = "integrations.listenbrainz_token";
 const PRIVATE_KEY = "discord.private";
@@ -110,8 +110,8 @@ export class Integrations {
   }
 
   /**
-   * `config.set` of the token: it goes to the keyring and never into config.toml, the log or a notification
-   * (PLAN §22). "" removes it. The result's `value` is the ListenBrainz user, null once removed.
+   * `config.set` of the token: it goes to the keyring and never into config.toml, the log or a notification.
+   * "" removes it. The result's `value` is the ListenBrainz user, null once removed.
    */
   async setListenBrainzToken(value: unknown): Promise<ConfigSetView> {
     const r = await this.#listenbrainz.setToken(typeof value === "string" ? value.trim() : "");

@@ -1,7 +1,7 @@
 import pkg from "../../package.json" with { type: "json" };
 
 export const VERSION: string = pkg.version;
-/** IPC protocol version (PLAN §11). Bump on any incompatible change to methods, params or notifications. */
+/** IPC protocol version. Bump on any incompatible change to methods, params or notifications. */
 export const PROTOCOL = 11;
 
 /** Whether release `a` came after `b`; false when either isn't a version. */

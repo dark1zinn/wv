@@ -4,7 +4,7 @@ import { SHELLS, type Shell } from "../completions/shells.ts";
 import type { CliContext } from "../context.ts";
 import { CliError, Exit } from "../exit.ts";
 
-/** `wv completions <shell>` (PLAN §16). The scripts carry the whole command tree and never run wv at start-up. */
+/** `wv completions <shell>`. The scripts carry the whole command tree and never run wv at start-up. */
 
 export const COMPLETIONS_HELP = `
 Install:

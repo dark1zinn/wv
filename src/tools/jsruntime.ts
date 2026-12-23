@@ -1,7 +1,7 @@
 import { compareVersions, type ToolInfo } from "./binaries.ts";
 
 /**
- * JS runtime yt-dlp uses for YouTube's signature/"n" challenges (PLAN §9.2). Deno is never used:
+ * JS runtime yt-dlp uses for YouTube's signature/"n" challenges. Deno is never used:
  * `--no-js-runtimes` always comes first, then at most one `--js-runtimes` from this chain.
  */
 

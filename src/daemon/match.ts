@@ -11,7 +11,7 @@ import type {
 import type { Resolver } from "./resolve.ts";
 import { trackInfo } from "./trackinfo.ts";
 
-/** match.candidates (fix-match dialog, PLAN §17.2): a track's YouTube Music candidates with their score terms. */
+/** match.candidates (fix-match dialog): a track's YouTube Music candidates with their score terms. */
 
 /** The stored `features` JSON (MatchFeatures from score.ts); older or foreign rows may lack terms. */
 const StoredFeatures = v.looseObject({
