@@ -948,6 +948,8 @@ export class Player {
   }
 
   async volume(p: ParsedParams<"player.volume">): Promise<PlayerSnapshot> {
+    // "Louder" while muted asks for sound. First, because a Connect device gets its old volume back.
+    if (this.#muted && "delta" in p && p.delta > 0) await this.mute({ on: false });
     const value = Math.round(
       Math.min(Math.max("value" in p ? p.value : this.#shownVolume() + p.delta, 0), 100),
     );

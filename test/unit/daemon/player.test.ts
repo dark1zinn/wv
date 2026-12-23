@@ -174,6 +174,14 @@ describe("Player", () => {
     expect(engine.calls.at(-1)).toBe("seek 200000");
   });
 
+  test("louder unmutes, quieter and a fixed volume don't", async () => {
+    const p = makePlayer();
+    await p.mute({ on: true });
+    expect(await p.volume({ delta: -5 })).toMatchObject({ volume: 65, muted: true });
+    expect(await p.volume({ value: 50 })).toMatchObject({ volume: 50, muted: true });
+    expect(await p.volume({ delta: 5 })).toMatchObject({ volume: 55, muted: false });
+  });
+
   test("volume clamps", async () => {
     const p = makePlayer();
     await p.play({ trackIds: ids });
