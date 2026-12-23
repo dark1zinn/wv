@@ -1,7 +1,7 @@
 # Maintainer: dark1zinn <https://github.com/dark1zinn>
 # Release builds of wv; the version and hashes are updated by scripts/release-publish.ts.
 pkgname=wv-player-bin
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Terminal music player: Spotify and YouTube Music metadata, mpv playback, local library"
 arch=('x86_64' 'aarch64')
@@ -19,8 +19,8 @@ conflicts=('wv-player')
 options=('!strip' '!debug')
 source_x86_64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-x64.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/wv-player-${pkgver}-linux-arm64.tar.gz")
-sha256sums_x86_64=('d058de09dd35eaeec168ac3ed7fa7ee30b4cb8631e771eae257d65c11c6e63de')
-sha256sums_aarch64=('d5fa640e5519281c5a6552dc50db641e4833e167bd8e49ef3c6f7ee559c93530')
+sha256sums_x86_64=('8dbc90ad2d2693c644c9c3ddd315c2e04d6270f0002ef2b71311884b82651889')
+sha256sums_aarch64=('545979f0032ea70ad7b7288d1e4e11866bc285c17d3ffd7bdc4c9b527ecca700')
 
 package() {
   local target=x64

@@ -5,7 +5,7 @@
 class WvPlayer < Formula
   desc "Terminal music player: Spotify and YouTube Music metadata, mpv playback"
   homepage "https://github.com/dark1zinn/wv"
-  version "0.1.2"
+  version "0.1.3"
   license "Apache-2.0"
 
   depends_on "ffmpeg"
@@ -14,22 +14,22 @@ class WvPlayer < Formula
   on_macos do
     on_arm do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-darwin-arm64.tar.gz"
-      sha256 "6c14e9d6c66cd1adc7906d4271d2b5e9c3d4958321c101e98e23c82310db6bf2"
+      sha256 "f06f9466df5840da0bebe01f628b761a5cef717d6abc8c2eadcb03f32c887bcd"
     end
     on_intel do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-darwin-x64.tar.gz"
-      sha256 "f8054a810e92148d5dda1aec90ffd54a2640c474841ef2e78713092c617db053"
+      sha256 "49c74a2b6f37dc1a311e0c0f22887e1c3734daaffcc5c1832d6610768a60fd83"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-linux-arm64.tar.gz"
-      sha256 "d5fa640e5519281c5a6552dc50db641e4833e167bd8e49ef3c6f7ee559c93530"
+      sha256 "545979f0032ea70ad7b7288d1e4e11866bc285c17d3ffd7bdc4c9b527ecca700"
     end
     on_intel do
       url "https://github.com/dark1zinn/wv/releases/download/v#{version}/wv-player-#{version}-linux-x64.tar.gz"
-      sha256 "d058de09dd35eaeec168ac3ed7fa7ee30b4cb8631e771eae257d65c11c6e63de"
+      sha256 "8dbc90ad2d2693c644c9c3ddd315c2e04d6270f0002ef2b71311884b82651889"
     end
   end
 
